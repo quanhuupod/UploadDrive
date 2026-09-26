@@ -48,7 +48,7 @@ def get_drive_service(credentials_file, token_file):
             creds.refresh(Request())
         else:
             if not Path(credentials_file).exists():
-                sys.exit(f"Không tìm thấy {credentials_file}. Xem README.md để tạo OAuth client.")
+                raise FileNotFoundError(f"Không tìm thấy file credentials: {credentials_file}")
             flow = InstalledAppFlow.from_client_secrets_file(credentials_file, SCOPES)
             creds = flow.run_local_server(port=0)
         Path(token_file).write_text(creds.to_json(), encoding="utf-8")
@@ -91,13 +91,13 @@ def download(url, retries=3):
     raise RuntimeError(f"tải thất bại {url}: {last_error}")
 
 
-def download_avatar(url):
+def download_avatar(url, log=print):
     big = full_size_url(url)
     if big != url:
         try:
             return download(big)
         except RuntimeError as e:
-            print(f"  ! Không lấy được ảnh gốc, dùng ảnh nhỏ: {e}")
+            log(f"  ! Không lấy được ảnh gốc, dùng ảnh nhỏ: {e}")
     return download(url)
 
 
@@ -129,6 +129,66 @@ def save_cache(path, cache):
     Path(path).write_text(json.dumps(cache, indent=2, ensure_ascii=False), encoding="utf-8")
 
 
+def process(input_path, output_path=None, folder_id=None, folder_name=DEFAULT_FOLDER_NAME,
+            credentials_file="credentials.json", token_file="token.json", cache_file="avatar_cache.json",
+            log=print, progress=None, stop_event=None):
+    """Chạy toàn bộ quy trình. Trả về (đường dẫn output, danh sách lỗi)."""
+    input_path = Path(input_path)
+    output_path = Path(output_path or input_path.with_name(f"{input_path.stem}_drive.csv"))
+
+    with input_path.open(encoding="utf-8-sig", newline="") as f:
+        rows = list(csv.DictReader(f))
+    missing = [c for c in OUTPUT_COLUMNS if rows and c not in rows[0]]
+    if missing:
+        raise ValueError(f"File CSV thiếu cột: {', '.join(missing)}")
+
+    log("Đang đăng nhập Google Drive...")
+    service = get_drive_service(credentials_file, token_file)
+    folder_id = folder_id or get_or_create_folder(service, folder_name)
+    log(f"Thư mục Drive: https://drive.google.com/drive/folders/{folder_id}")
+
+    cache = load_cache(cache_file)
+    urls = list(dict.fromkeys(r["reviewer_avatar"].strip() for r in rows if r.get("reviewer_avatar", "").strip()))
+    reviewer_by_url = {r["reviewer_avatar"].strip(): r.get("reviewer", "") for r in rows}
+    log(f"{len(rows)} dòng, {len(urls)} avatar cần xử lý ({sum(u in cache for u in urls)} đã có trong cache)")
+
+    failed = []
+    for i, url in enumerate(urls, 1):
+        if stop_event is not None and stop_event.is_set():
+            log("Đã dừng theo yêu cầu. Các avatar còn lại để trống link.")
+            break
+        if progress:
+            progress(i, len(urls))
+        if url in cache:
+            continue
+        reviewer = reviewer_by_url.get(url, "")
+        log(f"[{i}/{len(urls)}] {reviewer}")
+        try:
+            data, mime_type = download_avatar(url, log)
+            ext = mimetypes.guess_extension(mime_type) or ".jpg"
+            file_id = upload(service, folder_id, safe_name(reviewer) + ext, data, mime_type)
+            cache[url] = f"https://lh3.googleusercontent.com/d/{file_id}"
+            save_cache(cache_file, cache)
+        except Exception as e:
+            log(f"  ! Lỗi: {e}")
+            failed.append((reviewer, url, str(e)))
+
+    with output_path.open("w", encoding="utf-8-sig", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=OUTPUT_COLUMNS)
+        writer.writeheader()
+        for r in rows:
+            out = {col: r.get(col, "") for col in OUTPUT_COLUMNS}
+            out["reviewer_avatar"] = cache.get(r.get("reviewer_avatar", "").strip(), "")
+            writer.writerow(out)
+
+    log(f"\nĐã ghi {len(rows)} dòng vào {output_path}")
+    if failed:
+        log(f"{len(failed)} avatar lỗi (để trống link). Chạy lại để thử lại:")
+        for reviewer, url, err in failed:
+            log(f"  - {reviewer}: {err}")
+    return output_path, failed
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
     parser.add_argument("input", help="File CSV reviews đầu vào")
@@ -141,51 +201,10 @@ def main():
     parser.add_argument("--cache", default="avatar_cache.json",
                         help="File nhớ các avatar đã upload (chạy lại sẽ không upload trùng)")
     args = parser.parse_args()
-
-    input_path = Path(args.input)
-    output_path = Path(args.output or input_path.with_name(f"{input_path.stem}_drive.csv"))
-
-    with input_path.open(encoding="utf-8-sig", newline="") as f:
-        rows = list(csv.DictReader(f))
-
-    service = get_drive_service(args.credentials, args.token)
-    folder_id = args.folder_id or get_or_create_folder(service, args.folder_name)
-    print(f"Thư mục Drive: https://drive.google.com/drive/folders/{folder_id}")
-
-    cache = load_cache(args.cache)
-    urls = list(dict.fromkeys(r["reviewer_avatar"].strip() for r in rows if r.get("reviewer_avatar", "").strip()))
-    reviewer_by_url = {r["reviewer_avatar"].strip(): r.get("reviewer", "") for r in rows}
-    print(f"{len(rows)} dòng, {len(urls)} avatar cần xử lý ({sum(u in cache for u in urls)} đã có trong cache)")
-
-    failed = []
-    for i, url in enumerate(urls, 1):
-        if url in cache:
-            continue
-        reviewer = reviewer_by_url.get(url, "")
-        print(f"[{i}/{len(urls)}] {reviewer}")
-        try:
-            data, mime_type = download_avatar(url)
-            ext = mimetypes.guess_extension(mime_type) or ".jpg"
-            file_id = upload(service, folder_id, safe_name(reviewer) + ext, data, mime_type)
-            cache[url] = f"https://lh3.googleusercontent.com/d/{file_id}"
-            save_cache(args.cache, cache)
-        except Exception as e:
-            print(f"  ! Lỗi: {e}")
-            failed.append((reviewer, url, str(e)))
-
-    with output_path.open("w", encoding="utf-8-sig", newline="") as f:
-        writer = csv.DictWriter(f, fieldnames=OUTPUT_COLUMNS)
-        writer.writeheader()
-        for r in rows:
-            out = {col: r.get(col, "") for col in OUTPUT_COLUMNS}
-            out["reviewer_avatar"] = cache.get(r.get("reviewer_avatar", "").strip(), "")
-            writer.writerow(out)
-
-    print(f"\nĐã ghi {len(rows)} dòng vào {output_path}")
-    if failed:
-        print(f"{len(failed)} avatar lỗi (để trống link). Chạy lại script để thử lại:")
-        for reviewer, url, err in failed:
-            print(f"  - {reviewer}: {err}")
+    if not Path(args.credentials).exists():
+        sys.exit(f"Không tìm thấy {args.credentials}. Xem README.md để tạo OAuth client.")
+    process(args.input, args.output, args.folder_id, args.folder_name,
+            args.credentials, args.token, args.cache)
 
 
 if __name__ == "__main__":

@@ -6,6 +6,16 @@ Output gồm các cột: `gig_id, reviewer_avatar (link Drive), avatar_note, rev
 Dòng "no avatar" vẫn giữ lại, cột `reviewer_avatar` để trống.
 Link có dạng `https://lh3.googleusercontent.com/d/<file_id>` (link ảnh trực tiếp, nhúng được vào `<img>`).
 
+## Dùng bản .exe (Windows, có giao diện)
+
+1. Vào tab **Actions** của repo trên GitHub → chọn lần chạy mới nhất của **Build Windows exe** → phần **Artifacts** tải `UploadDrive-windows` (file zip chứa `UploadDrive.exe`).
+2. Tạo `credentials.json` theo mục 2 bên dưới (làm 1 lần). Nếu đặt file này cạnh `UploadDrive.exe` thì app tự nhận.
+3. Mở `UploadDrive.exe` → chọn file CSV đầu vào (file đầu ra tự điền) → bấm **Chạy**. Lần đầu sẽ mở trình duyệt để đăng nhập Google.
+   - Windows SmartScreen có thể cảnh báo vì exe không có chữ ký số: bấm **More info → Run anyway**.
+   - Token đăng nhập, cache và cấu hình được lưu ở `%APPDATA%\UploadDrive`. Nút **Đăng xuất Google** để đổi tài khoản.
+
+## Dùng bằng Python (dòng lệnh)
+
 ## 1. Cài đặt
 
 ```bash
@@ -25,6 +35,8 @@ pip install -r requirements.txt
 ```bash
 python upload_avatars.py reviews_20260926_100928.csv
 ```
+
+Hoặc mở giao diện: `python gui.py`.
 
 - Lần đầu sẽ mở trình duyệt để đăng nhập Google; token được lưu vào `token.json`.
 - Ảnh được lưu vào thư mục `reviewer_avatars` trên Drive (tự tạo). Muốn dùng thư mục có sẵn: `--folder-id <ID>` (ID là phần cuối URL thư mục).

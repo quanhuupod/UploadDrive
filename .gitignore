@@ -1,0 +1,6 @@
+credentials.json
+token.json
+avatar_cache.json
+*.csv
+__pycache__/
+.venv/

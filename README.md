@@ -2,7 +2,7 @@
 
 Script Python: đọc file CSV reviews, tải ảnh avatar (`reviewer_avatar`) ở kích thước gốc, upload lên Google Drive (quyền "Bất kỳ ai có link đều xem được"), rồi xuất file CSV mới với link ảnh Drive.
 
-Output gồm các cột: `gig_id, reviewer_avatar (link Drive), avatar_note, reviewer_review_count, reviewer_country, created_at`.
+Output gồm các cột: `gig_id, reviewer, reviewer_avatar (link Drive), avatar_note, reviewer_review_count, reviewer_country, created_at`.
 Dòng "no avatar" vẫn giữ lại, cột `reviewer_avatar` để trống.
 Link có dạng `https://lh3.googleusercontent.com/d/<file_id>` (link ảnh trực tiếp, nhúng được vào `<img>`).
 

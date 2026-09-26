@@ -24,6 +24,7 @@ from googleapiclient.http import MediaInMemoryUpload
 SCOPES = ["https://www.googleapis.com/auth/drive.file"]
 OUTPUT_COLUMNS = [
     "gig_id",
+    "reviewer",
     "reviewer_avatar",
     "avatar_note",
     "reviewer_review_count",

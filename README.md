@@ -42,3 +42,30 @@ Hoặc mở giao diện: `python gui.py`.
 - Ảnh được lưu vào thư mục `reviewer_avatars` trên Drive (tự tạo). Muốn dùng thư mục có sẵn: `--folder-id <ID>` (ID là phần cuối URL thư mục).
 - File output mặc định: `<tên file>_drive.csv`, đổi bằng `-o output.csv`.
 - Avatar trùng URL chỉ upload 1 lần. Các avatar đã upload được nhớ trong `avatar_cache.json`, nên nếu bị lỗi giữa chừng, chỉ cần chạy lại là tiếp tục từ chỗ dở.
+
+---
+
+# VideoClone: phân tích video ra prompt để clone
+
+Tool có giao diện (`video_clone_gui.py`, bản exe là `VideoClone.exe` trong artifact **VideoClone-windows** của GitHub Actions). Bạn đưa vào **video mẫu** và **ảnh nhân vật tham chiếu**. Tool cắt video thành từng shot, rồi viết cho mỗi shot:
+
+1. **Prompt tạo ảnh** cho GPT Image (ChatGPT): đính kèm ảnh nhân vật, dán prompt. Ảnh tạo ra sẽ là frame đầu của shot.
+2. **Prompt tạo video** cho Google Flow (Gemini Omni Flash, image-to-video): upload ảnh ở bước 1 làm frame đầu, dán prompt.
+
+## Cách dùng
+
+1. Lấy API key của AI dùng để phân tích:
+   - **Gemini** (gửi cả video lên, thấy được chuyển động camera): https://aistudio.google.com/apikey
+   - **Claude** (chỉ gửi keyframe): https://console.anthropic.com/settings/keys
+2. Mở `VideoClone.exe` (hoặc chạy `python video_clone_gui.py`) → chọn video, ảnh nhân vật (chọn được nhiều ảnh), chọn AI, dán API key → bấm **Phân tích**.
+3. Bấm vào từng shot ở cột trái để xem prompt, bấm **Copy**. Kết quả được lưu trong thư mục đầu ra: `prompts.md` để đọc, `prompts.json` để mở lại bằng nút **Mở kết quả cũ...**, và thư mục `keyframes/` chứa frame gốc của từng shot để so sánh.
+
+Ô **Yêu cầu thêm** dùng để đổi những gì bạn muốn khác bản gốc, ví dụ "đổi bối cảnh sang Hà Nội, lời thoại tiếng Việt". Mỗi shot dài tối đa 8 giây (chỉnh được), vì Flow chỉ tạo được vài giây mỗi lần.
+
+Dùng dòng lệnh:
+
+```bash
+python video_clone.py video.mp4 --ref nhanvat.png --provider gemini --api-key KEY
+```
+
+Không cần cài ffmpeg riêng, tool dùng bản ffmpeg đi kèm `imageio-ffmpeg`. API key được lưu ở `%APPDATA%\VideoClone\config.json`.

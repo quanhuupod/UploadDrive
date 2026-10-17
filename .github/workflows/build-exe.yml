@@ -26,10 +26,22 @@ jobs:
           --collect-data googleapiclient
           gui.py
 
+      - name: Build VideoClone exe
+        run: >
+          pyinstaller --noconfirm --onefile --windowed
+          --name VideoClone
+          --collect-all imageio_ffmpeg
+          video_clone_gui.py
+
       - name: Smoke test imports
-        run: python -c "import gui, upload_avatars"
+        run: python -c "import gui, upload_avatars, video_clone, video_clone_gui"
 
       - uses: actions/upload-artifact@v4
         with:
           name: UploadDrive-windows
           path: dist/UploadDrive.exe
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VideoClone-windows
+          path: dist/VideoClone.exe

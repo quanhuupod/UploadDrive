@@ -56,7 +56,11 @@ light changes), style/mood, then an "Audio:" line.
 - Audio line: ambience, sound effects, music mood; dialogue or voice-over in quotes with the \
 language and tone, matching the original transcript if speech is audible. If silent, say "no dialogue".
 - Keep the character consistent with the reference; no new people unless the shot has them.
-- One shot = one continuous take, the given duration. No cuts inside the prompt.
+- An entry is one generation of the given duration. If the entry lists internal cuts, describe \
+the whole entry as one prompt with a timeline that follows those cuts, e.g. "Shot 1 (0-3s): ... \
+Cut to Shot 2 (3-6s): ...", with framing, camera movement and action for each part, and the same \
+character throughout. The image_prompt is then the first frame of the first part only. Without \
+internal cuts, write one continuous take with no cuts.
 
 Also write, once, character_description (a reusable English description of the reference \
 character) and style_bible (the overall look shared by all shots: color grade, lighting, camera \
@@ -152,8 +156,13 @@ def parse_json(text):
 
 
 def shot_table(shots):
-    return "\n".join(f"- Shot {s['index']}: {s['start']:.2f}s -> {s['end']:.2f}s (duration {s['duration']:.1f}s)"
-                     for s in shots)
+    lines = []
+    for s in shots:
+        line = f"- Shot {s['index']}: {s['start']:.2f}s -> {s['end']:.2f}s (duration {s['duration']:.1f}s)"
+        if s.get("cuts"):
+            line += "; internal cuts at " + ", ".join(f"{c:.1f}s" for c in s["cuts"]) + " (relative to entry start)"
+        lines.append(line)
+    return "\n".join(lines)
 
 
 def request_text(shots, info, notes, previous):
@@ -270,7 +279,9 @@ def write_markdown(result, path):
 
 
 def process(video, refs, out_dir, provider, api_key, model, notes="", frames_per_shot=3,
-            threshold=0.3, min_len=1.0, max_len=8.0, max_shots=40, log=print, stop_event=None):
+            threshold=0.3, min_len=1.0, max_len=8.0, max_shots=40, log=print, stop_event=None, merge=False):
+    """merge=True: không tách theo cảnh, mỗi đoạn dài max_len giây có 1 prompt ảnh + 1 prompt video
+    (các chuyển cảnh bên trong đoạn được mô tả theo mốc thời gian trong prompt video)."""
     video = Path(video)
     refs = [Path(r) for r in refs]
     if not refs:
@@ -282,19 +293,28 @@ def process(video, refs, out_dir, provider, api_key, model, notes="", frames_per
     duration, width, height = probe(video)
     info = {"duration": duration, "width": width, "height": height, "aspect": aspect_label(width, height)}
     log(f"Video {duration:.1f}s, {width}x{height} ({info['aspect']}). Đang tìm điểm chuyển cảnh...")
-    spans = build_shots(duration, detect_cuts(video, threshold), min_len, max_len, max_shots)
-    log(f"Chia được {len(spans)} shot. Đang trích keyframe...")
+    cuts = detect_cuts(video, threshold)
+    spans = build_shots(duration, [] if merge else cuts, min_len, max_len, max_shots)
+    log(f"Chia được {len(spans)} {'đoạn' if merge else 'shot'}. Đang trích keyframe...")
 
     shots = []
     for i, (start, end) in enumerate(spans, 1):
+        inner = [c - start for c in cuts if start + min_len <= c <= end - min_len] if merge else []
+        if inner:
+            # 1 frame đầu mỗi cảnh con + 1 frame giữa cảnh con, tối đa 8 ảnh
+            bounds = [0.0] + inner + [end - start]
+            times = [start + t for a, b in zip(bounds, bounds[1:]) for t in (a + 0.1, (a + b) / 2)][:8]
+        else:
+            n = frames_per_shot
+            times = [start + (end - start) * (0.05 + 0.9 * k / (n - 1)) for k in range(n)] if n > 1 \
+                else [(start + end) / 2]
         frames = []
-        for k in range(frames_per_shot):
-            t = start + (end - start) * (0.05 + 0.9 * k / max(frames_per_shot - 1, 1)) if frames_per_shot > 1 \
-                else (start + end) / 2
+        for k, t in enumerate(times):
             path = frames_dir / f"shot_{i:02d}_{k + 1}.jpg"
             extract_frame(video, min(t, max(duration - 0.05, 0)), path)
             frames.append(str(path))
-        shots.append({"index": i, "start": start, "end": end, "duration": end - start, "frames": frames})
+        shots.append({"index": i, "start": start, "end": end, "duration": end - start, "cuts": inner,
+                      "frames": frames})
 
     analyzer = make_analyzer(provider, api_key, model, log)
     previous = None
@@ -340,12 +360,15 @@ def main():
     p.add_argument("--frames", type=int, default=3, help="Số keyframe mỗi shot")
     p.add_argument("--threshold", type=float, default=0.3, help="Độ nhạy cắt cảnh 0-1 (nhỏ = nhạy hơn)")
     p.add_argument("--min-len", type=float, default=1.0)
-    p.add_argument("--max-len", type=float, default=8.0)
+    p.add_argument("--max-len", type=float, help="Độ dài tối đa 1 shot/đoạn (s)")
     p.add_argument("--max-shots", type=int, default=40)
+    p.add_argument("--merge", action="store_true",
+                   help="Gộp: mỗi đoạn max-len giây (mặc định 10) chỉ 1 prompt ảnh + 1 prompt video")
     a = p.parse_args()
+    max_len = a.max_len or (10.0 if a.merge else 8.0)
     out = a.out or str(Path(a.video).with_name(Path(a.video).stem + "_prompts"))
     process(a.video, a.ref, out, a.provider, a.api_key, a.model or PROVIDERS[a.provider][0], a.notes,
-            a.frames, a.threshold, a.min_len, a.max_len, a.max_shots)
+            a.frames, a.threshold, a.min_len, max_len, a.max_shots, merge=a.merge)
 
 
 if __name__ == "__main__":

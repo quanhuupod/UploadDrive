@@ -56,6 +56,7 @@ class App(tk.Tk):
         self.threshold_var = tk.DoubleVar(value=self.cfg.get("threshold", 0.3))
         self.max_len_var = tk.DoubleVar(value=self.cfg.get("max_len", 8.0))
         self.max_shots_var = tk.IntVar(value=self.cfg.get("max_shots", 40))
+        self.merge_var = tk.BooleanVar(value=self.cfg.get("merge", False))
         self.status_var = tk.StringVar(value="Sẵn sàng")
         self.refs = []
 
@@ -113,6 +114,8 @@ class App(tk.Tk):
         ttk.Spinbox(opts, from_=3, to=10, increment=1, width=4, textvariable=self.max_len_var).pack(side="left")
         ttk.Label(opts, text="Số shot tối đa:").pack(side="left", **pad)
         ttk.Spinbox(opts, from_=1, to=200, width=5, textvariable=self.max_shots_var).pack(side="left")
+        ttk.Checkbutton(opts, text="Gộp: 1 prompt ảnh + 1 prompt video cho mỗi đoạn",
+                        variable=self.merge_var, command=self._merge_changed).pack(side="left", padx=10)
 
         ttk.Label(form, text="Yêu cầu thêm:").grid(row=5, column=0, sticky="nw", **pad)
         self.notes = tk.Text(form, height=2, wrap="word")
@@ -187,6 +190,10 @@ class App(tk.Tk):
         if path:
             self.out_var.set(path)
 
+    def _merge_changed(self):
+        # Flow tạo tối đa khoảng 10s/lần; chế độ thường để 8s cho an toàn
+        self.max_len_var.set(10.0 if self.merge_var.get() else 8.0)
+
     def _provider_changed(self):
         self._remember_provider_fields(self.cfg.get("provider", "gemini"))
         provider = self.provider_var.get()
@@ -217,10 +224,12 @@ class App(tk.Tk):
         except (tk.TclError, ValueError):
             return messagebox.showerror(APP_NAME, "Tuỳ chọn số không hợp lệ.")
         notes = self.notes.get("1.0", "end").strip()
+        merge = bool(self.merge_var.get())
 
         self.cfg["provider"] = provider
         self._remember_provider_fields(provider)
-        self.cfg.update(frames=frames, threshold=threshold, max_len=max_len, max_shots=max_shots, notes=notes)
+        self.cfg.update(frames=frames, threshold=threshold, max_len=max_len, max_shots=max_shots, notes=notes,
+                        merge=merge)
         save_config(self.cfg)
 
         self.stop_event.clear()
@@ -233,7 +242,8 @@ class App(tk.Tk):
             try:
                 result = process(video, self.refs, out, provider, key, model, notes, frames, threshold,
                                  max_len=max_len, max_shots=max_shots,
-                                 log=lambda m: self.messages.put(("log", m)), stop_event=self.stop_event)
+                                 log=lambda m: self.messages.put(("log", m)), stop_event=self.stop_event,
+                                 merge=merge)
                 self.messages.put(("done", (result, out)))
             except Exception as e:
                 self.messages.put(("error", str(e)))

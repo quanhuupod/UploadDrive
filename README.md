@@ -62,6 +62,8 @@ Tool có giao diện (`video_clone_gui.py`, bản exe là `VideoClone.exe` trong
 
 Ô **Yêu cầu thêm** dùng để đổi những gì bạn muốn khác bản gốc, ví dụ "đổi bối cảnh sang Hà Nội, lời thoại tiếng Việt". Mỗi shot dài tối đa 8 giây (chỉnh được), vì Flow chỉ tạo được vài giây mỗi lần.
 
+Tick **Gộp** nếu muốn mỗi đoạn tối đa 10 giây chỉ có 1 prompt ảnh (frame đầu) + 1 prompt video. Các chuyển cảnh trong đoạn được mô tả theo mốc thời gian trong prompt video (dòng lệnh: thêm `--merge`).
+
 Dùng dòng lệnh:
 
 ```bash

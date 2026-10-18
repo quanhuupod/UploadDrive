@@ -256,6 +256,10 @@ class ClaudeAnalyzer:
 
 
 def make_analyzer(provider, api_key, model, log):
+    api_key = (api_key or "").strip()
+    if not api_key.isascii() or any(c.isspace() for c in api_key):
+        raise ValueError("API key có ký tự lạ (ví dụ dấu … hoặc khoảng trắng). Có thể bạn đã copy phần key "
+                         "bị rút gọn: hãy vào trang tạo key, bấm nút Copy cạnh key rồi dán lại.")
     cls = GeminiAnalyzer if provider == "gemini" else ClaudeAnalyzer
     return cls(api_key, model, log)
 

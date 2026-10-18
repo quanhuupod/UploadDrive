@@ -114,7 +114,7 @@ class App(tk.Tk):
         ttk.Spinbox(opts, from_=3, to=10, increment=1, width=4, textvariable=self.max_len_var).pack(side="left")
         ttk.Label(opts, text="Số shot tối đa:").pack(side="left", **pad)
         ttk.Spinbox(opts, from_=1, to=200, width=5, textvariable=self.max_shots_var).pack(side="left")
-        ttk.Checkbutton(opts, text="Gộp: 1 prompt ảnh + 1 prompt video cho mỗi đoạn",
+        ttk.Checkbutton(opts, text="1 mạch: mỗi đoạn ≤10s chỉ 1 prompt ảnh + 1 prompt video",
                         variable=self.merge_var, command=self._merge_changed).pack(side="left", padx=10)
 
         ttk.Label(form, text="Yêu cầu thêm:").grid(row=5, column=0, sticky="nw", **pad)

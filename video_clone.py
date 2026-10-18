@@ -128,7 +128,8 @@ def build_shots(duration, cuts, min_len, max_len, max_shots):
             shots.append((start, end))
     result = []
     for start, end in shots:
-        parts = max(1, -(-(end - start) // max_len))
+        # cho lố 0.5s: video "10s" thực tế thường dài 10.04s, không nên bị chia đôi
+        parts = max(1, -(-(end - start - 0.5) // max_len))
         step = (end - start) / parts
         result += [(start + i * step, start + (i + 1) * step) for i in range(int(parts))]
     return result[:max_shots]

@@ -11,6 +11,7 @@ Chạy dòng lệnh:
 import argparse
 import base64
 import json
+import mimetypes
 import re
 import subprocess
 import sys
@@ -189,7 +190,10 @@ class GeminiAnalyzer:
 
     def prepare(self, video):
         self.log("Đang upload video lên Gemini...")
-        f = self.client.files.upload(file=str(video))
+        # Gửi dạng luồng dữ liệu với tên ASCII: tên file có dấu/ký tự "…" làm SDK lỗi ascii codec
+        mime = mimetypes.guess_type(str(video))[0] or "video/mp4"
+        with open(video, "rb") as fh:
+            f = self.client.files.upload(file=fh, config={"mime_type": mime, "display_name": "video"})
         while f.state and f.state.name == "PROCESSING":
             time.sleep(3)
             f = self.client.files.get(name=f.name)
@@ -202,11 +206,19 @@ class GeminiAnalyzer:
         contents = ["REFERENCE VIDEO:", self.video_file, "CHARACTER REFERENCE IMAGE(S):"]
         contents += [types.Part.from_bytes(data=Path(r).read_bytes(), mime_type=image_mime(r)) for r in refs]
         contents.append(text)
-        resp = self.client.models.generate_content(
-            model=self.model, contents=contents,
-            config=types.GenerateContentConfig(system_instruction=SYSTEM_PROMPT,
-                                               response_mime_type="application/json"))
-        return parse_json(resp.text or "")
+        from google.genai import errors
+        config = types.GenerateContentConfig(system_instruction=SYSTEM_PROMPT, response_mime_type="application/json")
+        for attempt in range(5):
+            try:
+                resp = self.client.models.generate_content(model=self.model, contents=contents, config=config)
+                return parse_json(resp.text or "")
+            except errors.APIError as e:
+                # 429 = hết lượt, 500/503 = Google quá tải: đợi rồi thử lại
+                if e.code not in (429, 500, 503) or attempt == 4:
+                    raise
+                wait = 15 * 2 ** attempt
+                self.log(f"Gemini báo lỗi {e.code} (quá tải / hết lượt), thử lại sau {wait}s...")
+                time.sleep(wait)
 
     def cleanup(self):
         if self.video_file:

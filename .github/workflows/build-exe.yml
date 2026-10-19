@@ -33,6 +33,7 @@ jobs:
         with:
           name: UploadDrive-windows
           path: dist/UploadDrive.exe
+          retention-days: 7
 
   build-flow-video:
     runs-on: windows-latest
@@ -65,3 +66,4 @@ jobs:
         with:
           name: FlowVideo-windows
           path: dist/FlowVideo.exe
+          retention-days: 7

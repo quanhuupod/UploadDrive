@@ -42,3 +42,33 @@ Hoặc mở giao diện: `python gui.py`.
 - Ảnh được lưu vào thư mục `reviewer_avatars` trên Drive (tự tạo). Muốn dùng thư mục có sẵn: `--folder-id <ID>` (ID là phần cuối URL thư mục).
 - File output mặc định: `<tên file>_drive.csv`, đổi bằng `-o output.csv`.
 - Avatar trùng URL chỉ upload 1 lần. Các avatar đã upload được nhớ trong `avatar_cache.json`, nên nếu bị lỗi giữa chừng, chỉ cần chạy lại là tiếp tục từ chỗ dở.
+
+---
+
+# FlowVideo — tạo video hàng loạt bằng Google Flow
+
+Tool mở Chrome (Selenium) và tự thao tác trên [Google Flow](https://labs.google/fx/tools/flow):
+mỗi ảnh tham chiếu được dùng làm khung hình đầu (chế độ *Frames to Video*) kèm prompt, rồi tải video về máy.
+Giao diện là một trang web chạy trên máy (`http://127.0.0.1:8765`).
+
+- **Input:** nhiều ảnh (mỗi ảnh = 1 video); 1 prompt dùng chung, hoặc mỗi ảnh 1 prompt (có ô dán nhiều prompt, mỗi dòng 1 prompt, để điền theo thứ tự).
+- **Output:** xem trước video, nút **Download**, nút **Re-create** (tạo lại với cùng ảnh và prompt; sửa prompt trước khi bấm để tạo lại với prompt mới).
+  Mỗi lần tạo lại là một bản mới (v1, v2, ...), các bản cũ vẫn giữ để so sánh. Có nút **Tải tất cả (.zip)**.
+- Video được tạo lần lượt theo hàng chờ. Danh sách, ảnh và video lưu ở `%APPDATA%\FlowVideo`, nên tắt app mở lại vẫn còn.
+
+## Cách dùng
+
+1. Cài **Google Chrome**. Tải `FlowVideo.exe` ở tab **Actions** → **Build Windows exe** → Artifacts `FlowVideo-windows`
+   (hoặc chạy bằng Python: `pip install -r flow_video/requirements.txt` rồi `python flow_video/app.py`).
+2. Mở `FlowVideo.exe`: một cửa sổ đen (log) và trang web của tool sẽ mở. Đóng cửa sổ đen hoặc bấm **Thoát** để tắt.
+3. Bấm **Đăng nhập Google**: một cửa sổ Chrome riêng của tool mở ra. Đăng nhập tài khoản dùng Flow, **xong thì đóng cửa sổ đó**.
+   Chỉ cần làm 1 lần. (Đăng nhập trong Chrome thường vì Google hay chặn đăng nhập trong Chrome bị Selenium điều khiển.)
+4. (Nên làm) Tạo 1 project trong Flow, chỉnh model, tỉ lệ khung hình, số video mỗi prompt ngay trong Flow,
+   rồi dán link project vào **Cài đặt → Link project Flow**. Ô "Số video Flow tạo cho mỗi prompt" phải khớp với Flow.
+5. Chọn ảnh, nhập prompt, bấm **Tạo video**. Trong lúc tool chạy, đừng thao tác trên cửa sổ Chrome đó.
+
+## Khi Google đổi giao diện Flow
+
+Tool tìm các nút trên trang Flow theo file `selectors.json`. Khi bị lỗi, tool tự lưu ảnh chụp màn hình + HTML
+vào thư mục lỗi (**Cài đặt → Mở thư mục ảnh lỗi**). Sửa cách tìm nút ở **Cài đặt → Sửa selectors**
+(file `%APPDATA%\FlowVideo\selectors.json`, không cần build lại), hoặc gửi ảnh + file HTML lỗi để chỉnh.

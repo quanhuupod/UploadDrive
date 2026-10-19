@@ -33,3 +33,35 @@ jobs:
         with:
           name: UploadDrive-windows
           path: dist/UploadDrive.exe
+
+  build-flow-video:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r flow_video/requirements.txt pyinstaller
+
+      - name: Build exe
+        run: >
+          pyinstaller --noconfirm --onefile
+          --name FlowVideo
+          --paths flow_video
+          --add-data "flow_video/static;static"
+          --add-data "flow_video/selectors.json;."
+          flow_video/app.py
+
+      - name: Smoke test imports
+        working-directory: flow_video
+        run: python -c "import app, flow_bot, store"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FlowVideo-windows
+          path: dist/FlowVideo.exe

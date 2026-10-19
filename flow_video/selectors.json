@@ -1,0 +1,49 @@
+{
+  "_help": "Cách tool tìm các nút trên trang Google Flow. Mỗi mục là danh sách cách tìm, thử lần lượt từ trên xuống: {\"css\": \"...\"} hoặc {\"xpath\": \"...\"}. Khi Google đổi giao diện, chỉ cần sửa file này (không cần build lại). Mục nào để [] thì bỏ qua bước đó.",
+
+  "prompt_box": [
+    {"css": "#PINHOLE_TEXT_AREA_ELEMENT_ID"},
+    {"css": "textarea"}
+  ],
+
+  "mode_dropdown": [
+    {"xpath": "//button[@role='combobox'][contains(., 'Video') or contains(., 'video')]"},
+    {"xpath": "//*[@role='combobox']"}
+  ],
+  "mode_frames_keywords": ["Frames to Video", "Frames", "khung hình", "Khung hình"],
+  "mode_frames_option": [
+    {"xpath": "//*[@role='option'][contains(., 'Frames to Video')]"},
+    {"xpath": "//*[@role='option'][contains(., 'Frames')]"},
+    {"xpath": "//*[@role='option'][contains(., 'khung hình') or contains(., 'Khung hình')]"}
+  ],
+
+  "clear_frame_button": [],
+
+  "add_frame_button": [
+    {"xpath": "//button[contains(@aria-label, 'first frame') or contains(@aria-label, 'First frame') or contains(@aria-label, 'khung hình đầu')]"},
+    {"xpath": "//button[.//i[normalize-space()='add']]"}
+  ],
+  "upload_button": [
+    {"xpath": "//button[.//i[normalize-space()='upload']]"},
+    {"xpath": "//button[contains(., 'Upload') or contains(., 'Tải lên') or contains(., 'Tải ảnh lên')]"}
+  ],
+  "file_input": [
+    {"css": "input[type='file']"}
+  ],
+  "crop_confirm_button": [
+    {"xpath": "//button[contains(., 'Crop and Save') or contains(., 'Crop and save') or contains(., 'Cắt và lưu')]"},
+    {"xpath": "//button[contains(., 'Save') or contains(., 'Lưu')][ancestor::*[@role='dialog']]"}
+  ],
+
+  "submit_button": [
+    {"xpath": "//button[.//i[normalize-space()='arrow_forward']]"},
+    {"xpath": "//button[contains(@aria-label, 'Create') or contains(@aria-label, 'Generate') or contains(@aria-label, 'Tạo')]"}
+  ],
+
+  "generating_indicator": [
+    {"xpath": "//*[not(*) and contains(text(), '%') and string-length(normalize-space(text())) <= 4]"}
+  ],
+  "error_message": [
+    {"xpath": "//*[not(*) and (contains(text(), 'Failed') or contains(text(), 'failed') or contains(text(), 'Không thành công') or contains(text(), 'Thất bại') or contains(text(), 'violate') or contains(text(), 'vi phạm'))]"}
+  ]
+}

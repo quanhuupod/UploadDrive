@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FlowVideo</title>
+<style>
+  :root {
+    --bg: #f5f6f8; --panel: #fff; --text: #1d2330; --muted: #6b7280; --line: #e3e6eb;
+    --accent: #2563eb; --accent-text: #fff; --ok: #15803d; --warn: #b45309; --err: #b91c1c;
+    --chip: #eef1f5;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #12151b; --panel: #1b1f27; --text: #e6e8ec; --muted: #9aa3b2; --line: #2b313c;
+      --accent: #4f8cff; --accent-text: #fff; --ok: #4ade80; --warn: #fbbf24; --err: #f87171;
+      --chip: #252b35;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 system-ui, "Segoe UI", sans-serif; }
+  header { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+           padding: 10px 16px; background: var(--panel); border-bottom: 1px solid var(--line); }
+  header h1 { font-size: 17px; margin: 0 12px 0 0; }
+  header .info { color: var(--muted); margin-right: auto; }
+  main { max-width: 1280px; margin: 0 auto; padding: 16px; display: grid; gap: 16px; }
+  section.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+  section.panel h2 { font-size: 15px; margin: 0 0 10px; }
+  button { font: inherit; border: 1px solid var(--line); background: var(--chip); color: var(--text);
+           padding: 6px 12px; border-radius: 7px; cursor: pointer; }
+  button:hover { filter: brightness(0.97); }
+  button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+  button.danger { color: var(--err); }
+  button:disabled { opacity: .5; cursor: default; }
+  textarea, input[type=text], input[type=number] {
+    width: 100%; font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line);
+    border-radius: 7px; padding: 7px 9px; }
+  textarea { resize: vertical; min-height: 60px; }
+  label { color: var(--muted); font-size: 13px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .grid-settings { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-bottom: 10px; }
+  .hint { color: var(--muted); font-size: 12.5px; }
+  .drop { border: 2px dashed var(--line); border-radius: 10px; padding: 18px; text-align: center; color: var(--muted); cursor: pointer; }
+  .drop.over { border-color: var(--accent); color: var(--accent); }
+  .modes { display: flex; gap: 16px; margin: 12px 0 8px; }
+  .modes label { color: var(--text); font-size: 14px; }
+  .pending { display: grid; gap: 8px; margin: 10px 0; }
+  .pending .item { display: grid; grid-template-columns: 64px 1fr auto; gap: 10px; align-items: start; }
+  .pending img { width: 64px; height: 64px; object-fit: cover; border-radius: 6px; }
+  .pending .name { font-size: 12.5px; color: var(--muted); margin-bottom: 3px; word-break: break-all; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 14px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; }
+  .card .media { background: #000; aspect-ratio: 16/9; display: grid; place-items: center; position: relative; }
+  .card .media video { width: 100%; height: 100%; object-fit: contain; background: #000; }
+  .card .media .ph { color: #cfd5df; text-align: center; padding: 12px; font-size: 13px; }
+  .card .media .ph.err { color: #fca5a5; overflow: auto; max-height: 100%; }
+  .card .media img.ref { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: .25; }
+  .card .media .ph { position: relative; }
+  .multi { display: flex; gap: 4px; padding: 6px 10px 0; }
+  .card .body { padding: 10px 12px 12px; display: grid; gap: 8px; }
+  .card .head { display: flex; gap: 10px; align-items: center; }
+  .card .head img { width: 40px; height: 40px; object-fit: cover; border-radius: 6px; }
+  .card .head .name { font-weight: 600; word-break: break-all; flex: 1; }
+  .badge { font-size: 12px; padding: 2px 8px; border-radius: 99px; background: var(--chip); white-space: nowrap; }
+  .badge.done { color: var(--ok); } .badge.error { color: var(--err); } .badge.running, .badge.queued { color: var(--warn); }
+  .versions { display: flex; flex-wrap: wrap; gap: 4px; }
+  .versions button { padding: 2px 9px; font-size: 12px; }
+  .versions button.sel { outline: 2px solid var(--accent); }
+  .versions button.done { color: var(--ok); } .versions button.error { color: var(--err); }
+  .versions button.running, .versions button.queued { color: var(--warn); }
+  .spinner { width: 28px; height: 28px; border: 3px solid #ffffff40; border-top-color: #fff; border-radius: 50%;
+             animation: spin 1s linear infinite; margin: 0 auto 8px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .toast { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); background: var(--text); color: var(--bg);
+           padding: 9px 16px; border-radius: 8px; opacity: 0; transition: opacity .2s; pointer-events: none; max-width: 90vw; }
+  .toast.show { opacity: 1; }
+  .empty { color: var(--muted); text-align: center; padding: 24px; }
+  details summary { cursor: pointer; font-weight: 600; }
+</style>
+</head>
+<body>
+<header>
+  <h1>FlowVideo</h1>
+  <span class="info" id="info"></span>
+  <button id="btnLogin" title="Mở Chrome để đăng nhập tài khoản Google dùng Flow">Đăng nhập Google</button>
+  <button id="btnZip">Tải tất cả (.zip)</button>
+  <button id="btnVideos">Mở thư mục video</button>
+  <button id="btnQuit" class="danger">Thoát</button>
+</header>
+
+<main>
+  <section class="panel">
+    <details id="settings">
+      <summary>Cài đặt</summary>
+      <div style="height:10px"></div>
+      <div class="grid-settings">
+        <div><label>Link project Flow</label><input type="text" id="cfgUrl"></div>
+        <div><label>Số video Flow tạo cho mỗi prompt</label><input type="number" id="cfgOutputs" min="1" max="4"></div>
+        <div><label>Thời gian chờ tối đa mỗi video (giây)</label><input type="number" id="cfgTimeout" min="60"></div>
+        <div><label>Chờ thêm sau video đầu tiên (giây)</label><input type="number" id="cfgSettle" min="0"></div>
+      </div>
+      <div class="row">
+        <label style="color:var(--text)"><input type="checkbox" id="cfgHeadless"> Chạy ẩn Chrome (không hiện cửa sổ)</label>
+        <span style="flex:1"></span>
+        <button id="btnSelectors">Sửa selectors</button>
+        <button id="btnDebug">Mở thư mục ảnh lỗi</button>
+        <button id="btnSaveCfg" class="primary">Lưu cài đặt</button>
+      </div>
+      <p class="hint">
+        Nên tạo sẵn 1 project trong Flow, chỉnh model, tỉ lệ khung hình, số video mỗi prompt ngay trong Flow,
+        rồi dán link project vào đây. "Số video mỗi prompt" ở trên phải khớp với cài đặt trong Flow.
+      </p>
+    </details>
+  </section>
+
+  <section class="panel">
+    <h2>Tạo video mới</h2>
+    <div class="drop" id="drop">Kéo thả ảnh tham chiếu vào đây hoặc bấm để chọn (mỗi ảnh = 1 video)</div>
+    <input type="file" id="fileInput" accept="image/png,image/jpeg,image/webp" multiple hidden>
+
+    <div class="modes">
+      <label><input type="radio" name="pmode" value="one" checked> 1 prompt cho tất cả ảnh</label>
+      <label><input type="radio" name="pmode" value="each"> Mỗi ảnh 1 prompt</label>
+    </div>
+
+    <div id="oneBox"><textarea id="promptAll" placeholder="Prompt dùng chung cho mọi ảnh..."></textarea></div>
+    <div id="eachBox" hidden>
+      <details>
+        <summary>Dán nhiều prompt một lúc</summary>
+        <p class="hint">Mỗi dòng 1 prompt (hoặc cách nhau bởi 1 dòng trống nếu prompt dài nhiều dòng). Prompt sẽ được điền theo thứ tự ảnh.</p>
+        <textarea id="bulkPrompts"></textarea>
+        <div class="row" style="margin-top:6px"><button id="btnFill">Điền theo thứ tự</button></div>
+      </details>
+    </div>
+
+    <div class="pending" id="pending"></div>
+    <div class="row">
+      <button class="primary" id="btnCreate" disabled>Tạo video</button>
+      <button id="btnClear">Bỏ chọn ảnh</button>
+    </div>
+  </section>
+
+  <section>
+    <div class="cards" id="cards"></div>
+  </section>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const STATUS = { queued: "Đang chờ", running: "Đang tạo", done: "Xong", error: "Lỗi", cancelled: "Đã huỷ" };
+
+let pendingFiles = [];          // {file, url, prompt}
+const drafts = {};              // jobId -> prompt đang sửa
+const selVer = {};              // jobId -> id version đang xem
+const verCount = {};            // jobId -> số version lần render trước
+const rendered = {};            // jobId -> chữ ký lần render trước
+let configLoaded = false;
+
+function toast(msg) {
+  const t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toast.timer); toast.timer = setTimeout(() => t.classList.remove("show"), 3500);
+}
+
+async function api(path, opts = {}) {
+  const res = await fetch(path, opts);
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || res.statusText);
+  return data;
+}
+const post = (path, body) => api(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body || {}) });
+
+/* ---------- chọn ảnh + prompt ---------- */
+
+const mode = () => document.querySelector("input[name=pmode]:checked").value;
+
+function addFiles(list) {
+  for (const f of list) {
+    if (!/^image\/(png|jpeg|webp)$/.test(f.type)) continue;
+    pendingFiles.push({ file: f, url: URL.createObjectURL(f), prompt: "" });
+  }
+  renderPending();
+}
+
+function renderPending() {
+  const each = mode() === "each";
+  $("oneBox").hidden = each; $("eachBox").hidden = !each;
+  $("pending").innerHTML = pendingFiles.map((p, i) => `
+    <div class="item">
+      <img src="${p.url}" alt="">
+      <div>
+        <div class="name">${i + 1}. ${esc(p.file.name)}</div>
+        ${each ? `<textarea data-i="${i}" placeholder="Prompt cho ảnh này...">${esc(p.prompt)}</textarea>` : ""}
+      </div>
+      <button data-rm="${i}" title="Bỏ ảnh này">✕</button>
+    </div>`).join("");
+  $("btnCreate").disabled = !pendingFiles.length;
+  $("btnCreate").textContent = pendingFiles.length ? `Tạo ${pendingFiles.length} video` : "Tạo video";
+}
+
+$("pending").addEventListener("input", (e) => {
+  if (e.target.dataset.i !== undefined) pendingFiles[+e.target.dataset.i].prompt = e.target.value;
+});
+$("pending").addEventListener("click", (e) => {
+  const i = e.target.dataset.rm;
+  if (i === undefined) return;
+  URL.revokeObjectURL(pendingFiles[i].url); pendingFiles.splice(+i, 1); renderPending();
+});
+document.querySelectorAll("input[name=pmode]").forEach((r) => r.addEventListener("change", renderPending));
+
+const drop = $("drop");
+drop.onclick = () => $("fileInput").click();
+$("fileInput").onchange = (e) => { addFiles(e.target.files); e.target.value = ""; };
+drop.ondragover = (e) => { e.preventDefault(); drop.classList.add("over"); };
+drop.ondragleave = () => drop.classList.remove("over");
+drop.ondrop = (e) => { e.preventDefault(); drop.classList.remove("over"); addFiles(e.dataTransfer.files); };
+
+$("btnFill").onclick = () => {
+  const text = $("bulkPrompts").value.trim();
+  const parts = (/\n\s*\n/.test(text) ? text.split(/\n\s*\n/) : text.split("\n")).map((s) => s.trim()).filter(Boolean);
+  if (!parts.length) return toast("Chưa có prompt nào");
+  pendingFiles.forEach((p, i) => { if (parts[i]) p.prompt = parts[i]; });
+  renderPending();
+  if (parts.length !== pendingFiles.length) toast(`Có ${parts.length} prompt cho ${pendingFiles.length} ảnh, kiểm tra lại nhé`);
+};
+
+$("btnClear").onclick = () => { pendingFiles.forEach((p) => URL.revokeObjectURL(p.url)); pendingFiles = []; renderPending(); };
+
+$("btnCreate").onclick = async () => {
+  const all = $("promptAll").value.trim();
+  const prompts = pendingFiles.map((p) => (mode() === "one" ? all : p.prompt.trim()));
+  const missing = prompts.findIndex((p) => !p);
+  if (missing >= 0) return toast(mode() === "one" ? "Chưa nhập prompt" : `Ảnh số ${missing + 1} chưa có prompt`);
+  const fd = new FormData();
+  pendingFiles.forEach((p, i) => { fd.append("images", p.file); fd.append("prompts", prompts[i]); });
+  $("btnCreate").disabled = true;
+  try {
+    const r = await api("/api/jobs", { method: "POST", body: fd });
+    toast(`Đã thêm ${r.created.length} video vào hàng chờ`);
+    $("btnClear").onclick();
+    refresh();
+  } catch (e) { toast(e.message); $("btnCreate").disabled = false; }
+};
+
+/* ---------- danh sách video ---------- */
+
+function mediaHtml(job, ver) {
+  if (!ver) return `<div class="ph">Chưa tạo</div>`;
+  const ref = `<img class="ref" src="/media/images/${job.image_file}" alt="">`;
+  if (ver.status === "done" && ver.videos.length)
+    return `<video src="/media/videos/${job.id}/${ver.id}/0" controls loop preload="metadata" data-vid></video>`;
+  if (ver.status === "running")
+    return `${ref}<div class="ph"><div class="spinner"></div>${esc(ver.step || "Đang tạo...")}</div>`;
+  if (ver.status === "queued") return `${ref}<div class="ph">Đang chờ tới lượt...</div>`;
+  if (ver.status === "error") return `<div class="ph err">⚠ ${esc(ver.error)}</div>`;
+  return `${ref}<div class="ph">${esc(STATUS[ver.status] || ver.status)}</div>`;
+}
+
+function cardHtml(job) {
+  const vers = job.versions;
+  const ver = vers.find((v) => v.id === selVer[job.id]) || vers[vers.length - 1];
+  const draft = drafts[job.id] ?? job.prompt;
+  const changed = draft.trim() !== job.prompt;
+  const multi = ver && ver.status === "done" && ver.videos.length > 1
+    ? `<div class="multi">${ver.videos.map((_, i) => `<button data-act="pick" data-i="${i}">Video ${i + 1}</button>`).join("")}</div>` : "";
+  const downloads = ver && ver.status === "done"
+    ? ver.videos.map((_, i) => `<a href="/media/videos/${job.id}/${ver.id}/${i}?dl=1"><button>⬇ Download${ver.videos.length > 1 ? " " + (i + 1) : ""}</button></a>`).join("") : "";
+  return `
+    <div class="media">${mediaHtml(job, ver)}</div>
+    ${multi}
+    <div class="body">
+      <div class="head">
+        <img src="/media/images/${job.image_file}" alt="">
+        <div class="name">${esc(job.image_name)}</div>
+        ${ver ? `<span class="badge ${ver.status}">${STATUS[ver.status] || ver.status}</span>` : ""}
+      </div>
+      ${vers.length > 1 ? `<div class="versions">${vers.map((v) =>
+        `<button class="${v.status} ${v === ver ? "sel" : ""}" data-act="ver" data-v="${v.id}" title="${STATUS[v.status]}">v${v.n}</button>`).join("")}</div>` : ""}
+      ${ver && ver.prompt !== job.prompt ? `<div class="hint">Prompt của v${ver.n}: ${esc(ver.prompt)}</div>` : ""}
+      <textarea data-act="prompt">${esc(draft)}</textarea>
+      <div class="row">
+        ${downloads}
+        <button class="primary" data-act="recreate">${changed ? "↻ Tạo lại với prompt mới" : "↻ Re-create"}</button>
+        ${ver && ver.status === "queued" ? `<button data-act="cancel" data-v="${ver.id}">Huỷ</button>` : ""}
+        <span style="flex:1"></span>
+        <button class="danger" data-act="delete" title="Xoá ảnh và các video">Xoá</button>
+      </div>
+    </div>`;
+}
+
+function renderCards(jobs) {
+  const box = $("cards");
+  if (!jobs.length) { box.innerHTML = `<div class="empty">Chưa có video nào. Chọn ảnh và nhập prompt ở trên để bắt đầu.</div>`; for (const k in rendered) delete rendered[k]; return; }
+  box.querySelector(".empty")?.remove();
+  const ids = new Set(jobs.map((j) => j.id));
+  box.querySelectorAll(".card").forEach((c) => { if (!ids.has(c.dataset.id)) { c.remove(); delete rendered[c.dataset.id]; } });
+  let prev = null;
+  for (const job of jobs) {
+    if (verCount[job.id] !== undefined && job.versions.length > verCount[job.id]) delete selVer[job.id];  // có bản mới -> xem bản mới
+    verCount[job.id] = job.versions.length;
+    let card = box.querySelector(`.card[data-id="${job.id}"]`);
+    if (!card) { card = document.createElement("div"); card.className = "card"; card.dataset.id = job.id; }
+    const sig = JSON.stringify([job, selVer[job.id] || "", drafts[job.id] ?? null]);
+    const editing = card.contains(document.activeElement) && document.activeElement.tagName === "TEXTAREA";
+    if (rendered[job.id] !== sig && !editing) { card.innerHTML = cardHtml(job); rendered[job.id] = sig; }
+    if (prev ? prev.nextSibling !== card : box.firstChild !== card) box.insertBefore(card, prev ? prev.nextSibling : box.firstChild);
+    prev = card;
+  }
+}
+
+$("cards").addEventListener("input", (e) => {
+  if (e.target.dataset.act !== "prompt") return;
+  const card = e.target.closest(".card");
+  drafts[card.dataset.id] = e.target.value;
+  const btn = card.querySelector("[data-act=recreate]");
+  const job = lastJobs.find((j) => j.id === card.dataset.id);
+  if (btn && job) btn.textContent = e.target.value.trim() !== job.prompt ? "↻ Tạo lại với prompt mới" : "↻ Re-create";
+});
+
+$("cards").addEventListener("click", async (e) => {
+  const el = e.target.closest("[data-act]");
+  if (!el || el.dataset.act === "prompt") return;
+  const card = el.closest(".card"), id = card.dataset.id;
+  const job = lastJobs.find((j) => j.id === id);
+  try {
+    if (el.dataset.act === "ver") { selVer[id] = el.dataset.v; delete rendered[id]; }
+    else if (el.dataset.act === "pick") {
+      const v = card.querySelector("video[data-vid]");
+      if (v) { v.src = v.src.replace(/\/\d+$/, "/" + el.dataset.i); v.play(); }
+      return;
+    }
+    else if (el.dataset.act === "recreate") {
+      const draft = (drafts[id] ?? job.prompt).trim();
+      if (!draft) return toast("Prompt trống");
+      await post(`/api/jobs/${id}/recreate`, draft !== job.prompt ? { prompt: draft } : {});
+      delete drafts[id];
+      toast("Đã thêm vào hàng chờ");
+    }
+    else if (el.dataset.act === "cancel") await post(`/api/jobs/${id}/versions/${el.dataset.v}/cancel`);
+    else if (el.dataset.act === "delete") {
+      if (!confirm(`Xoá "${job.image_name}" và tất cả video của nó?`)) return;
+      await post(`/api/jobs/${id}/delete`);
+      delete drafts[id];
+    }
+    refresh();
+  } catch (err) { toast(err.message); }
+});
+
+/* ---------- cài đặt + nút trên cùng ---------- */
+
+function fillConfig(cfg) {
+  $("cfgUrl").value = cfg.project_url; $("cfgOutputs").value = cfg.outputs_per_prompt;
+  $("cfgTimeout").value = cfg.timeout_seconds; $("cfgSettle").value = cfg.settle_seconds;
+  $("cfgHeadless").checked = cfg.headless;
+}
+
+$("btnSaveCfg").onclick = async () => {
+  try {
+    await post("/api/config", {
+      project_url: $("cfgUrl").value.trim(), outputs_per_prompt: +$("cfgOutputs").value || 1,
+      timeout_seconds: +$("cfgTimeout").value || 600, settle_seconds: +$("cfgSettle").value || 0,
+      headless: $("cfgHeadless").checked,
+    });
+    toast("Đã lưu cài đặt");
+  } catch (e) { toast(e.message); }
+};
+$("btnLogin").onclick = () => post("/api/login").then(() => toast("Đăng nhập Google trong cửa sổ Chrome mới, xong thì đóng cửa sổ đó lại")).catch((e) => toast(e.message));
+$("btnSelectors").onclick = () => post("/api/open/selectors").catch((e) => toast(e.message));
+$("btnDebug").onclick = () => post("/api/open/debug").catch((e) => toast(e.message));
+$("btnVideos").onclick = () => post("/api/open/videos").catch((e) => toast(e.message));
+$("btnZip").onclick = async () => {
+  const res = await fetch("/api/download-all");
+  if (!res.ok) return toast((await res.json().catch(() => ({}))).error || "Chưa có video nào");
+  location.href = "/api/download-all";
+};
+$("btnQuit").onclick = async () => {
+  if (!confirm("Thoát FlowVideo? Video đang tạo dở sẽ bị dừng.")) return;
+  await post("/api/quit").catch(() => {});
+  document.body.innerHTML = `<div class="empty">Đã thoát FlowVideo. Có thể đóng tab này.</div>`;
+  clearInterval(timer);
+};
+
+let lastJobs = [];
+async function refresh() {
+  try {
+    const s = await api("/api/state");
+    lastJobs = s.jobs;
+    if (!configLoaded) { fillConfig(s.config); configLoaded = true; }
+    const vers = s.jobs.flatMap((j) => j.versions);
+    const running = vers.filter((v) => v.status === "running").length;
+    const queued = vers.filter((v) => v.status === "queued").length;
+    const done = s.jobs.filter((j) => j.versions.some((v) => v.status === "done")).length;
+    $("info").textContent = `${s.jobs.length} ảnh · ${done} có video · ${running} đang tạo · ${queued} đang chờ`
+      + (s.login_window_open ? " · Đang mở cửa sổ đăng nhập" : "");
+    renderCards(s.jobs);
+  } catch (e) { $("info").textContent = "Mất kết nối với FlowVideo (app đã tắt?)"; }
+}
+renderPending();
+refresh();
+const timer = setInterval(refresh, 2000);
+</script>
+</body>
+</html>

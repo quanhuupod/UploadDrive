@@ -1,0 +1,304 @@
+"""FlowVideo: giao diện web chạy trên máy (http://127.0.0.1:8765) để tạo video hàng loạt bằng Google Flow."""
+
+import io
+import json
+import os
+import queue
+import socket
+import subprocess
+import sys
+import threading
+import time
+import webbrowser
+import zipfile
+from pathlib import Path
+
+from flask import Flask, abort, jsonify, request, send_file, send_from_directory
+
+from flow_bot import FlowBot, FlowError
+from store import Store
+
+APP_NAME = "FlowVideo"
+IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".webp"}
+DEFAULT_CONFIG = {
+    "project_url": "https://labs.google/fx/tools/flow",
+    "outputs_per_prompt": 1,
+    "timeout_seconds": 600,
+    "settle_seconds": 30,
+    "headless": False,
+}
+
+
+def resource_dir():
+    """Thư mục chứa index.html / selectors.json (bên trong exe khi đóng gói bằng PyInstaller)."""
+    return Path(getattr(sys, "_MEIPASS", Path(__file__).parent))
+
+
+def app_dir():
+    """Thư mục lưu dữ liệu (%APPDATA%\\FlowVideo trên Windows)."""
+    base = os.environ.get("APPDATA") or str(Path.home() / ".config")
+    path = Path(base) / APP_NAME
+    path.mkdir(parents=True, exist_ok=True)
+    return path
+
+
+DATA = app_dir()
+CONFIG_FILE = DATA / "config.json"
+USER_SELECTORS = DATA / "selectors.json"
+
+
+def load_config():
+    cfg = dict(DEFAULT_CONFIG)
+    try:
+        cfg.update(json.loads(CONFIG_FILE.read_text(encoding="utf-8")))
+    except (OSError, ValueError):
+        pass
+    return cfg
+
+
+def save_config(cfg):
+    CONFIG_FILE.write_text(json.dumps(cfg, indent=2, ensure_ascii=False), encoding="utf-8")
+
+
+def load_selectors():
+    """selectors.json mặc định, ghi đè bằng bản người dùng sửa trong thư mục dữ liệu (nếu có)."""
+    sel = json.loads((resource_dir() / "selectors.json").read_text(encoding="utf-8"))
+    try:
+        sel.update(json.loads(USER_SELECTORS.read_text(encoding="utf-8")))
+    except OSError:
+        pass
+    except ValueError as e:
+        raise FlowError(f"File {USER_SELECTORS} bị sai định dạng JSON: {e}")
+    return sel
+
+
+def open_path(path):
+    if sys.platform == "win32":
+        os.startfile(path)
+    elif sys.platform == "darwin":
+        subprocess.Popen(["open", str(path)])
+    else:
+        subprocess.Popen(["xdg-open", str(path)])
+
+
+store = Store(DATA)
+bot = FlowBot(DATA / "chrome-profile", DATA / "debug", load_selectors)
+jobs_queue = queue.Queue()
+app = Flask(__name__, static_folder=None)
+
+
+def worker():
+    while True:
+        job_id, ver_id = jobs_queue.get()
+        job, ver = store.get_version(job_id, ver_id)
+        if not ver or ver["status"] != "queued":
+            continue
+        store.update_version(job_id, ver_id, status="running", step="Bắt đầu", started=time.time())
+        try:
+            videos = bot.generate(
+                store.images_dir / job["image_file"],
+                ver["prompt"],
+                load_config(),
+                step=lambda msg: store.update_version(job_id, ver_id, step=msg),
+            )
+            names = []
+            for i, data in enumerate(videos, 1):
+                name = f"{job_id}_v{ver['n']}_{i}.mp4"
+                (store.videos_dir / name).write_bytes(data)
+                names.append(name)
+            store.update_version(job_id, ver_id, status="done", step="", videos=names, finished=time.time())
+        except Exception as e:
+            store.update_version(job_id, ver_id, status="error", step="", error=str(e), finished=time.time())
+
+
+def enqueue(job_id, prompt=None):
+    ver = store.add_version(job_id, prompt)
+    if ver:
+        jobs_queue.put((job_id, ver["id"]))
+    return ver
+
+
+def video_download_name(job, ver, index):
+    stem = Path(job["image_name"]).stem
+    suffix = f"_{index}" if len(ver["videos"]) > 1 else ""
+    return f"{stem}_v{ver['n']}{suffix}.mp4"
+
+
+@app.get("/")
+def index():
+    return send_from_directory(resource_dir() / "static", "index.html")
+
+
+@app.get("/api/state")
+def state():
+    return jsonify(
+        jobs=store.snapshot(),
+        config=load_config(),
+        login_window_open=bot.login_window_open(),
+        queue_size=jobs_queue.qsize(),
+    )
+
+
+@app.post("/api/jobs")
+def create_jobs():
+    files = request.files.getlist("images")
+    prompts = request.form.getlist("prompts")
+    if not files:
+        abort(400, "Chưa chọn ảnh")
+    if len(prompts) != len(files) or not all(p.strip() for p in prompts):
+        abort(400, "Mỗi ảnh cần có prompt")
+    created = []
+    for f, prompt in zip(files, prompts):
+        if Path(f.filename).suffix.lower() not in IMAGE_EXTS:
+            abort(400, f"File không phải ảnh: {f.filename}")
+    for f, prompt in zip(files, prompts):
+        job = store.add_job(Path(f.filename).name, f.read(), prompt.strip())
+        enqueue(job["id"])
+        created.append(job["id"])
+    return jsonify(created=created)
+
+
+@app.post("/api/jobs/<job_id>/recreate")
+def recreate(job_id):
+    prompt = (request.get_json(silent=True) or {}).get("prompt")
+    if prompt is not None and not prompt.strip():
+        abort(400, "Prompt trống")
+    ver = enqueue(job_id, prompt.strip() if prompt else None)
+    if not ver:
+        abort(404)
+    return jsonify(version=ver)
+
+
+@app.post("/api/jobs/<job_id>/versions/<ver_id>/cancel")
+def cancel(job_id, ver_id):
+    _, ver = store.get_version(job_id, ver_id)
+    if ver and ver["status"] == "queued":
+        store.update_version(job_id, ver_id, status="cancelled")
+    return jsonify(ok=True)
+
+
+@app.post("/api/jobs/<job_id>/delete")
+def delete(job_id):
+    job = store.get(job_id)
+    if job and any(v["status"] == "running" for v in job["versions"]):
+        abort(409, "Video đang được tạo, chờ xong rồi xoá")
+    store.delete_job(job_id)
+    return jsonify(ok=True)
+
+
+@app.get("/media/images/<name>")
+def media_image(name):
+    return send_from_directory(store.images_dir, name)
+
+
+@app.get("/media/videos/<job_id>/<ver_id>/<int:index>")
+def media_video(job_id, ver_id, index):
+    job, ver = store.get_version(job_id, ver_id)
+    if not ver or index >= len(ver["videos"]):
+        abort(404)
+    return send_from_directory(
+        store.videos_dir,
+        ver["videos"][index],
+        as_attachment=request.args.get("dl") == "1",
+        download_name=video_download_name(job, ver, index + 1),
+    )
+
+
+@app.get("/api/download-all")
+def download_all():
+    """Zip video của bản mới nhất đã xong của mỗi ảnh (?all=1 để lấy mọi bản)."""
+    take_all = request.args.get("all") == "1"
+    buf = io.BytesIO()
+    count = 0
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_STORED) as zf:
+        for job in store.snapshot():
+            done = [v for v in job["versions"] if v["status"] == "done"]
+            for ver in done if take_all else done[-1:]:
+                for i, name in enumerate(ver["videos"], 1):
+                    path = store.videos_dir / name
+                    if path.exists():
+                        zf.write(path, video_download_name(job, ver, i))
+                        count += 1
+    if not count:
+        abort(404, "Chưa có video nào")
+    buf.seek(0)
+    return send_file(buf, mimetype="application/zip", as_attachment=True,
+                     download_name=f"flow_videos_{time.strftime('%Y%m%d_%H%M%S')}.zip")
+
+
+@app.post("/api/config")
+def update_config():
+    cfg = load_config()
+    body = request.get_json(silent=True) or {}
+    for key, default in DEFAULT_CONFIG.items():
+        if key in body:
+            cfg[key] = type(default)(body[key])
+    save_config(cfg)
+    return jsonify(config=cfg)
+
+
+@app.post("/api/login")
+def login():
+    try:
+        bot.open_login_window(load_config()["project_url"])
+    except FlowError as e:
+        abort(400, str(e))
+    return jsonify(ok=True)
+
+
+@app.post("/api/open/<what>")
+def open_folder(what):
+    if what == "selectors":
+        if not USER_SELECTORS.exists():
+            USER_SELECTORS.write_text((resource_dir() / "selectors.json").read_text(encoding="utf-8"), encoding="utf-8")
+        target = USER_SELECTORS
+    elif what == "videos":
+        target = store.videos_dir
+    elif what == "debug":
+        target = bot.debug_dir
+        target.mkdir(parents=True, exist_ok=True)
+    else:
+        abort(404)
+    open_path(target)
+    return jsonify(ok=True)
+
+
+@app.post("/api/quit")
+def quit_app():
+    def stop():
+        time.sleep(0.5)
+        bot.quit()
+        os._exit(0)
+    threading.Thread(target=stop, daemon=True).start()
+    return jsonify(ok=True)
+
+
+@app.errorhandler(400)
+@app.errorhandler(404)
+@app.errorhandler(409)
+def http_error(e):
+    return jsonify(error=e.description), e.code
+
+
+def free_port(start=8765):
+    for port in range(start, start + 50):
+        with socket.socket() as s:
+            if s.connect_ex(("127.0.0.1", port)) != 0:
+                return port
+    return start
+
+
+def main():
+    for job_id, ver_id in store.recover_after_restart():
+        jobs_queue.put((job_id, ver_id))
+    threading.Thread(target=worker, daemon=True).start()
+    port = free_port()
+    url = f"http://127.0.0.1:{port}"
+    print(f"FlowVideo đang chạy tại {url}  (đóng cửa sổ này để thoát)")
+    print(f"Dữ liệu lưu ở: {DATA}")
+    threading.Timer(1.0, webbrowser.open, [url]).start()
+    app.run(host="127.0.0.1", port=port, threaded=True)
+
+
+if __name__ == "__main__":
+    main()

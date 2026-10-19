@@ -1,12 +1,12 @@
 """Chạy nhiều tab Flow cùng lúc: tab rảnh thì gửi video mới, tab đang chạy thì kiểm tra định kỳ.
 
 Chế độ project:
-- manual (mặc định): người dùng dán sẵn link project, mỗi link = 1 tab.
+- manual (mặc định): người dùng dán sẵn link project (có thể đặt tên: "A | link"), mỗi link = 1 tab.
+  Ảnh được gán project nào thì chỉ chạy ở tab của project đó; ảnh không gán thì tab nào rảnh chạy.
 - auto: tool tự bấm "New project" cho mỗi tab, nhớ link để lần sau dùng lại.
 - shared: mọi tab dùng chung 1 project (có thể ghép nhầm video nếu Flow hiện video của tab khác).
 """
 
-import queue
 import time
 from dataclasses import dataclass, field
 
@@ -21,6 +21,7 @@ LIMIT_COOLDOWN = 60
 class Tab:
     index: int
     handle: str = ""
+    project_name: str = ""
     project_url: str = ""
     job_id: str = ""
     ver_id: str = ""
@@ -30,11 +31,19 @@ class Tab:
     first_seen: float = 0.0
 
 
+def parse_projects(lines):
+    """Dòng "A | link" hoặc chỉ "link" -> [(tên, link)]. Dòng không có tên được đặt P1, P2..."""
+    projects = []
+    for i, line in enumerate(l for l in lines if l.strip()):
+        name, url = [p.strip() for p in line.split("|", 1)] if "|" in line else ("", line.strip())
+        projects.append((name or f"P{i + 1}", url))
+    return projects
+
+
 class Runner:
-    def __init__(self, bot, store, jobs_queue, load_config, save_config, load_selectors):
+    def __init__(self, bot, store, load_config, save_config, load_selectors):
         self.bot = bot
         self.store = store
-        self.queue = jobs_queue
         self.load_config = load_config
         self.save_config = save_config
         self.load_selectors = load_selectors
@@ -68,21 +77,21 @@ class Runner:
     # ---------- cấu hình tab ----------
 
     def plan(self, cfg):
-        """Trả về (chế độ, danh sách link project cố định hoặc None nếu tự tạo, số tab)."""
+        """Trả về (chế độ, [(tên, link)] cố định hoặc None nếu tự tạo, số tab)."""
         mode = cfg.get("project_mode", "manual")
-        links = [u.strip() for u in cfg.get("project_urls", []) if u.strip()]
+        projects = parse_projects(cfg.get("project_urls", []))
         tabs = max(1, int(cfg.get("tabs", 3)))
         if mode == "manual":
-            if not links:
+            if not projects:
                 raise FlowError("Chưa có link project Flow. Vào Cài đặt dán link (mỗi dòng 1 project, mỗi project = 1 tab).")
-            return mode, links, len(links)
+            return mode, projects, len(projects)
         if mode == "shared":
-            return mode, links[:1] or None, tabs
+            return mode, projects[:1] or None, tabs
         return mode, None, tabs
 
-    def project_for(self, tab, mode, links):
-        if links:
-            return links[0] if mode == "shared" else links[tab.index]
+    def project_for(self, tab, mode, projects):
+        if projects:
+            return projects[0][1] if mode == "shared" else projects[tab.index][1]
         # Tự tạo project: dùng lại project đã tạo lần trước nếu còn.
         cfg = self.load_config()
         saved = cfg.get("auto_project_urls", [])
@@ -103,7 +112,7 @@ class Runner:
     # ---------- vòng lặp chính ----------
 
     def tick(self):
-        if not self.busy() and self.queue.empty():
+        if not self.busy() and not self.store.has_queued():
             self.status = "Đang rảnh"
             time.sleep(1)
             return
@@ -111,8 +120,10 @@ class Runner:
             self.status = "Đang chờ đóng cửa sổ Chrome đăng nhập"
             return
         cfg = self.load_config()
-        mode, links, count = self.plan(cfg)
-        layout = (mode, tuple(links or ()), count, cfg.get("headless", False))
+        mode, projects, count = self.plan(cfg)
+        layout = (mode, tuple(projects or ()), count, cfg.get("headless", False))
+        if mode == "manual":
+            self.fail_unknown_projects({name for name, _ in projects})
         if layout != self.layout and not self.busy():
             self.bot.quit()
             self.layout = layout
@@ -125,34 +136,41 @@ class Runner:
             self.driver = driver
             self.reset_tabs()
         if not self.tabs:
-            self.tabs = [Tab(i) for i in range(count)]
+            self.tabs = [Tab(i, project_name=projects[i][0] if mode == "manual" else "") for i in range(count)]
 
         for tab in self.tabs:
             if tab.job_id:
                 self.check_tab(tab, cfg)
         for tab in self.tabs:
-            if not tab.job_id and not self.queue.empty() and not layout_pending:
+            if not tab.job_id and not layout_pending:
+                job, ver = self.next_job(tab, mode)
+                if not job:
+                    continue
                 if time.time() < self.cooldown_until:
                     self.status = "Flow đang giới hạn số video tạo cùng lúc, chờ rồi thử lại"
                     break
                 if time.time() - self.last_submit < float(cfg.get("submit_gap_seconds", 8)):
                     break
-                self.start_on_tab(tab, mode, links)
+                self.start_on_tab(tab, job, ver, mode, projects)
         running = sum(1 for t in self.tabs if t.job_id)
         if layout_pending:
             self.status = "Cài đặt tab đã đổi, sẽ áp dụng khi các video đang tạo xong"
         elif time.time() >= self.cooldown_until:
             self.status = f"{running}/{len(self.tabs)} tab đang tạo video"
 
-    def next_job(self):
-        while True:
-            try:
-                job_id, ver_id = self.queue.get_nowait()
-            except queue.Empty:
-                return None, None
-            job, ver = self.store.get_version(job_id, ver_id)
-            if ver and ver["status"] == "queued":
+    def next_job(self, tab, mode):
+        """Job chờ lâu nhất mà tab này được chạy: ảnh gán đúng project của tab, hoặc ảnh không gán project."""
+        for job, ver in self.store.queued_versions():
+            if mode != "manual" or job.get("project", "") in ("", tab.project_name):
                 return job, ver
+        return None, None
+
+    def fail_unknown_projects(self, names):
+        for job, ver in self.store.queued_versions():
+            if job.get("project") and job["project"] not in names:
+                self.store.update_version(job["id"], ver["id"], status="error", finished=time.time(),
+                                          error=f"Project \"{job['project']}\" không còn trong Cài đặt. "
+                                                "Chọn project khác rồi bấm Re-create.")
 
     def set_tab_step(self, tab, msg):
         if tab.job_id:
@@ -173,24 +191,21 @@ class Runner:
     def requeue_limited(self, tab, text):
         self.store.update_version(tab.job_id, tab.ver_id, status="queued",
                                   step="Flow đang giới hạn, sẽ thử lại", started=None)
-        self.queue.put((tab.job_id, tab.ver_id))
         self.cooldown_until = time.time() + LIMIT_COOLDOWN
         self.status = f"Flow báo giới hạn: {text}"
         self.finish_tab(tab)
 
-    def start_on_tab(self, tab, mode, links):
-        job, ver = self.next_job()
-        if not job:
-            return
+    def start_on_tab(self, tab, job, ver, mode, projects):
         tab.job_id, tab.ver_id = job["id"], ver["id"]
         self.store.update_version(job["id"], ver["id"], status="running", started=time.time(),
+                                  tab=tab.index + 1, ran_project=tab.project_name,
                                   step=f"[Tab {tab.index + 1}] Bắt đầu")
         try:
             if not tab.handle or tab.handle not in self.bot.driver.window_handles:
                 tab.handle = self.bot.new_tab()
             self.bot.switch(tab.handle)
             if not tab.project_url:
-                tab.project_url = self.project_for(tab, mode, links)
+                tab.project_url = self.project_for(tab, mode, projects)
             tab.before, tab.errors_before = self.bot.submit(
                 tab.project_url,
                 self.store.images_dir / job["image_file"],

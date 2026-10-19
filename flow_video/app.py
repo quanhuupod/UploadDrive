@@ -3,7 +3,6 @@
 import io
 import json
 import os
-import queue
 import socket
 import subprocess
 import sys
@@ -16,7 +15,7 @@ from pathlib import Path
 from flask import Flask, abort, jsonify, request, send_file, send_from_directory
 
 from flow_bot import FLOW_HOME, FlowBot, FlowError
-from runner import Runner
+from runner import Runner, parse_projects
 from store import Store
 
 APP_NAME = "FlowVideo"
@@ -92,16 +91,22 @@ def open_path(path):
 
 store = Store(DATA)
 bot = FlowBot(DATA / "chrome-profile", DATA / "debug", load_selectors)
-jobs_queue = queue.Queue()
-runner = Runner(bot, store, jobs_queue, load_config, save_config, load_selectors)
+runner = Runner(bot, store, load_config, save_config, load_selectors)
 app = Flask(__name__, static_folder=None)
 
 
-def enqueue(job_id, prompt=None):
-    ver = store.add_version(job_id, prompt)
-    if ver:
-        jobs_queue.put((job_id, ver["id"]))
-    return ver
+def project_names(cfg=None):
+    """Tên các project gán được cho ảnh (chỉ chế độ tự dán link)."""
+    cfg = cfg or load_config()
+    if cfg["project_mode"] != "manual":
+        return []
+    return [name for name, _ in parse_projects(cfg["project_urls"])]
+
+
+def check_project(name):
+    if name and name not in project_names():
+        abort(400, f"Không có project \"{name}\" trong Cài đặt")
+    return name
 
 
 def video_download_name(job, ver, index):
@@ -120,6 +125,7 @@ def state():
     return jsonify(
         jobs=store.snapshot(),
         config=load_config(),
+        projects=project_names(),
         login_window_open=bot.login_window_open(),
         runner_status=runner.status,
     )
@@ -129,27 +135,34 @@ def state():
 def create_jobs():
     files = request.files.getlist("images")
     prompts = request.form.getlist("prompts")
+    projects = request.form.getlist("projects") or [""] * len(files)
     if not files:
         abort(400, "Chưa chọn ảnh")
     if len(prompts) != len(files) or not all(p.strip() for p in prompts):
         abort(400, "Mỗi ảnh cần có prompt")
-    created = []
-    for f, prompt in zip(files, prompts):
+    if len(projects) != len(files):
+        abort(400, "Thiếu thông tin project cho ảnh")
+    for f, project in zip(files, projects):
         if Path(f.filename).suffix.lower() not in IMAGE_EXTS:
             abort(400, f"File không phải ảnh: {f.filename}")
-    for f, prompt in zip(files, prompts):
-        job = store.add_job(Path(f.filename).name, f.read(), prompt.strip())
-        enqueue(job["id"])
+        check_project(project)
+    created = []
+    for f, prompt, project in zip(files, prompts, projects):
+        job = store.add_job(Path(f.filename).name, f.read(), prompt.strip(), project)
+        store.add_version(job["id"])
         created.append(job["id"])
     return jsonify(created=created)
 
 
 @app.post("/api/jobs/<job_id>/recreate")
 def recreate(job_id):
-    prompt = (request.get_json(silent=True) or {}).get("prompt")
+    body = request.get_json(silent=True) or {}
+    prompt, project = body.get("prompt"), body.get("project")
     if prompt is not None and not prompt.strip():
         abort(400, "Prompt trống")
-    ver = enqueue(job_id, prompt.strip() if prompt else None)
+    if project is not None:
+        check_project(project)
+    ver = store.add_version(job_id, prompt.strip() if prompt else None, project)
     if not ver:
         abort(404)
     return jsonify(version=ver)
@@ -222,6 +235,14 @@ def update_config():
     if cfg["project_mode"] not in PROJECT_MODES:
         abort(400, "Chế độ project không hợp lệ")
     cfg["project_urls"] = [str(u).strip() for u in cfg["project_urls"] if str(u).strip()]
+    projects = parse_projects(cfg["project_urls"])
+    names = [name for name, _ in projects]
+    dup = {n for n in names if names.count(n) > 1}
+    if dup:
+        abort(400, "Tên project bị trùng: " + ", ".join(sorted(dup)))
+    bad = [url for _, url in projects if not url.startswith("http")]
+    if bad:
+        abort(400, f"Link project không hợp lệ: {bad[0]}")
     cfg["tabs"] = min(max(cfg["tabs"], 1), 10)
     if body.get("forget_auto_projects"):
         cfg["auto_project_urls"] = []
@@ -283,8 +304,7 @@ def free_port(start=8765):
 
 
 def main():
-    for job_id, ver_id in store.recover_after_restart():
-        jobs_queue.put((job_id, ver_id))
+    store.recover_after_restart()
     threading.Thread(target=runner.run, daemon=True).start()
     port = free_port()
     url = f"http://127.0.0.1:{port}"

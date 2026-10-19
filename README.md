@@ -69,6 +69,7 @@ Giao diện là một trang web chạy trên máy (`http://127.0.0.1:8765`).
 4. Chọn cách dùng project trong **Cài đặt**:
    - **Tự dán link project (mặc định):** tạo sẵn N project trong Flow, chỉnh model, tỉ lệ khung hình, số video mỗi prompt
      trong từng project, rồi dán link (mỗi dòng 1 link). Mỗi project = 1 tab, nên video không bao giờ bị gắn nhầm ảnh.
+     Có thể đặt tên cho project bằng cách viết `A | link` (dòng không có tên sẽ được đặt P1, P2...).
    - **Tool tự tạo project (dự phòng):** tool tự bấm "New project" cho mỗi tab và nhớ để lần sau dùng lại.
      Project mới có thể dùng cài đặt Flow mặc định. Nút "Tạo lại project tự động" để tool tạo bộ project mới.
    - **Dùng chung 1 project (dự phòng):** mọi tab chạy trong 1 project. Nếu Flow hiện video của tab này sang tab khác
@@ -76,6 +77,17 @@ Giao diện là một trang web chạy trên máy (`http://127.0.0.1:8765`).
 
    Ô "Số video Flow tạo cho mỗi prompt" phải khớp với cài đặt trong Flow.
 5. Chọn ảnh, nhập prompt, bấm **Tạo video**. Trong lúc tool chạy, đừng thao tác trên cửa sổ Chrome đó.
+
+## Gán ảnh vào project
+
+Ở chế độ tự dán link project, mỗi ảnh có ô chọn project: **Tự động** (tab nào rảnh thì chạy) hoặc 1 project cụ thể.
+Ảnh gán cho project A chỉ chạy ở tab của A; tab A xong thì lấy ảnh tiếp theo của A. Các nút gán nhanh:
+- **Xen kẽ:** ảnh 1, 3, 5... vào project 1, ảnh 2, 4, 6... vào project 2 (nhiều project thì quay vòng).
+- **Chia đều theo thứ tự:** chia thành các phần liền nhau, mỗi phần 1 project.
+- **Tất cả vào:** gán mọi ảnh vào 1 project.
+
+Mỗi video có ô chọn project để Re-create ở project khác. Nếu xoá một project khỏi Cài đặt, các ảnh đang chờ của project đó
+sẽ báo lỗi để bạn chọn project khác rồi Re-create.
 
 ## Khi Google đổi giao diện Flow
 

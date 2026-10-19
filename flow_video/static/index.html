@@ -47,7 +47,11 @@
   .pending { display: grid; gap: 8px; margin: 10px 0; }
   .pending .item { display: grid; grid-template-columns: 64px 1fr auto; gap: 10px; align-items: start; }
   .pending img { width: 64px; height: 64px; object-fit: cover; border-radius: 6px; }
-  .pending .name { font-size: 12.5px; color: var(--muted); margin-bottom: 3px; word-break: break-all; }
+  .pending .name { font-size: 12.5px; color: var(--muted); margin-bottom: 3px; word-break: break-all;
+                   display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  select { font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 7px; padding: 4px 6px; }
+  .assign { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0 0; }
+  .proj { font-size: 12px; color: var(--muted); display: flex; gap: 6px; align-items: center; }
   .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 14px; }
   .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; }
   .card .media { background: #000; aspect-ratio: 16/9; display: grid; place-items: center; position: relative; }
@@ -101,7 +105,7 @@
       <div id="modeHint" class="hint" style="margin-bottom:10px"></div>
       <div id="urlsBox" style="margin-bottom:10px">
         <label id="urlsLabel">Link project Flow, mỗi dòng 1 link</label>
-        <textarea id="cfgUrls" placeholder="https://labs.google/fx/tools/flow/project/..."></textarea>
+        <textarea id="cfgUrls" placeholder="A | https://labs.google/fx/tools/flow/project/...&#10;B | https://labs.google/fx/tools/flow/project/..."></textarea>
       </div>
       <div class="grid-settings">
         <div id="tabsBox"><label>Số tab chạy song song</label><input type="number" id="cfgTabs" min="1" max="10"></div>
@@ -145,6 +149,12 @@
       </details>
     </div>
 
+    <div class="assign" id="assignBar" hidden>
+      <label style="color:var(--text)">Gán project nhanh:</label>
+      <button id="btnAlternate" title="Ảnh 1 → project 1, ảnh 2 → project 2, ... rồi quay vòng">Xen kẽ</button>
+      <button id="btnSplit" title="Chia ảnh thành các phần liền nhau theo thứ tự, mỗi phần 1 project">Chia đều theo thứ tự</button>
+      <label>Tất cả vào</label><select id="assignAll"></select>
+    </div>
     <div class="pending" id="pending"></div>
     <div class="row">
       <button class="primary" id="btnCreate" disabled>Tạo video</button>
@@ -163,7 +173,9 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const STATUS = { queued: "Đang chờ", running: "Đang tạo", done: "Xong", error: "Lỗi", cancelled: "Đã huỷ" };
 
-let pendingFiles = [];          // {file, url, prompt}
+let pendingFiles = [];          // {file, url, prompt, project}
+let projects = [];              // tên project gán được (chế độ tự dán link)
+const projDrafts = {};          // jobId -> project chọn cho lần Re-create tới
 const drafts = {};              // jobId -> prompt đang sửa
 const selVer = {};              // jobId -> id version đang xem
 const verCount = {};            // jobId -> số version lần render trước
@@ -190,19 +202,26 @@ const mode = () => document.querySelector("input[name=pmode]:checked").value;
 function addFiles(list) {
   for (const f of list) {
     if (!/^image\/(png|jpeg|webp)$/.test(f.type)) continue;
-    pendingFiles.push({ file: f, url: URL.createObjectURL(f), prompt: "" });
+    pendingFiles.push({ file: f, url: URL.createObjectURL(f), prompt: "", project: "" });
   }
   renderPending();
 }
 
+const projectOptions = (selected) => ["", ...projects].map((n) =>
+  `<option value="${esc(n)}" ${n === selected ? "selected" : ""}>${n ? "Project " + esc(n) : "Tự động (tab nào rảnh)"}</option>`).join("");
+
 function renderPending() {
   const each = mode() === "each";
   $("oneBox").hidden = each; $("eachBox").hidden = !each;
+  pendingFiles.forEach((p) => { if (!projects.includes(p.project)) p.project = ""; });
+  $("assignBar").hidden = !(projects.length && pendingFiles.length);
+  $("assignAll").innerHTML = `<option value="-">—</option>` + projectOptions(null);
   $("pending").innerHTML = pendingFiles.map((p, i) => `
     <div class="item">
       <img src="${p.url}" alt="">
       <div>
-        <div class="name">${i + 1}. ${esc(p.file.name)}</div>
+        <div class="name"><span>${i + 1}. ${esc(p.file.name)}</span>
+          ${projects.length ? `<select data-proj="${i}">${projectOptions(p.project)}</select>` : ""}</div>
         ${each ? `<textarea data-i="${i}" placeholder="Prompt cho ảnh này...">${esc(p.prompt)}</textarea>` : ""}
       </div>
       <button data-rm="${i}" title="Bỏ ảnh này">✕</button>
@@ -213,7 +232,19 @@ function renderPending() {
 
 $("pending").addEventListener("input", (e) => {
   if (e.target.dataset.i !== undefined) pendingFiles[+e.target.dataset.i].prompt = e.target.value;
+  if (e.target.dataset.proj !== undefined) pendingFiles[+e.target.dataset.proj].project = e.target.value;
 });
+$("btnAlternate").onclick = () => { pendingFiles.forEach((p, i) => { p.project = projects[i % projects.length]; }); renderPending(); };
+$("btnSplit").onclick = () => {
+  const size = Math.ceil(pendingFiles.length / projects.length);
+  pendingFiles.forEach((p, i) => { p.project = projects[Math.floor(i / size)]; });
+  renderPending();
+};
+$("assignAll").onchange = (e) => {
+  if (e.target.value === "-") return;
+  pendingFiles.forEach((p) => { p.project = e.target.value; });
+  renderPending();
+};
 $("pending").addEventListener("click", (e) => {
   const i = e.target.dataset.rm;
   if (i === undefined) return;
@@ -245,7 +276,9 @@ $("btnCreate").onclick = async () => {
   const missing = prompts.findIndex((p) => !p);
   if (missing >= 0) return toast(mode() === "one" ? "Chưa nhập prompt" : `Ảnh số ${missing + 1} chưa có prompt`);
   const fd = new FormData();
-  pendingFiles.forEach((p, i) => { fd.append("images", p.file); fd.append("prompts", prompts[i]); });
+  pendingFiles.forEach((p, i) => {
+    fd.append("images", p.file); fd.append("prompts", prompts[i]); fd.append("projects", p.project);
+  });
   $("btnCreate").disabled = true;
   try {
     const r = await api("/api/jobs", { method: "POST", body: fd });
@@ -273,7 +306,17 @@ function cardHtml(job) {
   const vers = job.versions;
   const ver = vers.find((v) => v.id === selVer[job.id]) || vers[vers.length - 1];
   const draft = drafts[job.id] ?? job.prompt;
+  const project = projDrafts[job.id] ?? (job.project || "");
   const changed = draft.trim() !== job.prompt;
+  const projChanged = project !== (job.project || "");
+  const recreateLabel = changed && projChanged ? "↻ Tạo lại (prompt + project mới)"
+    : changed ? "↻ Tạo lại với prompt mới" : projChanged ? `↻ Tạo lại ở ${project ? "project " + esc(project) : "tab bất kỳ"}` : "↻ Re-create";
+  const knownProjects = job.project && !projects.includes(job.project) ? [...projects, job.project] : projects;
+  const projRow = knownProjects.length ? `<div class="proj">Project:
+      <select data-act="project">${["", ...knownProjects].map((n) => `<option value="${esc(n)}" ${n === project ? "selected" : ""}>${
+        n ? esc(n) + (projects.includes(n) ? "" : " (không còn trong Cài đặt)") : "Tự động"}</option>`).join("")}</select>
+      ${ver && ver.tab ? `<span>· v${ver.n} chạy ở ${ver.ran_project ? "project " + esc(ver.ran_project) + ", " : ""}tab ${ver.tab}</span>` : ""}
+    </div>` : "";
   const multi = ver && ver.status === "done" && ver.videos.length > 1
     ? `<div class="multi">${ver.videos.map((_, i) => `<button data-act="pick" data-i="${i}">Video ${i + 1}</button>`).join("")}</div>` : "";
   const downloads = ver && ver.status === "done"
@@ -290,10 +333,11 @@ function cardHtml(job) {
       ${vers.length > 1 ? `<div class="versions">${vers.map((v) =>
         `<button class="${v.status} ${v === ver ? "sel" : ""}" data-act="ver" data-v="${v.id}" title="${STATUS[v.status]}">v${v.n}</button>`).join("")}</div>` : ""}
       ${ver && ver.prompt !== job.prompt ? `<div class="hint">Prompt của v${ver.n}: ${esc(ver.prompt)}</div>` : ""}
+      ${projRow}
       <textarea data-act="prompt">${esc(draft)}</textarea>
       <div class="row">
         ${downloads}
-        <button class="primary" data-act="recreate">${changed ? "↻ Tạo lại với prompt mới" : "↻ Re-create"}</button>
+        <button class="primary" data-act="recreate">${recreateLabel}</button>
         ${ver && ver.status === "queued" ? `<button data-act="cancel" data-v="${ver.id}">Huỷ</button>` : ""}
         <span style="flex:1"></span>
         <button class="danger" data-act="delete" title="Xoá ảnh và các video">Xoá</button>
@@ -313,7 +357,7 @@ function renderCards(jobs) {
     verCount[job.id] = job.versions.length;
     let card = box.querySelector(`.card[data-id="${job.id}"]`);
     if (!card) { card = document.createElement("div"); card.className = "card"; card.dataset.id = job.id; }
-    const sig = JSON.stringify([job, selVer[job.id] || "", drafts[job.id] ?? null]);
+    const sig = JSON.stringify([job, selVer[job.id] || "", drafts[job.id] ?? null, projDrafts[job.id] ?? null, projects]);
     const editing = card.contains(document.activeElement) && document.activeElement.tagName === "TEXTAREA";
     if (rendered[job.id] !== sig && !editing) { card.innerHTML = cardHtml(job); rendered[job.id] = sig; }
     if (prev ? prev.nextSibling !== card : box.firstChild !== card) box.insertBefore(card, prev ? prev.nextSibling : box.firstChild);
@@ -321,18 +365,27 @@ function renderCards(jobs) {
   }
 }
 
+$("cards").addEventListener("change", (e) => {
+  if (e.target.dataset.act !== "project") return;
+  projDrafts[e.target.closest(".card").dataset.id] = e.target.value;
+  renderCards(lastJobs);
+});
+
 $("cards").addEventListener("input", (e) => {
   if (e.target.dataset.act !== "prompt") return;
   const card = e.target.closest(".card");
   drafts[card.dataset.id] = e.target.value;
   const btn = card.querySelector("[data-act=recreate]");
   const job = lastJobs.find((j) => j.id === card.dataset.id);
-  if (btn && job) btn.textContent = e.target.value.trim() !== job.prompt ? "↻ Tạo lại với prompt mới" : "↻ Re-create";
+  const projChanged = projDrafts[job?.id] !== undefined && projDrafts[job.id] !== (job.project || "");
+  if (btn && job) btn.textContent = e.target.value.trim() !== job.prompt
+    ? (projChanged ? "↻ Tạo lại (prompt + project mới)" : "↻ Tạo lại với prompt mới")
+    : (projChanged ? `↻ Tạo lại ở ${projDrafts[job.id] ? "project " + projDrafts[job.id] : "tab bất kỳ"}` : "↻ Re-create");
 });
 
 $("cards").addEventListener("click", async (e) => {
   const el = e.target.closest("[data-act]");
-  if (!el || el.dataset.act === "prompt") return;
+  if (!el || el.dataset.act === "prompt" || el.dataset.act === "project") return;
   const card = el.closest(".card"), id = card.dataset.id;
   const job = lastJobs.find((j) => j.id === id);
   try {
@@ -345,8 +398,11 @@ $("cards").addEventListener("click", async (e) => {
     else if (el.dataset.act === "recreate") {
       const draft = (drafts[id] ?? job.prompt).trim();
       if (!draft) return toast("Prompt trống");
-      await post(`/api/jobs/${id}/recreate`, draft !== job.prompt ? { prompt: draft } : {});
-      delete drafts[id];
+      const body = {};
+      if (draft !== job.prompt) body.prompt = draft;
+      if (projDrafts[id] !== undefined && projDrafts[id] !== (job.project || "")) body.project = projDrafts[id];
+      await post(`/api/jobs/${id}/recreate`, body);
+      delete drafts[id]; delete projDrafts[id];
       toast("Đã thêm vào hàng chờ");
     }
     else if (el.dataset.act === "cancel") await post(`/api/jobs/${id}/versions/${el.dataset.v}/cancel`);
@@ -422,6 +478,7 @@ async function refresh() {
   try {
     const s = await api("/api/state");
     lastJobs = s.jobs;
+    if (JSON.stringify(s.projects) !== JSON.stringify(projects)) { projects = s.projects; renderPending(); }
     if (!configLoaded) {
       fillConfig(s.config); configLoaded = true;
       if (s.config.project_mode === "manual" && !s.config.project_urls.length) $("settings").open = true;

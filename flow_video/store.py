@@ -46,7 +46,7 @@ class Store:
             return None, None
         return job, next((v for v in job["versions"] if v["id"] == ver_id), None)
 
-    def add_job(self, image_name, image_bytes, prompt):
+    def add_job(self, image_name, image_bytes, prompt, project=""):
         job_id = _id()
         ext = Path(image_name).suffix.lower() or ".png"
         image_file = f"{job_id}{ext}"
@@ -56,6 +56,7 @@ class Store:
             "image_name": image_name,
             "image_file": image_file,
             "prompt": prompt,
+            "project": project,  # "" = tab nào rảnh cũng chạy
             "created": time.time(),
             "versions": [],
         }
@@ -64,13 +65,15 @@ class Store:
             self.save()
         return job
 
-    def add_version(self, job_id, prompt=None):
+    def add_version(self, job_id, prompt=None, project=None):
         with self.lock:
             job = self.get(job_id)
             if not job:
                 return None
             if prompt is not None:
                 job["prompt"] = prompt
+            if project is not None:
+                job["project"] = project
             ver = {
                 "id": _id(),
                 "n": len(job["versions"]) + 1,
@@ -104,16 +107,23 @@ class Store:
             for name in ver["videos"]:
                 (self.videos_dir / name).unlink(missing_ok=True)
 
+    def queued_versions(self):
+        """Các lần tạo đang chờ, chờ lâu nhất trước."""
+        with self.lock:
+            items = [(job, ver) for job in self.jobs for ver in job["versions"] if ver["status"] == "queued"]
+            items.sort(key=lambda item: item[1]["created"])
+            return copy.deepcopy(items)
+
+    def has_queued(self):
+        with self.lock:
+            return any(ver["status"] == "queued" for job in self.jobs for ver in job["versions"])
+
     def recover_after_restart(self):
-        """Lần chạy trước bị tắt giữa chừng: job đang chạy -> lỗi, job đang chờ -> chạy lại."""
-        pending = []
+        """Lần chạy trước bị tắt giữa chừng: job đang chạy -> lỗi (job đang chờ vẫn chờ)."""
         with self.lock:
             for job in self.jobs:
                 for ver in job["versions"]:
                     if ver["status"] == "running":
                         ver.update(status="error", step="", error="App bị tắt khi đang tạo video")
-                    elif ver["status"] == "queued":
-                        pending.append((job["id"], ver["id"]))
             self.save()
-        return pending
 

@@ -65,6 +65,10 @@ class FlowError(Exception):
     pass
 
 
+class FlowLimitError(FlowError):
+    """Flow báo đang tạo quá nhiều video cùng lúc: đưa job về hàng chờ, thử lại sau."""
+
+
 def find_chrome():
     candidates = []
     for env in ("PROGRAMFILES", "PROGRAMFILES(X86)", "LOCALAPPDATA"):
@@ -107,11 +111,9 @@ class FlowBot:
         )
 
     def ensure_driver(self, headless=False):
-        if self.login_window_open():
-            raise FlowError("Cửa sổ Chrome đăng nhập vẫn đang mở. Đăng nhập xong hãy đóng nó lại rồi tạo lại.")
         if self.driver:
             try:
-                self.driver.current_url
+                self.driver.window_handles
                 return self.driver
             except WebDriverException:
                 self.driver = None
@@ -120,6 +122,10 @@ class FlowBot:
         opts.add_argument("--profile-directory=Default")
         opts.add_argument("--disable-blink-features=AutomationControlled")
         opts.add_argument("--window-size=1400,950")
+        # Không làm chậm các tab đang nằm nền (tool chạy nhiều tab cùng lúc).
+        opts.add_argument("--disable-background-timer-throttling")
+        opts.add_argument("--disable-backgrounding-occluded-windows")
+        opts.add_argument("--disable-renderer-backgrounding")
         opts.add_experimental_option("excludeSwitches", ["enable-automation"])
         opts.add_experimental_option("useAutomationExtension", False)
         if headless:
@@ -133,6 +139,12 @@ class FlowBot:
             )
         self.driver.set_script_timeout(300)
         return self.driver
+
+    def alive(self):
+        try:
+            return bool(self.driver and self.driver.window_handles)
+        except WebDriverException:
+            return False
 
     def quit(self):
         if self.driver:
@@ -195,6 +207,8 @@ class FlowBot:
 
     def save_debug(self, tag):
         """Chụp màn hình + lưu HTML khi lỗi để sửa selectors.json."""
+        if not self.driver:
+            return ""
         try:
             self.debug_dir.mkdir(parents=True, exist_ok=True)
             base = self.debug_dir / f"{time.strftime('%Y%m%d_%H%M%S')}_{tag}"
@@ -252,11 +266,6 @@ class FlowBot:
         # Enter trong ô prompt có thể gửi luôn, nên đổi xuống dòng thành dấu cách.
         box.send_keys(" ".join(prompt.split()))
 
-    def _wait_idle(self, timeout=600):
-        end = time.time() + timeout
-        while self.count_visible("generating_indicator") and time.time() < end:
-            time.sleep(3)
-
     def _submit(self):
         end = time.time() + 120
         while time.time() < end:
@@ -270,24 +279,7 @@ class FlowBot:
             time.sleep(1)
         raise FlowError("Nút tạo video không bấm được (ảnh chưa upload xong?)")
 
-    def _wait_for_videos(self, before_srcs, errors_before, expected, timeout, settle, step):
-        start = time.time()
-        first_seen = None
-        while time.time() - start < timeout:
-            new = [s for s in self.video_srcs() if s not in before_srcs]
-            generating = self.count_visible("generating_indicator")
-            if not new and self.count_visible("error_message") > errors_before and not generating:
-                el = self.find("error_message")
-                raise FlowError("Flow báo lỗi: " + (el.text if el else ""))
-            if new:
-                first_seen = first_seen or time.time()
-                if (len(new) >= expected or time.time() - first_seen > settle) and not generating:
-                    return new
-            step(f"Đang tạo video... {int(time.time() - start)}s")
-            time.sleep(3)
-        raise FlowError(f"Quá {timeout}s mà chưa có video")
-
-    def _download(self, url):
+    def download(self, url):
         if not url.startswith(("blob:", "data:")):
             session = requests.Session()
             session.headers["User-Agent"] = self.driver.execute_script("return navigator.userAgent;")
@@ -304,39 +296,75 @@ class FlowBot:
             raise FlowError(f"Không tải được video: {res and res.get('error')}")
         return base64.b64decode(res["data"])
 
-    def generate(self, image_path, prompt, cfg, step=lambda msg: None):
-        """Tạo video từ 1 ảnh + 1 prompt. Trả về danh sách nội dung file mp4."""
-        self.sel = self.load_selectors()
-        self.ensure_driver(cfg.get("headless", False))
-        try:
-            step("Mở Google Flow")
-            self.driver.get(cfg.get("project_url") or FLOW_HOME)
-            self._prompt_box()  # chờ trang sẵn sàng
-            self._wait_idle()
-            step("Chọn chế độ Frames to Video")
-            self._select_frames_mode(step)
-            step("Upload ảnh tham chiếu")
-            self._upload_image(image_path)
-            step("Nhập prompt")
-            self._type_prompt(prompt)
-            before = self.video_srcs()
-            errors_before = self.count_visible("error_message")
-            step("Bấm tạo video")
-            self._submit()
-            new = self._wait_for_videos(
-                before,
-                errors_before,
-                expected=max(1, int(cfg.get("outputs_per_prompt", 1))),
-                timeout=int(cfg.get("timeout_seconds", 600)),
-                settle=int(cfg.get("settle_seconds", 30)),
-                step=step,
-            )
-            step("Tải video về máy")
-            return [self._download(u) for u in new]
-        except FlowError as e:
-            debug = self.save_debug("error")
-            raise FlowError(f"{e}" + (f" (ảnh chụp lỗi: {debug})" if debug else ""))
-        except WebDriverException as e:
-            debug = self.save_debug("error")
-            self.quit()
-            raise FlowError(f"Lỗi trình duyệt: {e.msg or e}" + (f" (ảnh chụp lỗi: {debug})" if debug else ""))
+    # ---------- tab và project ----------
+
+    def new_tab(self):
+        """Tab đầu dùng luôn tab sẵn có của Chrome, các tab sau mở mới."""
+        handles = self.driver.window_handles
+        if len(handles) == 1 and self.driver.current_url in ("about:blank", "data:,", "chrome://new-tab-page/"):
+            return handles[0]
+        self.driver.switch_to.new_window("tab")
+        return self.driver.current_window_handle
+
+    def switch(self, handle):
+        self.driver.switch_to.window(handle)
+
+    def open_project(self, url):
+        self.driver.get(url)
+        self._prompt_box()
+
+    def create_project(self):
+        """Bấm 'New project' trên trang chủ Flow, trả về link project mới."""
+        self.driver.get(FLOW_HOME)
+        if not self.click_if_present("new_project_button", 30):
+            raise FlowError("Không tìm thấy nút tạo project mới (chưa đăng nhập Google?)")
+        end = time.time() + 60
+        while time.time() < end:
+            url = self.driver.current_url
+            if url.rstrip("/") != FLOW_HOME and self.find("prompt_box"):
+                return url
+            time.sleep(1)
+        raise FlowError("Tạo project mới không thành công")
+
+    # ---------- tạo video: gửi yêu cầu rồi kiểm tra định kỳ ----------
+
+    def submit(self, project_url, image_path, prompt, step):
+        """Mở lại project, upload ảnh, nhập prompt, bấm tạo.
+        Trả về (danh sách video có sẵn, số thông báo lỗi có sẵn) để so khi kiểm tra."""
+        step("Mở project Flow")
+        self.open_project(project_url)
+        step("Chọn chế độ Frames to Video")
+        self._select_frames_mode(step)
+        step("Upload ảnh tham chiếu")
+        self._upload_image(image_path)
+        step("Nhập prompt")
+        self._type_prompt(prompt)
+        before = self.video_srcs()
+        errors_before = self.count_visible("error_message")
+        limits_before = self.count_visible("limit_message")
+        step("Bấm tạo video")
+        self._submit()
+        time.sleep(3)
+        if self.count_visible("limit_message") > limits_before:
+            el = self.find("limit_message")
+            raise FlowLimitError(el.text if el else "")
+        return before, errors_before
+
+    def check(self, before, errors_before, ignore, elapsed, first_seen, cfg):
+        """Kiểm tra tab hiện tại. Trả về (video mới hoặc None nếu chưa xong, lúc thấy video đầu tiên).
+        ignore: video đã được tab khác nhận (khi nhiều tab dùng chung 1 project)."""
+        new = [s for s in self.video_srcs() if s not in before and s not in ignore]
+        generating = self.count_visible("generating_indicator")
+        if not new and not generating and self.count_visible("error_message") > errors_before:
+            el = self.find("error_message")
+            raise FlowError("Flow báo lỗi: " + (el.text if el else ""))
+        if new:
+            first_seen = first_seen or time.time()
+            waited = time.time() - first_seen
+            settle = int(cfg.get("settle_seconds", 30))
+            if len(new) >= max(1, int(cfg.get("outputs_per_prompt", 1))) or \
+                    (waited > settle and not generating) or waited > settle * 3:
+                return new, first_seen
+        if elapsed > int(cfg.get("timeout_seconds", 600)):
+            raise FlowError(f"Quá {int(elapsed)}s mà chưa có video")
+        return None, first_seen

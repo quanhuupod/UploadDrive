@@ -54,7 +54,10 @@ Giao diện là một trang web chạy trên máy (`http://127.0.0.1:8765`).
 - **Input:** nhiều ảnh (mỗi ảnh = 1 video); 1 prompt dùng chung, hoặc mỗi ảnh 1 prompt (có ô dán nhiều prompt, mỗi dòng 1 prompt, để điền theo thứ tự).
 - **Output:** xem trước video, nút **Download**, nút **Re-create** (tạo lại với cùng ảnh và prompt; sửa prompt trước khi bấm để tạo lại với prompt mới).
   Mỗi lần tạo lại là một bản mới (v1, v2, ...), các bản cũ vẫn giữ để so sánh. Có nút **Tải tất cả (.zip)**.
-- Video được tạo lần lượt theo hàng chờ. Danh sách, ảnh và video lưu ở `%APPDATA%\FlowVideo`, nên tắt app mở lại vẫn còn.
+- **Chạy nhiều tab cùng lúc:** 1 cửa sổ Chrome, N tab Flow. Tab nào rảnh thì nhận ảnh tiếp theo trong hàng chờ, tab nào xong thì tải video về.
+  Phần chờ Google tạo video diễn ra song song nên nhanh hơn gần N lần. Nếu Flow báo đang tạo quá nhiều video cùng lúc,
+  video đó tự quay về hàng chờ và thử lại sau 1 phút.
+- Danh sách, ảnh và video lưu ở `%APPDATA%\FlowVideo`, nên tắt app mở lại vẫn còn.
 
 ## Cách dùng
 
@@ -63,8 +66,15 @@ Giao diện là một trang web chạy trên máy (`http://127.0.0.1:8765`).
 2. Mở `FlowVideo.exe`: một cửa sổ đen (log) và trang web của tool sẽ mở. Đóng cửa sổ đen hoặc bấm **Thoát** để tắt.
 3. Bấm **Đăng nhập Google**: một cửa sổ Chrome riêng của tool mở ra. Đăng nhập tài khoản dùng Flow, **xong thì đóng cửa sổ đó**.
    Chỉ cần làm 1 lần. (Đăng nhập trong Chrome thường vì Google hay chặn đăng nhập trong Chrome bị Selenium điều khiển.)
-4. (Nên làm) Tạo 1 project trong Flow, chỉnh model, tỉ lệ khung hình, số video mỗi prompt ngay trong Flow,
-   rồi dán link project vào **Cài đặt → Link project Flow**. Ô "Số video Flow tạo cho mỗi prompt" phải khớp với Flow.
+4. Chọn cách dùng project trong **Cài đặt**:
+   - **Tự dán link project (mặc định):** tạo sẵn N project trong Flow, chỉnh model, tỉ lệ khung hình, số video mỗi prompt
+     trong từng project, rồi dán link (mỗi dòng 1 link). Mỗi project = 1 tab, nên video không bao giờ bị gắn nhầm ảnh.
+   - **Tool tự tạo project (dự phòng):** tool tự bấm "New project" cho mỗi tab và nhớ để lần sau dùng lại.
+     Project mới có thể dùng cài đặt Flow mặc định. Nút "Tạo lại project tự động" để tool tạo bộ project mới.
+   - **Dùng chung 1 project (dự phòng):** mọi tab chạy trong 1 project. Nếu Flow hiện video của tab này sang tab khác
+     thì có thể gắn nhầm video, nên chỉ dùng khi cần.
+
+   Ô "Số video Flow tạo cho mỗi prompt" phải khớp với cài đặt trong Flow.
 5. Chọn ảnh, nhập prompt, bấm **Tạo video**. Trong lúc tool chạy, đừng thao tác trên cửa sổ Chrome đó.
 
 ## Khi Google đổi giao diện Flow

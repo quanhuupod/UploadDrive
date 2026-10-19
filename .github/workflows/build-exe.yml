@@ -59,7 +59,7 @@ jobs:
 
       - name: Smoke test imports
         working-directory: flow_video
-        run: python -c "import app, flow_bot, store"
+        run: python -c "import app, flow_bot, runner, store"
 
       - uses: actions/upload-artifact@v4
         with:

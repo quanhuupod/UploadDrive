@@ -93,8 +93,19 @@
     <details id="settings">
       <summary>Cài đặt</summary>
       <div style="height:10px"></div>
+      <div class="modes" style="flex-wrap:wrap">
+        <label><input type="radio" name="cfgMode" value="manual"> Tự dán link project (mỗi project = 1 tab)</label>
+        <label><input type="radio" name="cfgMode" value="auto"> Tool tự tạo project</label>
+        <label><input type="radio" name="cfgMode" value="shared"> Tất cả tab dùng chung 1 project</label>
+      </div>
+      <div id="modeHint" class="hint" style="margin-bottom:10px"></div>
+      <div id="urlsBox" style="margin-bottom:10px">
+        <label id="urlsLabel">Link project Flow, mỗi dòng 1 link</label>
+        <textarea id="cfgUrls" placeholder="https://labs.google/fx/tools/flow/project/..."></textarea>
+      </div>
       <div class="grid-settings">
-        <div><label>Link project Flow</label><input type="text" id="cfgUrl"></div>
+        <div id="tabsBox"><label>Số tab chạy song song</label><input type="number" id="cfgTabs" min="1" max="10"></div>
+        <div><label>Giãn cách giữa 2 lần bấm tạo (giây)</label><input type="number" id="cfgGap" min="0"></div>
         <div><label>Số video Flow tạo cho mỗi prompt</label><input type="number" id="cfgOutputs" min="1" max="4"></div>
         <div><label>Thời gian chờ tối đa mỗi video (giây)</label><input type="number" id="cfgTimeout" min="60"></div>
         <div><label>Chờ thêm sau video đầu tiên (giây)</label><input type="number" id="cfgSettle" min="0"></div>
@@ -102,13 +113,14 @@
       <div class="row">
         <label style="color:var(--text)"><input type="checkbox" id="cfgHeadless"> Chạy ẩn Chrome (không hiện cửa sổ)</label>
         <span style="flex:1"></span>
+        <button id="btnForget" hidden title="Lần chạy tới tool sẽ tạo project mới">Tạo lại project tự động</button>
         <button id="btnSelectors">Sửa selectors</button>
         <button id="btnDebug">Mở thư mục ảnh lỗi</button>
         <button id="btnSaveCfg" class="primary">Lưu cài đặt</button>
       </div>
       <p class="hint">
-        Nên tạo sẵn 1 project trong Flow, chỉnh model, tỉ lệ khung hình, số video mỗi prompt ngay trong Flow,
-        rồi dán link project vào đây. "Số video mỗi prompt" ở trên phải khớp với cài đặt trong Flow.
+        Chỉnh model, tỉ lệ khung hình, số video mỗi prompt ngay trong từng project Flow.
+        "Số video Flow tạo cho mỗi prompt" ở trên phải khớp với Flow.
       </p>
     </details>
   </section>
@@ -349,22 +361,46 @@ $("cards").addEventListener("click", async (e) => {
 
 /* ---------- cài đặt + nút trên cùng ---------- */
 
+const MODE_HINT = {
+  manual: "Mặc định, chắc chắn nhất: tạo sẵn các project trong Flow, dán link vào đây. Số tab = số link.",
+  auto: "Tool tự bấm \"New project\" cho mỗi tab và nhớ để lần sau dùng lại. Cài đặt Flow (model, tỉ lệ...) của project mới có thể là mặc định.",
+  shared: "Mọi tab dùng chung 1 project (link đầu tiên; để trống thì tool tự tạo). Nếu Flow hiện video của tab khác thì có thể gắn nhầm video vào ảnh khác.",
+};
+const cfgMode = () => document.querySelector("input[name=cfgMode]:checked")?.value || "manual";
+function updateModeUi() {
+  const m = cfgMode();
+  $("modeHint").textContent = MODE_HINT[m];
+  $("urlsBox").hidden = m === "auto";
+  $("urlsLabel").textContent = m === "shared" ? "Link project dùng chung (để trống = tool tự tạo)" : "Link project Flow, mỗi dòng 1 link (mỗi link = 1 tab)";
+  $("tabsBox").hidden = m === "manual";
+  $("btnForget").hidden = m === "manual";
+}
+document.querySelectorAll("input[name=cfgMode]").forEach((r) => r.addEventListener("change", updateModeUi));
+
 function fillConfig(cfg) {
-  $("cfgUrl").value = cfg.project_url; $("cfgOutputs").value = cfg.outputs_per_prompt;
+  document.querySelector(`input[name=cfgMode][value=${cfg.project_mode}]`).checked = true;
+  $("cfgUrls").value = cfg.project_urls.join("\n"); $("cfgTabs").value = cfg.tabs; $("cfgGap").value = cfg.submit_gap_seconds;
+  $("cfgOutputs").value = cfg.outputs_per_prompt;
   $("cfgTimeout").value = cfg.timeout_seconds; $("cfgSettle").value = cfg.settle_seconds;
   $("cfgHeadless").checked = cfg.headless;
+  updateModeUi();
 }
 
-$("btnSaveCfg").onclick = async () => {
+async function saveConfig(extra = {}) {
   try {
-    await post("/api/config", {
-      project_url: $("cfgUrl").value.trim(), outputs_per_prompt: +$("cfgOutputs").value || 1,
+    const r = await post("/api/config", {
+      project_mode: cfgMode(), project_urls: $("cfgUrls").value.split("\n").map((s) => s.trim()).filter(Boolean),
+      tabs: +$("cfgTabs").value || 1, submit_gap_seconds: +$("cfgGap").value || 0,
+      outputs_per_prompt: +$("cfgOutputs").value || 1,
       timeout_seconds: +$("cfgTimeout").value || 600, settle_seconds: +$("cfgSettle").value || 0,
-      headless: $("cfgHeadless").checked,
+      headless: $("cfgHeadless").checked, ...extra,
     });
+    fillConfig(r.config);
     toast("Đã lưu cài đặt");
   } catch (e) { toast(e.message); }
-};
+}
+$("btnSaveCfg").onclick = () => saveConfig();
+$("btnForget").onclick = () => confirm("Quên các project tool đã tự tạo? Lần chạy tới sẽ tạo project mới.") && saveConfig({ forget_auto_projects: true });
 $("btnLogin").onclick = () => post("/api/login").then(() => toast("Đăng nhập Google trong cửa sổ Chrome mới, xong thì đóng cửa sổ đó lại")).catch((e) => toast(e.message));
 $("btnSelectors").onclick = () => post("/api/open/selectors").catch((e) => toast(e.message));
 $("btnDebug").onclick = () => post("/api/open/debug").catch((e) => toast(e.message));
@@ -386,13 +422,16 @@ async function refresh() {
   try {
     const s = await api("/api/state");
     lastJobs = s.jobs;
-    if (!configLoaded) { fillConfig(s.config); configLoaded = true; }
+    if (!configLoaded) {
+      fillConfig(s.config); configLoaded = true;
+      if (s.config.project_mode === "manual" && !s.config.project_urls.length) $("settings").open = true;
+    }
     const vers = s.jobs.flatMap((j) => j.versions);
     const running = vers.filter((v) => v.status === "running").length;
     const queued = vers.filter((v) => v.status === "queued").length;
     const done = s.jobs.filter((j) => j.versions.some((v) => v.status === "done")).length;
     $("info").textContent = `${s.jobs.length} ảnh · ${done} có video · ${running} đang tạo · ${queued} đang chờ`
-      + (s.login_window_open ? " · Đang mở cửa sổ đăng nhập" : "");
+      + (s.runner_status ? ` · ${s.runner_status}` : "");
     renderCards(s.jobs);
   } catch (e) { $("info").textContent = "Mất kết nối với FlowVideo (app đã tắt?)"; }
 }

@@ -1,6 +1,11 @@
 {
   "_help": "Cách tool tìm các nút trên trang Google Flow. Mỗi mục là danh sách cách tìm, thử lần lượt từ trên xuống: {\"css\": \"...\"} hoặc {\"xpath\": \"...\"}. Khi Google đổi giao diện, chỉ cần sửa file này (không cần build lại). Mục nào để [] thì bỏ qua bước đó.",
 
+  "new_project_button": [
+    {"xpath": "//button[contains(., 'New project') or contains(., 'New Project') or contains(., 'Dự án mới') or contains(., 'Tạo dự án')]"},
+    {"xpath": "//a[contains(., 'New project') or contains(., 'Dự án mới')]"}
+  ],
+
   "prompt_box": [
     {"css": "#PINHOLE_TEXT_AREA_ELEMENT_ID"},
     {"css": "textarea"}
@@ -42,6 +47,9 @@
 
   "generating_indicator": [
     {"xpath": "//*[not(*) and contains(text(), '%') and string-length(normalize-space(text())) <= 4]"}
+  ],
+  "limit_message": [
+    {"xpath": "//*[not(*) and (contains(text(), 'too many') or contains(text(), 'Too many') or contains(text(), 'limit') or contains(text(), 'giới hạn') or contains(text(), 'quá nhiều'))]"}
   ],
   "error_message": [
     {"xpath": "//*[not(*) and (contains(text(), 'Failed') or contains(text(), 'failed') or contains(text(), 'Không thành công') or contains(text(), 'Thất bại') or contains(text(), 'violate') or contains(text(), 'vi phạm'))]"}

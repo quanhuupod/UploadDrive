@@ -1,4 +1,4 @@
-"""FlowVideo: giao diện web chạy trên máy (http://127.0.0.1:8765) để tạo video hàng loạt bằng Google Flow."""
+"""FlowVideo: giao diện web chạy trên máy (http://127.0.0.1:8765) để tạo video hàng loạt bằng Google Flow (nhiều tab)."""
 
 import io
 import json
@@ -15,17 +15,23 @@ from pathlib import Path
 
 from flask import Flask, abort, jsonify, request, send_file, send_from_directory
 
-from flow_bot import FlowBot, FlowError
+from flow_bot import FLOW_HOME, FlowBot, FlowError
+from runner import Runner
 from store import Store
 
 APP_NAME = "FlowVideo"
 IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".webp"}
+PROJECT_MODES = ("manual", "auto", "shared")
 DEFAULT_CONFIG = {
-    "project_url": "https://labs.google/fx/tools/flow",
+    "project_mode": "manual",   # manual: tự dán link project | auto: tool tự tạo | shared: chung 1 project
+    "project_urls": [],         # manual: mỗi link = 1 tab; shared: dùng link đầu tiên
+    "tabs": 3,                  # số tab cho chế độ auto / shared
+    "submit_gap_seconds": 8,
     "outputs_per_prompt": 1,
     "timeout_seconds": 600,
     "settle_seconds": 30,
     "headless": False,
+    "auto_project_urls": [],    # project tool tự tạo, nhớ để lần sau dùng lại
 }
 
 
@@ -53,6 +59,9 @@ def load_config():
         cfg.update(json.loads(CONFIG_FILE.read_text(encoding="utf-8")))
     except (OSError, ValueError):
         pass
+    old = cfg.pop("project_url", "")  # cấu hình bản cũ chỉ có 1 link
+    if old and old.rstrip("/") != FLOW_HOME and not cfg["project_urls"]:
+        cfg["project_urls"] = [old]
     return cfg
 
 
@@ -84,31 +93,8 @@ def open_path(path):
 store = Store(DATA)
 bot = FlowBot(DATA / "chrome-profile", DATA / "debug", load_selectors)
 jobs_queue = queue.Queue()
+runner = Runner(bot, store, jobs_queue, load_config, save_config, load_selectors)
 app = Flask(__name__, static_folder=None)
-
-
-def worker():
-    while True:
-        job_id, ver_id = jobs_queue.get()
-        job, ver = store.get_version(job_id, ver_id)
-        if not ver or ver["status"] != "queued":
-            continue
-        store.update_version(job_id, ver_id, status="running", step="Bắt đầu", started=time.time())
-        try:
-            videos = bot.generate(
-                store.images_dir / job["image_file"],
-                ver["prompt"],
-                load_config(),
-                step=lambda msg: store.update_version(job_id, ver_id, step=msg),
-            )
-            names = []
-            for i, data in enumerate(videos, 1):
-                name = f"{job_id}_v{ver['n']}_{i}.mp4"
-                (store.videos_dir / name).write_bytes(data)
-                names.append(name)
-            store.update_version(job_id, ver_id, status="done", step="", videos=names, finished=time.time())
-        except Exception as e:
-            store.update_version(job_id, ver_id, status="error", step="", error=str(e), finished=time.time())
 
 
 def enqueue(job_id, prompt=None):
@@ -135,7 +121,7 @@ def state():
         jobs=store.snapshot(),
         config=load_config(),
         login_window_open=bot.login_window_open(),
-        queue_size=jobs_queue.qsize(),
+        runner_status=runner.status,
     )
 
 
@@ -231,16 +217,24 @@ def update_config():
     cfg = load_config()
     body = request.get_json(silent=True) or {}
     for key, default in DEFAULT_CONFIG.items():
-        if key in body:
+        if key in body and key != "auto_project_urls":
             cfg[key] = type(default)(body[key])
+    if cfg["project_mode"] not in PROJECT_MODES:
+        abort(400, "Chế độ project không hợp lệ")
+    cfg["project_urls"] = [str(u).strip() for u in cfg["project_urls"] if str(u).strip()]
+    cfg["tabs"] = min(max(cfg["tabs"], 1), 10)
+    if body.get("forget_auto_projects"):
+        cfg["auto_project_urls"] = []
     save_config(cfg)
     return jsonify(config=cfg)
 
 
 @app.post("/api/login")
 def login():
+    if runner.busy():
+        abort(409, "Đang có video được tạo, chờ xong rồi hãy đăng nhập lại")
     try:
-        bot.open_login_window(load_config()["project_url"])
+        bot.open_login_window()
     except FlowError as e:
         abort(400, str(e))
     return jsonify(ok=True)
@@ -291,7 +285,7 @@ def free_port(start=8765):
 def main():
     for job_id, ver_id in store.recover_after_restart():
         jobs_queue.put((job_id, ver_id))
-    threading.Thread(target=worker, daemon=True).start()
+    threading.Thread(target=runner.run, daemon=True).start()
     port = free_port()
     url = f"http://127.0.0.1:{port}"
     print(f"FlowVideo đang chạy tại {url}  (đóng cửa sổ này để thoát)")

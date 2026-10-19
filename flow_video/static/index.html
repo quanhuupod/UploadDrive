@@ -1,23 +1,37 @@
 <!doctype html>
 <html lang="vi">
 <head>
+<script>
+  try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FlowVideo</title>
 <style>
   :root {
+    color-scheme: light;
     --bg: #f5f6f8; --panel: #fff; --text: #1d2330; --muted: #6b7280; --line: #e3e6eb;
     --accent: #2563eb; --accent-text: #fff; --ok: #15803d; --warn: #b45309; --err: #b91c1c;
     --chip: #eef1f5;
   }
+  /* Chưa chọn thì theo Windows; nút 🌙/☀️ ghi đè bằng data-theme trên <html>. */
   @media (prefers-color-scheme: dark) {
-    :root {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
       --bg: #12151b; --panel: #1b1f27; --text: #e6e8ec; --muted: #9aa3b2; --line: #2b313c;
       --accent: #4f8cff; --accent-text: #fff; --ok: #4ade80; --warn: #fbbf24; --err: #f87171;
       --chip: #252b35;
     }
   }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #12151b; --panel: #1b1f27; --text: #e6e8ec; --muted: #9aa3b2; --line: #2b313c;
+    --accent: #4f8cff; --accent-text: #fff; --ok: #4ade80; --warn: #fbbf24; --err: #f87171;
+    --chip: #252b35;
+  }
+  #btnTheme { min-width: 38px; }
   * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
   body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 system-ui, "Segoe UI", sans-serif; }
   header { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
            padding: 10px 16px; background: var(--panel); border-bottom: 1px solid var(--line); }
@@ -86,6 +100,7 @@
 <header>
   <h1>FlowVideo</h1>
   <span class="info" id="info"></span>
+  <button id="btnTheme"></button>
   <button id="btnLogin" title="Mở Chrome để đăng nhập tài khoản Google dùng Flow">Đăng nhập Google</button>
   <button id="btnZip">Tải tất cả (.zip)</button>
   <button id="btnVideos">Mở thư mục video</button>
@@ -181,6 +196,23 @@ const selVer = {};              // jobId -> id version đang xem
 const verCount = {};            // jobId -> số version lần render trước
 const rendered = {};            // jobId -> chữ ký lần render trước
 let configLoaded = false;
+
+/* ---------- sáng / tối ---------- */
+
+const systemDark = matchMedia("(prefers-color-scheme: dark)");
+const isDark = () => (document.documentElement.dataset.theme || (systemDark.matches ? "dark" : "light")) === "dark";
+function renderThemeButton() {
+  $("btnTheme").textContent = isDark() ? "☀️" : "🌙";
+  $("btnTheme").title = isDark() ? "Chuyển sang giao diện sáng" : "Chuyển sang giao diện tối";
+}
+$("btnTheme").onclick = () => {
+  const theme = isDark() ? "light" : "dark";
+  document.documentElement.dataset.theme = theme;
+  try { localStorage.setItem("theme", theme); } catch (e) {}
+  renderThemeButton();
+};
+systemDark.addEventListener("change", renderThemeButton);
+renderThemeButton();
 
 function toast(msg) {
   const t = $("toast"); t.textContent = msg; t.classList.add("show");

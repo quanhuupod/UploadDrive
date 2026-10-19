@@ -6,6 +6,7 @@ import shutil
 import subprocess
 import time
 from pathlib import Path
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 import requests
 from selenium import webdriver
@@ -59,6 +60,18 @@ fetch(url, {credentials: 'include'})
                fr.readAsDataURL(b); })
   .catch(e => done({ok: false, error: String(e)}));
 """
+
+
+# Tham số chữ ký của link tạm (Google Cloud Storage...) đổi mỗi lần trang tải lại, không dùng để so video.
+SIGNATURE_PARAMS = {"expires", "signature", "googleaccessid", "key-pair-id", "policy"}
+
+
+def video_key(url):
+    """Định danh của 1 video: link bỏ phần chữ ký tạm thời."""
+    parts = urlsplit(url)
+    query = [(k, v) for k, v in parse_qsl(parts.query, keep_blank_values=True)
+             if k.lower() not in SIGNATURE_PARAMS and not k.lower().startswith("x-goog-")]
+    return urlunsplit(parts._replace(query=urlencode(query)))
 
 
 class FlowError(Exception):
@@ -200,10 +213,21 @@ class FlowBot:
         return False
 
     def video_srcs(self):
+        """{định danh video: link để tải} của các video đang có trên trang."""
         try:
-            return set(self.driver.execute_script(VIDEO_SRCS_JS))
+            return {video_key(u): u for u in self.driver.execute_script(VIDEO_SRCS_JS)}
         except WebDriverException:
-            return set()
+            return {}
+
+    def stable_video_keys(self, quiet=3, timeout=20):
+        """Chờ danh sách video cũ tải xong (trang có thể hiện dần) rồi mới chụp lại."""
+        keys, since, end = set(self.video_srcs()), time.time(), time.time() + timeout
+        while time.time() - since < quiet and time.time() < end:
+            time.sleep(1)
+            now = set(self.video_srcs())
+            if now != keys:
+                keys, since = now, time.time()
+        return keys
 
     def save_debug(self, tag):
         """Chụp màn hình + lưu HTML khi lỗi để sửa selectors.json."""
@@ -287,7 +311,8 @@ class FlowBot:
                 session.cookies.set(c["name"], c["value"], domain=c.get("domain"), path=c.get("path", "/"))
             try:
                 r = session.get(url, timeout=300)
-                if r.ok and r.content:
+                # Trang đăng nhập/lỗi trả về HTML: bỏ qua, thử tải bằng trình duyệt.
+                if r.ok and r.content and not r.headers.get("Content-Type", "").startswith("text/"):
                     return r.content
             except requests.RequestException:
                 pass
@@ -321,7 +346,7 @@ class FlowBot:
         end = time.time() + 60
         while time.time() < end:
             url = self.driver.current_url
-            if url.rstrip("/") != FLOW_HOME and self.find("prompt_box"):
+            if "/project/" in url and self.find("prompt_box"):
                 return url
             time.sleep(1)
         raise FlowError("Tạo project mới không thành công")
@@ -339,7 +364,7 @@ class FlowBot:
         self._upload_image(image_path)
         step("Nhập prompt")
         self._type_prompt(prompt)
-        before = self.video_srcs()
+        before = self.stable_video_keys()
         errors_before = self.count_visible("error_message")
         limits_before = self.count_visible("limit_message")
         step("Bấm tạo video")
@@ -351,9 +376,9 @@ class FlowBot:
         return before, errors_before
 
     def check(self, before, errors_before, ignore, elapsed, first_seen, cfg):
-        """Kiểm tra tab hiện tại. Trả về (video mới hoặc None nếu chưa xong, lúc thấy video đầu tiên).
+        """Kiểm tra tab hiện tại. Trả về ({định danh: link} video mới hoặc None nếu chưa xong, lúc thấy video đầu tiên).
         ignore: video đã được tab khác nhận (khi nhiều tab dùng chung 1 project)."""
-        new = [s for s in self.video_srcs() if s not in before and s not in ignore]
+        new = {k: u for k, u in self.video_srcs().items() if k not in before and k not in ignore}
         generating = self.count_visible("generating_indicator")
         if not new and not generating and self.count_visible("error_message") > errors_before:
             el = self.find("error_message")

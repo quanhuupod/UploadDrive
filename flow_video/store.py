@@ -23,7 +23,11 @@ class Store:
         self.lock = threading.RLock()
         try:
             self.jobs = json.loads(self.file.read_text(encoding="utf-8"))
-        except (OSError, ValueError):
+        except OSError:
+            self.jobs = []
+        except ValueError:
+            # File hỏng: giữ lại bản hỏng thay vì ghi đè mất lịch sử.
+            self.file.replace(self.file.with_name(f"jobs.broken-{int(time.time())}.json"))
             self.jobs = []
 
     def save(self):
@@ -93,7 +97,8 @@ class Store:
             _, ver = self.get_version(job_id, ver_id)
             if ver:
                 ver.update(fields)
-                self.save()
+                if set(fields) != {"step"}:  # dòng trạng thái đổi liên tục, không cần ghi file
+                    self.save()
 
     def delete_job(self, job_id):
         with self.lock:

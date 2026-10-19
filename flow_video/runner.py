@@ -12,7 +12,7 @@ from dataclasses import dataclass, field
 
 from selenium.common.exceptions import WebDriverException
 
-from flow_bot import FLOW_HOME, FlowError, FlowLimitError
+from flow_bot import FlowError, FlowLimitError
 
 LIMIT_COOLDOWN = 60
 
@@ -51,6 +51,7 @@ class Runner:
         self.layout = None      # cấu hình tab đang dùng; đổi cài đặt thì mở lại tab
         self.driver = None
         self.claimed = set()    # video đã gắn cho job nào đó (chế độ shared)
+        self.last_plan = None
         self.last_submit = 0.0
         self.cooldown_until = 0.0
         self.status = ""
@@ -120,15 +121,25 @@ class Runner:
             self.status = "Đang chờ đóng cửa sổ Chrome đăng nhập"
             return
         cfg = self.load_config()
-        mode, projects, count = self.plan(cfg)
+        try:
+            mode, projects, count = self.plan(cfg)
+            plan_ok = True
+        except FlowError as e:
+            if not self.busy():
+                raise
+            # Cài đặt đang sai (vd. xoá hết link): vẫn theo dõi video đang tạo, không nhận việc mới.
+            self.status = str(e)
+            mode, projects, count = self.last_plan
+            plan_ok = False
+        self.last_plan = (mode, projects, count)
         layout = (mode, tuple(projects or ()), count, cfg.get("headless", False))
-        if mode == "manual":
+        if mode == "manual" and plan_ok:
             self.fail_unknown_projects({name for name, _ in projects})
         if layout != self.layout and not self.busy():
             self.bot.quit()
             self.layout = layout
             self.reset_tabs()
-        layout_pending = layout != self.layout
+        layout_pending = layout != self.layout or not plan_ok
 
         self.bot.sel = self.load_selectors()
         driver = self.bot.ensure_driver(cfg.get("headless", False))
@@ -153,7 +164,9 @@ class Runner:
                     break
                 self.start_on_tab(tab, job, ver, mode, projects)
         running = sum(1 for t in self.tabs if t.job_id)
-        if layout_pending:
+        if not plan_ok:
+            pass
+        elif layout_pending:
             self.status = "Cài đặt tab đã đổi, sẽ áp dụng khi các video đang tạo xong"
         elif time.time() >= self.cooldown_until:
             self.status = f"{running}/{len(self.tabs)} tab đang tạo video"
@@ -238,7 +251,7 @@ class Runner:
             self.set_tab_step(tab, "Tải video về máy")
             job, ver = self.store.get_version(tab.job_id, tab.ver_id)
             names = []
-            for i, url in enumerate(new, 1):
+            for i, url in enumerate(new.values(), 1):
                 data = self.bot.download(url)
                 if job and ver:
                     name = f"{job['id']}_v{ver['n']}_{i}.mp4"

@@ -11,6 +11,7 @@ import time
 import webbrowser
 import zipfile
 from pathlib import Path
+from urllib.request import urlopen
 
 from flask import Flask, abort, jsonify, request, send_file, send_from_directory
 
@@ -231,7 +232,10 @@ def update_config():
     body = request.get_json(silent=True) or {}
     for key, default in DEFAULT_CONFIG.items():
         if key in body and key != "auto_project_urls":
-            cfg[key] = type(default)(body[key])
+            try:
+                cfg[key] = type(default)(body[key])
+            except (TypeError, ValueError):
+                abort(400, f"Giá trị không hợp lệ: {key}")
     if cfg["project_mode"] not in PROJECT_MODES:
         abort(400, "Chế độ project không hợp lệ")
     cfg["project_urls"] = [str(u).strip() for u in cfg["project_urls"] if str(u).strip()]
@@ -295,6 +299,16 @@ def http_error(e):
     return jsonify(error=e.description), e.code
 
 
+def running_instance(port=8765):
+    """Link của FlowVideo đang chạy sẵn (mở exe 2 lần), hoặc None."""
+    url = f"http://127.0.0.1:{port}"
+    try:
+        with urlopen(url + "/api/state", timeout=2) as r:
+            return url if "runner_status" in json.loads(r.read()) else None
+    except Exception:
+        return None
+
+
 def free_port(start=8765):
     for port in range(start, start + 50):
         with socket.socket() as s:
@@ -304,6 +318,12 @@ def free_port(start=8765):
 
 
 def main():
+    existing = running_instance()
+    if existing:
+        # Hai bản cùng chạy sẽ tranh nhau hồ sơ Chrome và file jobs.json: chỉ mở lại trang của bản đang chạy.
+        print(f"FlowVideo đã đang chạy tại {existing}, mở lại trang đó.")
+        webbrowser.open(existing)
+        return
     store.recover_after_restart()
     threading.Thread(target=runner.run, daemon=True).start()
     port = free_port()

@@ -493,9 +493,8 @@ $("btnLogin").onclick = () => post("/api/login").then(() => toast("Đăng nhập
 $("btnSelectors").onclick = () => post("/api/open/selectors").catch((e) => toast(e.message));
 $("btnDebug").onclick = () => post("/api/open/debug").catch((e) => toast(e.message));
 $("btnVideos").onclick = () => post("/api/open/videos").catch((e) => toast(e.message));
-$("btnZip").onclick = async () => {
-  const res = await fetch("/api/download-all");
-  if (!res.ok) return toast((await res.json().catch(() => ({}))).error || "Chưa có video nào");
+$("btnZip").onclick = () => {
+  if (!lastJobs.some((j) => j.versions.some((v) => v.status === "done"))) return toast("Chưa có video nào");
   location.href = "/api/download-all";
 };
 $("btnQuit").onclick = async () => {

@@ -233,6 +233,22 @@ def delete_many():
     return jsonify(skipped=skipped)
 
 
+@app.post("/api/jobs/set-project")
+def set_project_many():
+    """Chuyển nhiều ảnh sang 1 project: lần chờ tiếp theo / Re-create chạy ở project mới."""
+    body = request.get_json(silent=True) or {}
+    project = check_project(str(body.get("project", "")))
+    changed = running = 0
+    for job_id in body.get("ids", []):
+        job = store.get(job_id)
+        if not job:
+            continue
+        store.set_project(job_id, project)
+        changed += 1
+        running += any(v["status"] == "running" for v in job["versions"])
+    return jsonify(changed=changed, running=running)
+
+
 @app.post("/api/runner/<action>")
 def runner_control(action):
     if action == "pause":

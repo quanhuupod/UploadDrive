@@ -95,6 +95,13 @@ class Store:
             self.save()
             return ver
 
+    def set_project(self, job_id, project):
+        with self.lock:
+            job = self.get(job_id)
+            if job:
+                job["project"] = project
+                self.save()
+
     def update_version(self, job_id, ver_id, **fields):
         with self.lock:
             _, ver = self.get_version(job_id, ver_id)

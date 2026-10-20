@@ -99,6 +99,10 @@ Trước mỗi lần tạo, tool mở bảng cài đặt cạnh ô prompt của 
 - **Chia đều theo thứ tự:** chia thành các phần liền nhau, mỗi phần 1 project.
 - **Tất cả vào:** gán mọi ảnh vào 1 project.
 
+Chọn nhiều ảnh để gán: bấm vào ảnh (hoặc ô tick), giữ **Shift** để chọn cả một dãy, rồi **Gán ảnh đã chọn vào [project]**.
+Với video đã tạo: tick các thẻ (cũng dùng được Shift) rồi **Chuyển đã chọn sang [project]**; ảnh đang chờ và các lần
+Re-create sau sẽ chạy ở project mới.
+
 Mỗi video có ô chọn project để Re-create ở project khác. Nếu xoá một project khỏi Cài đặt, các ảnh đang chờ của project đó
 sẽ báo lỗi để bạn chọn project khác rồi Re-create.
 

@@ -59,7 +59,10 @@
   .modes { display: flex; gap: 16px; margin: 12px 0 8px; }
   .modes label { color: var(--text); font-size: 14px; }
   .pending { display: grid; gap: 8px; margin: 10px 0; }
-  .pending .item { display: grid; grid-template-columns: 64px 1fr auto; gap: 10px; align-items: start; }
+  .pending .item { display: grid; grid-template-columns: 22px 64px 1fr auto; gap: 10px; align-items: start; border-radius: 8px; padding: 4px; }
+  .pending .item.checked { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+  .pending .item > input[type=checkbox] { width: 18px; height: 18px; margin-top: 23px; cursor: pointer; }
+  .pending img { cursor: pointer; }
   .pending img { width: 64px; height: 64px; object-fit: cover; border-radius: 6px; }
   .pending .name { font-size: 12.5px; color: var(--muted); margin-bottom: 3px; word-break: break-all;
                    display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
@@ -201,6 +204,11 @@
       <button id="btnSplit" title="Chia ảnh thành các phần liền nhau theo thứ tự, mỗi phần 1 project">Chia đều theo thứ tự</button>
       <label>Tất cả vào</label><select id="assignAll"></select>
     </div>
+    <div class="assign" id="pickBar" hidden>
+      <label style="color:var(--text)"><input type="checkbox" id="pendAll"> Chọn tất cả</label>
+      <button id="btnAssignSel" disabled>Gán ảnh đã chọn vào</button><select id="assignSel"></select>
+      <span class="hint">Bấm ảnh hoặc ô tick để chọn; giữ Shift để chọn một dãy.</span>
+    </div>
     <div class="pending" id="pending"></div>
     <div class="row">
       <button class="primary" id="btnCreate" disabled>Tạo video</button>
@@ -211,6 +219,7 @@
   <section>
     <div class="toolbar" id="toolbar" hidden>
       <label><input type="checkbox" id="selAll"> Chọn tất cả</label>
+      <span id="moveBox" class="row" hidden><button id="btnMoveSel" disabled>Chuyển đã chọn sang</button><select id="moveSel"></select></span>
       <button id="btnDelSel" class="danger" disabled>Xoá đã chọn</button>
       <span class="hint" id="selInfo"></span>
     </div>
@@ -227,7 +236,8 @@ const STATUS = { queued: "Đang chờ", running: "Đang tạo", done: "Xong", er
 let pendingFiles = [];          // {file, url, prompt, project}
 let projects = [];              // tên project gán được (chế độ tự dán link)
 const projDrafts = {};          // jobId -> project chọn cho lần Re-create tới
-const selected = new Set();     // jobId được tick để xoá
+const selected = new Set();     // jobId được tick (xoá / chuyển project)
+let lastCardClick = null;       // cho Shift + click chọn một dãy
 let paused = false;
 const drafts = {};              // jobId -> prompt đang sửa
 const selVer = {};              // jobId -> id version đang xem
@@ -284,11 +294,18 @@ function renderPending() {
   const each = mode() === "each";
   $("oneBox").hidden = each; $("eachBox").hidden = !each;
   pendingFiles.forEach((p) => { if (!projects.includes(p.project)) p.project = ""; });
-  $("assignBar").hidden = !(projects.length && pendingFiles.length);
+  $("assignBar").hidden = $("pickBar").hidden = !(projects.length && pendingFiles.length);
   $("assignAll").innerHTML = `<option value="-">—</option>` + projectOptions(null);
+  if ($("assignSel").options.length !== projects.length + 1) $("assignSel").innerHTML = projectOptions(projects[0] || "");
+  const nChecked = pendingFiles.filter((p) => p.checked).length;
+  $("pendAll").checked = nChecked > 0 && nChecked === pendingFiles.length;
+  $("pendAll").indeterminate = nChecked > 0 && nChecked < pendingFiles.length;
+  $("btnAssignSel").disabled = !nChecked;
+  $("btnAssignSel").textContent = nChecked ? `Gán ${nChecked} ảnh đã chọn vào` : "Gán ảnh đã chọn vào";
   $("pending").innerHTML = pendingFiles.map((p, i) => `
-    <div class="item">
-      <img src="${p.url}" alt="">
+    <div class="item ${p.checked ? "checked" : ""}">
+      ${projects.length ? `<input type="checkbox" data-chk="${i}" ${p.checked ? "checked" : ""}>` : "<span></span>"}
+      <img src="${p.url}" alt="" data-chk="${i}" title="Bấm để chọn">
       <div>
         <div class="name"><span>${i + 1}. ${esc(p.file.name)}</span>
           ${projects.length ? `<select data-proj="${i}">${projectOptions(p.project)}</select>` : ""}</div>
@@ -310,12 +327,31 @@ $("btnSplit").onclick = () => {
   pendingFiles.forEach((p, i) => { p.project = projects[Math.floor(i / size)]; });
   renderPending();
 };
+$("pendAll").onchange = (e) => { pendingFiles.forEach((p) => { p.checked = e.target.checked; }); renderPending(); };
+$("btnAssignSel").onclick = () => {
+  const target = $("assignSel").value;
+  let n = 0;
+  pendingFiles.forEach((p) => { if (p.checked) { p.project = target; p.checked = false; n++; } });
+  lastPendClick = null;
+  renderPending();
+  toast(`Đã gán ${n} ảnh vào ${target ? "project " + target : "Tự động"}`);
+};
 $("assignAll").onchange = (e) => {
   if (e.target.value === "-") return;
   pendingFiles.forEach((p) => { p.project = e.target.value; });
   renderPending();
 };
+let lastPendClick = null;
 $("pending").addEventListener("click", (e) => {
+  if (e.target.dataset.chk !== undefined && projects.length) {
+    const i = +e.target.dataset.chk;
+    const value = e.target.tagName === "INPUT" ? e.target.checked : !pendingFiles[i].checked;
+    const [a, b] = e.shiftKey && lastPendClick !== null ? [Math.min(lastPendClick, i), Math.max(lastPendClick, i)] : [i, i];
+    for (let k = a; k <= b; k++) pendingFiles[k].checked = value;
+    lastPendClick = i;
+    renderPending();
+    return;
+  }
   const i = e.target.dataset.rm;
   if (i === undefined) return;
   URL.revokeObjectURL(pendingFiles[i].url); pendingFiles.splice(+i, 1); renderPending();
@@ -440,12 +476,6 @@ function renderCards(jobs) {
 }
 
 $("cards").addEventListener("change", (e) => {
-  if (e.target.dataset.act === "select") {
-    const id = e.target.closest(".card").dataset.id;
-    e.target.checked ? selected.add(id) : selected.delete(id);
-    renderCards(lastJobs); renderSelection(lastJobs);
-    return;
-  }
   if (e.target.dataset.act !== "project") return;
   projDrafts[e.target.closest(".card").dataset.id] = e.target.value;
   renderCards(lastJobs);
@@ -465,7 +495,16 @@ $("cards").addEventListener("input", (e) => {
 
 $("cards").addEventListener("click", async (e) => {
   const el = e.target.closest("[data-act]");
-  if (!el || ["prompt", "project", "select"].includes(el.dataset.act)) return;
+  if (el && el.dataset.act === "select") {
+    const id = el.closest(".card").dataset.id;
+    const ids = lastJobs.map((j) => j.id), i = ids.indexOf(id), last = ids.indexOf(lastCardClick);
+    const [a, b] = e.shiftKey && last >= 0 ? [Math.min(last, i), Math.max(last, i)] : [i, i];
+    for (let k = a; k <= b; k++) el.checked ? selected.add(ids[k]) : selected.delete(ids[k]);
+    lastCardClick = id;
+    renderCards(lastJobs); renderSelection(lastJobs);
+    return;
+  }
+  if (!el || ["prompt", "project"].includes(el.dataset.act)) return;
   const card = el.closest(".card"), id = card.dataset.id;
   const job = lastJobs.find((j) => j.id === id);
   try {
@@ -521,10 +560,25 @@ function renderSelection(jobs) {
   $("selAll").indeterminate = selected.size > 0 && selected.size < jobs.length;
   $("btnDelSel").disabled = !selected.size;
   $("btnDelSel").textContent = selected.size ? `Xoá đã chọn (${selected.size})` : "Xoá đã chọn";
+  $("moveBox").hidden = !projects.length;
+  if ($("moveSel").options.length !== projects.length + 1) $("moveSel").innerHTML = projectOptions(projects[0] || "");
+  $("btnMoveSel").disabled = !selected.size;
+  $("btnMoveSel").textContent = selected.size ? `Chuyển ${selected.size} ảnh đã chọn sang` : "Chuyển đã chọn sang";
 }
+$("btnMoveSel").onclick = async () => {
+  const target = $("moveSel").value;
+  try {
+    const r = await post("/api/jobs/set-project", { ids: [...selected], project: target });
+    selected.clear(); lastCardClick = null;
+    toast(`Đã chuyển ${r.changed} ảnh sang ${target ? "project " + target : "Tự động"}` +
+          (r.running ? `. ${r.running} ảnh đang tạo dở vẫn chạy nốt ở project cũ` : ""));
+    refresh();
+  } catch (e) { toast(e.message); }
+};
 $("selAll").onchange = (e) => {
   selected.clear();
   if (e.target.checked) lastJobs.forEach((j) => selected.add(j.id));
+  lastCardClick = null;
   renderCards(lastJobs); renderSelection(lastJobs);
 };
 $("btnDelSel").onclick = async () => {

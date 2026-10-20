@@ -64,8 +64,10 @@
   .pending .item > input[type=checkbox] { width: 18px; height: 18px; margin-top: 23px; cursor: pointer; }
   .pending img { cursor: pointer; }
   .pending img { width: 64px; height: 64px; object-fit: cover; border-radius: 6px; }
-  .pending .name { font-size: 12.5px; color: var(--muted); margin-bottom: 3px; word-break: break-all;
-                   display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .pending .name { font-size: 12.5px; color: var(--muted); margin-bottom: 3px;
+                   display: grid; grid-template-columns: minmax(0, 260px) auto; gap: 8px; align-items: center; justify-content: start; }
+  /* Tên dài cắt bằng "…" (rê chuột xem đủ) để ô chọn project luôn thẳng hàng. */
+  .ellipsis { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
   select { font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 7px; padding: 4px 6px; }
   .assign { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0 0; }
   .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
@@ -90,7 +92,7 @@
   .card .body { padding: 10px 12px 12px; display: grid; gap: 8px; }
   .card .head { display: flex; gap: 10px; align-items: center; }
   .card .head img { width: 40px; height: 40px; object-fit: cover; border-radius: 6px; }
-  .card .head .name { font-weight: 600; word-break: break-all; flex: 1; }
+  .card .head .name { font-weight: 600; flex: 1; }
   .badge { font-size: 12px; padding: 2px 8px; border-radius: 99px; background: var(--chip); white-space: nowrap; }
   .badge.done { color: var(--ok); } .badge.error { color: var(--err); } .badge.running, .badge.queued { color: var(--warn); }
   .versions { display: flex; flex-wrap: wrap; gap: 4px; }
@@ -307,7 +309,7 @@ function renderPending() {
       ${projects.length ? `<input type="checkbox" data-chk="${i}" ${p.checked ? "checked" : ""}>` : "<span></span>"}
       <img src="${p.url}" alt="" data-chk="${i}" title="Bấm để chọn">
       <div>
-        <div class="name"><span>${i + 1}. ${esc(p.file.name)}</span>
+        <div class="name"><span class="ellipsis" title="${esc(p.file.name)}">${i + 1}. ${esc(p.file.name)}</span>
           ${projects.length ? `<select data-proj="${i}">${projectOptions(p.project)}</select>` : ""}</div>
         ${each ? `<textarea data-i="${i}" placeholder="Prompt cho ảnh này...">${esc(p.prompt)}</textarea>` : ""}
       </div>
@@ -435,7 +437,7 @@ function cardHtml(job) {
       <div class="head">
         <input type="checkbox" data-act="select" ${selected.has(job.id) ? "checked" : ""} title="Chọn để xoá">
         <img src="/media/images/${job.image_file}" alt="">
-        <div class="name">${esc(job.image_name)}</div>
+        <div class="name ellipsis" title="${esc(job.image_name)}">${esc(job.image_name)}</div>
         ${ver ? `<span class="badge ${ver.status}">${STATUS[ver.status] || ver.status}</span>` : ""}
       </div>
       ${vers.length > 1 ? `<div class="versions">${vers.map((v) =>

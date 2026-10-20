@@ -21,6 +21,7 @@ from selenium.common.exceptions import (
 # PyInstaller không thấy sẽ bỏ sót khi đóng gói exe.
 from selenium.webdriver.chrome.options import Options as ChromeOptions
 from selenium.webdriver.chrome.webdriver import WebDriver as Chrome
+from selenium.webdriver.common.action_chains import ActionChains
 from selenium.webdriver.common.by import By
 from selenium.webdriver.common.keys import Keys
 
@@ -58,10 +59,33 @@ c.querySelectorAll('mat-icon, [data-mat-icon-type], .material-icons, .material-s
 return c.textContent;
 """
 
+# Video trên trang theo thứ tự hiển thị (Flow xếp mới nhất lên đầu).
+# Flow mới: mỗi video là 1 ô (flow-video-tile) chỉ có ảnh thu nhỏ .../image/<mã video>, chưa có <video>;
+# ô chưa có ảnh thu nhỏ = đang tạo. Trang kiểu cũ: thẻ <video> có sẵn link.
 VIDEO_SRCS_JS = """
-return Array.from(document.querySelectorAll('video')).map(v =>
-  v.currentSrc || v.src || (v.querySelector('source') || {}).src || ''
-).filter(Boolean);
+const [tileSel, thumbSel] = arguments;
+const items = [];
+let pending = 0;
+if (tileSel) document.querySelectorAll(tileSel).forEach(t => {
+  const img = t.querySelector(thumbSel);
+  if (!img || !img.src) { pending++; return; }
+  const m = img.src.match(/\\/image\\/([0-9a-fA-F-]{16,})/);
+  items.push('tile:' + (m ? m[1] : img.src.split('?')[0]));
+});
+document.querySelectorAll('video').forEach(v => {
+  if (tileSel && v.closest(tileSel)) return;
+  const src = v.currentSrc || v.src || (v.querySelector('source') || {}).src;
+  if (src) items.push(src);
+});
+return {items, pending};
+"""
+
+# Link video đang phát bên trong 1 ô (sau khi rê chuột vào) hoặc bất kỳ <video> nào trên trang.
+TILE_VIDEO_JS = """
+const [img, tileSel] = arguments;
+const scope = (img && tileSel && img.closest(tileSel)) || document;
+const v = scope.querySelector('video');
+return v ? (v.currentSrc || v.src || (v.querySelector('source') || {}).src || '') : '';
 """
 
 FETCH_AS_BASE64_JS = """
@@ -89,6 +113,10 @@ def video_key(url):
 
 class FlowError(Exception):
     pass
+
+
+class FlowNotReady(FlowError):
+    """Video đã hiện trên trang nhưng chưa lấy được file (vd. Flow chưa cho phát): thử lại lần kiểm tra sau."""
 
 
 class FlowLimitError(FlowError):
@@ -225,12 +253,20 @@ class FlowBot:
             return True
         return False
 
-    def video_srcs(self):
-        """{định danh video: link để tải} của các video đang có trên trang."""
+    def _scan_videos(self):
         try:
-            return {video_key(u): u for u in self.driver.execute_script(VIDEO_SRCS_JS)}
+            res = self.driver.execute_script(VIDEO_SRCS_JS, self.sel.get("video_tile", ""),
+                                             self.sel.get("video_tile_thumbnail", "img"))
         except WebDriverException:
-            return {}
+            return {}, 0
+        out = {}
+        for item in res.get("items", []):
+            out[item if item.startswith("tile:") else video_key(item)] = item
+        return out, int(res.get("pending", 0))
+
+    def video_srcs(self):
+        """{định danh video: cách lấy ("tile:<mã>" hoặc link)} của các video đã xong trên trang, mới nhất trước."""
+        return self._scan_videos()[0]
 
     def stable_video_keys(self, quiet=3, timeout=20):
         """Chờ danh sách video cũ tải xong (trang có thể hiện dần) rồi mới chụp lại."""
@@ -475,7 +511,48 @@ class FlowBot:
             time.sleep(1)
         raise FlowError("Nút tạo video không bấm được (ảnh chưa upload xong?)")
 
+    def _tile_video_url(self, media_id):
+        """Link mp4 của ô video có mã media_id: rê chuột vào ô cho Flow phát xem trước;
+        không được thì bấm mở video ra rồi quay lại."""
+        css = f"{self.sel.get('video_tile', 'flow-video-tile')} {self.sel.get('video_tile_thumbnail', 'img')}[src*='{media_id}']"
+        imgs = self.driver.find_elements(By.CSS_SELECTOR, css)
+        if not imgs:
+            raise FlowNotReady("ô video chưa hiện trên trang")
+        img, tile_sel = imgs[0], self.sel.get("video_tile", "")
+        self.driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", img)
+        ActionChains(self.driver).move_to_element(img).perform()
+        end = time.time() + 8
+        while time.time() < end:
+            src = self.driver.execute_script(TILE_VIDEO_JS, img, tile_sel)
+            if src:
+                try:  # đưa chuột ra khỏi ô (về ô prompt) cho Flow dừng xem trước
+                    ActionChains(self.driver).move_to_element(self._prompt_box()).perform()
+                except WebDriverException:
+                    pass
+                return src
+            time.sleep(0.5)
+        # Mở video ra xem (trang chi tiết) để lấy link, rồi quay lại project.
+        url_before = self.driver.current_url
+        self.click(img)
+        try:
+            end = time.time() + 20
+            while time.time() < end:
+                src = self.driver.execute_script(TILE_VIDEO_JS, None, "")
+                if src:
+                    return src
+                time.sleep(0.5)
+            raise FlowNotReady("không lấy được link video (rê chuột và mở video đều không thấy)")
+        finally:
+            if self.driver.current_url != url_before:
+                self.driver.back()
+                self._prompt_box()
+            else:
+                self.driver.find_element(By.TAG_NAME, "body").send_keys(Keys.ESCAPE)
+            time.sleep(1)
+
     def download(self, url):
+        if url.startswith("tile:"):
+            url = self._tile_video_url(url[5:])
         if not url.startswith(("blob:", "data:")):
             session = requests.Session()
             session.headers["User-Agent"] = self.driver.execute_script("return navigator.userAgent;")
@@ -560,9 +637,10 @@ class FlowBot:
     def check(self, before, errors_before, ignore, elapsed, first_seen, cfg, expected=None):
         """Kiểm tra tab hiện tại. Trả về ({định danh: link} video mới hoặc None nếu chưa xong, lúc thấy video đầu tiên).
         ignore: video đã được tab khác nhận (khi nhiều tab dùng chung 1 project)."""
-        new = {k: u for k, u in self.video_srcs().items() if k not in before and k not in ignore}
-        generating = self.count_visible("generating_indicator")
-        if not new and not generating and self.count_visible("error_message") > errors_before:
+        videos, pending = self._scan_videos()
+        new = {k: u for k, u in videos.items() if k not in before and k not in ignore}
+        generating = pending or self.count_visible("generating_indicator")
+        if not new and self.count_visible("error_message") > errors_before:
             el = self.find("error_message")
             raise FlowError("Flow báo lỗi: " + (el.text if el else ""))
         if new:

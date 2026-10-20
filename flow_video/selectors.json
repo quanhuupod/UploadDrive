@@ -62,6 +62,8 @@
     {"xpath": "//button[contains(@aria-label, 'Bắt đầu tạo') or contains(@aria-label, 'Create') or contains(@aria-label, 'Generate')]"}
   ],
 
+  "video_tile": "flow-video-tile",
+  "video_tile_thumbnail": "img",
   "generating_indicator": [
     {"xpath": "//*[not(*) and contains(text(), '%') and string-length(normalize-space(text())) <= 4]"}
   ],

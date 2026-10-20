@@ -13,7 +13,7 @@ from dataclasses import dataclass, field
 
 from selenium.common.exceptions import WebDriverException
 
-from flow_bot import FlowError, FlowLimitError
+from flow_bot import FlowError, FlowLimitError, FlowNotReady
 
 LIMIT_COOLDOWN = 60
 CHECK_INTERVAL = 5  # giây giữa 2 lần xem 1 tab (mỗi lần xem phải đưa tab lên trước)
@@ -294,7 +294,13 @@ class Runner:
             self.set_tab_step(tab, "Tải video về máy")
             downloaded = []
             for key, url in new.items():
-                data = self.bot.download(url)
+                try:
+                    data = self.bot.download(url)
+                except FlowNotReady as e:
+                    if time.time() - tab.started > int(cfg.get("timeout_seconds", 600)):
+                        raise FlowError(f"Video đã tạo xong nhưng không tải về được: {e}")
+                    self.set_tab_step(tab, f"Video đã xong, đang thử lấy file... ({e})")
+                    return
                 digest = hashlib.sha1(data).hexdigest()
                 if digest in self.known_hashes or digest in (d for _, _, d in downloaded):
                     # Video cũ (đã tải cho ảnh khác) hiện lại trên trang: bỏ qua, chờ đúng video mới.

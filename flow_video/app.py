@@ -34,6 +34,7 @@ DEFAULT_CONFIG = {
     "headless": False,
     "auto_project_urls": [],    # project tool tự tạo, nhớ để lần sau dùng lại
     "flow_defaults": {},        # cấu hình video Flow dùng lần trước, điền sẵn cho lần sau
+    "drafts": {},               # prompt đang soạn ở khung "Tạo video mới" (giữ lại khi tắt tool)
 }
 FLOW_OPTIONS = {
     "mode": ("", "frames", "ingredients"),
@@ -270,12 +271,28 @@ def set_project_many():
     return jsonify(changed=changed, running=running)
 
 
+@app.post("/api/drafts")
+def save_drafts():
+    """Lưu prompt đang soạn (prompt chung, ô dán nhiều prompt, kiểu prompt) để mở lại tool vẫn còn."""
+    body = request.get_json(silent=True) or {}
+    cfg = load_config()
+    drafts = dict(cfg.get("drafts") or {})
+    for key in ("prompt_all", "bulk_prompts", "prompt_mode"):
+        if key in body:
+            drafts[key] = str(body[key])[:20000]
+    cfg["drafts"] = drafts
+    save_config(cfg)
+    return jsonify(ok=True)
+
+
 @app.post("/api/runner/<action>")
 def runner_control(action):
     if action == "pause":
         runner.paused = True
     elif action == "resume":
+        # Tiếp tục sau Tạm dừng, và chạy lại các ảnh bị huỷ bởi nút Dừng.
         runner.paused = False
+        return jsonify(paused=False, resumed=store.resume_stopped())
     elif action == "stop":
         # Huỷ hàng chờ; video đang tạo dở trên Flow vẫn được chờ và tải về (lượt tạo đã bị trừ).
         cancelled = store.cancel_queued()
@@ -337,7 +354,7 @@ def update_config():
     cfg = load_config()
     body = request.get_json(silent=True) or {}
     for key, default in DEFAULT_CONFIG.items():
-        if key in body and key not in ("auto_project_urls", "flow_defaults"):
+        if key in body and key not in ("auto_project_urls", "flow_defaults", "drafts"):
             try:
                 cfg[key] = type(default)(body[key])
             except (TypeError, ValueError):

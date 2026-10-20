@@ -133,6 +133,7 @@
   <h1>FlowVideo</h1>
   <span class="info" id="info"></span>
   <button id="btnPause" title="Không gửi video mới; video đang tạo dở vẫn chờ xong">⏸ Tạm dừng</button>
+  <button id="btnResume" class="primary" hidden>▶ Tiếp tục</button>
   <button id="btnStop" title="Huỷ tất cả ảnh đang chờ">⏹ Dừng</button>
   <button id="btnTheme"></button>
   <button id="btnLogin" title="Mở Chrome để đăng nhập tài khoản Google dùng Flow">Đăng nhập Google</button>
@@ -554,6 +555,29 @@ $("cards").addEventListener("click", async (e) => {
   } catch (err) { toast(err.message); }
 });
 
+/* ---------- lưu prompt đang soạn (mở lại tool vẫn còn) ---------- */
+
+let draftTimer = null;
+function saveDrafts() {
+  clearTimeout(draftTimer);
+  draftTimer = setTimeout(() => post("/api/drafts", {
+    prompt_all: $("promptAll").value, bulk_prompts: $("bulkPrompts").value, prompt_mode: mode(),
+  }).catch(() => {}), 500);
+}
+function fillDrafts(d = {}) {
+  if (d.prompt_all !== undefined) $("promptAll").value = d.prompt_all;
+  if (d.bulk_prompts !== undefined) $("bulkPrompts").value = d.bulk_prompts;
+  const r = document.querySelector(`input[name=pmode][value="${d.prompt_mode}"]`);
+  if (r) { r.checked = true; renderPending(); }
+}
+$("promptAll").addEventListener("input", saveDrafts);
+$("bulkPrompts").addEventListener("input", saveDrafts);
+document.querySelectorAll("input[name=pmode]").forEach((r) => r.addEventListener("change", saveDrafts));
+window.addEventListener("beforeunload", () => {
+  if (draftTimer) navigator.sendBeacon("/api/drafts", new Blob([JSON.stringify({
+    prompt_all: $("promptAll").value, bulk_prompts: $("bulkPrompts").value, prompt_mode: mode() })], { type: "application/json" }));
+});
+
 /* ---------- cấu hình video Flow ---------- */
 
 const FS_MODE = { frames: "Khung hình", ingredients: "Thành phần" };
@@ -613,16 +637,28 @@ $("btnDelSel").onclick = async () => {
 
 /* ---------- tạm dừng / tiếp tục / dừng ---------- */
 
+// Ảnh bị huỷ bởi nút Dừng (nút Tiếp tục sẽ chạy lại).
+const stoppedCount = () => lastJobs.reduce((n, j) => n + j.versions.filter((v) => v.status === "cancelled" && v.stopped).length, 0);
 function renderRunControls() {
-  $("btnPause").textContent = paused ? "▶ Tiếp tục" : "⏸ Tạm dừng";
-  $("btnPause").classList.toggle("primary", paused);
-  $("btnPause").title = paused ? "Tiếp tục gửi các ảnh đang chờ" : "Không gửi video mới; video đang tạo dở vẫn chờ xong";
+  const stopped = stoppedCount();
+  const canResume = paused || stopped > 0;
+  $("btnPause").hidden = canResume;
+  $("btnResume").hidden = !canResume;
+  $("btnResume").textContent = stopped ? `▶ Tiếp tục (${stopped} ảnh)` : "▶ Tiếp tục";
+  $("btnResume").title = stopped ? "Chạy lại các ảnh đã bị huỷ bởi nút Dừng" : "Tiếp tục gửi các ảnh đang chờ";
 }
 $("btnPause").onclick = async () => {
   try {
-    const r = await post(`/api/runner/${paused ? "resume" : "pause"}`);
-    paused = r.paused; renderRunControls();
-    toast(paused ? "Đã tạm dừng. Video đang tạo dở vẫn được chờ và tải về" : "Tiếp tục chạy");
+    paused = (await post("/api/runner/pause")).paused; renderRunControls();
+    toast("Đã tạm dừng. Video đang tạo dở vẫn được chờ và tải về");
+  } catch (e) { toast(e.message); }
+};
+$("btnResume").onclick = async () => {
+  try {
+    const r = await post("/api/runner/resume");
+    paused = r.paused;
+    toast(r.resumed ? `Tiếp tục chạy ${r.resumed} ảnh đã dừng` : "Tiếp tục chạy");
+    refresh();
   } catch (e) { toast(e.message); }
 };
 $("btnStop").onclick = async () => {
@@ -630,7 +666,7 @@ $("btnStop").onclick = async () => {
   try {
     const r = await post("/api/runner/stop");
     paused = false; renderRunControls();
-    toast(`Đã huỷ ${r.cancelled} ảnh đang chờ. Bấm Re-create để chạy lại ảnh nào cần`);
+    toast(`Đã dừng, huỷ ${r.cancelled} ảnh đang chờ. Bấm "Tiếp tục" để chạy lại`);
     refresh();
   } catch (e) { toast(e.message); }
 };
@@ -726,7 +762,7 @@ async function refresh() {
     lastJobs = s.jobs;
     if (JSON.stringify(s.projects) !== JSON.stringify(projects)) { projects = s.projects; renderPending(); }
     if (!configLoaded) {
-      fillConfig(s.config); fillFlowSettings(s.config.flow_defaults); configLoaded = true;
+      fillConfig(s.config); fillFlowSettings(s.config.flow_defaults); fillDrafts(s.config.drafts); configLoaded = true;
       if (s.config.project_mode === "manual" && !s.config.project_urls.length) $("settings").open = true;
     }
     const vers = s.jobs.flatMap((j) => j.versions);
@@ -735,8 +771,8 @@ async function refresh() {
     const done = s.jobs.filter((j) => j.versions.some((v) => v.status === "done")).length;
     $("info").textContent = `${s.jobs.length} ảnh · ${done} có video · ${running} đang tạo · ${queued} đang chờ`
       + (s.runner_status ? ` · ${s.runner_status}` : "");
-    paused = s.paused; renderRunControls();
-    renderCards(s.jobs); renderSelection(s.jobs);
+    paused = s.paused;
+    renderCards(s.jobs); renderSelection(s.jobs); renderRunControls();
   } catch (e) { $("info").textContent = "Mất kết nối với FlowVideo (app đã tắt?)"; }
 }
 renderPending();

@@ -136,7 +136,19 @@ class Store:
             for job in self.jobs:
                 for ver in job["versions"]:
                     if ver["status"] == "queued":
-                        ver.update(status="cancelled", step="")
+                        ver.update(status="cancelled", step="", stopped=True)  # stopped: nút Tiếp tục chạy lại được
+                        n += 1
+            self.save()
+        return n
+
+    def resume_stopped(self):
+        """Đưa các lần tạo bị huỷ bởi nút Dừng về hàng chờ (giữ thứ tự cũ). Trả về số lần."""
+        n = 0
+        with self.lock:
+            for job in self.jobs:
+                for ver in job["versions"]:
+                    if ver["status"] == "cancelled" and ver.get("stopped"):
+                        ver.update(status="queued", step="", stopped=False)
                         n += 1
             self.save()
         return n

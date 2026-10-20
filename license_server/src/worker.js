@@ -28,7 +28,8 @@ async function getSigningKey(env) {
         (der.length === 32 ? ": có vẻ đã dán nhầm PUBLIC_KEY." : ".") +
         " Đặt lại bằng `npx wrangler secret put SIGNING_KEY`, dán đúng dòng bắt đầu bằng MC4CAQAwBQYDK2VwBCIEI");
     }
-    signingKey = await crypto.subtle.importKey("pkcs8", der, { name: "Ed25519" }, false, ["sign"]);
+    // extractable để trang quản trị tính được khoá công khai tương ứng (mục "Kiểm tra khoá ký").
+    signingKey = await crypto.subtle.importKey("pkcs8", der, { name: "Ed25519" }, true, ["sign"]);
   }
   return signingKey;
 }
@@ -126,6 +127,17 @@ async function admin(request, env, url) {
     await env.DB.prepare("DELETE FROM machines WHERE machine_id = ?1").bind(m[1]).run();
     return json({ ok: true });
   }
+  if (path === "/admin/api/key-check" && request.method === "GET") {
+    // Thử SIGNING_KEY và trả về khoá công khai tương ứng để so với public_key trong license.json của tool.
+    try {
+      const jwk = await crypto.subtle.exportKey("jwk", await getSigningKey(env));
+      const publicKey = btoa(atob(jwk.x.replace(/-/g, "+").replace(/_/g, "/")));
+      return json({ ok: true, public_key: publicKey });
+    } catch (e) {
+      signingKey = undefined;
+      return json({ ok: false, error: String(e && e.message || e) });
+    }
+  }
   if (path === "/admin/api/selectors" && request.method === "GET") {
     const row = await env.DB.prepare("SELECT value FROM config WHERE key = 'selectors'").first();
     return json({ selectors: row ? row.value : "" });
@@ -218,6 +230,16 @@ const ADMIN_HTML = `<!doctype html>
   </section>
 
   <section>
+    <h2>Kiểm tra khoá ký</h2>
+    <p class="muted">Kiểm tra SIGNING_KEY đặt trên Cloudflare có dùng được không, và có khớp với PUBLIC_KEY trong flow_video/license.json không.</p>
+    <div class="row">
+      <input id="pubKey" placeholder="Dán public_key trong license.json để so" size="60">
+      <button class="primary" id="btnKey">Kiểm tra</button>
+    </div>
+    <p id="keyResult" style="margin-bottom:0"></p>
+  </section>
+
+  <section>
     <h2>Selectors (cách tool tìm nút trên Google Flow)</h2>
     <p class="muted">Gửi xuống mọi máy đã kích hoạt ở lần kiểm tra tiếp theo (tối đa vài giờ, hoặc khi mở lại tool). Dán nội dung file flow_video/selectors.json vào đây.</p>
     <textarea id="selectors" spellcheck="false"></textarea>
@@ -291,6 +313,20 @@ $("btnAdd").onclick = async () => {
 $("btnSaveSel").onclick = async () => {
   try { await api("/admin/api/selectors", { method: "PUT", body: JSON.stringify({ selectors: $("selectors").value }) }); toast("Đã lưu selectors"); }
   catch (err) { toast(err.message); }
+};
+$("btnKey").onclick = async () => {
+  const out = $("keyResult");
+  try {
+    const r = await api("/admin/api/key-check");
+    if (!r.ok) { out.className = "blocked"; out.textContent = "✗ SIGNING_KEY không dùng được: " + r.error; return; }
+    const pasted = $("pubKey").value.replace(/[\\s"']/g, "");
+    if (!pasted) { out.className = "active"; out.textContent = "✓ SIGNING_KEY dùng được. PUBLIC_KEY tương ứng: " + r.public_key; return; }
+    const same = pasted === r.public_key;
+    out.className = same ? "active" : "blocked";
+    out.textContent = same ? "✓ SIGNING_KEY đúng và khớp với PUBLIC_KEY trong license.json."
+      : "✗ Không khớp. PUBLIC_KEY ứng với SIGNING_KEY trên server là: " + r.public_key +
+        " (sửa license.json theo giá trị này rồi build lại exe, hoặc đặt lại SIGNING_KEY cho đúng cặp).";
+  } catch (err) { out.className = "blocked"; out.textContent = err.message; }
 };
 api("/admin/api/selectors").then((r) => { $("selectors").value = r.selectors; });
 load(); setInterval(load, 15000);

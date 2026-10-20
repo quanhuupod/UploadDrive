@@ -54,6 +54,7 @@ jobs:
           pyinstaller --noconfirm --onefile
           --name FlowVideo
           --paths flow_video
+          --collect-submodules selenium
           --add-data "flow_video/static;static"
           --add-data "flow_video/selectors.json;."
           flow_video/app.py

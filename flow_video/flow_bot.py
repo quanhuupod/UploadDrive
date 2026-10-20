@@ -9,13 +9,16 @@ from pathlib import Path
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 import requests
-from selenium import webdriver
 from selenium.common.exceptions import (
     ElementClickInterceptedException,
     ElementNotInteractableException,
     StaleElementReferenceException,
     WebDriverException,
 )
+# Import thẳng (không qua selenium.webdriver.Chrome) vì selenium nạp lười các module này,
+# PyInstaller không thấy sẽ bỏ sót khi đóng gói exe.
+from selenium.webdriver.chrome.options import Options as ChromeOptions
+from selenium.webdriver.chrome.webdriver import WebDriver as Chrome
 from selenium.webdriver.common.by import By
 from selenium.webdriver.common.keys import Keys
 
@@ -130,7 +133,7 @@ class FlowBot:
                 return self.driver
             except WebDriverException:
                 self.driver = None
-        opts = webdriver.ChromeOptions()
+        opts = ChromeOptions()
         opts.add_argument(f"--user-data-dir={self.profile_dir}")
         opts.add_argument("--profile-directory=Default")
         opts.add_argument("--disable-blink-features=AutomationControlled")
@@ -144,7 +147,7 @@ class FlowBot:
         if headless:
             opts.add_argument("--headless=new")
         try:
-            self.driver = webdriver.Chrome(options=opts)
+            self.driver = Chrome(options=opts)
         except WebDriverException as e:
             raise FlowError(
                 "Không mở được Chrome. Nếu đang có cửa sổ Chrome khác dùng cùng hồ sơ của tool, hãy đóng nó. "

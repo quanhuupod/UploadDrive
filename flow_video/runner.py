@@ -56,6 +56,7 @@ class Runner:
         self.claimed = set()    # video đã gắn cho job nào đó (chế độ shared)
         self.last_plan = None
         self.paused = False     # tạm dừng: không gửi video mới, video đang tạo vẫn chờ xong
+        self.snapshot_requested = False
         self.last_submit = 0.0
         self.cooldown_until = 0.0
         self.status = ""
@@ -116,7 +117,22 @@ class Runner:
 
     # ---------- vòng lặp chính ----------
 
+    def take_snapshots(self):
+        """Lưu ảnh chụp + HTML của mọi tab project đang mở (nút "Chụp trang Flow") để sửa selectors."""
+        self.snapshot_requested = False
+        if not self.bot.alive() or not any(t.handle for t in self.tabs):
+            self.status = "Chưa có tab Flow nào đang mở để chụp (cần chạy ít nhất 1 video trước)"
+            return
+        saved = 0
+        for tab in self.tabs:
+            if tab.handle in self.bot.driver.window_handles:
+                self.bot.switch(tab.handle)
+                saved += bool(self.bot.save_debug(f"chup_tab{tab.index + 1}"))
+        self.status = f"Đã chụp {saved} tab Flow vào thư mục ảnh lỗi"
+
     def tick(self):
+        if self.snapshot_requested:
+            self.take_snapshots()
         if not self.busy() and (self.paused or not self.store.has_queued()):
             self.status = "Đã tạm dừng" if self.paused else "Đang rảnh"
             time.sleep(1)

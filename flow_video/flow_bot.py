@@ -545,9 +545,11 @@ class FlowBot:
             first_seen = first_seen or time.time()
             waited = time.time() - first_seen
             settle = int(cfg.get("settle_seconds", 30))
-            if len(new) >= max(1, expected or int(cfg.get("outputs_per_prompt", 1))) or \
-                    (waited > settle and not generating) or waited > settle * 3:
-                return new, first_seen
+            need = max(1, expected or int(cfg.get("outputs_per_prompt", 1)))
+            # Chỉ nhận khi Flow đã tạo xong (hết hiện %): video cũ có thể hiện muộn trong lúc đang tạo.
+            # Flow xếp video mới nhất lên đầu, nên lấy đúng `need` video đầu tiên theo thứ tự trên trang.
+            if (not generating and (len(new) >= need or waited > settle)) or waited > settle * 3:
+                return dict(list(new.items())[:need]), first_seen
         if elapsed > int(cfg.get("timeout_seconds", 600)):
             raise FlowError(f"Quá {int(elapsed)}s mà chưa có video")
         return None, first_seen

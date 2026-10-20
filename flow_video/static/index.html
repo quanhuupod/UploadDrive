@@ -142,6 +142,7 @@
         <span style="flex:1"></span>
         <button id="btnForget" hidden title="Lần chạy tới tool sẽ tạo project mới">Tạo lại project tự động</button>
         <button id="btnSelectors">Sửa selectors</button>
+        <button id="btnSnap" title="Lưu ảnh chụp + HTML của các tab Flow đang mở vào thư mục ảnh lỗi, để gửi khi cần sửa tool">Chụp trang Flow</button>
         <button id="btnDebug">Mở thư mục ảnh lỗi</button>
         <button id="btnSaveCfg" class="primary">Lưu cài đặt</button>
       </div>
@@ -601,6 +602,9 @@ $("btnSaveCfg").onclick = () => saveConfig();
 $("btnForget").onclick = () => confirm("Quên các project tool đã tự tạo? Lần chạy tới sẽ tạo project mới.") && saveConfig({ forget_auto_projects: true });
 $("btnLogin").onclick = () => post("/api/login").then(() => toast("Đăng nhập Google trong cửa sổ Chrome mới, xong thì đóng cửa sổ đó lại")).catch((e) => toast(e.message));
 $("btnSelectors").onclick = () => post("/api/open/selectors").catch((e) => toast(e.message));
+$("btnSnap").onclick = () => post("/api/debug-snapshot")
+  .then(() => toast("Đang chụp các tab Flow... xem kết quả trên thanh trạng thái, rồi bấm \"Mở thư mục ảnh lỗi\""))
+  .catch((e) => toast(e.message));
 $("btnDebug").onclick = () => post("/api/open/debug").catch((e) => toast(e.message));
 $("btnVideos").onclick = () => post("/api/open/videos").catch((e) => toast(e.message));
 $("btnZip").onclick = () => {

@@ -249,6 +249,12 @@ def runner_control(action):
     return jsonify(paused=runner.paused)
 
 
+@app.post("/api/debug-snapshot")
+def debug_snapshot():
+    runner.snapshot_requested = True  # luồng chạy nền chụp ở vòng lặp tới (driver Selenium không dùng chung luồng)
+    return jsonify(ok=True)
+
+
 @app.get("/media/images/<name>")
 def media_image(name):
     return send_from_directory(store.images_dir, name)

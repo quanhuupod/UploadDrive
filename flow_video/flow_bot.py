@@ -1,6 +1,7 @@
 """Điều khiển Chrome (Selenium) để tạo video trên Google Flow: upload ảnh, nhập prompt, chờ, tải video."""
 
 import base64
+import json
 import os
 import re
 import shutil
@@ -250,9 +251,32 @@ class FlowBot:
             base = self.debug_dir / f"{time.strftime('%Y%m%d_%H%M%S')}_{tag}"
             self.driver.save_screenshot(str(base.with_suffix(".png")))
             base.with_suffix(".html").write_text(self.driver.page_source, encoding="utf-8")
-            return str(base) + ".png/.html"
+            base.with_suffix(".json").write_text(json.dumps(self.diagnose(), indent=2, ensure_ascii=False), encoding="utf-8")
+            return str(base) + ".png/.html/.json"
         except Exception:
             return ""
+
+    def diagnose(self):
+        """Những gì tool "nhìn thấy" trên trang: để biết vì sao không nhận ra video / tưởng Flow vẫn đang tạo."""
+        def texts(key):
+            out = []
+            for el in self._elements(key):
+                try:
+                    if el.is_displayed():
+                        out.append(" ".join((el.text or "").split())[:120])
+                except StaleElementReferenceException:
+                    pass
+            return out
+        info = {"url": self.driver.current_url, "videos": list(self.video_srcs().values()),
+                "generating_indicator": texts("generating_indicator"), "error_message": texts("error_message"),
+                "limit_message": texts("limit_message")}
+        try:
+            info["media_counts"] = self.driver.execute_script(
+                "return {video: document.querySelectorAll('video').length, img: document.querySelectorAll('img').length,"
+                " source: document.querySelectorAll('video source').length};")
+        except WebDriverException:
+            pass
+        return info
 
     # ---------- các bước tạo video ----------
 

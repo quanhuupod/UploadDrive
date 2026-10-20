@@ -1,55 +1,57 @@
 {
-  "_help": "Cách tool tìm các nút trên trang Google Flow. Mỗi mục là danh sách cách tìm, thử lần lượt từ trên xuống: {\"css\": \"...\"} hoặc {\"xpath\": \"...\"}. Khi Google đổi giao diện, chỉ cần sửa file này (không cần build lại). Mục nào để [] thì bỏ qua bước đó.",
+  "_help": "Cách tool tìm các nút trên trang Google Flow (flow.google.com). Mỗi mục là danh sách cách tìm, thử lần lượt từ trên xuống: {\"css\": \"...\"} hoặc {\"xpath\": \"...\"}. Khi Google đổi giao diện, chỉ cần sửa file này (không cần build lại). Mục nào để [] thì bỏ qua bước đó.",
 
   "new_project_button": [
     {"xpath": "//button[contains(., 'New project') or contains(., 'New Project') or contains(., 'Dự án mới') or contains(., 'Tạo dự án')]"},
+    {"xpath": "//button[contains(@aria-label, 'New project') or contains(@aria-label, 'Dự án mới') or contains(@aria-label, 'Tạo dự án')]"},
     {"xpath": "//a[contains(., 'New project') or contains(., 'Dự án mới')]"}
   ],
 
   "prompt_box": [
-    {"css": "#PINHOLE_TEXT_AREA_ELEMENT_ID"},
-    {"css": "textarea"}
+    {"css": "flow-rich-text-editor [role='textbox'][contenteditable='true']"},
+    {"css": "[role='textbox'][contenteditable='true']"},
+    {"css": "#PINHOLE_TEXT_AREA_ELEMENT_ID"}
   ],
 
-  "mode_dropdown": [
-    {"xpath": "//button[@role='combobox'][contains(., 'Video') or contains(., 'video')]"},
-    {"xpath": "//*[@role='combobox']"}
+  "settings_button": [
+    {"xpath": "//flow-base-prompt-box//button[contains(@aria-label, 'cài đặt') or contains(@aria-label, 'settings') or contains(@aria-label, 'Settings')]"},
+    {"xpath": "//button[.//*[@settingstriggercontent]]"}
   ],
-  "mode_frames_keywords": ["Frames to Video", "Frames", "khung hình", "Khung hình"],
-  "mode_frames_option": [
-    {"xpath": "//*[@role='option'][contains(., 'Frames to Video')]"},
-    {"xpath": "//*[@role='option'][contains(., 'Frames')]"},
-    {"xpath": "//*[@role='option'][contains(., 'khung hình') or contains(., 'Khung hình')]"}
-  ],
+  "video_model_keywords": ["Veo"],
+
+  "mode_dropdown": [],
+  "mode_frames_keywords": [],
+  "mode_frames_option": [],
 
   "clear_frame_button": [],
 
   "add_frame_button": [
-    {"xpath": "//button[contains(@aria-label, 'first frame') or contains(@aria-label, 'First frame') or contains(@aria-label, 'khung hình đầu')]"},
-    {"xpath": "//button[.//i[normalize-space()='add']]"}
+    {"css": "flow-add-menu button"},
+    {"xpath": "//button[contains(@aria-label, 'Thêm thành phần') or contains(@aria-label, 'Add ingredient') or contains(@aria-label, 'Add to prompt')]"}
   ],
   "upload_button": [
-    {"xpath": "//button[.//i[normalize-space()='upload']]"},
-    {"xpath": "//button[contains(., 'Upload') or contains(., 'Tải lên') or contains(., 'Tải ảnh lên')]"}
+    {"xpath": "//*[@role='menuitem'][contains(., 'Tải lên') or contains(., 'Tải ảnh') or contains(., 'Upload')]"},
+    {"xpath": "//*[@role='menu']//button[contains(., 'Tải lên') or contains(., 'Upload')]"},
+    {"xpath": "//*[contains(@class, 'cdk-overlay')]//*[self::button or @role='menuitem'][.//mat-icon[normalize-space()='upload' or normalize-space()='file_upload' or normalize-space()='upload_file']]"}
   ],
   "file_input": [
     {"css": "input[type='file']"}
   ],
   "crop_confirm_button": [
-    {"xpath": "//button[contains(., 'Crop and Save') or contains(., 'Crop and save') or contains(., 'Cắt và lưu')]"},
-    {"xpath": "//button[contains(., 'Save') or contains(., 'Lưu')][ancestor::*[@role='dialog']]"}
+    {"xpath": "//*[@role='dialog']//button[contains(., 'Crop and Save') or contains(., 'Crop and save') or contains(., 'Cắt và lưu')]"}
   ],
 
   "submit_button": [
-    {"xpath": "//button[.//i[normalize-space()='arrow_forward']]"},
-    {"xpath": "//button[contains(@aria-label, 'Create') or contains(@aria-label, 'Generate') or contains(@aria-label, 'Tạo')]"}
+    {"css": "flow-generate-icon-button button"},
+    {"xpath": "//button[@type='submit'][.//mat-icon[normalize-space()='arrow_forward']]"},
+    {"xpath": "//button[contains(@aria-label, 'Bắt đầu tạo') or contains(@aria-label, 'Create') or contains(@aria-label, 'Generate')]"}
   ],
 
   "generating_indicator": [
     {"xpath": "//*[not(*) and contains(text(), '%') and string-length(normalize-space(text())) <= 4]"}
   ],
   "limit_message": [
-    {"xpath": "//*[not(*) and (contains(text(), 'too many') or contains(text(), 'Too many') or contains(text(), 'limit') or contains(text(), 'giới hạn') or contains(text(), 'quá nhiều'))]"}
+    {"xpath": "//*[not(*) and (contains(text(), 'too many') or contains(text(), 'Too many') or contains(text(), 'giới hạn') or contains(text(), 'quá nhiều'))]"}
   ],
   "error_message": [
     {"xpath": "//*[not(*) and (contains(text(), 'Failed') or contains(text(), 'failed') or contains(text(), 'Không thành công') or contains(text(), 'Thất bại') or contains(text(), 'violate') or contains(text(), 'vi phạm'))]"}

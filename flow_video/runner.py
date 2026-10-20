@@ -27,6 +27,7 @@ class Tab:
     ver_id: str = ""
     before: set = field(default_factory=set)
     errors_before: int = 0
+    expected: int = 0           # số video mỗi lần tạo đọc từ nút cài đặt của Flow (0 = dùng Cài đặt của tool)
     started: float = 0.0
     first_seen: float = 0.0
 
@@ -219,7 +220,7 @@ class Runner:
             self.bot.switch(tab.handle)
             if not tab.project_url:
                 tab.project_url = self.project_for(tab, mode, projects)
-            tab.before, tab.errors_before = self.bot.submit(
+            tab.before, tab.errors_before, tab.expected = self.bot.submit(
                 tab.project_url,
                 self.store.images_dir / job["image_file"],
                 ver["prompt"],
@@ -242,7 +243,7 @@ class Runner:
             self.bot.switch(tab.handle)
             elapsed = time.time() - tab.started
             new, tab.first_seen = self.bot.check(
-                tab.before, tab.errors_before, self.claimed, elapsed, tab.first_seen, cfg
+                tab.before, tab.errors_before, self.claimed, elapsed, tab.first_seen, cfg, tab.expected
             )
             if new is None:
                 self.set_tab_step(tab, f"Đang tạo video... {int(elapsed)}s")

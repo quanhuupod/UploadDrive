@@ -47,7 +47,7 @@ Hoặc mở giao diện: `python gui.py`.
 
 # FlowVideo — tạo video hàng loạt bằng Google Flow
 
-Tool mở Chrome (Selenium) và tự thao tác trên [Google Flow](https://labs.google/fx/tools/flow):
+Tool mở Chrome (Selenium) và tự thao tác trên [Google Flow](https://flow.google.com):
 mỗi ảnh tham chiếu được dùng làm khung hình đầu (chế độ *Frames to Video*) kèm prompt, rồi tải video về máy.
 Giao diện là một trang web chạy trên máy (`http://127.0.0.1:8765`).
 

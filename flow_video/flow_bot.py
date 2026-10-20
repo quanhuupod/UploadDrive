@@ -2,6 +2,7 @@
 
 import base64
 import os
+import re
 import shutil
 import subprocess
 import time
@@ -22,7 +23,7 @@ from selenium.webdriver.chrome.webdriver import WebDriver as Chrome
 from selenium.webdriver.common.by import By
 from selenium.webdriver.common.keys import Keys
 
-FLOW_HOME = "https://labs.google/fx/tools/flow"
+FLOW_HOME = "https://flow.google.com"
 
 # Chặn hộp thoại chọn file của Windows: khi trang gọi input.click() cho input file,
 # chỉ ghi nhớ input đó để Selenium send_keys đường dẫn ảnh vào.
@@ -279,6 +280,21 @@ class FlowBot:
         inp.send_keys(str(Path(image_path).resolve()))
         self.click_if_present("crop_confirm_button", 10)
 
+    def _read_settings(self):
+        """Đọc nút cài đặt cạnh ô prompt (vd. "Veo 3.1 · 9:16 · x2").
+        Trả về số video mỗi lần tạo (None nếu không đọc được). Báo lỗi nếu đang chọn model không tạo video."""
+        btn = self.find("settings_button", 5)
+        if not btn:
+            return None
+        text = " ".join((btn.text or btn.get_attribute("textContent") or "").split())
+        text = re.sub(r"\b[a-z]+(?:_[a-z0-9]+)+\b\s*", "", text)  # bỏ tên icon (vd. crop_9_16) lẫn trong chữ
+        keywords = self.sel.get("video_model_keywords") or []
+        if keywords and not any(k.lower() in text.lower() for k in keywords):
+            raise FlowError(f"Project đang chọn \"{text}\", không phải model tạo video (Veo). "
+                            "Mở project trong Flow, bấm vào nút đó chọn model Veo rồi Re-create.")
+        m = re.search(r"x\s*(\d+)\s*$", text)
+        return int(m.group(1)) if m else None
+
     def _prompt_box(self):
         box = self.find("prompt_box", 30)
         if not box:
@@ -358,11 +374,13 @@ class FlowBot:
 
     def submit(self, project_url, image_path, prompt, step):
         """Mở lại project, upload ảnh, nhập prompt, bấm tạo.
-        Trả về (danh sách video có sẵn, số thông báo lỗi có sẵn) để so khi kiểm tra."""
+        Trả về (danh sách video có sẵn, số thông báo lỗi có sẵn, số video mỗi lần tạo đọc từ Flow hoặc None)."""
         step("Mở project Flow")
         self.open_project(project_url)
-        step("Chọn chế độ Frames to Video")
-        self._select_frames_mode(step)
+        expected = self._read_settings()
+        if self.sel.get("mode_dropdown"):
+            step("Chọn chế độ Frames to Video")
+            self._select_frames_mode(step)
         step("Upload ảnh tham chiếu")
         self._upload_image(image_path)
         step("Nhập prompt")
@@ -376,9 +394,9 @@ class FlowBot:
         if self.count_visible("limit_message") > limits_before:
             el = self.find("limit_message")
             raise FlowLimitError(el.text if el else "")
-        return before, errors_before
+        return before, errors_before, expected
 
-    def check(self, before, errors_before, ignore, elapsed, first_seen, cfg):
+    def check(self, before, errors_before, ignore, elapsed, first_seen, cfg, expected=None):
         """Kiểm tra tab hiện tại. Trả về ({định danh: link} video mới hoặc None nếu chưa xong, lúc thấy video đầu tiên).
         ignore: video đã được tab khác nhận (khi nhiều tab dùng chung 1 project)."""
         new = {k: u for k, u in self.video_srcs().items() if k not in before and k not in ignore}
@@ -390,7 +408,7 @@ class FlowBot:
             first_seen = first_seen or time.time()
             waited = time.time() - first_seen
             settle = int(cfg.get("settle_seconds", 30))
-            if len(new) >= max(1, int(cfg.get("outputs_per_prompt", 1))) or \
+            if len(new) >= max(1, expected or int(cfg.get("outputs_per_prompt", 1))) or \
                     (waited > settle and not generating) or waited > settle * 3:
                 return new, first_seen
         if elapsed > int(cfg.get("timeout_seconds", 600)):

@@ -2,3 +2,5 @@ node_modules/
 .wrangler/
 .dev.vars
 keys.txt
+signing_key.txt
+public_key.txt

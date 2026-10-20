@@ -20,12 +20,13 @@ npx wrangler d1 execute flowvideo-license --remote --file schema.sql
 
 :: 3. Tạo cặp khoá ký (cần: pip install cryptography)
 python gen_keys.py
-::    -> SIGNING_KEY: đưa lên Cloudflare ở bước 4 (giữ bí mật, đừng gửi ai)
-::    -> PUBLIC_KEY: dán vào flow_video/license.json
+::    -> signing_key.txt: SIGNING_KEY (bí mật, đừng gửi ai, cất bản sao ở nơi an toàn rồi xoá file)
+::    -> public_key.txt: PUBLIC_KEY, dán vào flow_video/license.json
 
-:: 4. Đặt bí mật cho Worker (dán giá trị khi được hỏi)
-npx wrangler secret put SIGNING_KEY
-npx wrangler secret put ADMIN_PASSWORD
+:: 4. Đặt bí mật cho Worker. Dùng "type"/"echo ... |" vì ô nhập của wrangler che ký tự
+::    và dán vào đó trên cmd Windows thường bị rỗng.
+type signing_key.txt | npx wrangler secret put SIGNING_KEY
+echo mat-khau-cua-ban| npx wrangler secret put ADMIN_PASSWORD
 
 :: 5. Đưa lên mạng -> in ra địa chỉ, vd. https://flowvideo-license.ten-ban.workers.dev
 npx wrangler deploy
@@ -48,6 +49,9 @@ Mở `https://<địa chỉ worker>/admin`, đăng nhập bằng mật khẩu `A
 - **Thêm key mới:** dán mã máy khách gửi, kèm ghi chú → kích hoạt luôn.
 - **Selectors:** dán nội dung `flow_video/selectors.json`, bấm Lưu. Máy đã kích hoạt nhận bản mới ở lần hỏi tiếp theo
   (hoặc khi mở lại tool). Flow đổi giao diện thì sửa ở đây, không cần build lại exe.
+
+Mục **Kiểm tra khoá ký** cho biết SIGNING_KEY trên Cloudflare có dùng được không và có khớp với
+`public_key` trong `license.json` không (Cloudflare không cho xem lại giá trị secret).
 
 Mã máy đổi khi cài lại Windows hoặc thay bo mạch chủ: kích hoạt mã mới cho khách và xoá mã cũ.
 

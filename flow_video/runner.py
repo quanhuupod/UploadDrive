@@ -15,6 +15,7 @@ from selenium.common.exceptions import WebDriverException
 from flow_bot import FlowError, FlowLimitError
 
 LIMIT_COOLDOWN = 60
+CHECK_INTERVAL = 5  # giây giữa 2 lần xem 1 tab (mỗi lần xem phải đưa tab lên trước)
 
 
 @dataclass
@@ -30,6 +31,7 @@ class Tab:
     expected: int = 0           # số video mỗi lần tạo đọc từ nút cài đặt của Flow (0 = dùng Cài đặt của tool)
     started: float = 0.0
     first_seen: float = 0.0
+    last_check: float = 0.0
 
 
 def parse_projects(lines):
@@ -152,8 +154,9 @@ class Runner:
             self.tabs = [Tab(i, project_name=projects[i][0] if mode == "manual" else "") for i in range(count)]
 
         for tab in self.tabs:
-            if tab.job_id:
+            if tab.job_id and time.time() - tab.last_check >= CHECK_INTERVAL:
                 self.check_tab(tab, cfg)
+                tab.last_check = time.time()
         for tab in self.tabs:
             if not tab.job_id and not layout_pending and not self.paused:
                 job, ver = self.next_job(tab, mode)
@@ -231,7 +234,7 @@ class Runner:
                 flow_settings=job.get("flow"),
             )
             tab.before |= self.claimed
-            tab.started = self.last_submit = time.time()
+            tab.started = tab.last_check = self.last_submit = time.time()
             self.set_tab_step(tab, "Đang tạo video...")
         except FlowLimitError as e:
             self.requeue_limited(tab, str(e))

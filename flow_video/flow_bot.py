@@ -477,10 +477,18 @@ class FlowBot:
         if len(handles) == 1 and self.driver.current_url in ("about:blank", "data:,", "chrome://new-tab-page/"):
             return handles[0]
         self.driver.switch_to.new_window("tab")
-        return self.driver.current_window_handle
+        handle = self.driver.current_window_handle
+        self.switch(handle)
+        return handle
 
     def switch(self, handle):
+        """Chuyển sang tab và đưa nó lên trước: Selenium chỉ đổi tab nhận lệnh, còn trên màn hình
+        tab cũ vẫn hiện; tab nằm nền bị Chrome coi là ẩn, ngừng vẽ nên bảng/menu của Flow có thể không mở."""
         self.driver.switch_to.window(handle)
+        try:
+            self.driver.execute_cdp_cmd("Page.bringToFront", {})
+        except WebDriverException:
+            pass
 
     def open_project(self, url):
         self.driver.get(url)

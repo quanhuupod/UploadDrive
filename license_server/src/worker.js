@@ -19,7 +19,15 @@ const clip = (v, n) => (v == null ? null : String(v).slice(0, n));
 let signingKey;
 async function getSigningKey(env) {
   if (!signingKey) {
-    const der = Uint8Array.from(atob(env.SIGNING_KEY), (c) => c.charCodeAt(0));
+    // Bỏ khoảng trắng / dấu ngoặc lỡ dán thừa khi chạy `wrangler secret put SIGNING_KEY`.
+    const text = String(env.SIGNING_KEY || "").replace(/[\s"']/g, "");
+    let der;
+    try { der = Uint8Array.from(atob(text), (c) => c.charCodeAt(0)); } catch { der = new Uint8Array(); }
+    if (der.length !== 48) {
+      throw new Error(`SIGNING_KEY sai (${der.length} byte, cần 48)` +
+        (der.length === 32 ? ": có vẻ đã dán nhầm PUBLIC_KEY." : ".") +
+        " Đặt lại bằng `npx wrangler secret put SIGNING_KEY`, dán đúng dòng bắt đầu bằng MC4CAQAwBQYDK2VwBCIEI");
+    }
     signingKey = await crypto.subtle.importKey("pkcs8", der, { name: "Ed25519" }, false, ["sign"]);
   }
   return signingKey;

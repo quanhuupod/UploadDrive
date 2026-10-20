@@ -45,12 +45,13 @@ def parse_projects(lines):
 
 
 class Runner:
-    def __init__(self, bot, store, load_config, save_config, load_selectors):
+    def __init__(self, bot, store, load_config, save_config, load_selectors, allowed=lambda: True):
         self.bot = bot
         self.store = store
         self.load_config = load_config
         self.save_config = save_config
         self.load_selectors = load_selectors
+        self.allowed = allowed  # bản quyền: False thì không gửi video mới
         self.tabs = []
         self.layout = None      # cấu hình tab đang dùng; đổi cài đặt thì mở lại tab
         self.driver = None
@@ -151,8 +152,9 @@ class Runner:
     def tick(self):
         if self.snapshot_requested:
             self.take_snapshots()
-        if not self.busy() and (self.paused or not self.store.has_queued()):
-            self.status = "Đã tạm dừng" if self.paused else "Đang rảnh"
+        locked = not self.allowed()
+        if not self.busy() and (self.paused or locked or not self.store.has_queued()):
+            self.status = "Chưa kích hoạt bản quyền" if locked else "Đã tạm dừng" if self.paused else "Đang rảnh"
             time.sleep(1)
             return
         if self.bot.login_window_open():
@@ -192,7 +194,7 @@ class Runner:
                 self.check_tab(tab, cfg)
                 tab.last_check = time.time()
         for tab in self.tabs:
-            if not tab.job_id and not layout_pending and not self.paused:
+            if not tab.job_id and not layout_pending and not self.paused and not locked:
                 job, ver = self.next_job(tab, mode)
                 if not job:
                     continue

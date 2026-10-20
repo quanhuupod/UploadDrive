@@ -106,6 +106,11 @@ Re-create sau sẽ chạy ở project mới.
 Mỗi video có ô chọn project để Re-create ở project khác. Nếu xoá một project khỏi Cài đặt, các ảnh đang chờ của project đó
 sẽ báo lỗi để bạn chọn project khác rồi Re-create.
 
+## Bản quyền (key theo mã máy)
+
+Xem `license_server/README.md` để dựng máy chủ trên Cloudflare Workers và điền `flow_video/license.json`.
+Khi `server` trong `license.json` để trống, tool không khoá (chỉ dùng khi tự chạy thử).
+
 ## Khi Google đổi giao diện Flow
 
 Tool tìm các nút trên trang Flow theo file `selectors.json`. Khi bị lỗi, tool tự lưu ảnh chụp màn hình + HTML

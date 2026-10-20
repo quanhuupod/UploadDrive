@@ -16,6 +16,7 @@ from urllib.request import urlopen
 from flask import Flask, abort, jsonify, request, send_file, send_from_directory
 
 from flow_bot import FLOW_HOME, FlowBot, FlowError
+from license import License
 from runner import Runner, parse_projects
 from store import Store
 
@@ -98,8 +99,11 @@ def save_config(cfg):
 
 
 def load_selectors():
-    """selectors.json mặc định, ghi đè bằng bản người dùng sửa trong thư mục dữ liệu (nếu có)."""
+    """Selectors do máy chủ bản quyền gửi xuống (bản trong exe chỉ để dự phòng),
+    ghi đè bằng bản người dùng sửa trong thư mục dữ liệu (nếu có)."""
     sel = json.loads((resource_dir() / "selectors.json").read_text(encoding="utf-8"))
+    if lic.selectors:
+        sel.update(lic.selectors)
     try:
         sel.update(json.loads(USER_SELECTORS.read_text(encoding="utf-8")))
     except OSError:
@@ -118,10 +122,26 @@ def open_path(path):
         subprocess.Popen(["xdg-open", str(path)])
 
 
+lic = License(resource_dir() / "license.json", DATA / "license.dat")
 store = Store(DATA)
 bot = FlowBot(DATA / "chrome-profile", DATA / "debug", load_selectors)
-runner = Runner(bot, store, load_config, save_config, load_selectors)
+runner = Runner(bot, store, load_config, save_config, load_selectors, allowed=lambda: lic.active)
 app = Flask(__name__, static_folder=None)
+
+# Khi chưa kích hoạt chỉ mở trang chính, trạng thái và các nút về bản quyền.
+UNLOCKED_PATHS = {"/", "/api/state", "/api/license/check", "/api/quit"}
+
+
+@app.before_request
+def require_license():
+    if request.path not in UNLOCKED_PATHS and not lic.active:
+        return jsonify(error="Tool chưa được kích hoạt bản quyền", locked=True), 403
+
+
+@app.post("/api/license/check")
+def license_check():
+    lic.wake.set()  # luồng bản quyền hỏi máy chủ ngay
+    return jsonify(ok=True)
 
 
 def project_names(cfg=None):
@@ -158,6 +178,7 @@ def state():
         login_window_open=bot.login_window_open(),
         paused=runner.paused,
         runner_status=runner.status,
+        license=lic.info(),
     )
 
 
@@ -410,6 +431,7 @@ def main():
         webbrowser.open(existing)
         return
     store.recover_after_restart()
+    threading.Thread(target=lic.run, daemon=True).start()
     threading.Thread(target=runner.run, daemon=True).start()
     port = free_port()
     url = f"http://127.0.0.1:{port}"

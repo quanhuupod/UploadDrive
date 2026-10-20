@@ -108,9 +108,27 @@
   .toast.show { opacity: 1; }
   .empty { color: var(--muted); text-align: center; padding: 24px; }
   details summary { cursor: pointer; font-weight: 600; }
+  #lock { position: fixed; inset: 0; z-index: 50; background: var(--bg); display: grid; place-items: center; padding: 16px; }
+  #lock .box { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 24px; max-width: 520px; width: 100%; display: grid; gap: 14px; }
+  #lock h2 { margin: 0; font-size: 18px; }
+  #lock .mid { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  #lock code { font: 600 20px ui-monospace, Consolas, monospace; letter-spacing: .5px; padding: 8px 12px; border-radius: 8px;
+               background: var(--bg); border: 1px solid var(--line); user-select: all; }
+  #lock .st { font-size: 13px; }
+  #lock .st.pending { color: var(--warn); } #lock .st.blocked, #lock .st.error { color: var(--err); }
 </style>
 </head>
 <body>
+<div id="lock" hidden>
+  <div class="box">
+    <h2>Kích hoạt FlowVideo</h2>
+    <p class="hint" style="margin:0">Gửi mã máy dưới đây cho người bán để kích hoạt. Sau khi được kích hoạt, tool tự mở khoá trong vài giây.</p>
+    <div class="mid"><code id="machineId">…</code><button id="btnCopyId">Copy</button></div>
+    <div class="st" id="lockStatus"></div>
+    <div class="row"><button class="primary" id="btnRecheck">Kiểm tra lại</button><button id="btnQuitLock" class="danger">Thoát</button></div>
+  </div>
+</div>
+
 <header>
   <h1>FlowVideo</h1>
   <span class="info" id="info"></span>
@@ -677,10 +695,34 @@ $("btnQuit").onclick = async () => {
   clearInterval(timer);
 };
 
+/* ---------- bản quyền ---------- */
+
+const LOCK_TEXT = {
+  checking: "Đang kiểm tra bản quyền...",
+  pending: "Máy này chưa được kích hoạt. Đang chờ người bán kích hoạt...",
+  blocked: "Máy này đã bị khoá. Liên hệ người bán.",
+};
+function renderLicense(info) {
+  const locked = info.status !== "active";
+  $("lock").hidden = !locked;
+  if (!locked) return;
+  $("machineId").textContent = info.machine_id;
+  $("lockStatus").className = "st " + info.status;
+  $("lockStatus").textContent = info.message || LOCK_TEXT[info.status] || info.status;
+}
+$("btnCopyId").onclick = async () => {
+  const id = $("machineId").textContent;
+  try { await navigator.clipboard.writeText(id); toast("Đã copy mã máy"); }
+  catch (e) { getSelection().selectAllChildren($("machineId")); toast("Bấm Ctrl+C để copy"); }
+};
+$("btnRecheck").onclick = () => post("/api/license/check").then(() => { toast("Đang kiểm tra..."); setTimeout(refresh, 2500); });
+$("btnQuitLock").onclick = () => $("btnQuit").onclick();
+
 let lastJobs = [];
 async function refresh() {
   try {
     const s = await api("/api/state");
+    renderLicense(s.license);
     lastJobs = s.jobs;
     if (JSON.stringify(s.projects) !== JSON.stringify(projects)) { projects = s.projects; renderPending(); }
     if (!configLoaded) {

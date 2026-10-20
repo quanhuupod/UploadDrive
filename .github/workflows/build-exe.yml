@@ -57,11 +57,12 @@ jobs:
           --collect-submodules selenium
           --add-data "flow_video/static;static"
           --add-data "flow_video/selectors.json;."
+          --add-data "flow_video/license.json;."
           flow_video/app.py
 
       - name: Smoke test imports
         working-directory: flow_video
-        run: python -c "import app, flow_bot, runner, store"
+        run: python -c "import app, flow_bot, license, runner, store"
 
       - uses: actions/upload-artifact@v4
         with:

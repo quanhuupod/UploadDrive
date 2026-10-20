@@ -1,0 +1,5 @@
+{
+  "_help": "server: địa chỉ Cloudflare Worker (vd. https://flowvideo-license.ten-ban.workers.dev); public_key: in ra bởi license_server/gen_keys.py. Để trống server = không khoá bản quyền (chỉ nên dùng khi thử).",
+  "server": "",
+  "public_key": ""
+}

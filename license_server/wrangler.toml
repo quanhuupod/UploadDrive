@@ -1,0 +1,13 @@
+name = "flowvideo-license"
+main = "src/worker.js"
+compatibility_date = "2024-09-23"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "flowvideo-license"
+# Thay bằng database_id in ra khi chạy: npx wrangler d1 create flowvideo-license
+database_id = "00000000-0000-0000-0000-000000000000"
+
+# Bí mật (không ghi vào file này), đặt bằng:
+#   npx wrangler secret put SIGNING_KEY      (khoá ký, in ra bởi gen_keys.py)
+#   npx wrangler secret put ADMIN_PASSWORD   (mật khẩu trang quản trị)

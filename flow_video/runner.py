@@ -7,6 +7,7 @@ Chế độ project:
 - shared: mọi tab dùng chung 1 project (có thể ghép nhầm video nếu Flow hiện video của tab khác).
 """
 
+import hashlib
 import time
 from dataclasses import dataclass, field
 
@@ -53,7 +54,8 @@ class Runner:
         self.tabs = []
         self.layout = None      # cấu hình tab đang dùng; đổi cài đặt thì mở lại tab
         self.driver = None
-        self.claimed = set()    # video đã gắn cho job nào đó (chế độ shared)
+        self.claimed = None     # định danh video đã tải cho job nào đó (nạp từ store lần đầu dùng)
+        self.known_hashes = None  # SHA-1 nội dung các video đã tải: chặn tải trùng 1 video cho 2 ảnh
         self.last_plan = None
         self.paused = False     # tạm dừng: không gửi video mới, video đang tạo vẫn chờ xong
         self.snapshot_requested = False
@@ -113,7 +115,23 @@ class Runner:
 
     def reset_tabs(self):
         self.tabs = []
-        self.claimed = set()
+
+    def load_known_videos(self):
+        """Nạp định danh + dấu vân tay của mọi video đã tải (kể cả từ lần chạy trước)."""
+        if self.known_hashes is not None:
+            return
+        self.claimed, self.known_hashes = set(), set()
+        for job in self.store.snapshot():
+            for ver in job["versions"]:
+                self.claimed.update(ver.get("video_keys", []))
+                hashes = ver.get("video_hashes")
+                if hashes is None:  # video tải từ bản cũ chưa lưu dấu vân tay: tính từ file
+                    hashes = []
+                    for name in ver["videos"]:
+                        path = self.store.videos_dir / name
+                        if path.exists():
+                            hashes.append(hashlib.sha1(path.read_bytes()).hexdigest())
+                self.known_hashes.update(hashes)
 
     # ---------- vòng lặp chính ----------
 
@@ -249,6 +267,7 @@ class Runner:
                 step=lambda msg: self.set_tab_step(tab, msg),
                 flow_settings=job.get("flow"),
             )
+            self.load_known_videos()
             tab.before |= self.claimed
             tab.started = tab.last_check = self.last_submit = time.time()
             self.set_tab_step(tab, "Đang tạo video...")
@@ -263,6 +282,7 @@ class Runner:
 
     def check_tab(self, tab, cfg):
         try:
+            self.load_known_videos()
             self.bot.switch(tab.handle)
             elapsed = time.time() - tab.started
             new, tab.first_seen = self.bot.check(
@@ -271,18 +291,33 @@ class Runner:
             if new is None:
                 self.set_tab_step(tab, f"Đang tạo video... {int(elapsed)}s")
                 return
-            self.claimed.update(new)
             self.set_tab_step(tab, "Tải video về máy")
+            downloaded = []
+            for key, url in new.items():
+                data = self.bot.download(url)
+                digest = hashlib.sha1(data).hexdigest()
+                if digest in self.known_hashes or digest in (d for _, _, d in downloaded):
+                    # Video cũ (đã tải cho ảnh khác) hiện lại trên trang: bỏ qua, chờ đúng video mới.
+                    tab.before.add(key)
+                    continue
+                downloaded.append((key, data, digest))
+            if len(downloaded) < len(new):
+                tab.first_seen = 0.0
+                self.set_tab_step(tab, "Bỏ qua video cũ trùng với video đã tải, chờ video mới...")
+                return
             job, ver = self.store.get_version(tab.job_id, tab.ver_id)
             names = []
-            for i, url in enumerate(new.values(), 1):
-                data = self.bot.download(url)
+            for i, (_, data, _) in enumerate(downloaded, 1):
                 if job and ver:
                     name = f"{job['id']}_v{ver['n']}_{i}.mp4"
                     (self.store.videos_dir / name).write_bytes(data)
                     names.append(name)
-            self.store.update_version(tab.job_id, tab.ver_id, status="done", step="",
-                                      videos=names, finished=time.time())
+            keys = [k for k, _, _ in downloaded]
+            hashes = [d for _, _, d in downloaded]
+            self.claimed.update(keys)
+            self.known_hashes.update(hashes)
+            self.store.update_version(tab.job_id, tab.ver_id, status="done", step="", videos=names,
+                                      video_keys=keys, video_hashes=hashes, finished=time.time())
             self.finish_tab(tab)
         except FlowLimitError as e:
             self.requeue_limited(tab, str(e))

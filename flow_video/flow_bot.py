@@ -270,23 +270,69 @@ class FlowBot:
             raise FlowError("Không chọn được chế độ 'Frames to Video'")
         time.sleep(1)
 
+    def _asset_item(self, name, timeout=0.0):
+        """Ảnh có tên `name` trong bảng thư viện mở từ nút + (ảnh đã tải lên Flow)."""
+        end = time.time() + timeout
+        while True:
+            for tpl in self.sel.get("asset_item") or []:
+                for el in self.driver.find_elements(By.XPATH, tpl.replace("{name}", name)):
+                    try:
+                        if el.is_displayed():
+                            return el
+                    except StaleElementReferenceException:
+                        continue
+            if time.time() >= end:
+                return None
+            time.sleep(1)
+
     def _upload_image(self, image_path):
+        """Bấm + → (tải ảnh lên nếu thư viện chưa có) → chọn đúng ảnh → "Thêm vào câu lệnh"."""
+        image_path = Path(image_path)
         self.driver.execute_script(PATCH_FILE_PICKER_JS)
         self.driver.execute_script("window.__fvFileInput = null;")
         self.click_if_present("clear_frame_button", 1)
 
-        inp = None
         if self.click_if_present("add_frame_button", 10):
+            time.sleep(1.5)
+        picker = bool(self.sel.get("add_to_prompt_button"))
+        item = self._asset_item(image_path.name, 2) if picker else None
+        if not item:
+            inp = None
+            if self.click_if_present("upload_button", 5):
+                time.sleep(1)
+                inp = self.driver.execute_script("return window.__fvFileInput;")
+            if not inp:
+                inp = self.find("file_input", 5, visible=False)
+            if not inp:
+                raise FlowError("Không tìm thấy chỗ tải ảnh lên trong Flow")
+            inp.send_keys(str(image_path.resolve()))
+            self.click_if_present("crop_confirm_button", 3)
+            if picker:
+                item = self._asset_item(image_path.name, 120)
+                if not item:
+                    raise FlowError(f"Đã tải ảnh lên nhưng không thấy \"{image_path.name}\" trong thư viện của Flow")
+        if not picker:
+            return
+        self.click(item)
+        time.sleep(0.8)
+        end = time.time() + 30
+        while True:
+            btn = self.find("add_to_prompt_button")
+            try:
+                if btn and btn.is_enabled() and btn.get_attribute("aria-disabled") != "true":
+                    self.click(btn)
+                    break
+            except StaleElementReferenceException:
+                pass
+            if time.time() > end:
+                raise FlowError("Không bấm được \"Thêm vào câu lệnh\" (ảnh chưa tải xong?)")
             time.sleep(1)
-        if self.click_if_present("upload_button", 5):
-            time.sleep(1)
-            inp = self.driver.execute_script("return window.__fvFileInput;")
-        if not inp:
-            inp = self.find("file_input", 5, visible=False)
-        if not inp:
-            raise FlowError("Không tìm thấy chỗ upload ảnh khung hình đầu")
-        inp.send_keys(str(Path(image_path).resolve()))
-        self.click_if_present("crop_confirm_button", 10)
+        # Bảng thư viện đóng lại khi đã thêm ảnh vào câu lệnh.
+        end = time.time() + 10
+        while self.find("add_to_prompt_button") and time.time() < end:
+            time.sleep(0.5)
+        if self.find("add_to_prompt_button"):
+            raise FlowError("Đã bấm \"Thêm vào câu lệnh\" nhưng bảng thư viện vẫn mở")
 
     # ---------- bảng cài đặt cạnh ô prompt (Video/Hình ảnh, tỉ lệ, model, độ phân giải, thời lượng, xN) ----------
 

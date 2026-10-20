@@ -71,11 +71,14 @@
   .card .head input[type=checkbox] { width: 18px; height: 18px; flex: none; cursor: pointer; }
   .flowcfg { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin: 6px 0 4px; }
   .flowcfg select, .flowcfg input { width: 100%; }
-  .proj { font-size: 12px; color: var(--muted); display: flex; gap: 6px; align-items: center; }
-  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 14px; }
+  .proj { font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; }
+  .proj select { max-width: 100%; }
+  .proj span { white-space: nowrap; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 14px; align-items: start; }
   .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; }
-  .card .media { background: #000; aspect-ratio: 16/9; display: grid; place-items: center; position: relative; }
-  .card .media video { width: 100%; height: 100%; object-fit: contain; background: #000; }
+  /* Khung cố định: video dọc (9:16) hay ngang đều nằm gọn trong khung, thẻ nào cũng cao bằng nhau. */
+  .card .media { background: #000; height: 360px; display: grid; place-items: center; position: relative; overflow: hidden; }
+  .card .media video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; }
   .card .media .ph { color: #cfd5df; text-align: center; padding: 12px; font-size: 13px; }
   .card .media .ph.err { color: #fca5a5; overflow: auto; max-height: 100%; }
   .card .media img.ref { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: .25; }

@@ -32,7 +32,35 @@ DEFAULT_CONFIG = {
     "settle_seconds": 30,
     "headless": False,
     "auto_project_urls": [],    # project tool tự tạo, nhớ để lần sau dùng lại
+    "flow_defaults": {},        # cấu hình video Flow dùng lần trước, điền sẵn cho lần sau
 }
+FLOW_OPTIONS = {
+    "mode": ("", "frames", "ingredients"),
+    "aspect": ("", "9:16", "16:9"),
+    "resolution": ("", "360p", "720p", "1080p"),
+    "duration": (0, 4, 6, 8, 10),
+    "count": (0, 1, 2, 3, 4),
+}
+
+
+def parse_flow_settings(raw):
+    """Kiểm tra cấu hình video Flow gửi từ giao diện."""
+    try:
+        data = json.loads(raw) if isinstance(raw, str) else (raw or {})
+        fs = {
+            "mode": str(data.get("mode", "")),
+            "aspect": str(data.get("aspect", "")),
+            "model": str(data.get("model", "")).strip(),
+            "resolution": str(data.get("resolution", "")),
+            "duration": int(data.get("duration") or 0),
+            "count": int(data.get("count") or 0),
+        }
+    except (TypeError, ValueError):
+        abort(400, "Cấu hình video Flow không hợp lệ")
+    for key, allowed in FLOW_OPTIONS.items():
+        if fs[key] not in allowed:
+            abort(400, f"Cấu hình video Flow không hợp lệ: {key}")
+    return fs
 
 
 def resource_dir():
@@ -128,6 +156,7 @@ def state():
         config=load_config(),
         projects=project_names(),
         login_window_open=bot.login_window_open(),
+        paused=runner.paused,
         runner_status=runner.status,
     )
 
@@ -143,15 +172,19 @@ def create_jobs():
         abort(400, "Mỗi ảnh cần có prompt")
     if len(projects) != len(files):
         abort(400, "Thiếu thông tin project cho ảnh")
+    flow = parse_flow_settings(request.form.get("flow", "{}"))
     for f, project in zip(files, projects):
         if Path(f.filename).suffix.lower() not in IMAGE_EXTS:
             abort(400, f"File không phải ảnh: {f.filename}")
         check_project(project)
     created = []
     for f, prompt, project in zip(files, prompts, projects):
-        job = store.add_job(Path(f.filename).name, f.read(), prompt.strip(), project)
+        job = store.add_job(Path(f.filename).name, f.read(), prompt.strip(), project, flow)
         store.add_version(job["id"])
         created.append(job["id"])
+    cfg = load_config()
+    cfg["flow_defaults"] = flow
+    save_config(cfg)
     return jsonify(created=created)
 
 
@@ -163,7 +196,8 @@ def recreate(job_id):
         abort(400, "Prompt trống")
     if project is not None:
         check_project(project)
-    ver = store.add_version(job_id, prompt.strip() if prompt else None, project)
+    flow = parse_flow_settings(body["flow"]) if "flow" in body else None
+    ver = store.add_version(job_id, prompt.strip() if prompt else None, project, flow)
     if not ver:
         abort(404)
     return jsonify(version=ver)
@@ -184,6 +218,35 @@ def delete(job_id):
         abort(409, "Video đang được tạo, chờ xong rồi xoá")
     store.delete_job(job_id)
     return jsonify(ok=True)
+
+
+@app.post("/api/jobs/delete")
+def delete_many():
+    """Xoá nhiều ảnh một lúc; ảnh đang tạo video thì bỏ qua."""
+    skipped = 0
+    for job_id in (request.get_json(silent=True) or {}).get("ids", []):
+        job = store.get(job_id)
+        if job and any(v["status"] == "running" for v in job["versions"]):
+            skipped += 1
+        elif job:
+            store.delete_job(job_id)
+    return jsonify(skipped=skipped)
+
+
+@app.post("/api/runner/<action>")
+def runner_control(action):
+    if action == "pause":
+        runner.paused = True
+    elif action == "resume":
+        runner.paused = False
+    elif action == "stop":
+        # Huỷ hàng chờ; video đang tạo dở trên Flow vẫn được chờ và tải về (lượt tạo đã bị trừ).
+        cancelled = store.cancel_queued()
+        runner.paused = False
+        return jsonify(cancelled=cancelled)
+    else:
+        abort(404)
+    return jsonify(paused=runner.paused)
 
 
 @app.get("/media/images/<name>")
@@ -231,7 +294,7 @@ def update_config():
     cfg = load_config()
     body = request.get_json(silent=True) or {}
     for key, default in DEFAULT_CONFIG.items():
-        if key in body and key != "auto_project_urls":
+        if key in body and key not in ("auto_project_urls", "flow_defaults"):
             try:
                 cfg[key] = type(default)(body[key])
             except (TypeError, ValueError):

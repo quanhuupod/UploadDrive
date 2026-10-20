@@ -50,7 +50,7 @@ class Store:
             return None, None
         return job, next((v for v in job["versions"] if v["id"] == ver_id), None)
 
-    def add_job(self, image_name, image_bytes, prompt, project=""):
+    def add_job(self, image_name, image_bytes, prompt, project="", flow=None):
         job_id = _id()
         ext = Path(image_name).suffix.lower() or ".png"
         image_file = f"{job_id}{ext}"
@@ -61,6 +61,7 @@ class Store:
             "image_file": image_file,
             "prompt": prompt,
             "project": project,  # "" = tab nào rảnh cũng chạy
+            "flow": flow or {},  # cấu hình video trên Flow (tỉ lệ, model, thời lượng...), rỗng = giữ nguyên
             "created": time.time(),
             "versions": [],
         }
@@ -69,7 +70,7 @@ class Store:
             self.save()
         return job
 
-    def add_version(self, job_id, prompt=None, project=None):
+    def add_version(self, job_id, prompt=None, project=None, flow=None):
         with self.lock:
             job = self.get(job_id)
             if not job:
@@ -78,6 +79,8 @@ class Store:
                 job["prompt"] = prompt
             if project is not None:
                 job["project"] = project
+            if flow is not None:
+                job["flow"] = flow
             ver = {
                 "id": _id(),
                 "n": len(job["versions"]) + 1,
@@ -118,6 +121,18 @@ class Store:
             items = [(job, ver) for job in self.jobs for ver in job["versions"] if ver["status"] == "queued"]
             items.sort(key=lambda item: item[1]["created"])
             return copy.deepcopy(items)
+
+    def cancel_queued(self):
+        """Huỷ mọi lần tạo đang chờ. Trả về số lần đã huỷ."""
+        n = 0
+        with self.lock:
+            for job in self.jobs:
+                for ver in job["versions"]:
+                    if ver["status"] == "queued":
+                        ver.update(status="cancelled", step="")
+                        n += 1
+            self.save()
+        return n
 
     def has_queued(self):
         with self.lock:

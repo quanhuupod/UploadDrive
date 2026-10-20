@@ -53,6 +53,7 @@ class Runner:
         self.driver = None
         self.claimed = set()    # video đã gắn cho job nào đó (chế độ shared)
         self.last_plan = None
+        self.paused = False     # tạm dừng: không gửi video mới, video đang tạo vẫn chờ xong
         self.last_submit = 0.0
         self.cooldown_until = 0.0
         self.status = ""
@@ -114,8 +115,8 @@ class Runner:
     # ---------- vòng lặp chính ----------
 
     def tick(self):
-        if not self.busy() and not self.store.has_queued():
-            self.status = "Đang rảnh"
+        if not self.busy() and (self.paused or not self.store.has_queued()):
+            self.status = "Đã tạm dừng" if self.paused else "Đang rảnh"
             time.sleep(1)
             return
         if self.bot.login_window_open():
@@ -154,7 +155,7 @@ class Runner:
             if tab.job_id:
                 self.check_tab(tab, cfg)
         for tab in self.tabs:
-            if not tab.job_id and not layout_pending:
+            if not tab.job_id and not layout_pending and not self.paused:
                 job, ver = self.next_job(tab, mode)
                 if not job:
                     continue
@@ -167,6 +168,8 @@ class Runner:
         running = sum(1 for t in self.tabs if t.job_id)
         if not plan_ok:
             pass
+        elif self.paused:
+            self.status = f"Đã tạm dừng, chờ {running} video đang tạo dở xong"
         elif layout_pending:
             self.status = "Cài đặt tab đã đổi, sẽ áp dụng khi các video đang tạo xong"
         elif time.time() >= self.cooldown_until:
@@ -225,6 +228,7 @@ class Runner:
                 self.store.images_dir / job["image_file"],
                 ver["prompt"],
                 step=lambda msg: self.set_tab_step(tab, msg),
+                flow_settings=job.get("flow"),
             )
             tab.before |= self.claimed
             tab.started = self.last_submit = time.time()

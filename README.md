@@ -78,6 +78,19 @@ Giao diện là một trang web chạy trên máy (`http://127.0.0.1:8765`).
    Ô "Số video Flow tạo cho mỗi prompt" phải khớp với cài đặt trong Flow.
 5. Chọn ảnh, nhập prompt, bấm **Tạo video**. Trong lúc tool chạy, đừng thao tác trên cửa sổ Chrome đó.
 
+## Cấu hình video trên Flow
+
+Mục **Cấu hình video trên Flow** (trong khung "Tạo video mới"): ảnh tham chiếu dùng làm *Khung hình* hay *Thành phần*,
+tỉ lệ 9:16/16:9, model (gõ đúng tên như trong Flow, vd. `Veo 3.1 - Fast`), độ phân giải, thời lượng, số video mỗi lần tạo.
+Trước mỗi lần tạo, tool mở bảng cài đặt cạnh ô prompt của Flow, chuyển sang **Video** và chọn đúng các mục đó
+("Giữ nguyên" = không đụng tới). Cấu hình được lưu theo từng ảnh (Re-create dùng lại) và nhớ cho lần sau.
+
+## Tạm dừng / Tiếp tục / Dừng / Xoá nhiều
+
+- **Tạm dừng:** không gửi video mới; video đang tạo dở trên Flow vẫn được chờ và tải về. **Tiếp tục** để chạy tiếp hàng chờ.
+- **Dừng:** huỷ mọi ảnh đang chờ (bấm Re-create để chạy lại ảnh nào cần). Video đang tạo dở vẫn được tải về vì lượt tạo đã bị trừ.
+- Tick ô ở từng video hoặc **Chọn tất cả**, rồi **Xoá đã chọn**. Ảnh đang tạo video sẽ được bỏ qua.
+
 ## Gán ảnh vào project
 
 Ở chế độ tự dán link project, mỗi ảnh có ô chọn project: **Tự động** (tab nào rảnh thì chạy) hoặc 1 project cụ thể.

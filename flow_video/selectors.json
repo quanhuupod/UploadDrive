@@ -17,7 +17,14 @@
     {"xpath": "//flow-base-prompt-box//button[contains(@aria-label, 'cài đặt') or contains(@aria-label, 'settings') or contains(@aria-label, 'Settings')]"},
     {"xpath": "//button[.//*[@settingstriggercontent]]"}
   ],
-  "video_model_keywords": ["Veo"],
+  "image_model_keywords": ["Nano Banana", "Imagen", "Hình ảnh", "Image"],
+  "settings_option": [
+    {"css": ".cdk-overlay-container button, .cdk-overlay-container [role='radio'], .cdk-overlay-container [role='option'], .cdk-overlay-container [role='menuitem'], .cdk-overlay-container [role='menuitemradio'], .cdk-overlay-container mat-option"}
+  ],
+  "settings_model_dropdown": [
+    {"xpath": "//div[contains(@class, 'cdk-overlay-container')]//*[self::button or @role='combobox' or self::mat-select][.//mat-icon[contains(., 'arrow_drop_down')] or contains(@class, 'mat-mdc-select')]"},
+    {"xpath": "//div[contains(@class, 'cdk-overlay-container')]//*[@aria-haspopup='listbox' or @aria-haspopup='menu' or @aria-haspopup='true']"}
+  ],
 
   "mode_dropdown": [],
   "mode_frames_keywords": [],

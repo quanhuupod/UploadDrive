@@ -65,6 +65,12 @@
                    display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
   select { font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 7px; padding: 4px 6px; }
   .assign { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0 0; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+  .toolbar label { color: var(--text); }
+  .card.selected { outline: 2px solid var(--accent); }
+  .card .head input[type=checkbox] { width: 18px; height: 18px; flex: none; cursor: pointer; }
+  .flowcfg { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin: 6px 0 4px; }
+  .flowcfg select, .flowcfg input { width: 100%; }
   .proj { font-size: 12px; color: var(--muted); display: flex; gap: 6px; align-items: center; }
   .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 14px; }
   .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; }
@@ -100,6 +106,8 @@
 <header>
   <h1>FlowVideo</h1>
   <span class="info" id="info"></span>
+  <button id="btnPause" title="Không gửi video mới; video đang tạo dở vẫn chờ xong">⏸ Tạm dừng</button>
+  <button id="btnStop" title="Huỷ tất cả ảnh đang chờ">⏹ Dừng</button>
   <button id="btnTheme"></button>
   <button id="btnLogin" title="Mở Chrome để đăng nhập tài khoản Google dùng Flow">Đăng nhập Google</button>
   <button id="btnZip">Tải tất cả (.zip)</button>
@@ -164,6 +172,25 @@
       </details>
     </div>
 
+    <details id="flowBox" style="margin-top:12px">
+      <summary>Cấu hình video trên Flow</summary>
+      <p class="hint">Trước mỗi lần tạo, tool mở bảng cài đặt của Flow và chọn đúng như dưới đây. "Giữ nguyên" = không đụng tới, dùng cài đặt đang có trong project.</p>
+      <div class="flowcfg">
+        <div><label>Ảnh tham chiếu dùng làm</label>
+          <select id="fsMode"><option value="">Giữ nguyên</option><option value="frames">Khung hình (khung đầu)</option><option value="ingredients">Thành phần</option></select></div>
+        <div><label>Tỉ lệ khung hình</label>
+          <select id="fsAspect"><option value="">Giữ nguyên</option><option value="9:16">9:16 (dọc)</option><option value="16:9">16:9 (ngang)</option></select></div>
+        <div><label>Model (đúng tên trong Flow)</label>
+          <input type="text" id="fsModel" placeholder="Để trống = giữ nguyên"></div>
+        <div><label>Độ phân giải</label>
+          <select id="fsRes"><option value="">Giữ nguyên</option><option>360p</option><option>720p</option><option>1080p</option></select></div>
+        <div><label>Thời lượng</label>
+          <select id="fsDur"><option value="0">Giữ nguyên</option><option value="4">4 giây</option><option value="6">6 giây</option><option value="8">8 giây</option><option value="10">10 giây</option></select></div>
+        <div><label>Số video mỗi lần tạo</label>
+          <select id="fsCount"><option value="0">Giữ nguyên</option><option value="1">x1</option><option value="2">x2</option><option value="3">x3</option><option value="4">x4</option></select></div>
+      </div>
+    </details>
+
     <div class="assign" id="assignBar" hidden>
       <label style="color:var(--text)">Gán project nhanh:</label>
       <button id="btnAlternate" title="Ảnh 1 → project 1, ảnh 2 → project 2, ... rồi quay vòng">Xen kẽ</button>
@@ -178,6 +205,11 @@
   </section>
 
   <section>
+    <div class="toolbar" id="toolbar" hidden>
+      <label><input type="checkbox" id="selAll"> Chọn tất cả</label>
+      <button id="btnDelSel" class="danger" disabled>Xoá đã chọn</button>
+      <span class="hint" id="selInfo"></span>
+    </div>
     <div class="cards" id="cards"></div>
   </section>
 </main>
@@ -191,6 +223,8 @@ const STATUS = { queued: "Đang chờ", running: "Đang tạo", done: "Xong", er
 let pendingFiles = [];          // {file, url, prompt, project}
 let projects = [];              // tên project gán được (chế độ tự dán link)
 const projDrafts = {};          // jobId -> project chọn cho lần Re-create tới
+const selected = new Set();     // jobId được tick để xoá
+let paused = false;
 const drafts = {};              // jobId -> prompt đang sửa
 const selVer = {};              // jobId -> id version đang xem
 const verCount = {};            // jobId -> số version lần render trước
@@ -311,6 +345,7 @@ $("btnCreate").onclick = async () => {
   pendingFiles.forEach((p, i) => {
     fd.append("images", p.file); fd.append("prompts", prompts[i]); fd.append("projects", p.project);
   });
+  fd.append("flow", JSON.stringify(readFlowSettings()));
   $("btnCreate").disabled = true;
   try {
     const r = await api("/api/jobs", { method: "POST", body: fd });
@@ -358,6 +393,7 @@ function cardHtml(job) {
     ${multi}
     <div class="body">
       <div class="head">
+        <input type="checkbox" data-act="select" ${selected.has(job.id) ? "checked" : ""} title="Chọn để xoá">
         <img src="/media/images/${job.image_file}" alt="">
         <div class="name">${esc(job.image_name)}</div>
         ${ver ? `<span class="badge ${ver.status}">${STATUS[ver.status] || ver.status}</span>` : ""}
@@ -366,6 +402,7 @@ function cardHtml(job) {
         `<button class="${v.status} ${v === ver ? "sel" : ""}" data-act="ver" data-v="${v.id}" title="${STATUS[v.status]}">v${v.n}</button>`).join("")}</div>` : ""}
       ${ver && ver.prompt !== job.prompt ? `<div class="hint">Prompt của v${ver.n}: ${esc(ver.prompt)}</div>` : ""}
       ${projRow}
+      ${flowSummary(job.flow) ? `<div class="hint">Flow: ${esc(flowSummary(job.flow))}</div>` : ""}
       <textarea data-act="prompt">${esc(draft)}</textarea>
       <div class="row">
         ${downloads}
@@ -389,15 +426,22 @@ function renderCards(jobs) {
     verCount[job.id] = job.versions.length;
     let card = box.querySelector(`.card[data-id="${job.id}"]`);
     if (!card) { card = document.createElement("div"); card.className = "card"; card.dataset.id = job.id; }
-    const sig = JSON.stringify([job, selVer[job.id] || "", drafts[job.id] ?? null, projDrafts[job.id] ?? null, projects]);
+    const sig = JSON.stringify([job, selVer[job.id] || "", drafts[job.id] ?? null, projDrafts[job.id] ?? null, projects, selected.has(job.id)]);
     const editing = card.contains(document.activeElement) && document.activeElement.tagName === "TEXTAREA";
     if (rendered[job.id] !== sig && !editing) { card.innerHTML = cardHtml(job); rendered[job.id] = sig; }
+    card.classList.toggle("selected", selected.has(job.id));
     if (prev ? prev.nextSibling !== card : box.firstChild !== card) box.insertBefore(card, prev ? prev.nextSibling : box.firstChild);
     prev = card;
   }
 }
 
 $("cards").addEventListener("change", (e) => {
+  if (e.target.dataset.act === "select") {
+    const id = e.target.closest(".card").dataset.id;
+    e.target.checked ? selected.add(id) : selected.delete(id);
+    renderCards(lastJobs); renderSelection(lastJobs);
+    return;
+  }
   if (e.target.dataset.act !== "project") return;
   projDrafts[e.target.closest(".card").dataset.id] = e.target.value;
   renderCards(lastJobs);
@@ -417,7 +461,7 @@ $("cards").addEventListener("input", (e) => {
 
 $("cards").addEventListener("click", async (e) => {
   const el = e.target.closest("[data-act]");
-  if (!el || el.dataset.act === "prompt" || el.dataset.act === "project") return;
+  if (!el || ["prompt", "project", "select"].includes(el.dataset.act)) return;
   const card = el.closest(".card"), id = card.dataset.id;
   const job = lastJobs.find((j) => j.id === id);
   try {
@@ -446,6 +490,72 @@ $("cards").addEventListener("click", async (e) => {
     refresh();
   } catch (err) { toast(err.message); }
 });
+
+/* ---------- cấu hình video Flow ---------- */
+
+const FS_MODE = { frames: "Khung hình", ingredients: "Thành phần" };
+function readFlowSettings() {
+  return { mode: $("fsMode").value, aspect: $("fsAspect").value, model: $("fsModel").value.trim(),
+           resolution: $("fsRes").value, duration: +$("fsDur").value, count: +$("fsCount").value };
+}
+function fillFlowSettings(fs = {}) {
+  $("fsMode").value = fs.mode || ""; $("fsAspect").value = fs.aspect || ""; $("fsModel").value = fs.model || "";
+  $("fsRes").value = fs.resolution || ""; $("fsDur").value = fs.duration || 0; $("fsCount").value = fs.count || 0;
+}
+function flowSummary(fs = {}) {
+  return [FS_MODE[fs.mode], fs.aspect, fs.model, fs.resolution, fs.duration && `${fs.duration} giây`, fs.count && `x${fs.count}`]
+    .filter(Boolean).join(" · ");
+}
+
+/* ---------- chọn nhiều để xoá ---------- */
+
+function renderSelection(jobs) {
+  const ids = new Set(jobs.map((j) => j.id));
+  for (const id of [...selected]) if (!ids.has(id)) selected.delete(id);
+  $("toolbar").hidden = !jobs.length;
+  $("selAll").checked = jobs.length > 0 && selected.size === jobs.length;
+  $("selAll").indeterminate = selected.size > 0 && selected.size < jobs.length;
+  $("btnDelSel").disabled = !selected.size;
+  $("btnDelSel").textContent = selected.size ? `Xoá đã chọn (${selected.size})` : "Xoá đã chọn";
+}
+$("selAll").onchange = (e) => {
+  selected.clear();
+  if (e.target.checked) lastJobs.forEach((j) => selected.add(j.id));
+  renderCards(lastJobs); renderSelection(lastJobs);
+};
+$("btnDelSel").onclick = async () => {
+  if (!confirm(`Xoá ${selected.size} ảnh đã chọn và tất cả video của chúng?`)) return;
+  try {
+    const r = await post("/api/jobs/delete", { ids: [...selected] });
+    selected.clear();
+    toast(r.skipped ? `Đã xoá. Bỏ qua ${r.skipped} ảnh đang tạo video` : "Đã xoá");
+    refresh();
+  } catch (e) { toast(e.message); }
+};
+
+/* ---------- tạm dừng / tiếp tục / dừng ---------- */
+
+function renderRunControls() {
+  $("btnPause").textContent = paused ? "▶ Tiếp tục" : "⏸ Tạm dừng";
+  $("btnPause").classList.toggle("primary", paused);
+  $("btnPause").title = paused ? "Tiếp tục gửi các ảnh đang chờ" : "Không gửi video mới; video đang tạo dở vẫn chờ xong";
+}
+$("btnPause").onclick = async () => {
+  try {
+    const r = await post(`/api/runner/${paused ? "resume" : "pause"}`);
+    paused = r.paused; renderRunControls();
+    toast(paused ? "Đã tạm dừng. Video đang tạo dở vẫn được chờ và tải về" : "Tiếp tục chạy");
+  } catch (e) { toast(e.message); }
+};
+$("btnStop").onclick = async () => {
+  if (!confirm("Dừng: huỷ tất cả ảnh đang chờ?\nVideo đang tạo dở trên Flow vẫn được chờ và tải về (lượt tạo đã bị trừ).")) return;
+  try {
+    const r = await post("/api/runner/stop");
+    paused = false; renderRunControls();
+    toast(`Đã huỷ ${r.cancelled} ảnh đang chờ. Bấm Re-create để chạy lại ảnh nào cần`);
+    refresh();
+  } catch (e) { toast(e.message); }
+};
 
 /* ---------- cài đặt + nút trên cùng ---------- */
 
@@ -511,7 +621,7 @@ async function refresh() {
     lastJobs = s.jobs;
     if (JSON.stringify(s.projects) !== JSON.stringify(projects)) { projects = s.projects; renderPending(); }
     if (!configLoaded) {
-      fillConfig(s.config); configLoaded = true;
+      fillConfig(s.config); fillFlowSettings(s.config.flow_defaults); configLoaded = true;
       if (s.config.project_mode === "manual" && !s.config.project_urls.length) $("settings").open = true;
     }
     const vers = s.jobs.flatMap((j) => j.versions);
@@ -520,7 +630,8 @@ async function refresh() {
     const done = s.jobs.filter((j) => j.versions.some((v) => v.status === "done")).length;
     $("info").textContent = `${s.jobs.length} ảnh · ${done} có video · ${running} đang tạo · ${queued} đang chờ`
       + (s.runner_status ? ` · ${s.runner_status}` : "");
-    renderCards(s.jobs);
+    paused = s.paused; renderRunControls();
+    renderCards(s.jobs); renderSelection(s.jobs);
   } catch (e) { $("info").textContent = "Mất kết nối với FlowVideo (app đã tắt?)"; }
 }
 renderPending();

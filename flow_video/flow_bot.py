@@ -49,6 +49,14 @@ if (!window.__fvPatched) {
 }
 """
 
+# Chữ của 1 phần tử, bỏ các icon (mat-icon...) vì chữ của icon dính vào nhãn, vd. "videocamVideo".
+LABEL_JS = """
+const c = arguments[0].cloneNode(true);
+c.querySelectorAll('mat-icon, [data-mat-icon-type], .material-icons, .material-symbols-outlined, .google-symbols')
+  .forEach(i => i.remove());
+return c.textContent;
+"""
+
 VIDEO_SRCS_JS = """
 return Array.from(document.querySelectorAll('video')).map(v =>
   v.currentSrc || v.src || (v.querySelector('source') || {}).src || ''
@@ -280,18 +288,93 @@ class FlowBot:
         inp.send_keys(str(Path(image_path).resolve()))
         self.click_if_present("crop_confirm_button", 10)
 
-    def _read_settings(self):
-        """Đọc nút cài đặt cạnh ô prompt (vd. "Veo 3.1 · 9:16 · x2").
-        Trả về số video mỗi lần tạo (None nếu không đọc được). Báo lỗi nếu đang chọn model không tạo video."""
+    # ---------- bảng cài đặt cạnh ô prompt (Video/Hình ảnh, tỉ lệ, model, độ phân giải, thời lượng, xN) ----------
+
+    def _label(self, el):
+        """Chữ hiển thị của 1 nút, không lẫn tên icon."""
+        text = self.driver.execute_script(LABEL_JS, el) or ""
+        text = re.sub(r"\b[a-z]+(?:_[a-z0-9]+)+\b", " ", text)  # icon viết bằng chữ không nằm trong mat-icon
+        return " ".join(text.split())
+
+    def _settings_text(self):
         btn = self.find("settings_button", 5)
+        return (btn, self._label(btn)) if btn else (None, "")
+
+    def _overlay_click(self, labels, contains=False):
+        """Bấm nút/mục trong bảng đang mở có chữ đúng bằng 1 trong labels (contains=True: chỉ cần chứa)."""
+        wanted = [l.lower() for l in labels]
+        for el in self._elements("settings_option"):
+            try:
+                if not el.is_displayed():
+                    continue
+                text = self._label(el).lower()
+            except StaleElementReferenceException:
+                continue
+            words = text.split()
+            ok = any(w in text for w in wanted) if contains else any(
+                text == w or " ".join(words[:len(w.split())]) == w or " ".join(words[-len(w.split()):]) == w
+                for w in wanted)
+            if ok:
+                self.click(el)
+                time.sleep(0.6)
+                return True
+        return False
+
+    def apply_settings(self, fs, step):
+        """Chỉnh bảng cài đặt Flow theo cấu hình của tool rồi đọc lại.
+        fs: {"mode": "frames"/"ingredients"/"", "aspect": "9:16"/"", "model": "...", "resolution": "720p"/"",
+             "duration": 10/0, "count": 1/0}; giá trị rỗng/0 = giữ nguyên trong Flow.
+        Trả về số video mỗi lần tạo (None nếu không đọc được)."""
+        fs = fs or {}
+        btn, text = self._settings_text()
         if not btn:
             return None
-        text = " ".join((btn.text or btn.get_attribute("textContent") or "").split())
-        text = re.sub(r"\b[a-z]+(?:_[a-z0-9]+)+\b\s*", "", text)  # bỏ tên icon (vd. crop_9_16) lẫn trong chữ
-        keywords = self.sel.get("video_model_keywords") or []
-        if keywords and not any(k.lower() in text.lower() for k in keywords):
-            raise FlowError(f"Project đang chọn \"{text}\", không phải model tạo video (Veo). "
-                            "Mở project trong Flow, bấm vào nút đó chọn model Veo rồi Re-create.")
+        image_mode = any(k.lower() in text.lower() for k in self.sel.get("image_model_keywords") or [])
+        changes = [(k, v) for k, v in fs.items() if v]
+        if image_mode or changes:
+            step("Chỉnh cài đặt video trên Flow")
+            self.click(btn)
+            time.sleep(1)
+            body = self.driver.find_element(By.TAG_NAME, "body")
+            try:
+                if not self._overlay_click(["Video"]):
+                    raise FlowError("Không mở được bảng cài đặt của Flow (không thấy nút Video)")
+                labels = {
+                    "mode": {"frames": ["Khung hình", "Frames"], "ingredients": ["Thành phần", "Ingredients"]}.get(fs.get("mode")),
+                    "aspect": [fs["aspect"]] if fs.get("aspect") else None,
+                    "resolution": [fs["resolution"]] if fs.get("resolution") else None,
+                    "duration": [f"{fs['duration']} giây", f"{fs['duration']}s", f"{fs['duration']} sec"] if fs.get("duration") else None,
+                    "count": [f"x{fs['count']}"] if fs.get("count") else None,
+                }
+                names = {"mode": "kiểu tham chiếu", "aspect": "tỉ lệ khung hình", "resolution": "độ phân giải",
+                         "duration": "thời lượng", "count": "số video mỗi lần tạo"}
+                for key in ("mode", "aspect"):
+                    if labels[key] and not self._overlay_click(labels[key]):
+                        raise FlowError(f"Không chọn được {names[key]} \"{labels[key][0]}\" trong Flow")
+                if fs.get("model"):
+                    dropdown = self.find("settings_model_dropdown", 2)
+                    if not dropdown:
+                        raise FlowError("Không thấy ô chọn model trong bảng cài đặt Flow")
+                    if fs["model"].lower() not in self._label(dropdown).lower():
+                        self.click(dropdown)
+                        time.sleep(0.8)
+                        if not self._overlay_click([fs["model"]], contains=True):
+                            body.send_keys(Keys.ESCAPE)
+                            raise FlowError(f"Không thấy model \"{fs['model']}\" trong danh sách model của Flow")
+                for key in ("resolution", "duration", "count"):
+                    if labels[key] and not self._overlay_click(labels[key]):
+                        raise FlowError(f"Không chọn được {names[key]} \"{labels[key][0]}\" trong Flow")
+            finally:
+                body.send_keys(Keys.ESCAPE)
+                time.sleep(0.8)
+            btn, text = self._settings_text()
+            for key, ok in (("resolution", fs.get("resolution", "").lower() in text.lower()),
+                            ("duration", not fs.get("duration") or re.search(rf"\b{fs.get('duration')}\s*(giây|s\b|sec)", text)),
+                            ("count", not fs.get("count") or re.search(rf"x\s*{fs.get('count')}\s*$", text))):
+                if not ok:
+                    raise FlowError(f"Đã chỉnh nhưng Flow vẫn hiện \"{text}\" (sai {key})")
+        if any(k.lower() in text.lower() for k in self.sel.get("image_model_keywords") or []):
+            raise FlowError(f"Project vẫn đang ở chế độ tạo ảnh (\"{text}\")")
         m = re.search(r"x\s*(\d+)\s*$", text)
         return int(m.group(1)) if m else None
 
@@ -372,12 +455,12 @@ class FlowBot:
 
     # ---------- tạo video: gửi yêu cầu rồi kiểm tra định kỳ ----------
 
-    def submit(self, project_url, image_path, prompt, step):
+    def submit(self, project_url, image_path, prompt, step, flow_settings=None):
         """Mở lại project, upload ảnh, nhập prompt, bấm tạo.
         Trả về (danh sách video có sẵn, số thông báo lỗi có sẵn, số video mỗi lần tạo đọc từ Flow hoặc None)."""
         step("Mở project Flow")
         self.open_project(project_url)
-        expected = self._read_settings()
+        expected = self.apply_settings(flow_settings, step)
         if self.sel.get("mode_dropdown"):
             step("Chọn chế độ Frames to Video")
             self._select_frames_mode(step)

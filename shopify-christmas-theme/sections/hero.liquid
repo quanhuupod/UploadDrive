@@ -1,4 +1,10 @@
 {%- assign s = section.settings -%}
+<style>
+  @media (max-width: 989px) {
+    #shopify-section-{{ section.id }} .hero__inner { padding-bottom: 44px; }
+    #shopify-section-{{ section.id }} .hero__proof { margin-top: 4px; flex-wrap: wrap; row-gap: 4px; }
+  }
+</style>
 <section class="hero" style="--hero-bg: {{ s.bg_color }}; --hero-bg-2: {{ s.bg_color_2 }};">
   <div class="hero__decor" aria-hidden="true">
     <span class="hero__orn hero__orn--1"></span><span class="hero__orn hero__orn--2"></span><span class="hero__orn hero__orn--3"></span>

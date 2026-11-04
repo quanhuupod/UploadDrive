@@ -1,3 +1,13 @@
+<style>
+  @media (max-width: 749px) {
+    #shopify-section-{{ section.id }} .trust:not(.trust--cards) .trust__list { gap: 10px; padding: 16px 0; }
+    #shopify-section-{{ section.id }} .trust:not(.trust--cards) .trust__item { flex-direction: column; justify-content: flex-start; gap: 6px; padding: 14px 8px 12px; text-align: center; border: 1px solid var(--c-border); border-radius: var(--radius-sm); background: var(--c-bg); }
+    #shopify-section-{{ section.id }} .trust__icon { width: 38px; height: 38px; }
+    #shopify-section-{{ section.id }} .trust__icon svg { width: 20px; height: 20px; }
+    #shopify-section-{{ section.id }} .trust__title { font-size: 13px; line-height: 1.25; }
+    #shopify-section-{{ section.id }} .trust__text { font-size: 11.5px; line-height: 1.35; margin-top: 2px; }
+  }
+</style>
 <section class="trust{% if section.settings.style == 'cards' %} trust--cards section{% endif %}" style="--trust-bg: {{ section.settings.bg }}">
   <div class="container">
     <ul class="trust__list" role="list">

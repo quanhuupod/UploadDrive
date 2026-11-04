@@ -39,7 +39,7 @@
     </ul>
 
     {%- if s.show_view_all -%}
-      <div class="featured__more"><a href="{{ c.url | default: routes.all_products_collection_url }}" class="btn btn--secondary btn--lg">Shop All {{ c.title | default: 'Gifts' }}</a></div>
+      <div class="featured__more"><a href="{{ c.url | default: routes.all_products_collection_url }}" class="btn btn--secondary btn--lg">{%- if c.title != blank and c.title.size <= 22 -%}Shop All {{ c.title }}{%- else -%}Shop the Collection{%- endif -%}</a></div>
     {%- endif -%}
   </div>
 </section>

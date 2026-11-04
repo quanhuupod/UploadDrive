@@ -73,7 +73,7 @@
               <details class="m-nav__group">
                 <summary>{{ link.title }}{% render 'icon', name: 'chevron-down', px: 18 %}</summary>
                 <ul role="list">
-                  <li><a href="{{ link.url }}">View all {{ link.title }}</a></li>
+                  <li><a href="{{ link.url }}">View all</a></li>
                   {%- for child in link.links -%}<li><a href="{{ child.url }}">{{ child.title }}</a></li>{%- endfor -%}
                 </ul>
               </details>

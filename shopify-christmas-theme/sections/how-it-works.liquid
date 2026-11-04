@@ -1,3 +1,15 @@
+<style>
+  @media (max-width: 749px) {
+    #shopify-section-{{ section.id }} .steps__list { grid-template-columns: 1fr; gap: 0; padding: 6px 18px; background: #fff; border-radius: var(--radius); box-shadow: var(--shadow); }
+    #shopify-section-{{ section.id }} .step { display: grid; grid-template-columns: 56px 1fr; column-gap: 16px; align-items: center; text-align: left; padding: 16px 0; background: none; box-shadow: none; border-radius: 0; }
+    #shopify-section-{{ section.id }} .step:not(:last-child)::after { content: ""; position: absolute; left: 27px; top: 74px; bottom: -14px; border-left: 2px dashed color-mix(in srgb, var(--c-accent) 70%, transparent); }
+    #shopify-section-{{ section.id }} .step__icon { grid-row: 1 / span 2; width: 56px; height: 56px; margin: 0; }
+    #shopify-section-{{ section.id }} .step__icon svg { width: 26px; height: 26px; }
+    #shopify-section-{{ section.id }} .step__num { top: 10px; left: 38px; width: 24px; height: 24px; font-size: 12px; transform: none; box-shadow: 0 0 0 3px #fff; z-index: 1; }
+    #shopify-section-{{ section.id }} .step__title { font-size: 18px; margin: 0 0 2px; align-self: end; }
+    #shopify-section-{{ section.id }} .step__text { font-size: 14px; align-self: start; }
+  }
+</style>
 <section class="section steps">
   <div class="container">
     <div class="section-head">

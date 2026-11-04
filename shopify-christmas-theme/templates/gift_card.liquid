@@ -1,0 +1,40 @@
+{% layout none %}
+<!doctype html>
+<html lang="{{ request.locale.iso_code }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Your {{ gift_card.balance | money }} gift card from {{ shop.name }}</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Playfair+Display:wght@800&family=Great+Vibes&display=swap" rel="stylesheet">
+  {% render 'css-variables' %}
+  {{ 'theme.css' | asset_url | stylesheet_tag }}
+  <script src="{{ 'vendor/qrcode.js' | shopify_asset_url }}" defer></script>
+  {{ content_for_header }}
+</head>
+<body class="template-gift-card">
+  <main class="section">
+    <div class="container container--narrow giftcard">
+      <p class="eyebrow">Merry Christmas!</p>
+      <h1 class="page-title">Here's your {{ gift_card.initial_value | money }} gift card</h1>
+      <div class="giftcard__card">
+        <p class="giftcard__shop">{{ shop.name }}</p>
+        <p class="giftcard__balance">{{ gift_card.balance | money }}</p>
+        {%- if gift_card.enabled == false or gift_card.expired -%}<p class="badge badge--dark">{% if gift_card.expired %}Expired{% else %}Disabled{% endif %}</p>{%- endif -%}
+        <p class="giftcard__code">{{ gift_card.code | format_code }}</p>
+      </div>
+      <div id="QrCode" class="giftcard__qr" data-identifier="{{ gift_card.qr_identifier }}"></div>
+      <p>
+        <a href="{{ shop.url }}" class="btn btn--primary btn--lg">Start Shopping</a>
+        <button type="button" class="btn btn--outline btn--lg" onclick="window.print()">Print</button>
+      </p>
+      {%- if gift_card.pass_url -%}<a href="{{ gift_card.pass_url }}"><img src="{{ 'gift-card/add-to-apple-wallet.svg' | shopify_asset_url }}" width="120" height="40" alt="Add to Apple Wallet" style="margin:0 auto"></a>{%- endif -%}
+    </div>
+  </main>
+  <script>
+    window.addEventListener('load', function () {
+      var el = document.getElementById('QrCode');
+      if (window.QRCode && el) new QRCode(el, { text: el.dataset.identifier, width: 120, height: 120 });
+    });
+  </script>
+</body>
+</html>

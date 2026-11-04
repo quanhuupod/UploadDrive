@@ -1,0 +1,34 @@
+{%- assign target = section.settings.cutoff | default: settings.xmas_cutoff -%}
+<section class="cutoff" data-cutoff>
+  <div class="container cutoff__inner">
+    <div class="cutoff__icon">{% render 'icon', name: 'gift', px: 34 %}</div>
+    <div class="cutoff__copy">
+      <p class="cutoff__title">{{ section.settings.heading | replace: '[date]', settings.xmas_cutoff_label }}</p>
+      <p class="cutoff__text">{{ section.settings.text }}</p>
+    </div>
+    <div class="countdown" data-countdown="{{ target }}" data-expired-text="{{ section.settings.expired_text | escape }}">
+      <div class="countdown__unit"><span data-days>00</span><small>Days</small></div>
+      <div class="countdown__unit"><span data-hours>00</span><small>Hrs</small></div>
+      <div class="countdown__unit"><span data-minutes>00</span><small>Min</small></div>
+      <div class="countdown__unit"><span data-seconds>00</span><small>Sec</small></div>
+    </div>
+    {%- if section.settings.btn_label != blank -%}
+      <a href="{{ section.settings.btn_link | default: routes.all_products_collection_url }}" class="btn btn--gold">{{ section.settings.btn_label }}</a>
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Christmas cutoff timer",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Order by [date] for Christmas Delivery 🎄", "info": "[date] is replaced by the cutoff label in Theme settings → Christmas" },
+    { "type": "text", "id": "text", "label": "Text", "default": "Each gift is made to order — don't miss the sleigh! Express shipping available at checkout." },
+    { "type": "text", "id": "cutoff", "label": "Cutoff date override", "info": "Leave blank to use Theme settings → Christmas" },
+    { "type": "text", "id": "expired_text", "label": "Text after cutoff", "default": "Standard cutoff passed — choose Express at checkout!" },
+    { "type": "text", "id": "btn_label", "label": "Button", "default": "Shop Now" },
+    { "type": "url", "id": "btn_link", "label": "Button link" }
+  ],
+  "presets": [ { "name": "Christmas cutoff timer" } ]
+}
+{% endschema %}

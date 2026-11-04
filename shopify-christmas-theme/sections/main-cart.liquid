@@ -1,0 +1,70 @@
+<section class="section section--tight cart-page">
+  <div class="container">
+    <h1 class="page-title">Your Cart</h1>
+    {%- if cart.item_count > 0 -%}
+      <form action="{{ routes.cart_url }}" method="post" class="cart-page__grid" id="CartPageForm">
+        <div class="cart-page__items">
+          {% render 'free-shipping-bar' %}
+          <ul class="cart-items cart-items--page" role="list">
+            {%- for item in cart.items -%}
+              <li class="cart-item">
+                <a href="{{ item.url }}" class="cart-item__img">
+                  {%- if item.image -%}{{ item.image | image_url: width: 240 | image_tag: loading: 'lazy', alt: item.title }}{%- else -%}{{ 'product-1' | placeholder_svg_tag: 'placeholder' }}{%- endif -%}
+                </a>
+                <div class="cart-item__info">
+                  <a href="{{ item.url }}" class="cart-item__title">{{ item.product.title }}</a>
+                  {%- unless item.product.has_only_default_variant -%}<p class="cart-item__meta">{{ item.variant.title }}</p>{%- endunless -%}
+                  {%- for p in item.properties -%}
+                    {%- assign first_char = p.first | slice: 0 -%}
+                    {%- if p.last != blank and first_char != '_' -%}<p class="cart-item__meta"><strong>{{ p.first }}:</strong> {{ p.last }}</p>{%- endif -%}
+                  {%- endfor -%}
+                  <div class="cart-item__row">
+                    <div class="qty qty--sm" data-qty-input>
+                      <button type="button" class="qty__btn" aria-label="Decrease" data-step="-1">{% render 'icon', name: 'minus', px: 14 %}</button>
+                      <input type="number" class="qty__input" name="updates[]" value="{{ item.quantity }}" min="0" aria-label="Quantity for {{ item.product.title | escape }}" data-cart-update>
+                      <button type="button" class="qty__btn" aria-label="Increase" data-step="1">{% render 'icon', name: 'plus', px: 14 %}</button>
+                    </div>
+                    <div class="cart-item__price">
+                      {%- if item.original_line_price > item.final_line_price -%}<s>{{ item.original_line_price | money }}</s>{%- endif -%}
+                      <span>{{ item.final_line_price | money }}</span>
+                    </div>
+                  </div>
+                  <a href="{{ item.url_to_remove }}" class="cart-item__remove">Remove</a>
+                </div>
+              </li>
+            {%- endfor -%}
+          </ul>
+          <noscript><button type="submit" name="update" class="btn btn--outline">Update cart</button></noscript>
+        </div>
+
+        <aside class="cart-summary">
+          <h2 class="cart-summary__title">Order Summary</h2>
+          {%- for discount in cart.cart_level_discount_applications -%}
+            <div class="cart-total__row cart-total__row--discount"><span>{{ discount.title }}</span><span>−{{ discount.total_allocated_amount | money }}</span></div>
+          {%- endfor -%}
+          <div class="cart-total__row cart-total__row--main"><span>Subtotal</span><strong>{{ cart.total_price | money }}</strong></div>
+          <p class="cart-total__note">Taxes, discounts and shipping calculated at checkout</p>
+          {%- if settings.cart_show_note -%}
+            <label class="opt__label" for="CartNote">{% render 'icon', name: 'gift', px: 16 %} Add a gift note (optional)</label>
+            <textarea id="CartNote" name="note" class="input" rows="3" placeholder="Merry Christmas! Love, …">{{ cart.note }}</textarea>
+          {%- endif -%}
+          <button type="submit" name="checkout" class="btn btn--primary btn--lg btn--block btn--shine">{% render 'icon', name: 'lock', px: 18 %} Secure Checkout</button>
+          {%- if additional_checkout_buttons -%}<div class="cart-summary__dynamic">{{ content_for_additional_checkout_buttons }}</div>{%- endif -%}
+          {%- if settings.cart_trust_text != blank -%}<p class="cart-total__trust">{% render 'icon', name: 'shield', px: 16 %} {{ settings.cart_trust_text }}</p>{%- endif -%}
+          {% render 'payment-icons' %}
+        </aside>
+      </form>
+    {%- else -%}
+      <div class="cart-empty">
+        <div class="cart-empty__icon">{% render 'icon', name: 'gift', px: 64, stroke: 1.4 %}</div>
+        <p class="cart-empty__title">Your cart is empty</p>
+        <p class="cart-empty__text">Santa's sleigh is waiting! Find the perfect gift for everyone on your list.</p>
+        <a href="{{ routes.all_products_collection_url }}" class="btn btn--primary btn--lg">Shop Christmas Gifts</a>
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{ "name": "Cart" }
+{% endschema %}

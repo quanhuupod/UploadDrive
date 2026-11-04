@@ -1,0 +1,390 @@
+{
+  "sections": {
+    "hero": {
+      "type": "hero",
+      "settings": {}
+    },
+    "trust": {
+      "type": "trust-bar",
+      "blocks": {
+        "t1": {
+          "type": "badge",
+          "settings": {
+            "icon": "truck",
+            "title": "Free US Shipping",
+            "text": "On orders $49+"
+          }
+        },
+        "t2": {
+          "type": "badge",
+          "settings": {
+            "icon": "printer",
+            "title": "Printed in the USA",
+            "text": "Premium quality inks"
+          }
+        },
+        "t3": {
+          "type": "badge",
+          "settings": {
+            "icon": "heart",
+            "title": "Happiness Guarantee",
+            "text": "30-day easy returns"
+          }
+        },
+        "t4": {
+          "type": "badge",
+          "settings": {
+            "icon": "lock",
+            "title": "Secure Checkout",
+            "text": "PayPal · Apple Pay · Cards"
+          }
+        }
+      },
+      "block_order": [
+        "t1",
+        "t2",
+        "t3",
+        "t4"
+      ],
+      "settings": {
+        "style": "bar"
+      }
+    },
+    "categories": {
+      "type": "collection-tiles",
+      "blocks": {
+        "c0": {
+          "type": "tile",
+          "settings": {
+            "title": "T-Shirts & Sweaters",
+            "caption": "Cozy & festive"
+          }
+        },
+        "c1": {
+          "type": "tile",
+          "settings": {
+            "title": "Ornaments",
+            "caption": "Keepsakes"
+          }
+        },
+        "c2": {
+          "type": "tile",
+          "settings": {
+            "title": "Blankets",
+            "caption": "Snuggle season"
+          }
+        },
+        "c3": {
+          "type": "tile",
+          "settings": {
+            "title": "Pillows",
+            "caption": "Home décor"
+          }
+        },
+        "c4": {
+          "type": "tile",
+          "settings": {
+            "title": "Mugs",
+            "caption": "Cocoa ready"
+          }
+        },
+        "c5": {
+          "type": "tile",
+          "settings": {
+            "title": "Stockings",
+            "caption": "Hang with care"
+          }
+        }
+      },
+      "block_order": [
+        "c0",
+        "c1",
+        "c2",
+        "c3",
+        "c4",
+        "c5"
+      ],
+      "settings": {
+        "style": "card",
+        "eyebrow": "Find the perfect gift",
+        "heading": "Shop by Category",
+        "columns": 6
+      }
+    },
+    "bestsellers": {
+      "type": "featured-collection",
+      "settings": {
+        "eyebrow": "Customer favorites",
+        "heading": "Best-Selling Christmas Gifts",
+        "limit": 8,
+        "columns": 4
+      }
+    },
+    "cutoff": {
+      "type": "shipping-countdown",
+      "settings": {}
+    },
+    "recipients": {
+      "type": "collection-tiles",
+      "blocks": {
+        "r0": {
+          "type": "tile",
+          "settings": {
+            "title": "For Mom",
+            "caption": ""
+          }
+        },
+        "r1": {
+          "type": "tile",
+          "settings": {
+            "title": "For Dad",
+            "caption": ""
+          }
+        },
+        "r2": {
+          "type": "tile",
+          "settings": {
+            "title": "For Grandparents",
+            "caption": ""
+          }
+        },
+        "r3": {
+          "type": "tile",
+          "settings": {
+            "title": "For Kids",
+            "caption": ""
+          }
+        },
+        "r4": {
+          "type": "tile",
+          "settings": {
+            "title": "For Couples",
+            "caption": ""
+          }
+        },
+        "r5": {
+          "type": "tile",
+          "settings": {
+            "title": "For Pet Lovers",
+            "caption": ""
+          }
+        }
+      },
+      "block_order": [
+        "r0",
+        "r1",
+        "r2",
+        "r3",
+        "r4",
+        "r5"
+      ],
+      "settings": {
+        "style": "circle",
+        "eyebrow": "Gifts for everyone on your list",
+        "heading": "Shop by Recipient",
+        "columns": 6,
+        "alt_bg": true
+      }
+    },
+    "personalize": {
+      "type": "image-with-text",
+      "blocks": {
+        "p1": {
+          "type": "point",
+          "settings": {
+            "text": "Free personalization on every item"
+          }
+        },
+        "p2": {
+          "type": "point",
+          "settings": {
+            "text": "Vibrant, fade-resistant printing"
+          }
+        },
+        "p3": {
+          "type": "point",
+          "settings": {
+            "text": "Gift-ready packaging"
+          }
+        },
+        "p4": {
+          "type": "point",
+          "settings": {
+            "text": "Ships in 2–4 business days"
+          }
+        }
+      },
+      "block_order": [
+        "p1",
+        "p2",
+        "p3",
+        "p4"
+      ],
+      "settings": {
+        "alt_bg": false
+      }
+    },
+    "ornaments": {
+      "type": "featured-collection",
+      "settings": {
+        "eyebrow": "Hang the memories",
+        "heading": "Personalized Ornaments",
+        "limit": 4,
+        "columns": 4,
+        "alt_bg": true
+      }
+    },
+    "how": {
+      "type": "how-it-works",
+      "blocks": {
+        "s1": {
+          "type": "step",
+          "settings": {
+            "icon": "tree",
+            "title": "Pick a Design",
+            "text": "Browse hundreds of festive designs for the whole family."
+          }
+        },
+        "s2": {
+          "type": "step",
+          "settings": {
+            "icon": "pen",
+            "title": "Personalize It",
+            "text": "Add names, dates or photos — personalization is always free."
+          }
+        },
+        "s3": {
+          "type": "step",
+          "settings": {
+            "icon": "printer",
+            "title": "We Print in the USA",
+            "text": "Made to order with premium, long-lasting materials."
+          }
+        },
+        "s4": {
+          "type": "step",
+          "settings": {
+            "icon": "truck",
+            "title": "Delivered with Joy",
+            "text": "Shipped fast to their door, ready to unwrap."
+          }
+        }
+      },
+      "block_order": [
+        "s1",
+        "s2",
+        "s3",
+        "s4"
+      ],
+      "settings": {}
+    },
+    "reviews": {
+      "type": "testimonials",
+      "blocks": {
+        "r1": {
+          "type": "review",
+          "settings": {}
+        },
+        "r2": {
+          "type": "review",
+          "settings": {
+            "quote": "Ordered matching shirts for the whole family — great quality, soft fabric, and they arrived a week early.",
+            "author": "Michael R.",
+            "location": "Columbus, OH",
+            "product": "Family Christmas Tee"
+          }
+        },
+        "r3": {
+          "type": "review",
+          "settings": {
+            "quote": "The photo blanket is so cozy and the print is crisp. Best gift I've ever given my grandparents.",
+            "author": "Ashley K.",
+            "location": "Tampa, FL",
+            "product": "Photo Fleece Blanket"
+          }
+        },
+        "r4": {
+          "type": "review",
+          "settings": {
+            "quote": "Customer service helped me fix a typo after I ordered. Super friendly and fast!",
+            "author": "Brandon T.",
+            "location": "Denver, CO",
+            "product": "Pet Portrait Pillow"
+          }
+        }
+      },
+      "block_order": [
+        "r1",
+        "r2",
+        "r3",
+        "r4"
+      ],
+      "settings": {
+        "alt_bg": true
+      }
+    },
+    "faq": {
+      "type": "faq",
+      "blocks": {
+        "q1": {
+          "type": "question",
+          "settings": {}
+        },
+        "q2": {
+          "type": "question",
+          "settings": {
+            "question": "How long does production take?",
+            "answer": "<p>Every item is printed on demand just for you. Production takes 2–4 business days, then shipping takes 3–6 business days within the USA.</p>"
+          }
+        },
+        "q3": {
+          "type": "question",
+          "settings": {
+            "question": "Can I double-check my personalization?",
+            "answer": "<p>Yes! Please review spelling carefully before checkout. Spot a mistake? Email us within 12 hours and we'll fix it before printing.</p>"
+          }
+        },
+        "q4": {
+          "type": "question",
+          "settings": {
+            "question": "What if I'm not happy with my order?",
+            "answer": "<p>Our 30-day Happiness Guarantee has you covered. If your item arrives damaged or misprinted, we'll reprint it or refund you.</p>"
+          }
+        },
+        "q5": {
+          "type": "question",
+          "settings": {
+            "question": "Which sizes do your shirts come in?",
+            "answer": "<p>Our unisex tees and sweatshirts run S–5XL. Check the size guide on each product page for exact measurements.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "q1",
+        "q2",
+        "q3",
+        "q4",
+        "q5"
+      ],
+      "settings": {}
+    },
+    "newsletter": {
+      "type": "newsletter",
+      "settings": {}
+    }
+  },
+  "order": [
+    "hero",
+    "trust",
+    "categories",
+    "bestsellers",
+    "cutoff",
+    "recipients",
+    "personalize",
+    "ornaments",
+    "how",
+    "reviews",
+    "faq",
+    "newsletter"
+  ]
+}

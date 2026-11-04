@@ -1,0 +1,331 @@
+{%- liquid
+  assign current_variant = product.selected_or_first_available_variant
+  assign form_id = 'product-form-' | append: section.id
+  assign tags = product.tags | join: ',' | downcase
+  assign on_sale = false
+  if current_variant.compare_at_price > current_variant.price
+    assign on_sale = true
+  endif
+  assign rating = product.metafields.reviews.rating.value
+  assign rating_count = product.metafields.reviews.rating_count.value
+-%}
+
+<section class="product section section--tight" data-product data-section-id="{{ section.id }}" data-url="{{ product.url }}">
+  <div class="container product__grid">
+
+    {%- comment -%} Gallery {%- endcomment -%}
+    <div class="product__gallery gallery" data-gallery>
+      <div class="gallery__main" data-gallery-track>
+        {%- for media in product.media -%}
+          <div class="gallery__slide" data-media-id="{{ media.id }}">
+            {%- case media.media_type -%}
+              {%- when 'image' -%}
+                {%- assign media_alt = media.alt | default: product.title -%}
+                {%- if forloop.first -%}{%- assign img_loading = 'eager' -%}{%- else -%}{%- assign img_loading = 'lazy' -%}{%- endif -%}
+                {{ media | image_url: width: 1400 | image_tag:
+                  loading: img_loading,
+                  widths: '400,600,800,1000,1200,1400',
+                  sizes: '(min-width: 990px) 600px, 100vw',
+                  alt: media_alt
+                }}
+              {%- when 'video', 'external_video' -%}
+                {{ media | media_tag: image_size: '1200x', autoplay: false, loop: true, controls: true }}
+              {%- else -%}
+                {{ media | media_tag }}
+            {%- endcase -%}
+          </div>
+        {%- else -%}
+          <div class="gallery__slide">{{ 'product-1' | placeholder_svg_tag: 'placeholder' }}</div>
+        {%- endfor -%}
+      </div>
+      {%- if product.media.size > 1 -%}
+        <div class="gallery__dots" aria-hidden="true">
+          {%- for media in product.media -%}<span class="gallery__dot{% if forloop.first %} is-active{% endif %}"></span>{%- endfor -%}
+        </div>
+        <ul class="gallery__thumbs" role="list">
+          {%- for media in product.media -%}
+            <li>
+              <button type="button" class="gallery__thumb{% if forloop.first %} is-active{% endif %}" data-thumb="{{ forloop.index0 }}" aria-label="View image {{ forloop.index }}">
+                {{ media.preview_image | image_url: width: 160 | image_tag: loading: 'lazy', alt: '' }}
+              </button>
+            </li>
+          {%- endfor -%}
+        </ul>
+      {%- endif -%}
+    </div>
+
+    {%- comment -%} Info {%- endcomment -%}
+    <div class="product__info">
+      <form method="post" action="{{ routes.cart_add_url }}" id="{{ form_id }}" accept-charset="UTF-8" enctype="multipart/form-data" data-product-form data-ajax-cart></form>
+
+      {%- for block in section.blocks -%}
+        {%- case block.type -%}
+
+          {%- when '@app' -%}
+            {% render block %}
+
+          {%- when 'badges' -%}
+            <div class="product__badges" {{ block.shopify_attributes }}>
+              {%- if tags contains 'bestseller' -%}<span class="badge badge--gold">★ Bestseller</span>{%- endif -%}
+              {%- if tags contains 'personalized' or tags contains 'custom' -%}<span class="badge badge--green">{% render 'icon', name: 'pen', px: 12 %} Personalized</span>{%- endif -%}
+              {%- if block.settings.text != blank -%}<span class="badge badge--soft">{{ block.settings.text }}</span>{%- endif -%}
+            </div>
+
+          {%- when 'title' -%}
+            <h1 class="product__title" {{ block.shopify_attributes }}>{{ product.title }}</h1>
+            {%- if rating != blank -%}
+              <a href="#reviews" class="product__rating">{% render 'stars', rating: rating.rating, count: rating_count %}</a>
+            {%- endif -%}
+
+          {%- when 'price' -%}
+            <div class="product__price" {{ block.shopify_attributes }} data-price-wrap>
+              <span class="price__current{% if on_sale %} is-sale{% endif %}" data-price>{{ current_variant.price | money }}</span>
+              <s class="price__compare" data-compare{% unless on_sale %} hidden{% endunless %}>{{ current_variant.compare_at_price | money }}</s>
+              <span class="badge badge--sale" data-save{% unless on_sale %} hidden{% endunless %}>
+                {%- if on_sale -%}Save {{ current_variant.compare_at_price | minus: current_variant.price | money }}{%- endif -%}
+              </span>
+            </div>
+            {%- if block.settings.show_tax -%}
+              <p class="product__tax">{% if cart.taxes_included %}Tax included.{% endif %} <a href="{{ shop.shipping_policy.url }}">Shipping</a> calculated at checkout.</p>
+            {%- endif -%}
+            {%- if block.settings.promo != blank -%}
+              <p class="product__promo">{% render 'icon', name: 'gift', px: 16 %} {{ block.settings.promo }}</p>
+            {%- endif -%}
+
+          {%- when 'variant_picker' -%}
+            {%- unless product.has_only_default_variant -%}
+              <div class="variants" {{ block.shopify_attributes }} data-variant-picker>
+                {%- for option in product.options_with_values -%}
+                  <fieldset class="opt">
+                    <legend class="opt__label">
+                      <span>{{ option.name }}: <strong data-option-label="{{ forloop.index0 }}">{{ option.selected_value }}</strong></span>
+                      {%- assign oname = option.name | downcase -%}
+                      {%- if block.settings.size_chart != blank and oname contains 'size' -%}
+                        <button type="button" class="link-btn" data-dialog-open="SizeChart-{{ section.id }}">📏 Size guide</button>
+                      {%- endif -%}
+                    </legend>
+                    <div class="opt__values">
+                      {%- assign option_index = forloop.index0 -%}
+                      {%- for value in option.values -%}
+                        <input type="radio" class="visually-hidden" id="{{ section.id }}-{{ option_index }}-{{ forloop.index0 }}" name="option-{{ section.id }}-{{ option_index }}" value="{{ value | escape }}" data-option-index="{{ option_index }}"{% if option.selected_value == value %} checked{% endif %}>
+                        <label class="pill" for="{{ section.id }}-{{ option_index }}-{{ forloop.index0 }}">
+                          {%- if value.swatch.color -%}<span class="pill__swatch" style="background: {{ value.swatch.color }}"></span>{%- endif -%}
+                          {{ value }}
+                        </label>
+                      {%- endfor -%}
+                    </div>
+                  </fieldset>
+                {%- endfor -%}
+              </div>
+              {%- if block.settings.size_chart != blank -%}
+                <dialog class="modal" id="SizeChart-{{ section.id }}">
+                  <div class="modal__head"><strong>{{ block.settings.size_chart.title }}</strong><button type="button" class="header__icon" data-dialog-close aria-label="Close">{% render 'icon', name: 'close' %}</button></div>
+                  <div class="modal__body rte">{{ block.settings.size_chart.content }}</div>
+                </dialog>
+              {%- endif -%}
+            {%- endunless -%}
+            <script type="application/json" data-variants>
+              [{%- for v in product.variants -%}{"id":{{ v.id }},"options":{{ v.options | json }},"price":{{ v.price }},"compare":{{ v.compare_at_price | default: 0 }},"available":{{ v.available }},"media":{{ v.featured_media.id | default: 'null' }},"inv":{% if v.inventory_management == 'shopify' and v.inventory_policy == 'deny' %}{{ v.inventory_quantity }}{% else %}null{% endif %}}{% unless forloop.last %},{% endunless %}{%- endfor -%}]
+            </script>
+
+          {%- when 'personalization' -%}
+            {%- liquid
+              assign show_field = true
+              if block.settings.only_tag != blank
+                assign need_tag = block.settings.only_tag | downcase
+                unless tags contains need_tag
+                  assign show_field = false
+                endunless
+              endif
+            -%}
+            {%- if show_field -%}
+              <div class="personalize" {{ block.shopify_attributes }}>
+                <label class="personalize__label" for="Personalize-{{ block.id }}">
+                  {% render 'icon', name: 'pen', px: 16 %} {{ block.settings.label }}
+                  {%- if block.settings.required -%}<span class="req">*</span>{%- endif -%}
+                </label>
+                {%- if block.settings.multiline -%}
+                  <textarea id="Personalize-{{ block.id }}" class="input" rows="3" name="properties[{{ block.settings.label | escape }}]" form="{{ form_id }}" placeholder="{{ block.settings.placeholder | escape }}" maxlength="{{ block.settings.max }}"{% if block.settings.required %} required{% endif %} data-char-count></textarea>
+                {%- else -%}
+                  <input type="text" id="Personalize-{{ block.id }}" class="input" name="properties[{{ block.settings.label | escape }}]" form="{{ form_id }}" placeholder="{{ block.settings.placeholder | escape }}" maxlength="{{ block.settings.max }}"{% if block.settings.required %} required{% endif %} data-char-count>
+                {%- endif -%}
+                <div class="personalize__meta">
+                  <span>{{ block.settings.help }}</span>
+                  <span data-char-output>0/{{ block.settings.max }}</span>
+                </div>
+              </div>
+            {%- endif -%}
+
+          {%- when 'delivery' -%}
+            <div class="delivery" {{ block.shopify_attributes }} data-delivery
+              data-pmin="{{ settings.processing_min }}" data-pmax="{{ settings.processing_max }}"
+              data-smin="{{ settings.shipping_min }}" data-smax="{{ settings.shipping_max }}">
+              <span class="delivery__icon">{% render 'icon', name: 'truck', px: 22 %}</span>
+              <div>
+                <p class="delivery__line">Estimated delivery: <strong data-delivery-range>—</strong></p>
+                <p class="delivery__xmas" data-delivery-xmas hidden></p>
+              </div>
+            </div>
+
+          {%- when 'quantity' -%}
+            <div class="product__qty" {{ block.shopify_attributes }}>
+              <label class="opt__label" for="Qty-{{ section.id }}">Quantity</label>
+              <div class="qty" data-qty-input>
+                <button type="button" class="qty__btn" aria-label="Decrease" data-step="-1">{% render 'icon', name: 'minus', px: 16 %}</button>
+                <input type="number" id="Qty-{{ section.id }}" class="qty__input" name="quantity" value="1" min="1" max="99" form="{{ form_id }}" inputmode="numeric">
+                <button type="button" class="qty__btn" aria-label="Increase" data-step="1">{% render 'icon', name: 'plus', px: 16 %}</button>
+              </div>
+              {%- if block.settings.bundle_text != blank -%}<p class="product__bundle">{% render 'icon', name: 'sparkle', px: 16 %} {{ block.settings.bundle_text }}</p>{%- endif -%}
+            </div>
+
+          {%- when 'buy_buttons' -%}
+            <div class="buy" {{ block.shopify_attributes }}>
+              <input type="hidden" name="id" value="{{ current_variant.id }}" form="{{ form_id }}" data-variant-id>
+              <p class="buy__stock" data-stock hidden></p>
+              <button type="submit" form="{{ form_id }}" class="btn btn--primary btn--lg btn--block btn--shine buy__atc" data-atc{% unless current_variant.available %} disabled{% endunless %}>
+                {% render 'icon', name: 'cart', px: 20 %}
+                <span data-atc-text>{% if current_variant.available %}Add to Cart{% else %}Sold Out{% endif %}</span>
+              </button>
+              {%- liquid
+                assign is_custom = false
+                if tags contains 'personalized' or tags contains 'custom'
+                  assign is_custom = true
+                endif
+                assign dyn_id = 'DynamicCheckout-' | append: section.id
+              -%}
+              {%- if block.settings.show_dynamic and is_custom == false -%}
+                <div class="buy__dynamic">
+                  {%- form 'product', product, id: dyn_id -%}
+                    <input type="hidden" name="id" value="{{ current_variant.id }}" data-variant-id>
+                    {{ form | payment_button }}
+                  {%- endform -%}
+                </div>
+              {%- endif -%}
+              <p class="buy__error" data-form-error hidden role="alert"></p>
+            </div>
+
+          {%- when 'trust' -%}
+            <ul class="p-trust" role="list" {{ block.shopify_attributes }}>
+              {%- if block.settings.line1 != blank -%}<li>{% render 'icon', name: 'truck', px: 20 %} <span>{{ block.settings.line1 }}</span></li>{%- endif -%}
+              {%- if block.settings.line2 != blank -%}<li>{% render 'icon', name: 'heart', px: 20 %} <span>{{ block.settings.line2 }}</span></li>{%- endif -%}
+              {%- if block.settings.line3 != blank -%}<li>{% render 'icon', name: 'flag', px: 20 %} <span>{{ block.settings.line3 }}</span></li>{%- endif -%}
+              {%- if block.settings.line4 != blank -%}<li>{% render 'icon', name: 'lock', px: 20 %} <span>{{ block.settings.line4 }}</span></li>{%- endif -%}
+            </ul>
+            {%- if block.settings.show_payment -%}<div class="p-trust__pay">{% render 'payment-icons' %}</div>{%- endif -%}
+
+          {%- when 'description' -%}
+            <details class="accordion accordion--product" open {{ block.shopify_attributes }}>
+              <summary class="accordion__q">Description<span class="accordion__icon">{% render 'icon', name: 'plus', px: 18 %}</span></summary>
+              <div class="accordion__a rte">{{ product.description }}</div>
+            </details>
+
+          {%- when 'collapsible' -%}
+            <details class="accordion accordion--product" {{ block.shopify_attributes }}>
+              <summary class="accordion__q">{{ block.settings.heading }}<span class="accordion__icon">{% render 'icon', name: 'plus', px: 18 %}</span></summary>
+              <div class="accordion__a rte">
+                {{ block.settings.content }}
+                {%- if block.settings.page != blank -%}{{ block.settings.page.content }}{%- endif -%}
+              </div>
+            </details>
+
+          {%- when 'text' -%}
+            <div class="product__text rte" {{ block.shopify_attributes }}>{{ block.settings.text }}</div>
+        {%- endcase -%}
+      {%- endfor -%}
+    </div>
+  </div>
+
+  {%- comment -%} Sticky mobile add-to-cart {%- endcomment -%}
+  <div class="sticky-atc" data-sticky-atc aria-hidden="true">
+    <div class="sticky-atc__info">
+      {%- if product.featured_media -%}{{ product.featured_media | image_url: width: 96 | image_tag: alt: '', loading: 'lazy' }}{%- endif -%}
+      <div>
+        <p class="sticky-atc__title">{{ product.title }}</p>
+        <p class="sticky-atc__price" data-price>{{ current_variant.price | money }}</p>
+      </div>
+    </div>
+    <button type="button" class="btn btn--primary" data-sticky-atc-btn tabindex="-1">{% if current_variant.available %}Add to Cart{% else %}Sold Out{% endif %}</button>
+  </div>
+</section>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org/",
+  "@type": "Product",
+  "name": {{ product.title | json }},
+  "url": {{ request.origin | append: product.url | json }},
+  {%- if product.featured_media -%}"image": [{{ product.featured_media | image_url: width: 1200 | prepend: 'https:' | json }}],{%- endif -%}
+  "description": {{ product.description | strip_html | json }},
+  "brand": { "@type": "Brand", "name": {{ product.vendor | json }} },
+  "offers": [
+    {%- for v in product.variants -%}
+    {
+      "@type": "Offer",
+      {%- if v.sku != blank -%}"sku": {{ v.sku | json }},{%- endif -%}
+      "availability": "http://schema.org/{% if v.available %}InStock{% else %}OutOfStock{% endif %}",
+      "price": {{ v.price | divided_by: 100.0 | json }},
+      "priceCurrency": {{ cart.currency.iso_code | json }},
+      "url": {{ request.origin | append: v.url | json }}
+    }{% unless forloop.last %},{% endunless %}
+    {%- endfor -%}
+  ]
+}
+</script>
+
+{% schema %}
+{
+  "name": "Product information",
+  "tag": "div",
+  "blocks": [
+    { "type": "@app" },
+    { "type": "badges", "name": "Badges", "limit": 1, "settings": [ { "type": "text", "id": "text", "label": "Extra badge", "default": "🎄 Christmas Edition" } ] },
+    { "type": "title", "name": "Title & rating", "limit": 1 },
+    {
+      "type": "price", "name": "Price", "limit": 1,
+      "settings": [
+        { "type": "checkbox", "id": "show_tax", "label": "Show tax/shipping note", "default": true },
+        { "type": "text", "id": "promo", "label": "Promo line", "default": "Buy 2+ items, get 10% OFF with code JOLLY10" }
+      ]
+    },
+    {
+      "type": "variant_picker", "name": "Variant picker", "limit": 1,
+      "settings": [ { "type": "page", "id": "size_chart", "label": "Size chart page", "info": "Shows a \"Size guide\" link next to Size options" } ]
+    },
+    {
+      "type": "personalization", "name": "Personalization field",
+      "settings": [
+        { "type": "text", "id": "label", "label": "Label (also saved on the order)", "default": "Name(s) to print" },
+        { "type": "text", "id": "placeholder", "label": "Placeholder", "default": "e.g. The Johnson Family" },
+        { "type": "text", "id": "help", "label": "Helper text", "default": "Please double-check spelling ✨" },
+        { "type": "range", "id": "max", "label": "Max characters", "min": 5, "max": 250, "step": 5, "default": 40 },
+        { "type": "checkbox", "id": "multiline", "label": "Multi-line", "default": false },
+        { "type": "checkbox", "id": "required", "label": "Required", "default": true },
+        { "type": "text", "id": "only_tag", "label": "Only show for products tagged", "default": "personalized", "info": "Leave blank to show on every product" }
+      ]
+    },
+    { "type": "delivery", "name": "Delivery estimate", "limit": 1 },
+    { "type": "quantity", "name": "Quantity", "limit": 1, "settings": [ { "type": "text", "id": "bundle_text", "label": "Bundle hint", "default": "Most families order 2+ for siblings & grandparents" } ] },
+    { "type": "buy_buttons", "name": "Buy buttons", "limit": 1, "settings": [ { "type": "checkbox", "id": "show_dynamic", "label": "Show Shop Pay / PayPal buttons", "default": true, "info": "Automatically hidden on products tagged personalized so the custom text is never skipped" } ] },
+    {
+      "type": "trust", "name": "Trust list", "limit": 1,
+      "settings": [
+        { "type": "text", "id": "line1", "label": "Line 1", "default": "Free US shipping on orders $49+" },
+        { "type": "text", "id": "line2", "label": "Line 2", "default": "30-day Happiness Guarantee" },
+        { "type": "text", "id": "line3", "label": "Line 3", "default": "Printed & shipped from the USA" },
+        { "type": "text", "id": "line4", "label": "Line 4", "default": "Secure checkout with SSL encryption" },
+        { "type": "checkbox", "id": "show_payment", "label": "Show payment icons", "default": true }
+      ]
+    },
+    { "type": "description", "name": "Description", "limit": 1 },
+    {
+      "type": "collapsible", "name": "Collapsible tab",
+      "settings": [
+        { "type": "text", "id": "heading", "label": "Heading", "default": "Shipping & Returns" },
+        { "type": "richtext", "id": "content", "label": "Content" },
+        { "type": "page", "id": "page", "label": "Content from page" }
+      ]
+    },
+    { "type": "text", "name": "Text", "settings": [ { "type": "richtext", "id": "text", "label": "Text" } ] }
+  ]
+}
+{% endschema %}

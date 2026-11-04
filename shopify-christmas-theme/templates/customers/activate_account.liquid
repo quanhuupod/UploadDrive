@@ -1,0 +1,12 @@
+<section class="section section--tight">
+  <div class="container auth"><div class="auth__card">
+    <h1 class="page-title">Activate Your Account</h1>
+    {%- form 'activate_customer_password', class: 'form-stack' -%}
+      {{ form.errors | default_errors }}
+      <input class="input" type="password" name="customer[password]" placeholder="Password" aria-label="Password" autocomplete="new-password" required>
+      <input class="input" type="password" name="customer[password_confirmation]" placeholder="Confirm password" aria-label="Confirm password" autocomplete="new-password" required>
+      <button type="submit" class="btn btn--primary btn--lg btn--block">Activate Account</button>
+      <button type="submit" name="decline" class="btn btn--outline btn--block">Decline invitation</button>
+    {%- endform -%}
+  </div></div>
+</section>

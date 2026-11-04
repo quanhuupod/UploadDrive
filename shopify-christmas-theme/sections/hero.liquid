@@ -1,0 +1,80 @@
+{%- assign s = section.settings -%}
+<section class="hero" style="--hero-bg: {{ s.bg_color }}; --hero-bg-2: {{ s.bg_color_2 }};">
+  <div class="hero__decor" aria-hidden="true">
+    <span class="hero__orn hero__orn--1"></span><span class="hero__orn hero__orn--2"></span><span class="hero__orn hero__orn--3"></span>
+  </div>
+  <div class="container hero__inner">
+    <div class="hero__content">
+      {%- if s.eyebrow != blank -%}<p class="eyebrow eyebrow--gold">{{ s.eyebrow }}</p>{%- endif -%}
+      <h1 class="hero__title">{{ s.heading }}</h1>
+      {%- if s.text != blank -%}<div class="hero__text">{{ s.text }}</div>{%- endif -%}
+
+      <div class="hero__ctas">
+        {%- if s.btn1_label != blank -%}<a href="{{ s.btn1_link | default: routes.all_products_collection_url }}" class="btn btn--primary btn--lg btn--shine">{{ s.btn1_label }} {% render 'icon', name: 'arrow-right', px: 18 %}</a>{%- endif -%}
+        {%- if s.btn2_label != blank -%}<a href="{{ s.btn2_link | default: routes.all_products_collection_url }}" class="btn btn--ghost-light btn--lg">{{ s.btn2_label }}</a>{%- endif -%}
+      </div>
+
+      {%- if s.show_countdown -%}
+        <div class="hero__countdown">
+          <p class="hero__countdown-label">{% render 'icon', name: 'clock', px: 16 %} {{ s.countdown_label }}</p>
+          <div class="countdown countdown--light" data-countdown="{{ settings.christmas_date }}">
+            <div class="countdown__unit"><span data-days>00</span><small>Days</small></div>
+            <div class="countdown__unit"><span data-hours>00</span><small>Hrs</small></div>
+            <div class="countdown__unit"><span data-minutes>00</span><small>Min</small></div>
+            <div class="countdown__unit"><span data-seconds>00</span><small>Sec</small></div>
+          </div>
+        </div>
+      {%- endif -%}
+
+      {%- if s.social_proof != blank -%}
+        <p class="hero__proof">{% render 'stars', rating: 5 %} <span>{{ s.social_proof }}</span></p>
+      {%- endif -%}
+    </div>
+
+    <div class="hero__media">
+      <div class="hero__frame">
+        {%- if s.image != blank -%}
+          {%- assign hero_alt = s.image.alt | default: s.heading | strip_html -%}
+          {{ s.image | image_url: width: 1400 | image_tag: loading: 'eager', fetchpriority: 'high', widths: '400,600,800,1000,1200,1400', sizes: '(min-width: 990px) 560px, 100vw', class: 'hero__img', alt: hero_alt }}
+        {%- else -%}
+          {{ 'lifestyle-2' | placeholder_svg_tag: 'hero__img placeholder' }}
+        {%- endif -%}
+      </div>
+      {%- if s.sticker_top != blank -%}
+        <div class="hero__sticker"><small>{{ s.sticker_top }}</small><strong>{{ s.sticker_main }}</strong><small>{{ s.sticker_bottom }}</small></div>
+      {%- endif -%}
+      {%- if s.chip_text != blank -%}
+        <div class="hero__chip">{% render 'icon', name: 'pen', px: 16 %} {{ s.chip_text }}</div>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Christmas hero",
+  "tag": "div",
+  "settings": [
+    { "type": "image_picker", "id": "image", "label": "Image", "info": "Square or 4:5 lifestyle photo works best" },
+    { "type": "text", "id": "eyebrow", "label": "Script text", "default": "Merry Christmas 2026" },
+    { "type": "textarea", "id": "heading", "label": "Heading", "default": "Personalized Gifts They'll Treasure Forever" },
+    { "type": "richtext", "id": "text", "label": "Text", "default": "<p>Custom shirts, ornaments, blankets & pillows — designed by you, printed in the USA and delivered in time for Christmas.</p>" },
+    { "type": "text", "id": "btn1_label", "label": "Primary button", "default": "Shop Christmas Gifts" },
+    { "type": "url", "id": "btn1_link", "label": "Primary link" },
+    { "type": "text", "id": "btn2_label", "label": "Secondary button", "default": "Personalize Yours" },
+    { "type": "url", "id": "btn2_link", "label": "Secondary link" },
+    { "type": "checkbox", "id": "show_countdown", "label": "Show Christmas countdown", "default": true },
+    { "type": "text", "id": "countdown_label", "label": "Countdown label", "default": "Christmas is coming in" },
+    { "type": "text", "id": "social_proof", "label": "Social proof text", "default": "Loved by 10,000+ happy families", "info": "Use your real numbers." },
+    { "type": "header", "content": "Badges on image" },
+    { "type": "text", "id": "sticker_top", "label": "Round sticker – top", "default": "Up to" },
+    { "type": "text", "id": "sticker_main", "label": "Round sticker – main", "default": "30% OFF" },
+    { "type": "text", "id": "sticker_bottom", "label": "Round sticker – bottom", "default": "Holiday Sale" },
+    { "type": "text", "id": "chip_text", "label": "Floating chip", "default": "Add any name for FREE" },
+    { "type": "header", "content": "Colors" },
+    { "type": "color", "id": "bg_color", "label": "Background", "default": "#0F4D2E" },
+    { "type": "color", "id": "bg_color_2", "label": "Background gradient", "default": "#0A3320" }
+  ],
+  "presets": [ { "name": "Christmas hero" } ]
+}
+{% endschema %}

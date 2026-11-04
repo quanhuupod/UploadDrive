@@ -1,0 +1,18 @@
+{
+  "type": "footer",
+  "name": "Footer group",
+  "sections": {
+    "footer": {
+      "type": "footer",
+      "blocks": {
+        "about": { "type": "text", "settings": { "heading": "Made with love, printed in the USA", "text": "<p>We turn your names, photos and memories into one-of-a-kind holiday gifts. Every item is printed on demand just for you.</p>" } },
+        "shop": { "type": "menu", "settings": { "heading": "Shop", "menu": "main-menu" } },
+        "help": { "type": "menu", "settings": { "heading": "Help", "menu": "footer" } },
+        "news": { "type": "newsletter", "settings": { "heading": "Get 10% off your first order", "text": "Join for exclusive holiday deals & gift ideas." } }
+      },
+      "block_order": ["about", "shop", "help", "news"],
+      "settings": {}
+    }
+  },
+  "order": ["footer"]
+}

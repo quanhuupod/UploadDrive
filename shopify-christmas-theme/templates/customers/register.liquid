@@ -1,0 +1,20 @@
+<section class="section section--tight">
+  <div class="container auth">
+    <div class="auth__card">
+      <h1 class="page-title">Create Account</h1>
+      <p class="section-sub">Track orders, save addresses and get exclusive holiday deals.</p>
+      {%- form 'create_customer', class: 'form-stack' -%}
+        {{ form.errors | default_errors }}
+        <div class="form-row">
+          <input class="input" type="text" name="customer[first_name]" placeholder="First name" aria-label="First name" autocomplete="given-name">
+          <input class="input" type="text" name="customer[last_name]" placeholder="Last name" aria-label="Last name" autocomplete="family-name">
+        </div>
+        <input class="input" type="email" name="customer[email]" placeholder="Email" aria-label="Email" autocomplete="email" required>
+        <input class="input" type="password" name="customer[password]" placeholder="Password" aria-label="Password" autocomplete="new-password" required>
+        <label class="check"><input type="checkbox" name="customer[accepts_marketing]" checked> <span>Email me holiday deals & new designs</span></label>
+        <button type="submit" class="btn btn--primary btn--lg btn--block">Create Account</button>
+        <p class="auth__links">Already have an account? <a href="{{ routes.account_login_url }}">Sign in</a></p>
+      {%- endform -%}
+    </div>
+  </div>
+</section>

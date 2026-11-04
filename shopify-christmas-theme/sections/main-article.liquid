@@ -1,0 +1,12 @@
+<article class="section section--tight">
+  <div class="container container--narrow">
+    <p class="post__date">{{ article.published_at | date: '%B %d, %Y' }}</p>
+    <h1 class="page-title">{{ article.title }}</h1>
+    {%- if article.image -%}<div class="article__img">{{ article.image | image_url: width: 1400 | image_tag: alt: article.title }}</div>{%- endif -%}
+    <div class="rte">{{ article.content }}</div>
+    <p><a href="{{ blog.url }}" class="link-arrow">{% render 'icon', name: 'chevron-left', px: 16 %} Back to {{ blog.title }}</a></p>
+  </div>
+</article>
+{% schema %}
+{ "name": "Article" }
+{% endschema %}

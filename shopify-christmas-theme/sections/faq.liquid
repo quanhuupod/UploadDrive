@@ -1,0 +1,63 @@
+<section class="section faq{% if section.settings.alt_bg %} section--alt{% endif %}">
+  <div class="container faq__inner">
+    <div class="section-head">
+      {%- if section.settings.eyebrow != blank -%}<p class="eyebrow">{{ section.settings.eyebrow }}</p>{%- endif -%}
+      <h2 class="section-title">{{ section.settings.heading }}</h2>
+    </div>
+    <div class="faq__list">
+      {%- for block in section.blocks -%}
+        <details class="accordion" {{ block.shopify_attributes }}{% if forloop.first and section.settings.open_first %} open{% endif %}>
+          <summary class="accordion__q">{{ block.settings.question }}<span class="accordion__icon">{% render 'icon', name: 'plus', px: 18 %}</span></summary>
+          <div class="accordion__a rte">{{ block.settings.answer }}</div>
+        </details>
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+
+{%- if section.blocks.size > 0 -%}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {%- for block in section.blocks -%}
+    { "@type": "Question", "name": {{ block.settings.question | json }}, "acceptedAnswer": { "@type": "Answer", "text": {{ block.settings.answer | strip_html | json }} } }{% unless forloop.last %},{% endunless %}
+    {%- endfor -%}
+  ]
+}
+</script>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "FAQ",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Script text", "default": "Got questions?" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Frequently Asked Questions" },
+    { "type": "checkbox", "id": "open_first", "label": "Open first question", "default": true },
+    { "type": "checkbox", "id": "alt_bg", "label": "Alternate background", "default": false }
+  ],
+  "blocks": [
+    {
+      "type": "question", "name": "Question",
+      "settings": [
+        { "type": "text", "id": "question", "label": "Question", "default": "Will my order arrive before Christmas?" },
+        { "type": "richtext", "id": "answer", "label": "Answer", "default": "<p>Order by our standard cutoff for Christmas delivery within the USA. Missed it? Choose Express shipping at checkout.</p>" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "FAQ",
+      "blocks": [
+        { "type": "question" },
+        { "type": "question", "settings": { "question": "How long does production take?", "answer": "<p>Every item is printed on demand just for you. Production takes 2–4 business days, then shipping takes 3–6 business days within the USA.</p>" } },
+        { "type": "question", "settings": { "question": "Can I double-check my personalization?", "answer": "<p>Yes! Please review the spelling carefully before checkout. If you spot a mistake, email us within 12 hours and we'll fix it before printing.</p>" } },
+        { "type": "question", "settings": { "question": "What if I'm not happy with my order?", "answer": "<p>Our 30-day Happiness Guarantee has you covered. If your item arrives damaged or misprinted, we'll reprint it or refund you — no questions asked.</p>" } },
+        { "type": "question", "settings": { "question": "Which sizes do your shirts come in?", "answer": "<p>Our unisex tees and sweatshirts run S–5XL. Check the size guide on each product page for exact measurements.</p>" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,20 @@
+<section class="section section--tight tiles tiles--card">
+  <div class="container">
+    <h1 class="page-title">Shop All Collections</h1>
+    <ul class="tiles__grid" role="list" style="--cols: 4">
+      {%- for c in collections -%}
+        <li class="tile">
+          <a href="{{ c.url }}" class="tile__link">
+            <span class="tile__media">
+              {%- if c.featured_image -%}{{ c.featured_image | image_url: width: 600 | image_tag: loading: 'lazy', class: 'tile__img', alt: c.title }}{%- else -%}{{ 'collection-1' | placeholder_svg_tag: 'tile__img placeholder' }}{%- endif -%}
+            </span>
+            <span class="tile__label"><span class="tile__title">{{ c.title }}</span><span class="tile__caption">{{ c.products_count }} products</span></span>
+          </a>
+        </li>
+      {%- endfor -%}
+    </ul>
+  </div>
+</section>
+{% schema %}
+{ "name": "Collections list" }
+{% endschema %}

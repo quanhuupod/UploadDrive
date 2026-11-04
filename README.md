@@ -42,3 +42,7 @@ Hoặc mở giao diện: `python gui.py`.
 - Ảnh được lưu vào thư mục `reviewer_avatars` trên Drive (tự tạo). Muốn dùng thư mục có sẵn: `--folder-id <ID>` (ID là phần cuối URL thư mục).
 - File output mặc định: `<tên file>_drive.csv`, đổi bằng `-o output.csv`.
 - Avatar trùng URL chỉ upload 1 lần. Các avatar đã upload được nhớ trong `avatar_cache.json`, nên nếu bị lỗi giữa chừng, chỉ cần chạy lại là tiếp tục từ chỗ dở.
+
+## Theme Shopify Giáng Sinh (POD)
+
+Theme Shopify Giáng Sinh cho shop POD nằm ở thư mục `shopify-christmas-theme/`. Hướng dẫn và ảnh chụp ở `shopify-christmas-theme-docs/README.md`.

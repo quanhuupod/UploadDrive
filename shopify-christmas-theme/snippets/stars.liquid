@@ -1,0 +1,7 @@
+{%- comment -%} Usage: {% render 'stars', rating: 4.8, count: 120 %} {%- endcomment -%}
+{%- assign r = rating | default: 5 | times: 1.0 -%}
+{%- assign pct = r | divided_by: 5.0 | times: 100 | round -%}
+<span class="stars" style="--rating: {{ pct }}%" role="img" aria-label="{{ r | round: 1 }} out of 5 stars">
+  <span class="stars__bg">★★★★★</span><span class="stars__fg">★★★★★</span>
+</span>
+{%- if count != blank -%}<span class="stars__count">({{ count }})</span>{%- endif -%}

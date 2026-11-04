@@ -1,0 +1,21 @@
+{
+  "sections": {
+    "main": {
+      "type": "main-cart",
+      "settings": {}
+    },
+    "recs": {
+      "type": "featured-collection",
+      "settings": {
+        "eyebrow": "Don't forget",
+        "heading": "Stocking Stuffers Under $25",
+        "limit": 4,
+        "columns": 4
+      }
+    }
+  },
+  "order": [
+    "main",
+    "recs"
+  ]
+}

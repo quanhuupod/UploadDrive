@@ -1,0 +1,57 @@
+{
+  "sections": {
+    "main": {
+      "type": "contact-form",
+      "settings": {}
+    },
+    "faq": {
+      "type": "faq",
+      "blocks": {
+        "q1": {
+          "type": "question",
+          "settings": {}
+        },
+        "q2": {
+          "type": "question",
+          "settings": {
+            "question": "How long does production take?",
+            "answer": "<p>Every item is printed on demand just for you. Production takes 2–4 business days, then shipping takes 3–6 business days within the USA.</p>"
+          }
+        },
+        "q3": {
+          "type": "question",
+          "settings": {
+            "question": "Can I double-check my personalization?",
+            "answer": "<p>Yes! Please review spelling carefully before checkout. Spot a mistake? Email us within 12 hours and we'll fix it before printing.</p>"
+          }
+        },
+        "q4": {
+          "type": "question",
+          "settings": {
+            "question": "What if I'm not happy with my order?",
+            "answer": "<p>Our 30-day Happiness Guarantee has you covered. If your item arrives damaged or misprinted, we'll reprint it or refund you.</p>"
+          }
+        },
+        "q5": {
+          "type": "question",
+          "settings": {
+            "question": "Which sizes do your shirts come in?",
+            "answer": "<p>Our unisex tees and sweatshirts run S–5XL. Check the size guide on each product page for exact measurements.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "q1",
+        "q2",
+        "q3",
+        "q4",
+        "q5"
+      ],
+      "settings": {}
+    }
+  },
+  "order": [
+    "main",
+    "faq"
+  ]
+}

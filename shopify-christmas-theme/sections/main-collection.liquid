@@ -1,0 +1,124 @@
+{%- liquid
+  assign sort_by = collection.sort_by | default: collection.default_sort_by
+  assign active_count = 0
+  for filter in collection.filters
+    assign active_count = active_count | plus: filter.active_values.size
+    if filter.type == 'price_range'
+      if filter.min_value.value != nil or filter.max_value.value != nil
+        assign active_count = active_count | plus: 1
+      endif
+    endif
+  endfor
+-%}
+
+<div class="coll-hero">
+  <div class="container">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="{{ routes.root_url }}">Home</a> / <span>{{ collection.title }}</span></nav>
+    <h1 class="coll-hero__title">{{ collection.title }}</h1>
+    {%- if collection.description != blank and section.settings.show_description -%}
+      <div class="coll-hero__desc rte">{{ collection.description }}</div>
+    {%- endif -%}
+  </div>
+</div>
+
+{%- paginate collection.products by section.settings.per_page -%}
+<section class="section section--tight">
+  <div class="container">
+    <form class="toolbar" data-facets-form>
+      {%- if section.settings.enable_filters and collection.filters.size > 0 -%}
+        <div class="facets">
+          {%- for filter in collection.filters -%}
+            <details class="facet" data-facet>
+              <summary class="facet__btn">
+                {{ filter.label }}
+                {%- if filter.active_values.size > 0 -%}<span class="facet__count">{{ filter.active_values.size }}</span>{%- endif -%}
+                {% render 'icon', name: 'chevron-down', px: 16 %}
+              </summary>
+              <div class="facet__panel">
+                {%- case filter.type -%}
+                  {%- when 'price_range' -%}
+                    <div class="facet__price">
+                      <label>$ <input class="input" type="number" name="{{ filter.min_value.param_name }}" placeholder="0" min="0"
+                        {% if filter.min_value.value %} value="{{ filter.min_value.value | money_without_currency | replace: ',', '' }}"{% endif %}></label>
+                      <span>to</span>
+                      <label>$ <input class="input" type="number" name="{{ filter.max_value.param_name }}" placeholder="{{ filter.range_max | money_without_currency | replace: ',', '' }}" min="0"
+                        {% if filter.max_value.value %} value="{{ filter.max_value.value | money_without_currency | replace: ',', '' }}"{% endif %}></label>
+                    </div>
+                    <button type="submit" class="btn btn--secondary btn--sm">Apply</button>
+                  {%- else -%}
+                    <ul class="facet__list" role="list">
+                      {%- for value in filter.values -%}
+                        <li>
+                          <label class="check{% if value.count == 0 and value.active == false %} is-disabled{% endif %}">
+                            <input type="checkbox" name="{{ value.param_name }}" value="{{ value.value }}"{% if value.active %} checked{% endif %}{% if value.count == 0 and value.active == false %} disabled{% endif %} data-auto-submit>
+                            <span>{{ value.label }}</span> <small>({{ value.count }})</small>
+                          </label>
+                        </li>
+                      {%- endfor -%}
+                    </ul>
+                {%- endcase -%}
+              </div>
+            </details>
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+
+      <div class="toolbar__right">
+        <span class="toolbar__count">{{ collection.products_count }} {{ collection.products_count | pluralize: 'product', 'products' }}</span>
+        <label class="sort">
+          <span class="visually-hidden">Sort by</span>
+          <select name="sort_by" class="select" data-auto-submit>
+            {%- for option in collection.sort_options -%}
+              <option value="{{ option.value }}"{% if option.value == sort_by %} selected{% endif %}>{{ option.name }}</option>
+            {%- endfor -%}
+          </select>
+        </label>
+      </div>
+    </form>
+
+    {%- if active_count > 0 -%}
+      <div class="chips">
+        {%- for filter in collection.filters -%}
+          {%- for value in filter.active_values -%}
+            <a href="{{ value.url_to_remove }}" class="chip">{{ filter.label }}: {{ value.label }} {% render 'icon', name: 'close', px: 14 %}</a>
+          {%- endfor -%}
+          {%- if filter.type == 'price_range' -%}
+            {%- if filter.min_value.value != nil or filter.max_value.value != nil -%}
+              <a href="{{ filter.url_to_remove }}" class="chip">Price: {{ filter.min_value.value | default: 0 | money }} – {{ filter.max_value.value | default: filter.range_max | money }} {% render 'icon', name: 'close', px: 14 %}</a>
+            {%- endif -%}
+          {%- endif -%}
+        {%- endfor -%}
+        <a href="{{ collection.url }}?sort_by={{ sort_by }}" class="chip chip--clear">Clear all</a>
+      </div>
+    {%- endif -%}
+
+    {%- if collection.products.size > 0 -%}
+      <ul class="grid grid--products" role="list" style="--cols: {{ section.settings.columns }}">
+        {%- for product in collection.products -%}
+          <li>{% render 'product-card', product: product, show_quick_add: true %}</li>
+        {%- endfor -%}
+      </ul>
+    {%- else -%}
+      <div class="empty">
+        <p class="empty__title">No products found</p>
+        <p>Try removing some filters.</p>
+        <a href="{{ collection.url }}" class="btn btn--primary">Reset filters</a>
+      </div>
+    {%- endif -%}
+
+    {%- if paginate.pages > 1 -%}{% render 'pagination', paginate: paginate %}{%- endif -%}
+  </div>
+</section>
+{%- endpaginate -%}
+
+{% schema %}
+{
+  "name": "Collection products",
+  "settings": [
+    { "type": "checkbox", "id": "show_description", "label": "Show collection description", "default": true },
+    { "type": "checkbox", "id": "enable_filters", "label": "Enable filters", "default": true, "info": "Configure filters with the Shopify Search & Discovery app" },
+    { "type": "range", "id": "per_page", "label": "Products per page", "min": 8, "max": 48, "step": 4, "default": 24 },
+    { "type": "range", "id": "columns", "label": "Columns on desktop", "min": 2, "max": 5, "step": 1, "default": 4 }
+  ]
+}
+{% endschema %}

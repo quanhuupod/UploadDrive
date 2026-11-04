@@ -1,0 +1,52 @@
+<section class="section steps">
+  <div class="container">
+    <div class="section-head">
+      {%- if section.settings.eyebrow != blank -%}<p class="eyebrow">{{ section.settings.eyebrow }}</p>{%- endif -%}
+      <h2 class="section-title">{{ section.settings.heading }}</h2>
+    </div>
+    <ol class="steps__list" role="list">
+      {%- for block in section.blocks -%}
+        <li class="step" {{ block.shopify_attributes }}>
+          <span class="step__num">{{ forloop.index }}</span>
+          <span class="step__icon">{% render 'icon', name: block.settings.icon, px: 34, stroke: 1.5 %}</span>
+          <h3 class="step__title">{{ block.settings.title }}</h3>
+          <p class="step__text">{{ block.settings.text }}</p>
+        </li>
+      {%- endfor -%}
+    </ol>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "How it works",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Script text", "default": "Easy as 1-2-3" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "How It Works" }
+  ],
+  "blocks": [
+    {
+      "type": "step", "name": "Step",
+      "settings": [
+        { "type": "select", "id": "icon", "label": "Icon", "default": "gift", "options": [
+          { "value": "gift", "label": "Gift" }, { "value": "pen", "label": "Pen" }, { "value": "printer", "label": "Printer" },
+          { "value": "truck", "label": "Truck" }, { "value": "heart", "label": "Heart" }, { "value": "sparkle", "label": "Sparkle" }, { "value": "tree", "label": "Tree" } ] },
+        { "type": "text", "id": "title", "label": "Title", "default": "Pick a design" },
+        { "type": "textarea", "id": "text", "label": "Text", "default": "Browse hundreds of festive designs." }
+      ]
+    }
+  ],
+  "max_blocks": 4,
+  "presets": [
+    {
+      "name": "How it works",
+      "blocks": [
+        { "type": "step", "settings": { "icon": "tree", "title": "Pick a Design", "text": "Browse hundreds of festive designs for the whole family." } },
+        { "type": "step", "settings": { "icon": "pen", "title": "Personalize It", "text": "Add names, dates or photos — personalization is always free." } },
+        { "type": "step", "settings": { "icon": "printer", "title": "We Print in the USA", "text": "Made to order with premium, long-lasting materials." } },
+        { "type": "step", "settings": { "icon": "truck", "title": "Delivered with Joy", "text": "Shipped fast to their door, ready to unwrap." } }
+      ]
+    }
+  ]
+}
+{% endschema %}

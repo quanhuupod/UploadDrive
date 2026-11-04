@@ -1,0 +1,15 @@
+<div class="form-row">
+  <input class="input" type="text" name="address[first_name]" value="{{ form.first_name }}" placeholder="First name" aria-label="First name" autocomplete="given-name">
+  <input class="input" type="text" name="address[last_name]" value="{{ form.last_name }}" placeholder="Last name" aria-label="Last name" autocomplete="family-name">
+</div>
+<input class="input" type="text" name="address[company]" value="{{ form.company }}" placeholder="Company" aria-label="Company">
+<input class="input" type="text" name="address[address1]" value="{{ form.address1 }}" placeholder="Address" aria-label="Address" autocomplete="address-line1">
+<input class="input" type="text" name="address[address2]" value="{{ form.address2 }}" placeholder="Apartment, suite, etc." aria-label="Apartment" autocomplete="address-line2">
+<div class="form-row">
+  <input class="input" type="text" name="address[city]" value="{{ form.city }}" placeholder="City" aria-label="City" autocomplete="address-level2">
+  <input class="input" type="text" name="address[province]" value="{{ form.province }}" placeholder="State" aria-label="State" autocomplete="address-level1">
+  <input class="input" type="text" name="address[zip]" value="{{ form.zip }}" placeholder="ZIP code" aria-label="ZIP" autocomplete="postal-code">
+</div>
+<select class="select" name="address[country]" aria-label="Country">{{ all_country_option_tags }}</select>
+<input class="input" type="tel" name="address[phone]" value="{{ form.phone }}" placeholder="Phone" aria-label="Phone" autocomplete="tel">
+<label class="check">{{ form.set_as_default_checkbox }} <span>Set as default address</span></label>

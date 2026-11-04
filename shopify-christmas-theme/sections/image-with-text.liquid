@@ -1,0 +1,56 @@
+{%- assign s = section.settings -%}
+<section class="section iwt{% if s.reverse %} iwt--reverse{% endif %}{% if s.alt_bg %} section--alt{% endif %}">
+  <div class="container iwt__inner">
+    <div class="iwt__media">
+      {%- if s.image != blank -%}
+        {%- assign iwt_alt = s.image.alt | default: s.heading -%}
+        {{ s.image | image_url: width: 1200 | image_tag: loading: 'lazy', widths: '400,600,800,1000,1200', sizes: '(min-width: 990px) 50vw, 100vw', alt: iwt_alt }}
+      {%- else -%}
+        {{ 'lifestyle-1' | placeholder_svg_tag: 'placeholder' }}
+      {%- endif -%}
+    </div>
+    <div class="iwt__content">
+      {%- if s.eyebrow != blank -%}<p class="eyebrow">{{ s.eyebrow }}</p>{%- endif -%}
+      <h2 class="section-title">{{ s.heading }}</h2>
+      <div class="iwt__text">{{ s.text }}</div>
+      {%- if section.blocks.size > 0 -%}
+        <ul class="checklist" role="list">
+          {%- for block in section.blocks -%}
+            <li {{ block.shopify_attributes }}>{% render 'icon', name: 'check', px: 18, stroke: 2.4 %} {{ block.settings.text }}</li>
+          {%- endfor -%}
+        </ul>
+      {%- endif -%}
+      {%- if s.btn_label != blank -%}
+        <a href="{{ s.btn_link | default: routes.all_products_collection_url }}" class="btn btn--primary btn--lg">{{ s.btn_label }} {% render 'icon', name: 'arrow-right', px: 18 %}</a>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Image with text",
+  "settings": [
+    { "type": "image_picker", "id": "image", "label": "Image" },
+    { "type": "checkbox", "id": "reverse", "label": "Image on right", "default": false },
+    { "type": "text", "id": "eyebrow", "label": "Script text", "default": "Made just for them" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Make It Personal in 60 Seconds" },
+    { "type": "richtext", "id": "text", "label": "Text", "default": "<p>Add names, dates, photos or a sweet message. Preview your design instantly — we'll print it with love and ship it right to their door.</p>" },
+    { "type": "text", "id": "btn_label", "label": "Button", "default": "Start Personalizing" },
+    { "type": "url", "id": "btn_link", "label": "Button link" },
+    { "type": "checkbox", "id": "alt_bg", "label": "Alternate background", "default": true }
+  ],
+  "blocks": [ { "type": "point", "name": "Check point", "settings": [ { "type": "text", "id": "text", "label": "Text", "default": "Free personalization on every item" } ] } ],
+  "max_blocks": 6,
+  "presets": [
+    {
+      "name": "Image with text",
+      "blocks": [
+        { "type": "point", "settings": { "text": "Free personalization on every item" } },
+        { "type": "point", "settings": { "text": "Vibrant, fade-resistant printing" } },
+        { "type": "point", "settings": { "text": "Gift-ready packaging" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

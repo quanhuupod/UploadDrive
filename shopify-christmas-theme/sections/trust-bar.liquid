@@ -1,0 +1,55 @@
+<section class="trust{% if section.settings.style == 'cards' %} trust--cards section{% endif %}" style="--trust-bg: {{ section.settings.bg }}">
+  <div class="container">
+    <ul class="trust__list" role="list">
+      {%- for block in section.blocks -%}
+        <li class="trust__item" {{ block.shopify_attributes }}>
+          <span class="trust__icon">{% render 'icon', name: block.settings.icon, px: 26 %}</span>
+          <div>
+            <p class="trust__title">{{ block.settings.title }}</p>
+            {%- if block.settings.text != blank -%}<p class="trust__text">{{ block.settings.text }}</p>{%- endif -%}
+          </div>
+        </li>
+      {%- endfor -%}
+    </ul>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Trust badges",
+  "settings": [
+    { "type": "select", "id": "style", "label": "Style", "default": "bar", "options": [ { "value": "bar", "label": "Compact bar" }, { "value": "cards", "label": "Cards" } ] },
+    { "type": "color", "id": "bg", "label": "Background", "default": "#FFFFFF" }
+  ],
+  "blocks": [
+    {
+      "type": "badge", "name": "Badge",
+      "settings": [
+        {
+          "type": "select", "id": "icon", "label": "Icon", "default": "truck",
+          "options": [
+            { "value": "truck", "label": "Truck" }, { "value": "flag", "label": "Flag" }, { "value": "shield", "label": "Shield" },
+            { "value": "refresh", "label": "Returns" }, { "value": "lock", "label": "Lock" }, { "value": "gift", "label": "Gift" },
+            { "value": "heart", "label": "Heart" }, { "value": "printer", "label": "Printer" }, { "value": "chat", "label": "Chat" },
+            { "value": "pen", "label": "Pen" }, { "value": "clock", "label": "Clock" }, { "value": "star", "label": "Star" }
+          ]
+        },
+        { "type": "text", "id": "title", "label": "Title", "default": "Free US Shipping" },
+        { "type": "text", "id": "text", "label": "Text", "default": "On all orders $49+" }
+      ]
+    }
+  ],
+  "max_blocks": 6,
+  "presets": [
+    {
+      "name": "Trust badges",
+      "blocks": [
+        { "type": "badge", "settings": { "icon": "truck", "title": "Free US Shipping", "text": "On orders $49+" } },
+        { "type": "badge", "settings": { "icon": "printer", "title": "Printed in the USA", "text": "Premium quality inks" } },
+        { "type": "badge", "settings": { "icon": "heart", "title": "Happiness Guarantee", "text": "30-day easy returns" } },
+        { "type": "badge", "settings": { "icon": "lock", "title": "Secure Checkout", "text": "SSL · PayPal · Apple Pay" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

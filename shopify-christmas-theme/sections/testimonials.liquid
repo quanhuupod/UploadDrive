@@ -1,0 +1,67 @@
+<section class="section reviews{% if section.settings.alt_bg %} section--alt{% endif %}">
+  <div class="container">
+    <div class="section-head">
+      {%- if section.settings.eyebrow != blank -%}<p class="eyebrow">{{ section.settings.eyebrow }}</p>{%- endif -%}
+      <h2 class="section-title">{{ section.settings.heading }}</h2>
+      {%- if section.settings.summary != blank -%}
+        <p class="reviews__summary">{% render 'stars', rating: 5 %} <span>{{ section.settings.summary }}</span></p>
+      {%- endif -%}
+    </div>
+    <div class="reviews__track" data-scroller>
+      {%- for block in section.blocks -%}
+        <figure class="review" {{ block.shopify_attributes }}>
+          {%- if block.settings.image != blank -%}
+            <div class="review__img">{{ block.settings.image | image_url: width: 600 | image_tag: loading: 'lazy', alt: block.settings.product }}</div>
+          {%- endif -%}
+          <div class="review__body">
+            {% render 'stars', rating: block.settings.rating %}
+            <blockquote class="review__quote">“{{ block.settings.quote }}”</blockquote>
+            <figcaption class="review__author">
+              <strong>{{ block.settings.author }}</strong>
+              {%- if block.settings.location != blank -%}<span> · {{ block.settings.location }}</span>{%- endif -%}
+              <span class="review__verified">{% render 'icon', name: 'check', px: 13, stroke: 3 %} Verified buyer</span>
+            </figcaption>
+            {%- if block.settings.product != blank -%}<p class="review__product">Purchased: {{ block.settings.product }}</p>{%- endif -%}
+          </div>
+        </figure>
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Testimonials",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Script text", "default": "Real families, real smiles" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "What Our Customers Say" },
+    { "type": "text", "id": "summary", "label": "Rating summary", "default": "4.9/5 based on verified reviews", "info": "Only use your real review stats." },
+    { "type": "checkbox", "id": "alt_bg", "label": "Alternate background", "default": false }
+  ],
+  "blocks": [
+    {
+      "type": "review", "name": "Review",
+      "settings": [
+        { "type": "image_picker", "id": "image", "label": "Customer photo" },
+        { "type": "range", "id": "rating", "label": "Stars", "min": 1, "max": 5, "step": 1, "default": 5 },
+        { "type": "textarea", "id": "quote", "label": "Quote", "default": "The ornament came out absolutely beautiful. My mom cried when she opened it!" },
+        { "type": "text", "id": "author", "label": "Name", "default": "Jessica M." },
+        { "type": "text", "id": "location", "label": "Location", "default": "Austin, TX" },
+        { "type": "text", "id": "product", "label": "Product", "default": "Custom Family Ornament" }
+      ]
+    }
+  ],
+  "max_blocks": 12,
+  "presets": [
+    {
+      "name": "Testimonials",
+      "blocks": [
+        { "type": "review" },
+        { "type": "review", "settings": { "quote": "Ordered matching shirts for the whole family — great quality, soft fabric, and they arrived a week early.", "author": "Michael R.", "location": "Columbus, OH", "product": "Family Christmas Tee" } },
+        { "type": "review", "settings": { "quote": "The photo blanket is so cozy and the print is crisp. Best gift I've ever given my grandparents.", "author": "Ashley K.", "location": "Tampa, FL", "product": "Photo Fleece Blanket" } },
+        { "type": "review", "settings": { "quote": "Customer service helped me fix a typo after I ordered. Super friendly and fast!", "author": "Brandon T.", "location": "Denver, CO", "product": "Pet Portrait Pillow" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

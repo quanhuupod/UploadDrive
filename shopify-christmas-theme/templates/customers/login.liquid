@@ -1,0 +1,28 @@
+<section class="section section--tight">
+  <div class="container auth">
+    <div class="auth__card">
+      <h1 class="page-title">Welcome Back</h1>
+      {%- form 'customer_login', class: 'form-stack', id: 'LoginForm' -%}
+        {{ form.errors | default_errors }}
+        <input class="input" type="email" name="customer[email]" placeholder="Email" aria-label="Email" autocomplete="email" required>
+        {%- if form.password_needed -%}
+          <input class="input" type="password" name="customer[password]" placeholder="Password" aria-label="Password" autocomplete="current-password" required>
+        {%- endif -%}
+        <button type="submit" class="btn btn--primary btn--lg btn--block">Sign In</button>
+        <p class="auth__links"><a href="#recover" data-toggle-recover>Forgot your password?</a> · <a href="{{ routes.account_register_url }}">Create account</a></p>
+      {%- endform -%}
+      <div id="recover" class="auth__recover">
+        <h2 class="cart-summary__title">Reset your password</h2>
+        {%- form 'recover_customer_password', class: 'form-stack' -%}
+          {{ form.errors | default_errors }}
+          {%- if form.posted_successfully? -%}<p class="form-msg form-msg--success">We've sent you an email with a link to reset your password.</p>{%- endif -%}
+          <input class="input" type="email" name="email" placeholder="Email" aria-label="Email" autocomplete="email" required>
+          <button type="submit" class="btn btn--outline btn--block">Send reset link</button>
+        {%- endform -%}
+      </div>
+      {%- if shop.checkout.guest_login -%}
+        {%- form 'guest_login' -%}<button type="submit" class="btn btn--outline btn--block">Continue as guest</button>{%- endform -%}
+      {%- endif -%}
+    </div>
+  </div>
+</section>

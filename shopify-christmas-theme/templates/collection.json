@@ -1,0 +1,58 @@
+{
+  "sections": {
+    "main": {
+      "type": "main-collection",
+      "settings": {}
+    },
+    "trust": {
+      "type": "trust-bar",
+      "blocks": {
+        "t1": {
+          "type": "badge",
+          "settings": {
+            "icon": "truck",
+            "title": "Free US Shipping",
+            "text": "On orders $49+"
+          }
+        },
+        "t2": {
+          "type": "badge",
+          "settings": {
+            "icon": "printer",
+            "title": "Printed in the USA",
+            "text": "Premium quality inks"
+          }
+        },
+        "t3": {
+          "type": "badge",
+          "settings": {
+            "icon": "heart",
+            "title": "Happiness Guarantee",
+            "text": "30-day easy returns"
+          }
+        },
+        "t4": {
+          "type": "badge",
+          "settings": {
+            "icon": "lock",
+            "title": "Secure Checkout",
+            "text": "PayPal · Apple Pay · Cards"
+          }
+        }
+      },
+      "block_order": [
+        "t1",
+        "t2",
+        "t3",
+        "t4"
+      ],
+      "settings": {
+        "style": "bar"
+      }
+    }
+  },
+  "order": [
+    "main",
+    "trust"
+  ]
+}

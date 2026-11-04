@@ -1,0 +1,29 @@
+<section class="section section--tight">
+  <div class="container container--narrow">
+    <h1 class="page-title">{{ section.settings.heading }}</h1>
+    <p class="section-sub">{{ section.settings.text }}</p>
+    {%- form 'contact', class: 'form-stack' -%}
+      {%- if form.posted_successfully? -%}
+        <p class="form-msg form-msg--success">{% render 'icon', name: 'check', px: 18 %} Thanks! We'll get back to you within 24 hours.</p>
+      {%- endif -%}
+      {{ form.errors | default_errors }}
+      <div class="form-row">
+        <input class="input" type="text" name="contact[name]" placeholder="Name" aria-label="Name" value="{{ form.name }}">
+        <input class="input" type="email" name="contact[email]" placeholder="Email *" aria-label="Email" required value="{{ form.email }}">
+      </div>
+      <input class="input" type="text" name="contact[order]" placeholder="Order number (optional)" aria-label="Order number">
+      <textarea class="input" name="contact[body]" rows="6" placeholder="How can we help?" aria-label="Message" required>{{ form.body }}</textarea>
+      <button type="submit" class="btn btn--primary btn--lg">Send Message</button>
+    {%- endform -%}
+  </div>
+</section>
+{% schema %}
+{
+  "name": "Contact form",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Contact Us" },
+    { "type": "text", "id": "text", "label": "Text", "default": "Questions about your order or personalization? We're happy to help!" }
+  ],
+  "presets": [ { "name": "Contact form" } ]
+}
+{% endschema %}

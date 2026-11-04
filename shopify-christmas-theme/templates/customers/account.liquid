@@ -1,0 +1,42 @@
+<section class="section section--tight">
+  <div class="container">
+    <div class="account__head">
+      <h1 class="page-title">Hi {{ customer.first_name | default: 'there' }} 👋</h1>
+      <a href="{{ routes.account_logout_url }}" class="btn btn--outline btn--sm">Log out</a>
+    </div>
+    <div class="account__grid">
+      <div>
+        <h2 class="cart-summary__title">Order History</h2>
+        {%- paginate customer.orders by 20 -%}
+          {%- if customer.orders.size > 0 -%}
+            <div class="table-wrap">
+              <table class="table">
+                <thead><tr><th>Order</th><th>Date</th><th>Payment</th><th>Fulfillment</th><th>Total</th></tr></thead>
+                <tbody>
+                  {%- for order in customer.orders -%}
+                    <tr>
+                      <td><a href="{{ order.customer_url }}">{{ order.name }}</a></td>
+                      <td>{{ order.created_at | date: '%b %d, %Y' }}</td>
+                      <td>{{ order.financial_status_label }}</td>
+                      <td>{{ order.fulfillment_status_label }}</td>
+                      <td>{{ order.total_price | money }}</td>
+                    </tr>
+                  {%- endfor -%}
+                </tbody>
+              </table>
+            </div>
+            {%- if paginate.pages > 1 -%}{% render 'pagination', paginate: paginate %}{%- endif -%}
+          {%- else -%}
+            <p>You haven't placed any orders yet.</p>
+            <a href="{{ routes.all_products_collection_url }}" class="btn btn--primary">Start Shopping</a>
+          {%- endif -%}
+        {%- endpaginate -%}
+      </div>
+      <aside class="cart-summary">
+        <h2 class="cart-summary__title">Account Details</h2>
+        {%- if customer.default_address -%}{{ customer.default_address | format_address }}{%- endif -%}
+        <a href="{{ routes.account_addresses_url }}" class="link-arrow">Manage addresses ({{ customer.addresses_count }})</a>
+      </aside>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,32 @@
+{%- paginate search.results by 24 -%}
+<section class="section section--tight">
+  <div class="container">
+    <h1 class="page-title">{% if search.performed %}Results for “{{ search.terms | escape }}”{% else %}Search{% endif %}</h1>
+    <form action="{{ routes.search_url }}" method="get" role="search" class="search-page__form">
+      <input type="hidden" name="type" value="product">
+      <input type="search" name="q" value="{{ search.terms | escape }}" class="input" placeholder="Search for gifts…" aria-label="Search">
+      <button type="submit" class="btn btn--primary">{% render 'icon', name: 'search', px: 18 %} Search</button>
+    </form>
+    {%- if search.performed -%}
+      <p class="toolbar__count">{{ search.results_count }} {{ search.results_count | pluralize: 'result', 'results' }}</p>
+      {%- if search.results_count > 0 -%}
+        <ul class="grid grid--products" role="list" style="--cols: 4">
+          {%- for item in search.results -%}
+            {%- if item.object_type == 'product' -%}
+              <li>{% render 'product-card', product: item, show_quick_add: true %}</li>
+            {%- else -%}
+              <li class="card card--text"><div class="card__body"><a href="{{ item.url }}" class="card__title">{{ item.title }}</a><p>{{ item.content | strip_html | truncatewords: 20 }}</p></div></li>
+            {%- endif -%}
+          {%- endfor -%}
+        </ul>
+        {%- if paginate.pages > 1 -%}{% render 'pagination', paginate: paginate %}{%- endif -%}
+      {%- else -%}
+        <div class="empty"><p class="empty__title">No results found</p><p>Try “ornament”, “blanket”, “shirt” or “pillow”.</p><a href="{{ routes.all_products_collection_url }}" class="btn btn--primary">Browse all gifts</a></div>
+      {%- endif -%}
+    {%- endif -%}
+  </div>
+</section>
+{%- endpaginate -%}
+{% schema %}
+{ "name": "Search results" }
+{% endschema %}

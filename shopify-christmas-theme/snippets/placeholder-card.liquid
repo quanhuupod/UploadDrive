@@ -1,0 +1,10 @@
+{%- assign n = index | modulo: 6 | plus: 1 -%}
+<article class="card">
+  <div class="card__media">{{ 'product-' | append: n | placeholder_svg_tag: 'card__img placeholder' }}</div>
+  <div class="card__badges">{% if index == 0 %}<span class="badge badge--gold">Bestseller</span>{% elsif index == 1 %}<span class="badge badge--sale">Save 25%</span>{% endif %}</div>
+  <div class="card__body">
+    <h3 class="card__title">{{ title | default: 'Personalized Christmas Gift' }}</h3>
+    <div class="card__rating">{% render 'stars', rating: 4.9, count: 128 %}</div>
+    <div class="price price--sale"><span class="price__current">$24.95</span><s class="price__compare">$32.95</s></div>
+  </div>
+</article>

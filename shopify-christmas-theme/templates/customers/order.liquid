@@ -1,0 +1,36 @@
+<section class="section section--tight">
+  <div class="container">
+    <p><a href="{{ routes.account_url }}" class="link-arrow">{% render 'icon', name: 'chevron-left', px: 16 %} Back to account</a></p>
+    <h1 class="page-title">Order {{ order.name }}</h1>
+    <p>Placed on {{ order.created_at | date: '%B %d, %Y' }}{% if order.cancelled %} · Cancelled: {{ order.cancel_reason_label }}{% endif %}</p>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>Product</th><th>Price</th><th>Qty</th><th>Total</th></tr></thead>
+        <tbody>
+          {%- for line in order.line_items -%}
+            <tr>
+              <td>
+                <a href="{{ line.product.url }}">{{ line.title }}</a>
+                {%- for p in line.properties -%}{%- if p.last != blank -%}<br><small>{{ p.first }}: {{ p.last }}</small>{%- endif -%}{%- endfor -%}
+                {%- if line.fulfillment -%}<br><small>Tracking: {% if line.fulfillment.tracking_url %}<a href="{{ line.fulfillment.tracking_url }}" target="_blank" rel="noopener">{{ line.fulfillment.tracking_number }}</a>{% else %}{{ line.fulfillment.tracking_number }}{% endif %}</small>{%- endif -%}
+              </td>
+              <td>{{ line.final_price | money }}</td>
+              <td>{{ line.quantity }}</td>
+              <td>{{ line.final_line_price | money }}</td>
+            </tr>
+          {%- endfor -%}
+        </tbody>
+        <tfoot>
+          <tr><td colspan="3">Subtotal</td><td>{{ order.line_items_subtotal_price | money }}</td></tr>
+          {%- for shipping_method in order.shipping_methods -%}<tr><td colspan="3">Shipping ({{ shipping_method.title }})</td><td>{{ shipping_method.price | money }}</td></tr>{%- endfor -%}
+          {%- for tax_line in order.tax_lines -%}<tr><td colspan="3">Tax ({{ tax_line.title }})</td><td>{{ tax_line.price | money }}</td></tr>{%- endfor -%}
+          <tr><td colspan="3"><strong>Total</strong></td><td><strong>{{ order.total_price | money }}</strong></td></tr>
+        </tfoot>
+      </table>
+    </div>
+    <div class="account__grid">
+      <div><h2 class="cart-summary__title">Shipping address</h2>{{ order.shipping_address | format_address }}</div>
+      <div><h2 class="cart-summary__title">Billing address</h2>{{ order.billing_address | format_address }}</div>
+    </div>
+  </div>
+</section>

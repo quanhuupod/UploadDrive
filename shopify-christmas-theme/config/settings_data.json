@@ -1,5 +1,36 @@
 {
-  "current": "Default",
+  "current": {
+    "color_primary": "#C8102E",
+    "color_secondary": "#0F4D2E",
+    "color_accent": "#E0A93B",
+    "color_background": "#FFFBF5",
+    "color_background_alt": "#F6EFE4",
+    "color_text": "#1F2937",
+    "color_heading": "#12301F",
+    "color_sale": "#C8102E",
+    "page_width": 1280,
+    "radius": 16,
+    "button_style": "pill",
+    "snow_enabled": true,
+    "snow_amount": "light",
+    "christmas_date": "2026-12-25T00:00:00-05:00",
+    "xmas_cutoff": "2026-12-14T23:59:00-05:00",
+    "xmas_cutoff_label": "Dec 14",
+    "processing_min": 2,
+    "processing_max": 4,
+    "shipping_min": 3,
+    "shipping_max": 6,
+    "cart_type": "drawer",
+    "free_shipping_mode": "amount",
+    "free_shipping_threshold": 49,
+    "free_shipping_min_qty": 2,
+    "cart_upsell_heading": "Complete the gift 🎁",
+    "cart_show_note": true,
+    "cart_trust_text": "Secure checkout · 30-day happiness guarantee",
+    "card_hover_image": true,
+    "card_quick_add": true,
+    "card_show_rating": true
+  },
   "presets": {
     "Default": {}
   }

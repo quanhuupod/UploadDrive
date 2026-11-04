@@ -1,3 +1,9 @@
+{%- assign extra_cols = section.blocks.size | minus: 1 | at_least: 1 -%}
+<style>
+  @media (min-width: 1101px) {
+    #shopify-section-{{ section.id }} .footer__grid { grid-template-columns: 1.6fr repeat({{ extra_cols }}, 1fr); }
+  }
+</style>
 <footer class="footer">
   <div class="footer__trees" aria-hidden="true"></div>
   <div class="container footer__grid">

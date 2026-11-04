@@ -1,4 +1,13 @@
 {%- assign s = section.settings -%}
+{%- liquid
+  assign visible = 0
+  for block in section.blocks
+    if block.settings.collection != blank or block.settings.link != blank or request.design_mode
+      assign visible = visible | plus: 1
+    endif
+  endfor
+-%}
+{%- if visible > 0 -%}
 <section class="section tiles tiles--{{ s.style }}{% if s.alt_bg %} section--alt{% endif %}">
   <div class="container">
     <div class="section-head">
@@ -8,6 +17,7 @@
     </div>
     <ul class="tiles__grid" role="list" style="--cols: {{ s.columns }}">
       {%- for block in section.blocks -%}
+        {%- if block.settings.collection == blank and block.settings.link == blank and request.design_mode == false -%}{%- continue -%}{%- endif -%}
         {%- liquid
           assign c = block.settings.collection
           assign title = block.settings.title | default: c.title
@@ -34,6 +44,7 @@
     </ul>
   </div>
 </section>
+{%- endif -%}
 
 {% schema %}
 {

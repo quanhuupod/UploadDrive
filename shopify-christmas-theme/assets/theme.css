@@ -129,6 +129,7 @@ textarea.input { resize: vertical; }
 .header { position: relative; z-index: 50; background: color-mix(in srgb, var(--c-bg) 92%, transparent); backdrop-filter: saturate(1.6) blur(10px); -webkit-backdrop-filter: saturate(1.6) blur(10px); border-bottom: 1px solid var(--c-border); }
 .section-header { position: sticky; top: 0; z-index: 50; }
 .section-header:has(.header:not(.header--sticky)) { position: relative; }
+.section-header:has(.drawer.is-open) { z-index: 250; }
 .header.is-scrolled { box-shadow: 0 6px 20px -12px rgba(0,0,0,.25); }
 .header__inner { display: flex; align-items: center; gap: 16px; min-height: 72px; }
 .header__logo { display: flex; align-items: center; flex-shrink: 0; }

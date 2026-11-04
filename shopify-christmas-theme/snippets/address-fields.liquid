@@ -10,6 +10,6 @@
   <input class="input" type="text" name="address[province]" value="{{ form.province }}" placeholder="State" aria-label="State" autocomplete="address-level1">
   <input class="input" type="text" name="address[zip]" value="{{ form.zip }}" placeholder="ZIP code" aria-label="ZIP" autocomplete="postal-code">
 </div>
-<select class="select" name="address[country]" aria-label="Country">{{ all_country_option_tags }}</select>
+<select class="select" name="address[country]" aria-label="Country" data-default="{{ form.country | escape }}">{{ all_country_option_tags }}</select>
 <input class="input" type="tel" name="address[phone]" value="{{ form.phone }}" placeholder="Phone" aria-label="Phone" autocomplete="tel">
 <label class="check">{{ form.set_as_default_checkbox }} <span>Set as default address</span></label>

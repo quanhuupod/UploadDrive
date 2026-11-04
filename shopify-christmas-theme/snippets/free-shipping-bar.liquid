@@ -1,19 +1,29 @@
 {%- liquid
-  assign threshold = settings.free_shipping_threshold | times: 100
-  assign total = cart.total_price
-  assign remaining = threshold | minus: total
-  if threshold > 0
-    assign pct = total | times: 100 | divided_by: threshold
+  assign mode = settings.free_shipping_mode | default: 'amount'
+  if mode == 'quantity'
+    assign goal = settings.free_shipping_min_qty | default: 2
+    assign have = cart.item_count
+  else
+    assign goal = settings.free_shipping_threshold | default: 0 | times: 100
+    assign have = cart.total_price
+  endif
+  assign remaining = goal | minus: have
+  if goal > 0
+    assign pct = have | times: 100 | divided_by: goal
     if pct > 100
       assign pct = 100
     endif
   endif
 -%}
-{%- if threshold > 0 -%}
+{%- if goal > 0 -%}
   <div class="ship-bar{% if remaining <= 0 %} ship-bar--done{% endif %}">
     <p class="ship-bar__text">
       {%- if remaining > 0 -%}
-        {% render 'icon', name: 'truck', px: 18 %} You're <strong>{{ remaining | money }}</strong> away from <strong>FREE US Shipping!</strong>
+        {%- if mode == 'quantity' -%}
+          {% render 'icon', name: 'truck', px: 18 %} Add <strong>{{ remaining }} more {{ remaining | pluralize: 'item', 'items' }}</strong> for <strong>FREE US Shipping!</strong>
+        {%- else -%}
+          {% render 'icon', name: 'truck', px: 18 %} You're <strong>{{ remaining | money }}</strong> away from <strong>FREE US Shipping!</strong>
+        {%- endif -%}
       {%- else -%}
         {% render 'icon', name: 'gift', px: 18 %} Woohoo! You've unlocked <strong>FREE US Shipping</strong> 🎉
       {%- endif -%}

@@ -107,7 +107,7 @@
                     <div class="opt__values">
                       {%- assign option_index = forloop.index0 -%}
                       {%- for value in option.values -%}
-                        <input type="radio" class="visually-hidden" id="{{ section.id }}-{{ option_index }}-{{ forloop.index0 }}" name="option-{{ section.id }}-{{ option_index }}" value="{{ value | escape }}" data-option-index="{{ option_index }}"{% if option.selected_value == value %} checked{% endif %}>
+                        <input type="radio" class="visually-hidden" id="{{ section.id }}-{{ option_index }}-{{ forloop.index0 }}" name="option-{{ section.id }}-{{ option_index }}" value="{{ value | escape }}" data-option-index="{{ option_index }}"{% if value.selected or option.selected_value == value %} checked{% endif %}>
                         <label class="pill" for="{{ section.id }}-{{ option_index }}-{{ forloop.index0 }}">
                           {%- if value.swatch.color -%}<span class="pill__swatch" style="background: {{ value.swatch.color }}"></span>{%- endif -%}
                           {{ value }}
@@ -284,7 +284,7 @@
       "type": "price", "name": "Price", "limit": 1,
       "settings": [
         { "type": "checkbox", "id": "show_tax", "label": "Show tax/shipping note", "default": true },
-        { "type": "text", "id": "promo", "label": "Promo line", "default": "Buy 2+ items, get 10% OFF with code JOLLY10" }
+        { "type": "text", "id": "promo", "label": "Promo line", "info": "Only advertise discounts that really exist in Discounts" }
       ]
     },
     {

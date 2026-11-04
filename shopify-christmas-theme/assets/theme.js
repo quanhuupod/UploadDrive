@@ -221,6 +221,9 @@
     });
   });
 
+  // Address forms: preselect the saved country
+  $$('select[data-default]').forEach(function (sel) { if (sel.getAttribute('data-default')) sel.value = sel.getAttribute('data-default'); });
+
   /* ---------------- Announcement rotator ---------------- */
   $$('[data-announce]').forEach(function (bar) {
     var msgs = $$('.announce__msg', bar);

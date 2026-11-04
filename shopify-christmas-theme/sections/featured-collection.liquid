@@ -1,5 +1,12 @@
 {%- assign s = section.settings -%}
 {%- assign c = s.collection -%}
+{%- liquid
+  assign hide_section = false
+  if c == blank and request.design_mode == false and collections.all.products_count == 0
+    assign hide_section = true
+  endif
+-%}
+{%- unless hide_section -%}
 <section class="section featured{% if s.alt_bg %} section--alt{% endif %}">
   <div class="container">
     <div class="section-head section-head--split">
@@ -8,8 +15,8 @@
         <h2 class="section-title">{{ s.heading | default: c.title }}</h2>
         {%- if s.subheading != blank -%}<p class="section-sub">{{ s.subheading }}</p>{%- endif -%}
       </div>
-      {%- if c != blank and s.show_view_all -%}
-        <a href="{{ c.url }}" class="link-arrow">View all {% render 'icon', name: 'arrow-right', px: 16 %}</a>
+      {%- if s.show_view_all -%}
+        <a href="{{ c.url | default: routes.all_products_collection_url }}" class="link-arrow">View all {% render 'icon', name: 'arrow-right', px: 16 %}</a>
       {%- endif -%}
     </div>
 
@@ -18,20 +25,25 @@
         {%- for product in c.products limit: s.limit -%}
           <li>{% render 'product-card', product: product, show_quick_add: true %}</li>
         {%- endfor -%}
-      {%- else -%}
+      {%- elsif request.design_mode -%}
         {%- assign titles = 'Custom Family Name Ornament,Matching Christmas Pajama Tee,Personalized Photo Fleece Blanket,Custom Pet Portrait Pillow,Grandma Est. Sweatshirt,Our First Christmas Ornament,Kids Name Santa Tee,Ugly Christmas Sweater Tee' | split: ',' -%}
         {%- for i in (1..s.limit) -%}
           {%- assign idx = forloop.index0 | modulo: 8 -%}
           <li>{% render 'placeholder-card', index: forloop.index0, title: titles[idx] %}</li>
         {%- endfor -%}
+      {%- else -%}
+        {%- for product in collections.all.products limit: s.limit -%}
+          <li>{% render 'product-card', product: product, show_quick_add: true %}</li>
+        {%- endfor -%}
       {%- endif -%}
     </ul>
 
-    {%- if c != blank and s.show_view_all -%}
-      <div class="featured__more"><a href="{{ c.url }}" class="btn btn--secondary btn--lg">Shop All {{ c.title }}</a></div>
+    {%- if s.show_view_all -%}
+      <div class="featured__more"><a href="{{ c.url | default: routes.all_products_collection_url }}" class="btn btn--secondary btn--lg">Shop All {{ c.title | default: 'Gifts' }}</a></div>
     {%- endif -%}
   </div>
 </section>
+{%- endunless -%}
 
 {% schema %}
 {

@@ -57,7 +57,7 @@ Ngoài ra có đủ các trang: tìm kiếm, 404, blog, bài viết, liên hệ 
 ## Thiết lập cần làm sau khi cài
 
 1. **Theme settings → Christmas**: kiểm tra ngày Giáng sinh, **hạn ship** (`xmas_cutoff`, giờ miền Đông nước Mỹ) và số ngày sản xuất/giao hàng sao cho khớp với nhà in POD của bạn (Printify, Printful, Gearment…).
-2. **Theme settings → Cart**: ngưỡng free ship ($49 mặc định), chọn collection upsell (nên dùng món rẻ như ornament hoặc mug).
+2. **Theme settings → Cart**: chọn kiểu free ship theo **số tiền** (mặc định $49) hoặc theo **số món** (ví dụ 2+ món), cho khớp với phí ship/discount thật của shop; chọn collection upsell (nên dùng món rẻ như ornament hoặc mug).
 3. **Tag sản phẩm**:
    - `personalized`: hiện ô nhập tên, nhãn "Personalize it" và ẩn nút mua nhanh.
    - `bestseller`, `new`: hiện nhãn tương ứng.

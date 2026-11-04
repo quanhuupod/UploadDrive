@@ -219,10 +219,36 @@
         ]
       },
       {
+        "type": "select",
+        "id": "free_shipping_mode",
+        "label": "Free shipping rule",
+        "default": "amount",
+        "options": [
+          {
+            "value": "amount",
+            "label": "Order amount"
+          },
+          {
+            "value": "quantity",
+            "label": "Number of items"
+          }
+        ],
+        "info": "Must match your real shipping rates or automatic discount"
+      },
+      {
         "type": "number",
         "id": "free_shipping_threshold",
         "label": "Free shipping threshold in $ (0 = off)",
         "default": 49
+      },
+      {
+        "type": "range",
+        "id": "free_shipping_min_qty",
+        "label": "Items needed for free shipping",
+        "min": 1,
+        "max": 10,
+        "step": 1,
+        "default": 2
       },
       {
         "type": "collection",

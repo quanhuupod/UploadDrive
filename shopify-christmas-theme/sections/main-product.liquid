@@ -13,8 +13,8 @@
 <style>
   #shopify-section-{{ section.id }} .pill { border-radius: 10px; min-height: 46px; padding: 8px 14px; border-width: 2px; font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: .02em; }
   #shopify-section-{{ section.id }} input:checked + .pill { background: #fff; color: var(--c-heading); border-color: var(--c-secondary); box-shadow: inset 0 0 0 1px var(--c-secondary); }
-  #shopify-section-{{ section.id }} .demand { display: inline-flex; align-self: flex-start; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; background: #e8f5ec; color: #15803d; font-size: 14px; font-weight: 700; }
-  #shopify-section-{{ section.id }} .demand .icon { flex-shrink: 0; }
+  #shopify-section-{{ section.id }} .delivery__note { margin: 2px 0 0; font-size: 12px; line-height: 1.4; color: var(--c-muted); }
+  #shopify-section-{{ section.id }} .delivery__note a { text-decoration: underline; }
   #shopify-section-{{ section.id }} .delivery__date { font-weight: 700; text-decoration: underline dotted; text-underline-offset: 4px; white-space: nowrap; }
   @media (max-width: 989px) {
     #shopify-section-{{ section.id }} .product.section { padding-top: 10px; }
@@ -96,18 +96,6 @@
               {%- if tags contains 'personalized' or tags contains 'custom' -%}<span class="badge badge--green">{% render 'icon', name: 'pen', px: 12 %} Personalized</span>{%- endif -%}
               {%- if block.settings.text != blank -%}<span class="badge badge--soft">{{ block.settings.text }}</span>{%- endif -%}
             </div>
-
-          {%- when 'demand' -%}
-            {%- liquid
-              assign mf_ns = block.settings.metafield_namespace | default: 'custom'
-              assign mf_key = block.settings.metafield_key | default: 'bought_past_month'
-              assign sold = product.metafields[mf_ns][mf_key].value
-            -%}
-            {%- if sold != blank and sold > 0 -%}
-              <p class="demand" {{ block.shopify_attributes }}>{% render 'icon', name: 'cart', px: 16, stroke: 2.2 %} {{ block.settings.text_with_number | replace: '[count]', sold }}</p>
-            {%- elsif block.settings.fallback_text != blank -%}
-              <p class="demand" {{ block.shopify_attributes }}>{% render 'icon', name: 'sparkle', px: 16, stroke: 2.2 %} {{ block.settings.fallback_text }}</p>
-            {%- endif -%}
 
           {%- when 'title' -%}
             <h1 class="product__title" {{ block.shopify_attributes }}>{{ product.title }}</h1>
@@ -201,6 +189,9 @@
               <span class="delivery__icon">{% render 'icon', name: 'truck', px: 22 %}</span>
               <div>
                 <p class="delivery__line"><strong>Standard Shipping,</strong> arrives <span class="delivery__date" data-delivery-range>—</span></p>
+                {%- if block.settings.show_checkout_note -%}
+                  <p class="delivery__note">{% if cart.taxes_included %}Tax included. {% endif %}<a href="{{ shop.shipping_policy.url }}">Shipping</a> &amp; taxes calculated at checkout.</p>
+                {%- endif -%}
               </div>
             </div>
 
@@ -316,21 +307,11 @@
   "blocks": [
     { "type": "@app" },
     { "type": "badges", "name": "Badges", "limit": 1, "settings": [ { "type": "text", "id": "text", "label": "Extra badge", "default": "🎄 Christmas Edition" } ] },
-    {
-      "type": "demand", "name": "Demand badge", "limit": 1,
-      "settings": [
-        { "type": "paragraph", "content": "Shows a real number from a product metafield (Settings → Custom data → Products, type Integer). Products without a number show the fallback text." },
-        { "type": "text", "id": "metafield_namespace", "label": "Metafield namespace", "default": "custom" },
-        { "type": "text", "id": "metafield_key", "label": "Metafield key", "default": "bought_past_month" },
-        { "type": "text", "id": "text_with_number", "label": "Text with number", "default": "In demand, [count]+ bought in past month", "info": "[count] is replaced by the metafield value" },
-        { "type": "text", "id": "fallback_text", "label": "Text when no number", "default": "In demand this holiday season" }
-      ]
-    },
     { "type": "title", "name": "Title & rating", "limit": 1 },
     {
       "type": "price", "name": "Price", "limit": 1,
       "settings": [
-        { "type": "checkbox", "id": "show_tax", "label": "Show tax/shipping note", "default": true },
+        { "type": "checkbox", "id": "show_tax", "label": "Show tax/shipping note", "default": false, "info": "Usually shown inside the Delivery estimate block instead" },
         { "type": "text", "id": "promo", "label": "Promo line", "info": "Only advertise discounts that really exist in Discounts" }
       ]
     },
@@ -350,7 +331,7 @@
         { "type": "text", "id": "only_tag", "label": "Only show for products tagged", "default": "personalized", "info": "Leave blank to show on every product" }
       ]
     },
-    { "type": "delivery", "name": "Delivery estimate", "limit": 1 },
+    { "type": "delivery", "name": "Delivery estimate", "limit": 1, "settings": [ { "type": "checkbox", "id": "show_checkout_note", "label": "Show \"Shipping & taxes calculated at checkout\"", "default": true } ] },
     { "type": "quantity", "name": "Quantity", "limit": 1, "settings": [ { "type": "text", "id": "bundle_text", "label": "Bundle hint", "default": "Most families order 2+ for siblings & grandparents" } ] },
     { "type": "buy_buttons", "name": "Buy buttons", "limit": 1, "settings": [ { "type": "checkbox", "id": "show_dynamic", "label": "Show Shop Pay / PayPal buttons", "default": true, "info": "Automatically hidden on products tagged personalized so the custom text is never skipped" } ] },
     {

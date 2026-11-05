@@ -31,7 +31,9 @@
         },
         "quantity": {
           "type": "quantity",
-          "settings": {}
+          "settings": {
+            "bundle_text": ""
+          }
         },
         "buy": {
           "type": "buy_buttons",
@@ -41,7 +43,9 @@
         },
         "trust": {
           "type": "trust",
-          "settings": {}
+          "settings": {
+            "line1": "Buy 2, save 10% · Buy 3+, save 15%"
+          }
         },
         "desc": {
           "type": "description",
@@ -51,7 +55,7 @@
           "type": "collapsible",
           "settings": {
             "heading": "Shipping & Delivery",
-            "content": "<p><strong>Production:</strong> 2–4 business days (made just for you).<br><strong>US Shipping:</strong> 3–6 business days. FREE on orders $49+.<br>Express options are available at checkout.</p>"
+            "content": "<p><strong>Production:</strong> 2–4 business days (made just for you).<br><strong>US Shipping:</strong> 7–10 business days, tracked, flat $6.95.<br>Buy 2 items save 10%, buy 3+ save 15% — applied automatically at checkout.</p>"
           }
         },
         "returns": {
@@ -67,6 +71,10 @@
             "image_url": "",
             "alt": ""
           }
+        },
+        "bundle": {
+          "type": "bundle",
+          "settings": {}
         }
       },
       "block_order": [
@@ -76,6 +84,7 @@
         "delivery",
         "variants",
         "personalize",
+        "bundle",
         "quantity",
         "buy",
         "trust",

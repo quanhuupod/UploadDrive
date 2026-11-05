@@ -18,18 +18,23 @@
     "xmas_cutoff_label": "Dec 14",
     "processing_min": 2,
     "processing_max": 4,
-    "shipping_min": 3,
-    "shipping_max": 6,
+    "shipping_min": 7,
+    "shipping_max": 10,
     "cart_type": "drawer",
     "free_shipping_mode": "amount",
-    "free_shipping_threshold": 49,
+    "free_shipping_threshold": 0,
     "free_shipping_min_qty": 2,
     "cart_upsell_heading": "Complete the gift 🎁",
     "cart_show_note": true,
     "cart_trust_text": "Secure checkout · 30-day happiness guarantee",
     "card_hover_image": true,
     "card_quick_add": true,
-    "card_show_rating": true
+    "card_show_rating": true,
+    "bundle_enabled": true,
+    "bundle_tier1_qty": 2,
+    "bundle_tier1_pct": 10,
+    "bundle_tier2_qty": 3,
+    "bundle_tier2_pct": 15
   },
   "presets": {
     "Default": {}

@@ -1,3 +1,4 @@
+{%- if settings.bundle_enabled -%}{% render 'bundle-bar' %}{%- endif -%}
 {%- liquid
   assign mode = settings.free_shipping_mode | default: 'amount'
   if mode == 'quantity'

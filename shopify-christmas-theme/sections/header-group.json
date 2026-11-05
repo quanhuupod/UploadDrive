@@ -5,17 +5,50 @@
     "announcement": {
       "type": "announcement-bar",
       "blocks": {
-        "msg1": { "type": "message", "settings": { "text": "🎄 FREE US Shipping on orders $49+", "link": "shopify://collections/all" } },
-        "msg2": { "type": "message", "settings": { "text": "🎁 Order by Dec 14 for Christmas delivery", "link": "" } },
-        "msg3": { "type": "message", "settings": { "text": "⭐ Personalized gifts, printed in the USA", "link": "" } }
+        "msg1": {
+          "type": "message",
+          "settings": {
+            "text": "🎁 Buy 2, save 10% · Buy 3+, save 15%",
+            "link": "shopify://collections/all"
+          }
+        },
+        "msg2": {
+          "type": "message",
+          "settings": {
+            "text": "🎁 Order by Dec 14 for Christmas delivery",
+            "link": ""
+          }
+        },
+        "msg3": {
+          "type": "message",
+          "settings": {
+            "text": "⭐ Personalized gifts, printed in the USA",
+            "link": ""
+          }
+        }
       },
-      "block_order": ["msg1", "msg2", "msg3"],
-      "settings": { "bg": "#0F4D2E", "fg": "#FFFFFF" }
+      "block_order": [
+        "msg1",
+        "msg2",
+        "msg3"
+      ],
+      "settings": {
+        "bg": "#0F4D2E",
+        "fg": "#FFFFFF"
+      }
     },
     "header": {
       "type": "header",
-      "settings": { "menu": "main-menu", "sticky": true, "logo_width": 160 }
+      "settings": {
+        "menu": "main-menu",
+        "sticky": true,
+        "logo_width": 160,
+        "drawer_promo": "Buy 2, save 10% · Buy 3+, save 15%"
+      }
     }
   },
-  "order": ["announcement", "header"]
+  "order": [
+    "announcement",
+    "header"
+  ]
 }

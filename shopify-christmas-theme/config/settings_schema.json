@@ -203,6 +203,62 @@
     "name": "Cart",
     "settings": [
       {
+        "type": "header",
+        "content": "Buy more, save more"
+      },
+      {
+        "type": "paragraph",
+        "content": "Only the display. Create matching automatic discounts in Discounts (e.g. 10% off with min. 2 items, 15% off with min. 3 items)."
+      },
+      {
+        "type": "checkbox",
+        "id": "bundle_enabled",
+        "label": "Show bundle tiers (product page + cart)",
+        "default": true
+      },
+      {
+        "type": "range",
+        "id": "bundle_tier1_qty",
+        "label": "Tier 1: items",
+        "min": 2,
+        "max": 10,
+        "step": 1,
+        "default": 2
+      },
+      {
+        "type": "range",
+        "id": "bundle_tier1_pct",
+        "label": "Tier 1: % off",
+        "min": 1,
+        "max": 50,
+        "step": 1,
+        "unit": "%",
+        "default": 10
+      },
+      {
+        "type": "range",
+        "id": "bundle_tier2_qty",
+        "label": "Tier 2: items",
+        "min": 2,
+        "max": 10,
+        "step": 1,
+        "default": 3
+      },
+      {
+        "type": "range",
+        "id": "bundle_tier2_pct",
+        "label": "Tier 2: % off",
+        "min": 1,
+        "max": 60,
+        "step": 1,
+        "unit": "%",
+        "default": 15
+      },
+      {
+        "type": "header",
+        "content": "Shipping"
+      },
+      {
         "type": "select",
         "id": "cart_type",
         "label": "Cart type",
@@ -239,7 +295,7 @@
         "type": "number",
         "id": "free_shipping_threshold",
         "label": "Free shipping threshold in $ (0 = off)",
-        "default": 49
+        "default": 0
       },
       {
         "type": "range",

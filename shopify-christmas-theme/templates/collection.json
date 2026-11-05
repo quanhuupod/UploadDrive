@@ -10,9 +10,9 @@
         "t1": {
           "type": "badge",
           "settings": {
-            "icon": "truck",
-            "title": "Free US Shipping",
-            "text": "On orders $49+"
+            "icon": "gift",
+            "title": "Bundle & Save",
+            "text": "10% off 2 · 15% off 3+"
           }
         },
         "t2": {

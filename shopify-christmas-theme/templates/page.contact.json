@@ -9,13 +9,16 @@
       "blocks": {
         "q1": {
           "type": "question",
-          "settings": {}
+          "settings": {
+            "question": "Will my order arrive before Christmas?",
+            "answer": "<p>Order by <strong>Dec 4</strong> for delivery before Christmas within the USA. Every gift is made to order, so orders placed later may arrive after Christmas.</p>"
+          }
         },
         "q2": {
           "type": "question",
           "settings": {
             "question": "How long does production take?",
-            "answer": "<p>Every item is printed on demand just for you. Production takes 2–4 business days, then shipping takes 3–6 business days within the USA.</p>"
+            "answer": "<p>Every item is printed on demand just for you. Production takes 2–4 business days, then tracked US shipping takes 7–10 business days.</p>"
           }
         },
         "q3": {
@@ -35,8 +38,8 @@
         "q5": {
           "type": "question",
           "settings": {
-            "question": "Which sizes do your shirts come in?",
-            "answer": "<p>Our unisex tees and sweatshirts run S–5XL. Check the size guide on each product page for exact measurements.</p>"
+            "question": "Which sizes are available?",
+            "answer": "<p>Sizes depend on the product and are listed on each product page. See our <a href=\"/pages/size-guide\">size guide</a> for how to measure.</p>"
           }
         }
       },

@@ -32,7 +32,7 @@
           "settings": {
             "icon": "heart",
             "title": "Happiness Guarantee",
-            "text": "30-day easy returns"
+            "text": "Free fix if damaged or misprinted"
           }
         },
         "t4": {
@@ -40,7 +40,7 @@
           "settings": {
             "icon": "lock",
             "title": "Secure Checkout",
-            "text": "PayPal · Apple Pay · Cards"
+            "text": "Shop Pay · Apple Pay · Cards"
           }
         }
       },
@@ -126,7 +126,10 @@
     },
     "cutoff": {
       "type": "shipping-countdown",
-      "settings": {}
+      "settings": {
+        "text": "Each gift is made to order — order by the cutoff so it arrives in time!",
+        "expired_text": "The Christmas cutoff has passed — new orders may arrive after Christmas."
+      }
     },
     "recipients": {
       "type": "collection-tiles",
@@ -196,7 +199,7 @@
         "p1": {
           "type": "point",
           "settings": {
-            "text": "Free personalization on every item"
+            "text": "Free personalization on personalized items"
           }
         },
         "p2": {
@@ -208,13 +211,13 @@
         "p3": {
           "type": "point",
           "settings": {
-            "text": "Gift-ready packaging"
+            "text": "Tracked US shipping on every order"
           }
         },
         "p4": {
           "type": "point",
           "settings": {
-            "text": "Ships in 2–4 business days"
+            "text": "Made to order in 2–4 business days"
           }
         }
       },
@@ -246,7 +249,7 @@
           "settings": {
             "icon": "tree",
             "title": "Pick a Design",
-            "text": "Browse hundreds of festive designs for the whole family."
+            "text": "Browse festive designs for everyone on your list."
           }
         },
         "s2": {
@@ -270,7 +273,7 @@
           "settings": {
             "icon": "truck",
             "title": "Delivered with Joy",
-            "text": "Shipped fast to their door, ready to unwrap."
+            "text": "Tracked shipping to their door, ready to unwrap."
           }
         }
       },
@@ -332,7 +335,10 @@
       "blocks": {
         "q1": {
           "type": "question",
-          "settings": {}
+          "settings": {
+            "question": "Will my order arrive before Christmas?",
+            "answer": "<p>Order by <strong>Dec 4</strong> for delivery before Christmas within the USA. Every gift is made to order, so orders placed later may arrive after Christmas.</p>"
+          }
         },
         "q2": {
           "type": "question",
@@ -358,8 +364,8 @@
         "q5": {
           "type": "question",
           "settings": {
-            "question": "Which sizes do your shirts come in?",
-            "answer": "<p>Our unisex tees and sweatshirts run S–5XL. Check the size guide on each product page for exact measurements.</p>"
+            "question": "Which sizes are available?",
+            "answer": "<p>Sizes depend on the product and are listed on each product page. See our <a href=\"/pages/size-guide\">size guide</a> for how to measure.</p>"
           }
         }
       },

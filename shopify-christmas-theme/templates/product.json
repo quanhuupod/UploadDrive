@@ -35,7 +35,9 @@
         },
         "buy": {
           "type": "buy_buttons",
-          "settings": {}
+          "settings": {
+            "show_dynamic": false
+          }
         },
         "trust": {
           "type": "trust",
@@ -58,6 +60,13 @@
             "heading": "30-Day Happiness Guarantee",
             "content": "<p>If your item arrives damaged, defective or misprinted, contact us within 30 days and we'll send a free replacement or a full refund.</p>"
           }
+        },
+        "image": {
+          "type": "image",
+          "settings": {
+            "image_url": "",
+            "alt": ""
+          }
         }
       },
       "block_order": [
@@ -70,6 +79,7 @@
         "quantity",
         "buy",
         "trust",
+        "image",
         "desc",
         "shipping",
         "returns"

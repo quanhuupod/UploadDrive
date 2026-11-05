@@ -56,10 +56,15 @@
             "heading": "30-Day Happiness Guarantee",
             "content": "<p>If your item arrives damaged, defective or misprinted, contact us within 30 days and we'll send a free replacement or a full refund.</p>"
           }
+        },
+        "demand": {
+          "type": "demand",
+          "settings": {}
         }
       },
       "block_order": [
         "badges",
+        "demand",
         "title",
         "price",
         "delivery",

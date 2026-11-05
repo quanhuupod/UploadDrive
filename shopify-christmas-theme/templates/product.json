@@ -55,7 +55,7 @@
           "type": "collapsible",
           "settings": {
             "heading": "Shipping & Delivery",
-            "content": "<p><strong>Production:</strong> 2–4 business days (made just for you).<br><strong>US Shipping:</strong> 7–10 business days, tracked, flat $6.95.<br>Buy 2 items save 10%, buy 3+ save 15% — applied automatically at checkout.</p>"
+            "content": "<p><strong>Production:</strong> 2–4 business days (made just for you).<br><strong>US Shipping:</strong> 7–10 business days, tracked — $6.95 for the first item, +$1.50 each additional item.<br>Buy 2 items save 10%, buy 3+ save 15% — applied automatically at checkout.</p>"
           }
         },
         "returns": {

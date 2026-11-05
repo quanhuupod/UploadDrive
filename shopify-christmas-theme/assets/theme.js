@@ -477,9 +477,10 @@
     var now = new Date();
     var from = addBusinessDays(now, n('pmin') + n('smin'));
     var to = addBusinessDays(now, Math.max(n('pmax') + n('smax'), n('pmin') + n('smin')));
-    var opt = { weekday: 'short', month: 'short', day: 'numeric' };
+    var opt = { month: 'short', day: 'numeric' };
     var range = $('[data-delivery-range]', el);
-    if (range) range.textContent = from.toLocaleDateString('en-US', opt) + ' – ' + to.toLocaleDateString('en-US', opt);
+    var toLabel = from.getMonth() === to.getMonth() ? String(to.getDate()) : to.toLocaleDateString('en-US', opt);
+    if (range) range.textContent = from.toLocaleDateString('en-US', opt) + ' – ' + toLabel;
 
     var xmas = christmasDate();
     var daysToXmas = (xmas - now) / 86400000;

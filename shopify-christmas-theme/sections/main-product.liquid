@@ -10,6 +10,29 @@
   assign rating_count = product.metafields.reviews.rating_count.value
 -%}
 
+<style>
+  #shopify-section-{{ section.id }} .pill { border-radius: 10px; min-height: 46px; padding: 8px 14px; border-width: 2px; font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: .02em; }
+  #shopify-section-{{ section.id }} input:checked + .pill { background: #fff; color: var(--c-heading); border-color: var(--c-secondary); box-shadow: inset 0 0 0 1px var(--c-secondary); }
+  #shopify-section-{{ section.id }} .delivery__date { font-weight: 700; text-decoration: underline dotted; text-underline-offset: 4px; white-space: nowrap; }
+  @media (max-width: 989px) {
+    #shopify-section-{{ section.id }} .product__gallery { margin: 0; }
+    #shopify-section-{{ section.id }} .gallery__main { border-radius: var(--radius); box-shadow: var(--shadow); }
+    #shopify-section-{{ section.id }} .gallery__slide { aspect-ratio: 1; background: #fff; }
+    #shopify-section-{{ section.id }} .gallery__slide img { object-fit: cover; }
+    #shopify-section-{{ section.id }} .gallery__dots { margin-top: 10px; }
+    #shopify-section-{{ section.id }} .product__grid { gap: 16px; }
+    #shopify-section-{{ section.id }} .product__info { gap: 14px; }
+    #shopify-section-{{ section.id }} .product__badges .badge { font-size: 11px; padding: 4px 10px; }
+    #shopify-section-{{ section.id }} .product__title { font-family: var(--f-body); font-size: 17px; font-weight: 500; line-height: 1.45; letter-spacing: 0; color: var(--c-text); }
+    #shopify-section-{{ section.id }} .product__rating { margin-top: -6px; }
+    #shopify-section-{{ section.id }} .product__price .price__current { font-size: 28px; }
+    #shopify-section-{{ section.id }} .product__price .price__compare { font-size: 16px; }
+    #shopify-section-{{ section.id }} .product__tax { margin-top: -10px; font-size: 12px; }
+    #shopify-section-{{ section.id }} .delivery { align-items: center; padding: 12px 14px; background: #fff; border: 1.5px solid color-mix(in srgb, var(--c-secondary) 35%, transparent); border-radius: 10px; }
+    #shopify-section-{{ section.id }} .delivery__icon { margin-top: 0; }
+    #shopify-section-{{ section.id }} .delivery__xmas { font-size: 13px; }
+  }
+</style>
 <section class="product section section--tight" data-product data-section-id="{{ section.id }}" data-url="{{ product.url }}">
   <div class="container product__grid">
 
@@ -162,7 +185,7 @@
               data-smin="{{ settings.shipping_min }}" data-smax="{{ settings.shipping_max }}">
               <span class="delivery__icon">{% render 'icon', name: 'truck', px: 22 %}</span>
               <div>
-                <p class="delivery__line">Estimated delivery: <strong data-delivery-range>—</strong></p>
+                <p class="delivery__line"><strong>Standard Shipping,</strong> arrives <span class="delivery__date" data-delivery-range>—</span></p>
                 <p class="delivery__xmas" data-delivery-xmas hidden></p>
               </div>
             </div>

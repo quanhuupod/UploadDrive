@@ -285,7 +285,7 @@
             {%- if block.settings.show_payment -%}<div class="p-trust__pay">{% render 'payment-icons' %}</div>{%- endif -%}
 
           {%- when 'description' -%}
-            <details class="accordion accordion--product" open {{ block.shopify_attributes }}>
+            <details class="accordion accordion--product"{% if block.settings.open %} open{% endif %} {{ block.shopify_attributes }}>
               <summary class="accordion__q">Description<span class="accordion__icon">{% render 'icon', name: 'plus', px: 18 %}</span></summary>
               <div class="accordion__a rte">{{ product.description }}</div>
             </details>
@@ -418,7 +418,7 @@
         { "type": "checkbox", "id": "show_payment", "label": "Show payment icons", "default": true }
       ]
     },
-    { "type": "description", "name": "Description", "limit": 1 },
+    { "type": "description", "name": "Description", "limit": 1, "settings": [ { "type": "checkbox", "id": "open", "label": "Open by default", "default": false } ] },
     {
       "type": "collapsible", "name": "Collapsible tab",
       "settings": [

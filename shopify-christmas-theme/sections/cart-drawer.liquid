@@ -24,7 +24,7 @@
                 <div class="cart-item__info">
                   <a href="{{ item.url }}" class="cart-item__title">{{ item.product.title }}</a>
                   {%- unless item.product.has_only_default_variant -%}
-                    <p class="cart-item__meta">{{ item.variant.title }}</p>
+                    {% render 'cart-variant-label', item: item %}
                   {%- endunless -%}
                   {%- for p in item.properties -%}
                     {%- assign first_char = p.first | slice: 0 -%}

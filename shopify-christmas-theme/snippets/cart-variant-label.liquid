@@ -1,0 +1,21 @@
+{%- comment -%}
+  Variant label for a cart line, showing only the options the shopper actually chose:
+  options with a single value (e.g. Teeinblue's "Available Product") and "Default" values are left out.
+  Usage: {% render 'cart-variant-label', item: item %}
+{%- endcomment -%}
+{%- liquid
+  assign label = ''
+  for opt in item.options_with_values
+    assign product_opt = item.product.options_with_values[forloop.index0]
+    assign v = opt.value | strip
+    assign vd = v | downcase
+    if product_opt.values.size < 2 or vd == 'default' or vd == 'default title'
+      continue
+    endif
+    if label != blank
+      assign label = label | append: ' / '
+    endif
+    assign label = label | append: v
+  endfor
+-%}
+{%- if label != blank -%}<p class="cart-item__meta">{{ label | escape }}</p>{%- endif -%}

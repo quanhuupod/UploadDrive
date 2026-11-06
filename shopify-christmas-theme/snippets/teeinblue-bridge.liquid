@@ -1,0 +1,130 @@
+{%- comment -%}
+  Teeinblue integration for products created by a Teeinblue campaign.
+  Teeinblue renders its form (and its own Add to Cart, which saves the design first)
+  into #teeinblue-form. This snippet:
+  - hides the theme's quantity, Add to Cart and sticky bar so there is only one of each
+  - styles Teeinblue's buttons with the theme colours
+  - keeps the Buy 2 / Buy 3 selector in sync with Teeinblue's quantity
+  - tells Teeinblue when the theme's variant picker changes
+  - refreshes and opens the theme's cart drawer after Teeinblue adds to cart
+  Usage: {% render 'teeinblue-bridge', section_id: section.id %}
+{%- endcomment -%}
+<style>
+  #shopify-section-{{ section_id }} .product__qty,
+  #shopify-section-{{ section_id }} .buy__atc,
+  #shopify-section-{{ section_id }} .buy__dynamic,
+  #shopify-section-{{ section_id }} [data-sticky-atc] { display: none !important; }
+  #shopify-section-{{ section_id }} .tib-form:empty { min-height: 120px; border-radius: 12px; background: linear-gradient(90deg, #f3ece1 25%, #faf5ee 50%, #f3ece1 75%); background-size: 200% 100%; animation: tibLoad 1.2s infinite; }
+  @keyframes tibLoad { to { background-position: -200% 0; } }
+  /* Teeinblue hides anything with [data-price]; keep the theme's price and Buy 2 / Buy 3 selector */
+  #shopify-section-{{ section_id }} .product__price { display: flex !important; }
+  #shopify-section-{{ section_id }} .product__price [data-price] { display: inline !important; }
+  #shopify-section-{{ section_id }} .bundle { display: block !important; }
+  /* The theme already shows price, options and description; Teeinblue keeps its options in sync but hidden */
+  #teeinblue-form .tee-product-price,
+  #teeinblue-form .tee-variants,
+  #teeinblue-form .tee-description { display: none !important; }
+  #teeinblue-form .tee-customize-main-form { margin-top: 0; }
+  body.teeinblue-enabled,
+  body.teeinblue-enabled .tee-dialog,
+  body.teeinblue-enabled .tee-form-wrapper,
+  body.teeinblue-enabled .tee-gallery,
+  body.teeinblue-enabled .teeinblue-item {
+    --tee-primary-color: #C8102E;
+    --tee-primary-darken-color: #a50d25;
+    --tee-primary-lighten-color: #e0475e;
+    --tee-preview-button-text-color: #C8102E;
+    --tee-personalize-button-color: #0F4D2E;
+    --tee-personalize-button-hover-color: #0b3a22;
+    --tee-variant-active-color: #0F4D2E;
+    --tee-clipart-boxshadow-active: 0 0 0 3px #fff, 0 0 0 5px #0F4D2E;
+    --tee-success-message-color: #0F4D2E;
+    --tee-atc-bg-color: #C8102E;
+    --tee-atc-text-color: #fff;
+    --tee-atc-text-hover-color: #fff;
+    --tee-atc-border-radius: 999px;
+    --tee-button-rounded-border-radius: 999px;
+    --tee-button-text-transform: none;
+  }
+  body.teeinblue-enabled .tee-btn { font-weight: 700; }
+  body.teeinblue-enabled .tee-btn--preview { border-radius: 999px; }
+</style>
+<script>
+  (function () {
+    var section = document.getElementById('shopify-section-{{ section_id }}');
+    if (!section) return;
+
+    // Show the Buy 2 / Buy 3 offer before the personalization form (Teeinblue's Add to Cart sits at the end of it)
+    var tibForm = section.querySelector('#teeinblue-form');
+    var bundle = section.querySelector('.bundle');
+    if (tibForm && bundle) tibForm.parentNode.insertBefore(bundle, tibForm);
+
+    function teeQty() { return document.querySelector('.tee-quantity-input'); }
+    function setTeeQty(q) {
+      var input = teeQty();
+      if (!input || String(input.value) === String(q)) return;
+      input.value = q;
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+
+    // Theme variant picker -> Teeinblue's own (hidden) option inputs, matched by value
+    function syncTeeVariant() {
+      section.querySelectorAll('.opt input:checked').forEach(function (picked) {
+        var val = picked.value;
+        var teeInputs = document.querySelectorAll('[class*="tee-"] input[type="radio"]:not([name^="layer-"]), [class*="tee-"] select:not([name^="layer-"])');
+        teeInputs.forEach(function (el) {
+          if (el.tagName === 'SELECT') {
+            var has = [].some.call(el.options, function (o) { return o.value === val; });
+            if (has && el.value !== val) { el.value = val; el.dispatchEvent(new Event('change', { bubbles: true })); }
+          } else if (el.value === val && !el.checked) {
+            el.click();
+          }
+        });
+      });
+    }
+
+    // Buy 2 / Buy 3 selector -> Teeinblue quantity
+    section.addEventListener('change', function (e) {
+      if (e.target.matches('.qty__input')) setTeeQty(e.target.value);
+      if (e.target.closest('.opt')) {
+        setTimeout(function () {
+          syncTeeVariant();
+          var id = (section.querySelector('[data-variant-id]') || {}).value;
+          if (id) document.dispatchEvent(new CustomEvent('shopify-event-variant-changed', { detail: { id: id } }));
+        }, 0);
+      }
+    });
+    // Teeinblue's own quantity changes -> keep the bundle highlight in step
+    document.addEventListener('input', function (e) {
+      if (!e.target.matches || !e.target.matches('.tee-quantity-input')) return;
+      var q = section.querySelector('.qty__input');
+      if (q && q.value !== e.target.value) { q.value = e.target.value; q.dispatchEvent(new Event('change', { bubbles: true })); }
+    });
+    // Teeinblue renders late: apply the current bundle quantity once it is there
+    document.addEventListener('teeinblue-event-component-injected', function () {
+      var q = section.querySelector('.qty__input');
+      if (q) setTeeQty(q.value);
+      syncTeeVariant();
+    });
+
+    // After Teeinblue adds to cart, refresh and open the theme's cart drawer
+    document.addEventListener('teeinblue-event-after-cart-added', function () {
+      fetch('{{ routes.root_url }}?sections=cart-drawer', { headers: { Accept: 'application/json' } })
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+          var html = data && data['cart-drawer'];
+          if (!html) return;
+          var doc = new DOMParser().parseFromString(html, 'text/html');
+          var fresh = doc.querySelector('[data-cart-drawer-content]');
+          var current = document.querySelector('[data-cart-drawer-content]');
+          if (fresh && current) current.replaceWith(fresh);
+          var count = fresh ? Number(fresh.getAttribute('data-count')) : null;
+          if (count !== null) document.querySelectorAll('[data-cart-count]').forEach(function (el) { el.textContent = count; el.classList.toggle('is-empty', !count); });
+          var opener = document.querySelector('[data-cart-open]');
+          if (opener) opener.click();
+        })
+        .catch(function () {});
+    });
+  })();
+</script>

@@ -143,7 +143,7 @@
             {%- unless product.has_only_default_variant -%}
               <div class="variants" {{ block.shopify_attributes }} data-variant-picker>
                 {%- for option in product.options_with_values -%}
-                  <fieldset class="opt">
+                  <fieldset class="opt"{% if option.values.size == 1 %} hidden{% endif %}>
                     <legend class="opt__label">
                       <span>{{ option.name }}: <strong data-option-label="{{ forloop.index0 }}">{{ option.selected_value }}</strong></span>
                       {%- assign oname = option.name | downcase -%}
@@ -184,8 +184,10 @@
                   assign show_field = false
                 endunless
               endif
+              assign is_tib = false
               if block.settings.hide_app_products and product.metafields.teeinblue.campaign_version != blank
                 assign show_field = false
+                assign is_tib = true
               endif
               if block.settings.hide_tag != blank
                 assign hide_tags = block.settings.hide_tag | downcase | split: ','
@@ -197,6 +199,10 @@
                 endfor
               endif
             -%}
+            {%- if is_tib -%}
+              {%- comment -%} Teeinblue renders its personalization form here (shortcode mode) {%- endcomment -%}
+              <div id="teeinblue-form" class="tib-form" {{ block.shopify_attributes }}></div>
+            {%- endif -%}
             {%- if show_field -%}
               <div class="personalize" {{ block.shopify_attributes }}>
                 <label class="personalize__label" for="Personalize-{{ block.id }}">
@@ -395,6 +401,10 @@
     <button type="button" class="btn btn--primary" data-sticky-atc-btn tabindex="-1">{% if current_variant.available %}Add to Cart{% else %}Sold Out{% endif %}</button>
   </div>
 </section>
+
+{%- if product.metafields.teeinblue.campaign_version != blank -%}
+  {% render 'teeinblue-bridge', section_id: section.id %}
+{%- endif -%}
 
 <script type="application/ld+json">
 {

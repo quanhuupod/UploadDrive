@@ -23,13 +23,13 @@
   #shopify-section-{{ section_id }} .bundle--in-tib { margin: 14px 0 10px; }
   /* Once Teeinblue's live mockup gallery is in place, hide the theme's own slider */
   #shopify-section-{{ section_id }} .product__gallery:has(#teeinblue-gallery > *) > :not(#teeinblue-gallery) { display: none !important; }
-  #shopify-section-{{ section_id }} #teeinblue-gallery { border-radius: var(--radius, 16px); overflow: hidden; background: #fff; min-width: 0; max-width: 100%; }
+  #shopify-section-{{ section_id }} #teeinblue-gallery { min-width: 0; max-width: 100%; }
+  #shopify-section-{{ section_id }} #teeinblue-gallery .tee-slider { border-radius: var(--radius, 16px); overflow: hidden; }
   #shopify-section-{{ section_id }} .product__gallery { min-width: 0; }
-  /* On narrow screens the columns stack: don't stretch Teeinblue's sticky gallery to the form height */
-  @media (max-width: 989px) {
-    #shopify-section-{{ section_id }} #teeinblue-gallery .tee-gallery-content { height: auto !important; }
-    #shopify-section-{{ section_id }} #teeinblue-gallery .tee-gallery { position: relative !important; top: auto !important; }
-  }
+  /* Teeinblue stretches its gallery to the form height to make it sticky. The theme's gallery
+     column is already sticky on desktop, so keep Teeinblue's gallery at its natural height. */
+  #shopify-section-{{ section_id }} #teeinblue-gallery .tee-gallery-content { height: auto !important; }
+  #shopify-section-{{ section_id }} #teeinblue-gallery .tee-gallery { position: relative !important; top: auto !important; }
   /* The theme already shows price, options and description; Teeinblue keeps its options in sync but hidden */
   #teeinblue-form .tee-product-price,
   #teeinblue-form .tee-variants,

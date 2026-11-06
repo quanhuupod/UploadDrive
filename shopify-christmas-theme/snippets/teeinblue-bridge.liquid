@@ -90,6 +90,22 @@
     /* while typing, Teeinblue's sticky Preview / Add to Cart bar would cover the field */
     body.tib-typing .tee-form-actions { position: static !important; }
   }
+  /* "We found your previous customization" popup */
+  .tib-refill { position: fixed; inset: 0; z-index: 2147483001; display: grid; place-items: center; padding: 16px; background: rgba(0,0,0,.55); animation: tibFade .2s ease-out; }
+  .tib-refill[hidden] { display: none; }
+  @keyframes tibFade { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes tibPop { from { transform: translateY(12px) scale(.97); opacity: 0; } to { transform: none; opacity: 1; } }
+  .tib-refill__box { position: relative; width: 100%; max-width: 440px; padding: 32px 24px 24px; border-radius: 20px; background: #fff; text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,.3); animation: tibPop .25s ease-out; }
+  .tib-refill__icon { display: inline-grid; place-items: center; width: 72px; height: 72px; margin-bottom: 14px; border-radius: 50%; background: #eef5f0; color: #0F4D2E; }
+  .tib-refill__title { margin: 0 0 8px; font-size: 22px; font-weight: 800; line-height: 1.25; color: #1f2937; }
+  .tib-refill__text { margin: 0 0 22px; font-size: 16px; line-height: 1.5; color: #4b5563; }
+  .tib-refill__actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .tib-refill__btn { min-height: 48px; padding: 10px 14px; border-radius: 999px; font-size: 15px; font-weight: 700; cursor: pointer; }
+  .tib-refill__btn--no { border: 1.5px solid #d1d5db; background: #fff; color: #1f2937; }
+  .tib-refill__btn--yes { border: 1.5px solid #0F4D2E; background: #0F4D2E; color: #fff; }
+  .tib-refill__btn--yes:hover { background: #0b3a22; }
+  .tib-refill__btn[disabled] { opacity: .6; cursor: default; }
+  .tib-refill__close { position: absolute; top: 10px; right: 10px; width: 36px; height: 36px; border: 0; background: transparent; font-size: 26px; line-height: 1; color: #6b7280; cursor: pointer; }
   /* Preview popup: "check carefully" header + Add to Cart inside the popup */
   /* Teeinblue renders its popups inside a z-index:2 layer; lift it above the sticky header while a popup is open */
   body.vm--block-scroll .teeinblue-item--product { z-index: 2147483000 !important; }
@@ -282,6 +298,61 @@
         onScroll();
       });
       update();
+    })();
+
+    // Returning shopper: Teeinblue restores their last customization of this product.
+    // Ask whether to keep it (Yes) or start fresh (No), like giftsoul.co.
+    (function () {
+      var asked = false;
+      function ask() {
+        var tib = window.teeinblue, camp = window.teeinblueCampaign;
+        var pid = camp && camp.productId;
+        if (asked || !tib || !pid || typeof tib.hasCustomization !== 'function') return;
+        var has = false;
+        try { has = tib.hasCustomization(pid); } catch (err) { has = false; }
+        if (!has) return;
+        asked = true;
+        var wrap = document.createElement('div');
+        wrap.className = 'tib-refill';
+        wrap.setAttribute('role', 'dialog');
+        wrap.setAttribute('aria-modal', 'true');
+        wrap.setAttribute('aria-labelledby', 'tib-refill-title');
+        wrap.innerHTML = '<div class="tib-refill__box">'
+          + '<button type="button" class="tib-refill__close" aria-label="Close" data-refill="close">&times;</button>'
+          + '<span class="tib-refill__icon" aria-hidden="true"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 7v5l3 2"/></svg></span>'
+          + '<h2 class="tib-refill__title" id="tib-refill-title">Let us save you time!</h2>'
+          + '<p class="tib-refill__text">We found your previous customization. Would you like to auto-fill it?</p>'
+          + '<div class="tib-refill__actions">'
+          + '<button type="button" class="tib-refill__btn tib-refill__btn--no" data-refill="no">No, thanks</button>'
+          + '<button type="button" class="tib-refill__btn tib-refill__btn--yes" data-refill="yes">Yes, please</button>'
+          + '</div></div>';
+        document.body.appendChild(wrap);
+        var prevOverflow = document.documentElement.style.overflow;
+        document.documentElement.style.overflow = 'hidden';
+        function close() {
+          wrap.hidden = true;
+          document.documentElement.style.overflow = prevOverflow;
+          document.removeEventListener('keydown', onKey);
+          setTimeout(function () { wrap.remove(); }, 50);
+        }
+        function onKey(e) { if (e.key === 'Escape') close(); }
+        document.addEventListener('keydown', onKey);
+        wrap.addEventListener('click', function (e) {
+          var btn = e.target.closest('[data-refill]');
+          if (!btn) { if (e.target === wrap) close(); return; }
+          var act = btn.getAttribute('data-refill');
+          try {
+            if (act === 'yes' && typeof tib.refillCustomization === 'function') tib.refillCustomization(pid);
+            if (act === 'no' && typeof tib.resetCustomization === 'function') tib.resetCustomization(pid);
+          } catch (err) {}
+          close();
+        });
+        var yes = wrap.querySelector('[data-refill="yes"]');
+        if (yes && !window.matchMedia('(pointer: coarse)').matches) yes.focus({ preventScroll: true });
+      }
+      document.addEventListener('teeinblue-event-component-injected', function () { setTimeout(ask, 300); });
+      // in case Teeinblue was already on the page before this ran
+      if (document.querySelector('#teeinblue-form .tee-field')) setTimeout(ask, 300);
     })();
 
     // Preview popup: when opened from the Preview button, add a "check carefully" header

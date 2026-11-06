@@ -1,3 +1,12 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "sections": {
     "main": {
@@ -5,7 +14,9 @@
       "blocks": {
         "badges": {
           "type": "badges",
-          "settings": {}
+          "settings": {
+            "text": "🎄 Christmas Edition"
+          }
         },
         "title": {
           "type": "title",
@@ -14,16 +25,27 @@
         "price": {
           "type": "price",
           "settings": {
-            "show_tax": false
+            "show_tax": false,
+            "promo": ""
+          }
+        },
+        "delivery": {
+          "type": "delivery",
+          "settings": {
+            "show_checkout_note": true
           }
         },
         "variants": {
           "type": "variant_picker",
-          "settings": {}
+          "settings": {
+            "size_chart": ""
+          }
         },
-        "delivery": {
-          "type": "delivery",
-          "settings": {}
+        "bundle": {
+          "type": "bundle",
+          "settings": {
+            "heading": "Buy more, save more 🎁"
+          }
         },
         "quantity": {
           "type": "quantity",
@@ -39,38 +61,45 @@
         },
         "trust": {
           "type": "trust",
+          "disabled": true,
           "settings": {
-            "line1": "Buy 2, save 10% · Buy 3+, save 15%"
-          }
-        },
-        "desc": {
-          "type": "description",
-          "settings": {}
-        },
-        "shipping": {
-          "type": "collapsible",
-          "settings": {
-            "heading": "Shipping & Delivery",
-            "content": "<p><strong>Production:</strong> 2–4 business days (made just for you).<br><strong>US Shipping:</strong> 7–10 business days, tracked — $6.95 for the first item, +$1.50 each additional item.<br>Buy 2 items save 10%, buy 3+ save 15% — applied automatically at checkout.</p>"
-          }
-        },
-        "returns": {
-          "type": "collapsible",
-          "settings": {
-            "heading": "30-Day Happiness Guarantee",
-            "content": "<p>If your item arrives damaged, defective or misprinted, contact us within 30 days and we'll send a free replacement or a full refund.</p>"
+            "line1": "Buy 2, save 10% · Buy 3+, save 15%",
+            "line2": "30-day Happiness Guarantee",
+            "line3": "Tracked shipping on every order",
+            "line4": "Secure checkout with SSL encryption",
+            "show_payment": true
           }
         },
         "image": {
           "type": "image",
           "settings": {
             "image_url": "",
-            "alt": ""
+            "image": "shopify://shop_images/170894131044ee72a122.png",
+            "alt": "",
+            "link": ""
           }
         },
-        "bundle": {
-          "type": "bundle",
-          "settings": {}
+        "desc": {
+          "type": "description",
+          "settings": {
+            "open": false
+          }
+        },
+        "shipping": {
+          "type": "collapsible",
+          "settings": {
+            "heading": "Shipping & Delivery",
+            "content": "<p><strong>Production:</strong> 2–4 business days (made just for you).<br><strong>US Shipping:</strong> 7–10 business days, tracked — $6.95 for the first item, +$1.50 each additional item.<br>Buy 2 items save 10%, buy 3+ save 15% — applied automatically at checkout.</p>",
+            "page": ""
+          }
+        },
+        "returns": {
+          "type": "collapsible",
+          "settings": {
+            "heading": "30-Day Happiness Guarantee",
+            "content": "<p>If your item arrives damaged, defective or misprinted, contact us within 30 days and we'll send a free replacement or a full refund.</p>",
+            "page": ""
+          }
         }
       },
       "block_order": [
@@ -95,11 +124,18 @@
       "blocks": {
         "r1": {
           "type": "review",
-          "settings": {}
+          "settings": {
+            "rating": 5,
+            "quote": "The ornament came out absolutely beautiful. My mom cried when she opened it!",
+            "author": "Jessica M.",
+            "location": "Austin, TX",
+            "product": "Custom Family Ornament"
+          }
         },
         "r2": {
           "type": "review",
           "settings": {
+            "rating": 5,
             "quote": "Great quality and it arrived a week early. Will order again next year!",
             "author": "Michael R.",
             "location": "Columbus, OH",
@@ -109,6 +145,7 @@
         "r3": {
           "type": "review",
           "settings": {
+            "rating": 5,
             "quote": "Print is crisp and colors are exactly like the photos.",
             "author": "Ashley K.",
             "location": "Tampa, FL",
@@ -122,13 +159,19 @@
         "r3"
       ],
       "settings": {
+        "eyebrow": "Real families, real smiles",
         "heading": "Loved by Families Across the USA",
+        "summary": "4.9/5 based on verified reviews",
         "alt_bg": false
       }
     },
     "recs": {
       "type": "product-recommendations",
-      "settings": {}
+      "settings": {
+        "eyebrow": "Complete the look",
+        "heading": "You May Also Love",
+        "limit": 4
+      }
     }
   },
   "order": [

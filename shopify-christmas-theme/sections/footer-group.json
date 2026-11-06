@@ -1,3 +1,12 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "type": "footer",
   "name": "Footer group",
@@ -8,7 +17,7 @@
         "about": {
           "type": "text",
           "settings": {
-            "heading": "Made with love, printed in the USA",
+            "heading": "Made with love, just for you",
             "text": "<p>We turn your names, photos and memories into one-of-a-kind holiday gifts. Every item is printed on demand just for you.</p>"
           }
         },
@@ -16,7 +25,7 @@
           "type": "menu",
           "settings": {
             "heading": "Shop",
-            "menu": "main-menu"
+            "menu": "christmas-menu"
           }
         },
         "help": {

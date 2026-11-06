@@ -1,11 +1,24 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "sections": {
     "hero": {
       "type": "hero",
       "settings": {
+        "image": "shopify://shop_images/870a2400210456116af6cdea6384605a.png",
+        "text": "<p>Custom shirts, ornaments, blankets & pillows — designed by you, made to order and delivered in time for Christmas.</p>",
         "sticker_top": "Save up to",
         "sticker_main": "15% OFF",
-        "sticker_bottom": "Bundle & save"
+        "sticker_bottom": "Bundle & save",
+        "btn1_link": "shopify://collections/best-sellers",
+        "btn2_link": "shopify://collections/personalized-gifts"
       }
     },
     "categories": {
@@ -14,6 +27,7 @@
         "c0": {
           "type": "tile",
           "settings": {
+            "collection": "christmas-shirts",
             "title": "T-Shirts & Sweaters",
             "caption": "Cozy & festive"
           }
@@ -21,13 +35,15 @@
         "c1": {
           "type": "tile",
           "settings": {
-            "title": "Ornaments",
-            "caption": "Keepsakes"
+            "collection": "stocking-stuffers",
+            "title": "Stocking Stuffers",
+            "caption": "Under $30"
           }
         },
         "c2": {
           "type": "tile",
           "settings": {
+            "collection": "christmas-blankets",
             "title": "Blankets",
             "caption": "Snuggle season"
           }
@@ -35,13 +51,15 @@
         "c3": {
           "type": "tile",
           "settings": {
-            "title": "Pillows",
+            "collection": "christmas-pillows",
+            "title": "Pillows & Throws",
             "caption": "Home décor"
           }
         },
         "c4": {
           "type": "tile",
           "settings": {
+            "collection": "christmas-mugs",
             "title": "Mugs",
             "caption": "Cocoa ready"
           }
@@ -49,8 +67,9 @@
         "c5": {
           "type": "tile",
           "settings": {
-            "title": "Stockings",
-            "caption": "Hang with care"
+            "collection": "christmas-home-decor",
+            "title": "Home Décor",
+            "caption": "Deck the halls"
           }
         },
         "c6": {
@@ -84,12 +103,14 @@
         "eyebrow": "Customer favorites",
         "heading": "Best-Selling Christmas Gifts",
         "limit": 8,
-        "columns": 4
+        "columns": 4,
+        "collection": "best-sellers"
       }
     },
     "cutoff": {
       "type": "shipping-countdown",
       "settings": {
+        "btn_link": "shopify://collections/best-sellers",
         "text": "Each gift is made to order — order by the cutoff so it arrives in time!",
         "expired_text": "The Christmas cutoff has passed — new orders may arrive after Christmas."
       }
@@ -101,42 +122,48 @@
           "type": "tile",
           "settings": {
             "title": "For Mom",
-            "caption": ""
+            "caption": "",
+            "collection": "gifts-for-mom"
           }
         },
         "r1": {
           "type": "tile",
           "settings": {
             "title": "For Dad",
-            "caption": ""
+            "caption": "",
+            "collection": "gifts-for-dad"
           }
         },
         "r2": {
           "type": "tile",
           "settings": {
             "title": "For Grandparents",
-            "caption": ""
+            "caption": "",
+            "collection": "gifts-for-grandparents"
           }
         },
         "r3": {
           "type": "tile",
           "settings": {
             "title": "For Kids",
-            "caption": ""
+            "caption": "",
+            "collection": "gifts-for-kids"
           }
         },
         "r4": {
           "type": "tile",
           "settings": {
             "title": "For Couples",
-            "caption": ""
+            "caption": "",
+            "collection": "gifts-for-couples"
           }
         },
         "r5": {
           "type": "tile",
           "settings": {
             "title": "For Pet Lovers",
-            "caption": ""
+            "caption": "",
+            "collection": "gifts-for-pet-lovers"
           }
         }
       },
@@ -191,17 +218,20 @@
         "p4"
       ],
       "settings": {
-        "alt_bg": false
+        "alt_bg": false,
+        "image": "shopify://shop_images/2243f7ca737c4ccd2eccf8c4a7489c6f.png",
+        "btn_link": "shopify://collections/personalized-gifts"
       }
     },
     "ornaments": {
       "type": "featured-collection",
       "settings": {
-        "eyebrow": "Hang the memories",
-        "heading": "Personalized Ornaments",
+        "eyebrow": "Made just for them",
+        "heading": "Personalized Christmas Gifts",
         "limit": 4,
         "columns": 4,
-        "alt_bg": true
+        "alt_bg": true,
+        "collection": "personalized-gifts"
       }
     },
     "how": {
@@ -227,7 +257,7 @@
           "type": "step",
           "settings": {
             "icon": "printer",
-            "title": "We Print in the USA",
+            "title": "Made Just for You",
             "text": "Made to order with premium, long-lasting materials."
           }
         },

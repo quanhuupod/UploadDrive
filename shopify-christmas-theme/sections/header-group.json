@@ -1,3 +1,12 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "type": "header",
   "name": "Header group",
@@ -9,7 +18,7 @@
           "type": "message",
           "settings": {
             "text": "🎁 Buy 2, save 10% · Buy 3+, save 15%",
-            "link": "shopify://collections/all"
+            "link": "shopify://collections/best-sellers"
           }
         },
         "msg2": {
@@ -22,7 +31,7 @@
         "msg3": {
           "type": "message",
           "settings": {
-            "text": "⭐ Personalized gifts, printed in the USA",
+            "text": "⭐ Personalized gifts, made just for you",
             "link": ""
           }
         }
@@ -40,10 +49,11 @@
     "header": {
       "type": "header",
       "settings": {
-        "menu": "main-menu",
+        "menu": "christmas-menu",
         "sticky": true,
         "logo_width": 160,
-        "drawer_promo": "Buy 2, save 10% · Buy 3+, save 15%"
+        "drawer_promo": "Buy 2, save 10% · Buy 3+, save 15%",
+        "logo": "shopify://shop_images/snowyjoy-logo_f68f320e-0b75-4f9a-9eb6-4edd0c5ea4b6.png"
       }
     }
   },

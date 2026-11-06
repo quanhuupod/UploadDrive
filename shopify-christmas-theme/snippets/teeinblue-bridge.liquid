@@ -20,6 +20,7 @@
   #shopify-section-{{ section_id }} .product__price { display: flex !important; }
   #shopify-section-{{ section_id }} .product__price [data-price] { display: inline !important; }
   #shopify-section-{{ section_id }} .bundle { display: block !important; }
+  #shopify-section-{{ section_id }} .bundle--in-tib { margin: 14px 0 10px; }
   /* The theme already shows price, options and description; Teeinblue keeps its options in sync but hidden */
   #teeinblue-form .tee-product-price,
   #teeinblue-form .tee-variants,
@@ -54,10 +55,29 @@
     var section = document.getElementById('shopify-section-{{ section_id }}');
     if (!section) return;
 
-    // Show the Buy 2 / Buy 3 offer before the personalization form (Teeinblue's Add to Cart sits at the end of it)
+    // Place the Buy more, save more box after the personalization fields, right above
+    // Teeinblue's Add to Cart. Until Teeinblue has rendered (or if its markup changes),
+    // keep it just before the form so it is never lost.
     var tibForm = section.querySelector('#teeinblue-form');
     var bundle = section.querySelector('.bundle');
-    if (tibForm && bundle) tibForm.parentNode.insertBefore(bundle, tibForm);
+    function placeBundle() {
+      if (!tibForm || !bundle) return false;
+      var actions = tibForm.querySelector('.tee-form-actions');
+      if (actions) {
+        if (bundle.nextElementSibling !== actions) actions.parentNode.insertBefore(bundle, actions);
+        bundle.classList.add('bundle--in-tib');
+        return true;
+      }
+      if (!bundle.isConnected || bundle.parentNode !== tibForm.parentNode) tibForm.parentNode.insertBefore(bundle, tibForm);
+      return false;
+    }
+    placeBundle();
+    if (tibForm && bundle && window.MutationObserver) {
+      // Teeinblue renders late and may re-render; keep the box in place
+      var mo = new MutationObserver(function () { placeBundle(); });
+      mo.observe(tibForm, { childList: true, subtree: true });
+      setTimeout(function () { mo.disconnect(); placeBundle(); }, 30000);
+    }
 
     function teeQty() { return document.querySelector('.tee-quantity-input'); }
     function setTeeQty(q) {

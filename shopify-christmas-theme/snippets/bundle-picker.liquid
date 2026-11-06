@@ -69,7 +69,12 @@
     <button type="button" class="bmsm__card" data-bundle-qty="{{ t2 }}" aria-pressed="false"><strong>{{ p2 }}% OFF</strong><span>Buy {{ t2 }}+</span></button>
   </div>
   <div class="bmsm__slots" data-bmsm-slots hidden></div>
-  <p class="bmsm__note" data-bmsm-note>Mix &amp; match any items · Auto-applied at checkout</p>
+  {%- if single_variant -%}
+    {%- assign bmsm_note = 'Want different names? Add each design to cart — the discount still applies.' -%}
+  {%- else -%}
+    {%- assign bmsm_note = 'Mix &amp; match any items · Auto-applied at checkout' -%}
+  {%- endif -%}
+  <p class="bmsm__note" data-bmsm-note data-default="{{ bmsm_note | escape }}">{{ bmsm_note }}</p>
 </div>
 <script>
   (function () {
@@ -122,7 +127,7 @@
         c.setAttribute('title', on ? 'Tap again to buy just 1' : '');
       });
       var note = root.querySelector('[data-bmsm-note]');
-      if (note) note.innerHTML = best ? 'Auto-applied at checkout · Tap the deal again to buy just 1' : 'Mix &amp; match any items · Auto-applied at checkout';
+      if (note) note.innerHTML = best ? 'Auto-applied at checkout · Tap again to undo' : note.getAttribute('data-default');
     }
 
     function closePanels(except) {

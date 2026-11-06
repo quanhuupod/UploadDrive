@@ -184,6 +184,15 @@
                   assign show_field = false
                 endunless
               endif
+              if block.settings.hide_tag != blank
+                assign hide_tags = block.settings.hide_tag | downcase | split: ','
+                for ht in hide_tags
+                  assign ht = ht | strip
+                  if ht != blank and tags contains ht
+                    assign show_field = false
+                  endif
+                endfor
+              endif
             -%}
             {%- if show_field -%}
               <div class="personalize" {{ block.shopify_attributes }}>
@@ -436,7 +445,8 @@
         { "type": "range", "id": "max", "label": "Max characters", "min": 5, "max": 250, "step": 5, "default": 40 },
         { "type": "checkbox", "id": "multiline", "label": "Multi-line", "default": false },
         { "type": "checkbox", "id": "required", "label": "Required", "default": true },
-        { "type": "text", "id": "only_tag", "label": "Only show for products tagged", "default": "personalized", "info": "Leave blank to show on every product" }
+        { "type": "text", "id": "only_tag", "label": "Only show for products tagged", "default": "personalized", "info": "Leave blank to show on every product" },
+        { "type": "text", "id": "hide_tag", "label": "Hide for products tagged", "default": "teeinblue", "info": "Comma-separated. Use for products personalized by an app (e.g. Teeinblue) so customers don't see two forms" }
       ]
     },
     { "type": "delivery", "name": "Delivery estimate", "limit": 1, "settings": [ { "type": "checkbox", "id": "show_checkout_note", "label": "Show \"Shipping & taxes calculated at checkout\"", "default": true } ] },

@@ -141,8 +141,14 @@
       // Only pin once the shopper starts personalizing (taps an option or types)
       var engaged = false;
       // Teeinblue fires its own input/change events on load, so listen only to real touches/keys
-      ['pointerdown', 'touchstart', 'keydown'].forEach(function (ev) {
-        form.addEventListener(ev, function (e) { if (!engaged && e.isTrusted) { engaged = true; setTimeout(check, 50); } }, { passive: true });
+      // (captured on document so Teeinblue's own handlers can't swallow them)
+      function engage(e) {
+        if (engaged || !e.isTrusted || !e.target || !e.target.closest || !e.target.closest('#teeinblue-form')) return;
+        engaged = true;
+        [50, 400, 900].forEach(function (t) { setTimeout(check, t); }); // again after the phone keyboard opens
+      }
+      ['pointerdown', 'touchstart', 'mousedown', 'click', 'keydown', 'beforeinput'].forEach(function (ev) {
+        document.addEventListener(ev, engage, { capture: true, passive: true });
       });
 
       var bar = document.createElement('div');
@@ -199,6 +205,7 @@
         });
       });
       window.addEventListener('scroll', check, { passive: true });
+      if (window.visualViewport) { visualViewport.addEventListener('scroll', check); visualViewport.addEventListener('resize', check); }
       window.addEventListener('resize', function () { if (pinned) applySize(); check(); });
       check();
     })();

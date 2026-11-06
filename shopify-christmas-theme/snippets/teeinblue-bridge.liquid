@@ -23,7 +23,13 @@
   #shopify-section-{{ section_id }} .bundle--in-tib { margin: 14px 0 10px; }
   /* Once Teeinblue's live mockup gallery is in place, hide the theme's own slider */
   #shopify-section-{{ section_id }} .product__gallery:has(#teeinblue-gallery > *) > :not(#teeinblue-gallery) { display: none !important; }
-  #shopify-section-{{ section_id }} #teeinblue-gallery { border-radius: var(--radius, 16px); overflow: hidden; background: #fff; }
+  #shopify-section-{{ section_id }} #teeinblue-gallery { border-radius: var(--radius, 16px); overflow: hidden; background: #fff; min-width: 0; max-width: 100%; }
+  #shopify-section-{{ section_id }} .product__gallery { min-width: 0; }
+  /* On narrow screens the columns stack: don't stretch Teeinblue's sticky gallery to the form height */
+  @media (max-width: 989px) {
+    #shopify-section-{{ section_id }} #teeinblue-gallery .tee-gallery-content { height: auto !important; }
+    #shopify-section-{{ section_id }} #teeinblue-gallery .tee-gallery { position: relative !important; top: auto !important; }
+  }
   /* The theme already shows price, options and description; Teeinblue keeps its options in sync but hidden */
   #teeinblue-form .tee-product-price,
   #teeinblue-form .tee-variants,
@@ -84,6 +90,28 @@
   (function () {
     var section = document.getElementById('shopify-section-{{ section_id }}');
     if (!section) return;
+
+    // Teeinblue sizes its gallery once, at page load. Keep it fitting the column when the
+    // window is resized or the phone is rotated (zoom keeps the text placement intact).
+    var tibGallery = section.querySelector('#teeinblue-gallery');
+    function fitTeeGallery() {
+      if (!tibGallery) return;
+      var slider = tibGallery.querySelector('.tee-slider');
+      if (!slider) return;
+      var natural = parseFloat(slider.style.width) || 0;
+      var avail = tibGallery.clientWidth;
+      if (!natural || !avail) return;
+      var z = Math.min(2, avail / natural);
+      var want = Math.abs(z - 1) < 0.01 ? '' : String(Math.round(z * 1000) / 1000);
+      if (slider.style.zoom !== want) slider.style.zoom = want;
+      var thumbs = tibGallery.querySelector('.tee-gallery__thumbnails, .tee-thumbnails');
+      if (thumbs) thumbs.style.maxWidth = '100%';
+    }
+    if (tibGallery && window.ResizeObserver) {
+      new ResizeObserver(fitTeeGallery).observe(tibGallery);
+      new MutationObserver(fitTeeGallery).observe(tibGallery, { childList: true, subtree: true, attributes: true, attributeFilter: ['style'] });
+    }
+    window.addEventListener('orientationchange', function () { setTimeout(fitTeeGallery, 300); });
 
     // Preview popup: when opened from the Preview button, add a "check carefully" header
     // and an Add to Cart button that closes the popup and runs Teeinblue's Add to Cart.

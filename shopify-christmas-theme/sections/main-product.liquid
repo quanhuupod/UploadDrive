@@ -184,6 +184,9 @@
                   assign show_field = false
                 endunless
               endif
+              if block.settings.hide_app_products and product.metafields.teeinblue.campaign_version != blank
+                assign show_field = false
+              endif
               if block.settings.hide_tag != blank
                 assign hide_tags = block.settings.hide_tag | downcase | split: ','
                 for ht in hide_tags
@@ -446,6 +449,7 @@
         { "type": "checkbox", "id": "multiline", "label": "Multi-line", "default": false },
         { "type": "checkbox", "id": "required", "label": "Required", "default": true },
         { "type": "text", "id": "only_tag", "label": "Only show for products tagged", "default": "personalized", "info": "Leave blank to show on every product" },
+        { "type": "checkbox", "id": "hide_app_products", "label": "Hide on Teeinblue products", "default": true, "info": "Detected automatically; Teeinblue shows its own personalization form" },
         { "type": "text", "id": "hide_tag", "label": "Hide for products tagged", "default": "teeinblue", "info": "Comma-separated. Use for products personalized by an app (e.g. Teeinblue) so customers don't see two forms" }
       ]
     },

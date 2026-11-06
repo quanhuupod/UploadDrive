@@ -1,0 +1,307 @@
+{%- comment -%}
+  Buy more, save more with a variant picker per item.
+  Picking a tier with 2+ items shows one row per item (#1, #2, …); each row opens a panel
+  to choose that item's options. Row #1 always mirrors the main variant picker.
+  On Add to Cart the items are added together, each with its own variant and the same
+  personalization fields. Products personalized by Teeinblue keep one variant for all items
+  (Teeinblue adds them with a single design).
+
+  Usage: {% render 'bundle-picker', product: product, block: block, section_id: section.id, single_variant: is_tib_product %}
+{%- endcomment -%}
+{%- liquid
+  assign t1 = settings.bundle_tier1_qty | default: 2
+  assign p1 = settings.bundle_tier1_pct | default: 10
+  assign t2 = settings.bundle_tier2_qty | default: 3
+  assign p2 = settings.bundle_tier2_pct | default: 15
+  assign current_variant = product.selected_or_first_available_variant
+  assign show_slots = true
+  if product.has_only_default_variant or single_variant
+    assign show_slots = false
+  endif
+-%}
+<style>
+  #shopify-section-{{ section_id }} .bundle__tier { position: relative; border: 2px solid var(--c-border); border-radius: 10px; background: #fff; }
+  #shopify-section-{{ section_id }} .bundle__tier.is-active { border-color: var(--c-secondary); box-shadow: inset 0 0 0 1px var(--c-secondary); background: #fbfdfb; }
+  #shopify-section-{{ section_id }} .bundle__tier .bundle__opt { border: 0; box-shadow: none; background: transparent; }
+  #shopify-section-{{ section_id }} .bundle__tier.is-active .bundle__radio { border: 5px solid var(--c-secondary); }
+  #shopify-section-{{ section_id }} .bundle__slots { display: grid; gap: 8px; padding: 2px 14px 12px; border-top: 1px dashed var(--c-border); margin: 0 14px; padding-left: 0; padding-right: 0; padding-top: 10px; }
+  #shopify-section-{{ section_id }} .bundle__slot { display: flex; align-items: center; gap: 10px; }
+  #shopify-section-{{ section_id }} .bundle__num { flex: 0 0 22px; font-size: 13px; font-weight: 800; color: var(--c-muted); }
+  #shopify-section-{{ section_id }} .vpick { position: relative; flex: 1; min-width: 0; }
+  #shopify-section-{{ section_id }} .vpick__btn { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 42px; padding: 8px 12px; border: 1.5px solid var(--c-border); border-radius: 8px; background: #fff; font-size: 14px; font-weight: 600; color: var(--c-text); text-align: left; cursor: pointer; }
+  #shopify-section-{{ section_id }} .vpick__btn span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  #shopify-section-{{ section_id }} .vpick__btn[aria-expanded="true"] { border-color: var(--c-secondary); }
+  #shopify-section-{{ section_id }} .vpick__btn[aria-expanded="true"] svg { transform: rotate(180deg); }
+  #shopify-section-{{ section_id }} .vpick__btn svg { flex-shrink: 0; transition: transform .2s; }
+  #shopify-section-{{ section_id }} .vpick__btn.is-unavailable { border-color: var(--c-primary); color: var(--c-primary); }
+  #shopify-section-{{ section_id }} .vpick__panel { position: absolute; z-index: 30; top: calc(100% + 6px); left: 0; right: 0; padding: 14px; border: 1px solid var(--c-border); border-radius: 12px; background: #fff; box-shadow: 0 12px 32px rgba(0,0,0,.14); }
+  #shopify-section-{{ section_id }} .vpick__group + .vpick__group { margin-top: 12px; }
+  #shopify-section-{{ section_id }} .vpick__label { margin: 0 0 6px; font-size: 13px; font-weight: 700; }
+  #shopify-section-{{ section_id }} .vpick__label span { font-weight: 500; }
+  #shopify-section-{{ section_id }} .vpick__vals { display: flex; flex-wrap: wrap; gap: 6px; }
+  #shopify-section-{{ section_id }} .vpick__val { min-width: 42px; min-height: 34px; padding: 4px 12px; border: 1.5px solid var(--c-border); border-radius: 999px; background: #fff; font-size: 13px; font-weight: 600; cursor: pointer; }
+  #shopify-section-{{ section_id }} .vpick__val.is-selected { border-color: var(--c-secondary); box-shadow: inset 0 0 0 1px var(--c-secondary); }
+  #shopify-section-{{ section_id }} .vpick__val.is-soldout { color: var(--c-muted); text-decoration: line-through; }
+  #shopify-section-{{ section_id }} .vpick__val--swatch { width: 32px; min-width: 32px; height: 32px; min-height: 32px; padding: 0; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px var(--c-border); }
+  #shopify-section-{{ section_id }} .vpick__val--swatch.is-selected { box-shadow: 0 0 0 2px var(--c-secondary); }
+  #shopify-section-{{ section_id }} .bundle__note { margin: 6px 0 0; font-size: 12px; color: var(--c-muted); text-align: center; }
+</style>
+<div class="bundle" data-bundle data-base-price="{{ current_variant.price }}" data-slots="{{ show_slots }}" {{ block.shopify_attributes }}>
+  <p class="bundle__title">{{ block.settings.heading }}</p>
+  <div class="bundle__list">
+    <div class="bundle__tier is-active" data-tier="1">
+      <button type="button" class="bundle__opt is-active" data-bundle-qty="1" data-bundle-pct="0" aria-pressed="true">
+        <span class="bundle__radio"></span>
+        <span class="bundle__label"><strong>1 item</strong><small>Standard price</small></span>
+        <span class="bundle__price"><span data-bundle-total>{{ current_variant.price | money }}</span></span>
+      </button>
+    </div>
+    <div class="bundle__tier" data-tier="{{ t1 }}">
+      <button type="button" class="bundle__opt" data-bundle-qty="{{ t1 }}" data-bundle-pct="{{ p1 }}" aria-pressed="false">
+        <span class="bundle__radio"></span>
+        <span class="bundle__label"><strong>{{ t1 }} items <span class="bundle__save">SAVE {{ p1 }}%</span></strong><small data-bundle-each></small></span>
+        <span class="bundle__price"><span data-bundle-total></span><s data-bundle-was></s></span>
+      </button>
+      <div class="bundle__slots" data-slots-for="{{ t1 }}" hidden></div>
+    </div>
+    <div class="bundle__tier" data-tier="{{ t2 }}">
+      <span class="bundle__tag">Best value</span>
+      <button type="button" class="bundle__opt" data-bundle-qty="{{ t2 }}" data-bundle-pct="{{ p2 }}" aria-pressed="false">
+        <span class="bundle__radio"></span>
+        <span class="bundle__label"><strong>{{ t2 }} items <span class="bundle__save">SAVE {{ p2 }}%</span></strong><small data-bundle-each></small></span>
+        <span class="bundle__price"><span data-bundle-total></span><s data-bundle-was></s></span>
+      </button>
+      <div class="bundle__slots" data-slots-for="{{ t2 }}" hidden></div>
+    </div>
+  </div>
+  {%- if show_slots -%}<p class="bundle__note">Mix sizes &amp; colors — discount applied automatically in your cart.</p>{%- endif -%}
+</div>
+<script>
+  (function () {
+    var root = document.currentScript.previousElementSibling;
+    var section = root.closest('[data-product]');
+    var showSlots = root.getAttribute('data-slots') === 'true';
+    var money = function (c) { return '$' + (c / 100).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ','); };
+    var variants = [];
+    try { variants = JSON.parse(section.querySelector('[data-variants]').textContent); } catch (e) {}
+    var optionNames = {{ product.options | json }};
+    var multi = [];
+    optionNames.forEach(function (n, i) {
+      var vals = [];
+      variants.forEach(function (v) { if (vals.indexOf(v.options[i]) === -1) vals.push(v.options[i]); });
+      if (vals.length > 1) multi.push({ index: i, name: n, values: vals });
+    });
+    var slots = []; // selected variant id per item
+    var activeQty = 1;
+
+    function mainVariantId() { return Number((section.querySelector('[data-variant-id]') || {}).value); }
+    function byId(id) { return variants.filter(function (v) { return v.id === Number(id); })[0]; }
+    function find(opts) { return variants.filter(function (v) { return v.options.every(function (o, i) { return o === opts[i]; }); })[0]; }
+    function qtyInput() { return section.querySelector('.qty__input[name="quantity"]'); }
+    function isSwatch(name, value) {
+      if (!/colou?r/i.test(name)) return null;
+      var c = value.toLowerCase().replace(/\s+/g, '');
+      return (window.CSS && CSS.supports('color', c)) ? c : null;
+    }
+    function label(v) { return v ? multi.map(function (m) { return v.options[m.index]; }).join(' / ') : 'Unavailable'; }
+
+    function renderPrices() {
+      var base = byId(mainVariantId());
+      root.querySelectorAll('[data-bundle-qty]').forEach(function (opt) {
+        var q = Number(opt.getAttribute('data-bundle-qty')), pct = Number(opt.getAttribute('data-bundle-pct'));
+        var full = 0;
+        for (var i = 0; i < q; i++) {
+          var v = (showSlots && q === activeQty && slots[i]) ? byId(slots[i]) : base;
+          full += v ? v.price : Number(root.getAttribute('data-base-price'));
+        }
+        var total = Math.round(full * (100 - pct) / 100);
+        opt.querySelector('[data-bundle-total]').textContent = money(total);
+        var was = opt.querySelector('[data-bundle-was]'); if (was) was.textContent = pct ? money(full) : '';
+        var each = opt.querySelector('[data-bundle-each]'); if (each) each.textContent = money(Math.round(total / q)) + ' each';
+      });
+    }
+
+    function closePanels(except) {
+      root.querySelectorAll('.vpick__panel').forEach(function (p) {
+        if (p === except) return;
+        p.hidden = true;
+        var b = p.parentNode.querySelector('.vpick__btn'); if (b) b.setAttribute('aria-expanded', 'false');
+      });
+    }
+
+    function buildPanel(panel, i) {
+      var v = byId(slots[i]);
+      var cur = v ? v.options.slice() : byId(mainVariantId()).options.slice();
+      panel.innerHTML = '';
+      multi.forEach(function (m) {
+        var g = document.createElement('div'); g.className = 'vpick__group';
+        var l = document.createElement('p'); l.className = 'vpick__label';
+        l.innerHTML = m.name + ': <span></span>'; l.querySelector('span').textContent = cur[m.index];
+        var wrap = document.createElement('div'); wrap.className = 'vpick__vals';
+        m.values.forEach(function (val) {
+          var b = document.createElement('button'); b.type = 'button';
+          var sw = isSwatch(m.name, val);
+          b.className = 'vpick__val' + (sw ? ' vpick__val--swatch' : '') + (cur[m.index] === val ? ' is-selected' : '');
+          var test = cur.slice(); test[m.index] = val; var tv = find(test);
+          if (!tv || !tv.available) b.classList.add('is-soldout');
+          if (sw) { b.style.background = sw; b.title = val; b.setAttribute('aria-label', val); } else { b.textContent = val; }
+          b.addEventListener('click', function () {
+            cur[m.index] = val;
+            var nv = find(cur);
+            if (!nv) { // keep other options valid: pick the first available variant with this value
+              nv = variants.filter(function (x) { return x.options[m.index] === val && x.available; })[0] || variants.filter(function (x) { return x.options[m.index] === val; })[0];
+            }
+            setSlot(i, nv ? nv.id : null);
+            buildPanel(panel, i);
+          });
+          wrap.appendChild(b);
+        });
+        g.appendChild(l); g.appendChild(wrap); panel.appendChild(g);
+      });
+    }
+
+    function renderSlots() {
+      root.querySelectorAll('[data-slots-for]').forEach(function (box) {
+        var q = Number(box.getAttribute('data-slots-for'));
+        if (!showSlots || !multi.length || q !== activeQty) { box.hidden = true; box.innerHTML = ''; return; }
+        box.hidden = false; box.innerHTML = '';
+        for (var i = 0; i < q; i++) {
+          (function (i) {
+            var row = document.createElement('div'); row.className = 'bundle__slot';
+            var num = document.createElement('span'); num.className = 'bundle__num'; num.textContent = '#' + (i + 1);
+            var pick = document.createElement('div'); pick.className = 'vpick';
+            var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'vpick__btn'; btn.setAttribute('aria-expanded', 'false');
+            var v = byId(slots[i]);
+            btn.innerHTML = '<span></span><svg width="10" height="6" viewBox="0 0 10 6" fill="none" aria-hidden="true"><path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+            btn.querySelector('span').textContent = label(v) + (v && !v.available ? ' — Sold out' : '');
+            if (!v || !v.available) btn.classList.add('is-unavailable');
+            var panel = document.createElement('div'); panel.className = 'vpick__panel'; panel.hidden = true;
+            btn.addEventListener('click', function (e) {
+              e.stopPropagation();
+              var open = panel.hidden;
+              closePanels(panel);
+              panel.hidden = !open; btn.setAttribute('aria-expanded', String(open));
+              if (open) buildPanel(panel, i);
+            });
+            panel.addEventListener('click', function (e) { e.stopPropagation(); });
+            pick.appendChild(btn); pick.appendChild(panel);
+            row.appendChild(num); row.appendChild(pick); box.appendChild(row);
+          })(i);
+        }
+      });
+    }
+
+    function setSlot(i, id) {
+      slots[i] = id;
+      if (i === 0 && id && id !== mainVariantId()) selectMain(byId(id));
+      // refresh just the button labels so an open panel stays open
+      var box = root.querySelector('[data-slots-for="' + activeQty + '"]');
+      if (box) {
+        var btn = box.querySelectorAll('.vpick__btn')[i];
+        if (btn) {
+          var v = byId(id);
+          btn.querySelector('span').textContent = label(v) + (v && !v.available ? ' — Sold out' : '');
+          btn.classList.toggle('is-unavailable', !v || !v.available);
+        }
+      }
+      renderPrices();
+    }
+
+    function selectMain(v) {
+      if (!v) return;
+      section.querySelectorAll('.opt').forEach(function (fs, idx) {
+        var input = [].filter.call(fs.querySelectorAll('input'), function (x) { return x.value === v.options[idx]; })[0];
+        if (input && !input.checked) input.click();
+      });
+    }
+
+    function setTier(q, fromQtyInput) {
+      activeQty = q;
+      var main = mainVariantId();
+      for (var i = 0; i < q; i++) if (!slots[i]) slots[i] = main;
+      slots[0] = main;
+      slots.length = Math.max(slots.length, q);
+      root.querySelectorAll('.bundle__tier').forEach(function (t) {
+        var on = Number(t.getAttribute('data-tier')) === q;
+        t.classList.toggle('is-active', on);
+        var b = t.querySelector('.bundle__opt'); b.classList.toggle('is-active', on); b.setAttribute('aria-pressed', String(on));
+      });
+      if (!fromQtyInput) {
+        var input = qtyInput();
+        if (input && Number(input.value) !== q) { input.value = q; input.dispatchEvent(new Event('change', { bubbles: true })); }
+      }
+      renderSlots(); renderPrices();
+    }
+
+    root.addEventListener('click', function (e) {
+      var opt = e.target.closest('[data-bundle-qty]'); if (!opt) return;
+      setTier(Number(opt.getAttribute('data-bundle-qty')));
+    });
+    document.addEventListener('click', function () { closePanels(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closePanels(); });
+
+    section.addEventListener('change', function (e) {
+      if (e.target.matches('.qty__input')) {
+        var q = Number(e.target.value || 1), best = 1;
+        root.querySelectorAll('[data-bundle-qty]').forEach(function (opt) { var t = Number(opt.getAttribute('data-bundle-qty')); if (q >= t) best = t; });
+        if (best !== activeQty) setTier(best, true);
+      }
+      if (e.target.closest('.opt')) setTimeout(function () {
+        var id = mainVariantId();
+        if (slots[0] !== id) { slots[0] = id; if (activeQty > 1) renderSlots(); }
+        renderPrices();
+      }, 0);
+    });
+
+    // Add to Cart: send each item with its own variant (same personalization on all)
+    document.addEventListener('submit', function (e) {
+      var form = e.target;
+      if (!showSlots || activeQty < 2 || !form.matches || !form.matches('form[data-product-form]') || !section.contains(form)) return;
+      var input = qtyInput();
+      if (input && Number(input.value) !== activeQty) return; // custom quantity: normal add
+      var ids = slots.slice(0, activeQty);
+      if (ids.every(function (id) { return id === ids[0]; })) return; // all the same: normal add
+      e.preventDefault(); e.stopImmediatePropagation();
+      var bad = ids.filter(function (id) { var v = byId(id); return !v || !v.available; });
+      var err = section.querySelector('[data-form-error]');
+      if (bad.length) { if (err) { err.textContent = 'One of the items you picked is sold out — please choose another option.'; err.hidden = false; } return; }
+      var props = {};
+      new FormData(form).forEach(function (val, key) { var m = key.match(/^properties\[(.+)\]$/); if (m) props[m[1]] = val; });
+      var grouped = [];
+      ids.forEach(function (id) {
+        var g = grouped.filter(function (x) { return x.id === id; })[0];
+        if (g) g.quantity++; else grouped.push({ id: id, quantity: 1, properties: props });
+      });
+      var btn = section.querySelector('[data-atc]');
+      if (btn) btn.classList.add('is-loading');
+      if (err) err.hidden = true;
+      fetch('{{ routes.cart_add_url }}.js', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ items: grouped, sections: 'cart-drawer', sections_url: window.location.pathname })
+      })
+        .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+        .then(function (r) {
+          if (!r.ok || r.d.status) { if (err) { err.textContent = r.d.description || r.d.message || 'Sorry, something went wrong.'; err.hidden = false; } return; }
+          var html = r.d.sections && r.d.sections['cart-drawer'];
+          var drawer = document.getElementById('CartDrawer');
+          if (html && drawer) {
+            var doc = new DOMParser().parseFromString(html, 'text/html');
+            var fresh = doc.querySelector('[data-cart-drawer-content]');
+            var current = document.querySelector('[data-cart-drawer-content]');
+            if (fresh && current) current.replaceWith(fresh);
+            var count = fresh ? Number(fresh.getAttribute('data-count')) : null;
+            if (count !== null) document.querySelectorAll('[data-cart-count]').forEach(function (el) { el.textContent = count; el.classList.toggle('is-empty', !count); });
+            var opener = document.querySelector('[data-cart-open]');
+            if (opener) opener.click();
+          } else {
+            window.location.href = '{{ routes.cart_url }}';
+          }
+        })
+        .catch(function () { if (err) { err.textContent = 'Network error — please try again.'; err.hidden = false; } })
+        .finally(function () { if (btn) btn.classList.remove('is-loading'); });
+    }, true);
+
+    setTier(1, true);
+  })();
+</script>

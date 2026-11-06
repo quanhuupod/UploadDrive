@@ -298,74 +298,12 @@
           {%- when 'bundle' -%}
             {%- if settings.bundle_enabled -%}
               {%- liquid
-                assign t1 = settings.bundle_tier1_qty | default: 2
-                assign p1 = settings.bundle_tier1_pct | default: 10
-                assign t2 = settings.bundle_tier2_qty | default: 3
-                assign p2 = settings.bundle_tier2_pct | default: 15
+                assign is_tib_product = false
+                if product.metafields.teeinblue.campaign_version != blank
+                  assign is_tib_product = true
+                endif
               -%}
-              <div class="bundle" {{ block.shopify_attributes }} data-bundle data-price="{{ current_variant.price }}">
-                <p class="bundle__title">{{ block.settings.heading }}</p>
-                <div class="bundle__list">
-                  <button type="button" class="bundle__opt is-active" data-bundle-qty="1" data-bundle-pct="0">
-                    <span class="bundle__radio"></span>
-                    <span class="bundle__label"><strong>1 item</strong><small>Standard price</small></span>
-                    <span class="bundle__price"><span data-bundle-total>{{ current_variant.price | money }}</span></span>
-                  </button>
-                  <button type="button" class="bundle__opt" data-bundle-qty="{{ t1 }}" data-bundle-pct="{{ p1 }}">
-                    <span class="bundle__radio"></span>
-                    <span class="bundle__label"><strong>{{ t1 }} items <span class="bundle__save">SAVE {{ p1 }}%</span></strong><small data-bundle-each></small></span>
-                    <span class="bundle__price"><span data-bundle-total></span><s data-bundle-was></s></span>
-                  </button>
-                  <button type="button" class="bundle__opt" data-bundle-qty="{{ t2 }}" data-bundle-pct="{{ p2 }}">
-                    <span class="bundle__tag">Best value</span>
-                    <span class="bundle__radio"></span>
-                    <span class="bundle__label"><strong>{{ t2 }} items <span class="bundle__save">SAVE {{ p2 }}%</span></strong><small data-bundle-each></small></span>
-                    <span class="bundle__price"><span data-bundle-total></span><s data-bundle-was></s></span>
-                  </button>
-                </div>
-              </div>
-              <script>
-                (function () {
-                  var root = document.currentScript.previousElementSibling;
-                  var section = root.closest('[data-product]');
-                  var money = function (c) { return '$' + (c / 100).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ','); };
-                  function price() {
-                    var input = section.querySelector('[data-variant-id]');
-                    var json = section.querySelector('[data-variants]');
-                    try {
-                      var v = JSON.parse(json.textContent).filter(function (x) { return String(x.id) === String(input.value); })[0];
-                      if (v) return v.price;
-                    } catch (e) {}
-                    return Number(root.getAttribute('data-price'));
-                  }
-                  function render() {
-                    var p = price();
-                    root.querySelectorAll('[data-bundle-qty]').forEach(function (opt) {
-                      var q = Number(opt.getAttribute('data-bundle-qty')), pct = Number(opt.getAttribute('data-bundle-pct'));
-                      var full = p * q, total = Math.round(full * (100 - pct) / 100);
-                      opt.querySelector('[data-bundle-total]').textContent = money(total);
-                      var was = opt.querySelector('[data-bundle-was]'); if (was) was.textContent = money(full);
-                      var each = opt.querySelector('[data-bundle-each]'); if (each) each.textContent = money(Math.round(total / q)) + ' each';
-                    });
-                  }
-                  function qtyInput() { return section.querySelector('.qty__input[name="quantity"]'); }
-                  function highlight() {
-                    var q = Number((qtyInput() || {}).value || 1), best = null;
-                    root.querySelectorAll('[data-bundle-qty]').forEach(function (opt) { if (q >= Number(opt.getAttribute('data-bundle-qty'))) best = opt; });
-                    root.querySelectorAll('[data-bundle-qty]').forEach(function (opt) { opt.classList.toggle('is-active', opt === best); });
-                  }
-                  root.addEventListener('click', function (e) {
-                    var opt = e.target.closest('[data-bundle-qty]'); if (!opt) return;
-                    var input = qtyInput(); if (input) { input.value = opt.getAttribute('data-bundle-qty'); input.dispatchEvent(new Event('change', { bubbles: true })); }
-                    highlight();
-                  });
-                  section.addEventListener('change', function (e) {
-                    if (e.target.matches('.qty__input')) highlight();
-                    if (e.target.closest('.opt')) setTimeout(render, 0);
-                  });
-                  render(); highlight();
-                })();
-              </script>
+              {% render 'bundle-picker', product: product, block: block, section_id: section.id, single_variant: is_tib_product %}
             {%- endif -%}
 
           {%- when 'image' -%}

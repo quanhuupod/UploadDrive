@@ -66,6 +66,8 @@
     .tib-pinbar.is-on { display: block; position: fixed; z-index: 45; left: 0; right: 0; top: var(--tib-pin-top, 60px); height: calc(var(--tib-pin-h, 62vw) + 16px); background: rgba(255,251,245,.97); box-shadow: 0 6px 16px rgba(0,0,0,.12); }
     .tib-pinbar__btn { display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid var(--c-border, #e5e7eb); border-radius: 10px; background: #fff; color: #222; font-size: 22px; line-height: 1; cursor: pointer; }
     .tib-pinbar__btn[disabled] { opacity: .35; }
+    /* while typing, Teeinblue's sticky Preview / Add to Cart bar would cover the field */
+    body.tib-typing .tee-form-actions { position: static !important; }
     .tib-pinbar__close { position: absolute; top: 10px; right: 10px; border: 0; background: transparent; font-size: 32px; }
     .tib-pinbar__zoom { position: absolute; right: 10px; bottom: 10px; display: grid; }
     .tib-pinbar__zoom .tib-pinbar__btn:first-child { border-radius: 10px 10px 0 0; }
@@ -181,6 +183,7 @@
           applySize();
           gal.classList.add('tib-pin');
           bar.classList.add('is-on');
+          setTimeout(keepFieldVisible, 60);
         } else {
           gal.classList.remove('tib-pin');
           bar.classList.remove('is-on');
@@ -197,6 +200,38 @@
         var inForm = colRect.bottom <= top + 40 && formRect.bottom > top + 200;
         pin(engaged && inForm && !dismissed);
       }
+      // The phone scrolls a focused field to the top of the screen, right under the pinned
+      // preview. Push it back down so the shopper can see what they type (shrink the preview
+      // if the keyboard leaves too little room).
+      function keepFieldVisible() {
+        var el = document.activeElement;
+        if (!pinned || !el || !form.contains(el) || !el.matches('input, textarea, select')) return;
+        var vv = window.visualViewport;
+        var viewH = vv ? vv.height : window.innerHeight;
+        var r = el.getBoundingClientRect();
+        var barBottom = bar.getBoundingClientRect().bottom;
+        var actions = form.querySelector('.tee-form-actions');
+        if (actions && getComputedStyle(actions).position !== 'static') {
+          var at = actions.getBoundingClientRect().top;
+          if (at > barBottom && at < viewH) viewH = at;
+        }
+        if (viewH - barBottom < r.height + 60 && sizeIdx > 0) {
+          sizeIdx = 0; applySize(); fitTeeGallery();
+          barBottom = bar.getBoundingClientRect().bottom;
+        }
+        if (r.top < barBottom + 12) window.scrollBy(0, r.top - barBottom - 16);
+        else if (r.bottom > viewH - 8) window.scrollBy(0, r.bottom - viewH + 16);
+      }
+      function isTextField(el) { return el && el.matches && el.matches('input:not([type=radio]):not([type=checkbox]):not([type=file]), textarea'); }
+      form.addEventListener('focusin', function (e) {
+        if (mq.matches && isTextField(e.target)) document.body.classList.add('tib-typing');
+        [80, 350, 700].forEach(function (t) { setTimeout(keepFieldVisible, t); });
+      });
+      form.addEventListener('focusout', function () {
+        setTimeout(function () { if (!isTextField(document.activeElement) || !form.contains(document.activeElement)) document.body.classList.remove('tib-typing'); }, 100);
+      });
+      form.addEventListener('input', function () { requestAnimationFrame(keepFieldVisible); });
+      if (window.visualViewport) visualViewport.addEventListener('resize', function () { setTimeout(keepFieldVisible, 50); });
       bar.querySelector('.tib-pinbar__close').addEventListener('click', function () { dismissed = true; pin(false); });
       bar.querySelectorAll('[data-z]').forEach(function (b) {
         b.addEventListener('click', function () {

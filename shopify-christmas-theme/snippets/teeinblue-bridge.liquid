@@ -58,6 +58,19 @@
   }
   body.teeinblue-enabled .tee-btn { font-weight: 700; }
   body.teeinblue-enabled .tee-btn--preview { border-radius: 999px; }
+  /* Mobile: live preview pinned under the header while filling in the form */
+  .tib-pinbar { display: none; }
+  @media (max-width: 749px) {
+    #teeinblue-gallery.tib-pin { position: fixed !important; z-index: 46; top: calc(var(--tib-pin-top, 60px) + 8px); left: calc((100vw - var(--tib-pin-w, 62vw)) / 2); width: var(--tib-pin-w, 62vw) !important; max-width: none; border-radius: 12px; overflow: hidden; box-shadow: 0 8px 24px rgba(0,0,0,.22); background: #fff; }
+    #teeinblue-gallery.tib-pin .tee-gallery__thumbnails, #teeinblue-gallery.tib-pin [class*="thumbnail"], #teeinblue-gallery.tib-pin [class*="navigation"] { display: none !important; }
+    .tib-pinbar.is-on { display: block; position: fixed; z-index: 45; left: 0; right: 0; top: var(--tib-pin-top, 60px); height: calc(var(--tib-pin-h, 62vw) + 16px); background: rgba(255,251,245,.97); box-shadow: 0 6px 16px rgba(0,0,0,.12); }
+    .tib-pinbar__btn { display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid var(--c-border, #e5e7eb); border-radius: 10px; background: #fff; color: #222; font-size: 22px; line-height: 1; cursor: pointer; }
+    .tib-pinbar__btn[disabled] { opacity: .35; }
+    .tib-pinbar__close { position: absolute; top: 10px; right: 10px; border: 0; background: transparent; font-size: 32px; }
+    .tib-pinbar__zoom { position: absolute; right: 10px; bottom: 10px; display: grid; }
+    .tib-pinbar__zoom .tib-pinbar__btn:first-child { border-radius: 10px 10px 0 0; }
+    .tib-pinbar__zoom .tib-pinbar__btn:last-child { border-radius: 0 0 10px 10px; border-top: 0; }
+  }
   /* Preview popup: "check carefully" header + Add to Cart inside the popup */
   /* Teeinblue renders its popups inside a z-index:2 layer; lift it above the sticky header while a popup is open */
   body.vm--block-scroll .teeinblue-item--product { z-index: 2147483000 !important; }
@@ -112,6 +125,77 @@
       new MutationObserver(fitTeeGallery).observe(tibGallery, { childList: true, subtree: true, attributes: true, attributeFilter: ['style'] });
     }
     window.addEventListener('orientationchange', function () { setTimeout(fitTeeGallery, 300); });
+
+    // Mobile: pin the live preview under the header while the shopper fills in the
+    // personalization form, so every change is visible. ✕ hides it (until the shopper
+    // scrolls back up), + / − change its size.
+    (function () {
+      var gal = tibGallery;
+      var form = section.querySelector('#teeinblue-form');
+      var galleryCol = section.querySelector('.product__gallery');
+      if (!gal || !form || !galleryCol) return;
+      var mq = window.matchMedia('(max-width: 749px)');
+      var sizes = [46, 60, 72]; // vw (largest still leaves room for the ✕ and +/− buttons)
+      var sizeIdx = 1;
+      var pinned = false, dismissed = false;
+
+      var bar = document.createElement('div');
+      bar.className = 'tib-pinbar';
+      bar.innerHTML = '<button type="button" class="tib-pinbar__btn tib-pinbar__close" aria-label="Hide preview">&times;</button>'
+        + '<div class="tib-pinbar__zoom"><button type="button" class="tib-pinbar__btn" data-z="1" aria-label="Bigger preview">+</button>'
+        + '<button type="button" class="tib-pinbar__btn" data-z="-1" aria-label="Smaller preview">&minus;</button></div>';
+      document.body.appendChild(bar);
+
+      function headerBottom() {
+        var h = document.querySelector('.section-header');
+        if (!h) return 0;
+        var r = h.getBoundingClientRect();
+        return Math.max(0, Math.round(r.bottom));
+      }
+      function applySize() {
+        var w = Math.round(window.innerWidth * sizes[sizeIdx] / 100);
+        var top = headerBottom();
+        document.documentElement.style.setProperty('--tib-pin-w', w + 'px');
+        document.documentElement.style.setProperty('--tib-pin-top', top + 'px');
+        document.documentElement.style.setProperty('--tib-pin-h', w + 'px');
+        bar.querySelector('[data-z="1"]').disabled = sizeIdx === sizes.length - 1;
+        bar.querySelector('[data-z="-1"]').disabled = sizeIdx === 0;
+      }
+      function pin(on) {
+        if (on === pinned) return;
+        pinned = on;
+        if (on) {
+          galleryCol.style.minHeight = galleryCol.offsetHeight + 'px';
+          applySize();
+          gal.classList.add('tib-pin');
+          bar.classList.add('is-on');
+        } else {
+          gal.classList.remove('tib-pin');
+          bar.classList.remove('is-on');
+          galleryCol.style.minHeight = '';
+        }
+        fitTeeGallery();
+      }
+      function check() {
+        if (!mq.matches) { pin(false); return; }
+        var colRect = galleryCol.getBoundingClientRect();
+        var formRect = form.getBoundingClientRect();
+        var top = headerBottom();
+        if (colRect.bottom > top) dismissed = false; // back at the photo: allow pinning again
+        var inForm = colRect.bottom <= top + 40 && formRect.bottom > top + 200;
+        pin(inForm && !dismissed);
+      }
+      bar.querySelector('.tib-pinbar__close').addEventListener('click', function () { dismissed = true; pin(false); });
+      bar.querySelectorAll('[data-z]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          sizeIdx = Math.max(0, Math.min(sizes.length - 1, sizeIdx + Number(b.getAttribute('data-z'))));
+          applySize(); fitTeeGallery();
+        });
+      });
+      window.addEventListener('scroll', check, { passive: true });
+      window.addEventListener('resize', function () { if (pinned) applySize(); check(); });
+      check();
+    })();
 
     // Preview popup: when opened from the Preview button, add a "check carefully" header
     // and an Add to Cart button that closes the popup and runs Teeinblue's Add to Cart.

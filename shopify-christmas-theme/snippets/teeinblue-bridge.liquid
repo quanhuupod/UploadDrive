@@ -138,6 +138,12 @@
       var sizes = [46, 60, 72]; // vw (largest still leaves room for the ✕ and +/− buttons)
       var sizeIdx = 1;
       var pinned = false, dismissed = false;
+      // Only pin once the shopper starts personalizing (taps an option or types)
+      var engaged = false;
+      // Teeinblue fires its own input/change events on load, so listen only to real touches/keys
+      ['pointerdown', 'touchstart', 'keydown'].forEach(function (ev) {
+        form.addEventListener(ev, function (e) { if (!engaged && e.isTrusted) { engaged = true; setTimeout(check, 50); } }, { passive: true });
+      });
 
       var bar = document.createElement('div');
       bar.className = 'tib-pinbar';
@@ -183,7 +189,7 @@
         var top = headerBottom();
         if (colRect.bottom > top) dismissed = false; // back at the photo: allow pinning again
         var inForm = colRect.bottom <= top + 40 && formRect.bottom > top + 200;
-        pin(inForm && !dismissed);
+        pin(engaged && inForm && !dismissed);
       }
       bar.querySelector('.tib-pinbar__close').addEventListener('click', function () { dismissed = true; pin(false); });
       bar.querySelectorAll('[data-z]').forEach(function (b) {

@@ -98,9 +98,18 @@
             "title": "Stockings",
             "caption": "Hang with care"
           }
+        },
+        "c6": {
+          "type": "tile",
+          "settings": {
+            "collection": "christmas-ornaments",
+            "title": "Ornaments",
+            "caption": "Personalized keepsakes"
+          }
         }
       },
       "block_order": [
+        "c6",
         "c0",
         "c1",
         "c2",
@@ -112,7 +121,7 @@
         "style": "card",
         "eyebrow": "Find the perfect gift",
         "heading": "Shop by Category",
-        "columns": 6
+        "columns": 7
       }
     },
     "bestsellers": {

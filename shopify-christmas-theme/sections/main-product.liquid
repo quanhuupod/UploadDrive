@@ -1,7 +1,7 @@
 {%- liquid
   assign current_variant = product.selected_or_first_available_variant
   assign form_id = 'product-form-' | append: section.id
-  assign tags = product.tags | join: ',' | downcase
+  assign tag_list = product.tags | join: '|' | downcase | split: '|'
   assign on_sale = false
   if current_variant.compare_at_price > current_variant.price
     assign on_sale = true
@@ -117,8 +117,9 @@
 
           {%- when 'badges' -%}
             <div class="product__badges" {{ block.shopify_attributes }}>
-              {%- if tags contains 'bestseller' -%}<span class="badge badge--gold">★ Bestseller</span>{%- endif -%}
-              {%- if tags contains 'personalized' or tags contains 'custom' -%}<span class="badge badge--green">{% render 'icon', name: 'pen', px: 12 %} Personalized</span>{%- endif -%}
+              {%- if tag_list contains 'bestseller' or tag_list contains 'best seller' -%}<span class="badge badge--gold">★ Bestseller</span>{%- endif -%}
+              {%- if tag_list contains 'new' -%}<span class="badge badge--green">New</span>{%- endif -%}
+              {%- if tag_list contains 'personalized' or tag_list contains 'custom' -%}<span class="badge badge--green">{% render 'icon', name: 'pen', px: 12 %} Personalized</span>{%- endif -%}
               {%- if block.settings.text != blank -%}<span class="badge badge--soft">{{ block.settings.text }}</span>{%- endif -%}
             </div>
 
@@ -184,7 +185,7 @@
               assign show_field = true
               if block.settings.only_tag != blank
                 assign need_tag = block.settings.only_tag | downcase
-                unless tags contains need_tag
+                unless tag_list contains need_tag
                   assign show_field = false
                 endunless
               endif
@@ -197,7 +198,7 @@
                 assign hide_tags = block.settings.hide_tag | downcase | split: ','
                 for ht in hide_tags
                   assign ht = ht | strip
-                  if ht != blank and tags contains ht
+                  if ht != blank and tag_list contains ht
                     assign show_field = false
                   endif
                 endfor
@@ -259,7 +260,7 @@
               </button>
               {%- liquid
                 assign is_custom = false
-                if tags contains 'personalized' or tags contains 'custom'
+                if tag_list contains 'personalized' or tag_list contains 'custom'
                   assign is_custom = true
                 endif
                 assign dyn_id = 'DynamicCheckout-' | append: section.id

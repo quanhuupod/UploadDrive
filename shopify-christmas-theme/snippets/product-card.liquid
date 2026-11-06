@@ -1,6 +1,6 @@
 {%- comment -%}
   Usage: {% render 'product-card', product: product, show_quick_add: true %}
-  Tags that create badges: "personalized", "bestseller", "new"
+  Tags that create badges (exact tag, any case): "personalized" (or "custom"), "bestseller" (or "best seller"), "new"
 {%- endcomment -%}
 {%- liquid
   assign p = product
@@ -9,7 +9,11 @@
     assign on_sale = true
     assign save_pct = p.compare_at_price | minus: p.price | times: 100 | divided_by: p.compare_at_price | floor
   endif
-  assign tags = p.tags | join: ',' | downcase
+  assign tag_list = p.tags | join: '|' | downcase | split: '|'
+  assign is_personal = false
+  if tag_list contains 'personalized' or tag_list contains 'custom'
+    assign is_personal = true
+  endif
   assign second_media = p.media[1]
   assign rating = p.metafields.reviews.rating.value
   assign rating_count = p.metafields.reviews.rating_count.value
@@ -37,7 +41,7 @@
     {%- else -%}
       {{ 'product-1' | placeholder_svg_tag: 'card__img placeholder' }}
     {%- endif -%}
-    {%- if tags contains 'personalized' or tags contains 'custom' -%}
+    {%- if is_personal -%}
     <span class="card__ribbon">{% render 'icon', name: 'pen', px: 13 %} Personalize it</span>
   {%- endif -%}
   </a>
@@ -48,9 +52,10 @@
     {%- elsif on_sale -%}
       <span class="badge badge--sale">Save {{ save_pct }}%</span>
     {%- endif -%}
-    {%- if tags contains 'bestseller' or tags contains 'best seller' -%}
+    {%- if tag_list contains 'bestseller' or tag_list contains 'best seller' -%}
       <span class="badge badge--gold">Bestseller</span>
-    {%- elsif tags contains 'new' -%}
+    {%- endif -%}
+    {%- if tag_list contains 'new' -%}
       <span class="badge badge--green">New</span>
     {%- endif -%}
   </div>
@@ -74,7 +79,7 @@
         </form>
       {%- elsif p.available -%}
         <a href="{{ p.url }}" class="btn btn--outline btn--sm btn--block card__form">
-          {%- if tags contains 'personalized' or tags contains 'custom' -%}Personalize Now{%- else -%}Choose Options{%- endif -%}
+          {%- if is_personal -%}Personalize Now{%- else -%}Choose Options{%- endif -%}
         </a>
       {%- endif -%}
     {%- endif -%}

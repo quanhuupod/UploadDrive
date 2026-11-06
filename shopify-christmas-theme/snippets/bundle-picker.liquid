@@ -69,7 +69,7 @@
     <button type="button" class="bmsm__card" data-bundle-qty="{{ t2 }}" aria-pressed="false"><strong>{{ p2 }}% OFF</strong><span>Buy {{ t2 }}+</span></button>
   </div>
   <div class="bmsm__slots" data-bmsm-slots hidden></div>
-  <p class="bmsm__note">Mix &amp; match any items · Auto-applied at checkout</p>
+  <p class="bmsm__note" data-bmsm-note>Mix &amp; match any items · Auto-applied at checkout</p>
 </div>
 <script>
   (function () {
@@ -119,7 +119,10 @@
       root.querySelectorAll('.bmsm__card').forEach(function (c) {
         var on = Number(c.getAttribute('data-bundle-qty')) === best;
         c.classList.toggle('is-active', on); c.setAttribute('aria-pressed', String(on));
+        c.setAttribute('title', on ? 'Tap again to buy just 1' : '');
       });
+      var note = root.querySelector('[data-bmsm-note]');
+      if (note) note.innerHTML = best ? 'Auto-applied at checkout · Tap the deal again to buy just 1' : 'Mix &amp; match any items · Auto-applied at checkout';
     }
 
     function closePanels(except) {
@@ -223,7 +226,8 @@
 
     root.addEventListener('click', function (e) {
       var card = e.target.closest('[data-bundle-qty]'); if (!card) return;
-      setQty(Number(card.getAttribute('data-bundle-qty')));
+      // tapping the selected card again goes back to a single item
+      setQty(card.classList.contains('is-active') ? 1 : Number(card.getAttribute('data-bundle-qty')));
     });
     document.addEventListener('click', function () { closePanels(); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closePanels(); });

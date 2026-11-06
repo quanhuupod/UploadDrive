@@ -52,11 +52,79 @@
   }
   body.teeinblue-enabled .tee-btn { font-weight: 700; }
   body.teeinblue-enabled .tee-btn--preview { border-radius: 999px; }
+  /* Preview popup: "check carefully" header + Add to Cart inside the popup */
+  /* Teeinblue renders its popups inside a z-index:2 layer; lift it above the sticky header while a popup is open */
+  body.vm--block-scroll .teeinblue-item--product { z-index: 2147483000 !important; }
+  .vm--container.tee-dialog { z-index: 2147483000 !important; }
+  /* Desktop: fit the whole preview (header, image, button) on screen */
+  @media (min-width: 750px) {
+    .tee-dialog-gallery.sj-prev .vm--modal { left: 0 !important; top: 0 !important; margin: 2vh auto !important; }
+  }
+  @media (min-width: 750px) and (max-height: 1040px) { .tee-dialog-gallery.sj-prev .vm--modal { zoom: .86; } }
+  @media (min-width: 750px) and (max-height: 920px) { .tee-dialog-gallery.sj-prev .vm--modal { zoom: .76; } }
+  @media (min-width: 750px) and (max-height: 800px) { .tee-dialog-gallery.sj-prev .vm--modal { zoom: .66; } }
+  .tee-dialog-gallery .vm--modal { border-radius: 18px; overflow: hidden; }
+  .sj-prev__head { padding: 16px 52px 12px; text-align: center; background: #fff; }
+  .sj-prev__title { margin: 0; font-size: 18px; font-weight: 800; color: var(--c-heading, #12301F); }
+  .sj-prev__sub { margin: 4px 0 0; font-size: 13.5px; color: var(--c-muted, #6b7280); }
+  .tee-dialog-gallery.sj-prev .tee-dcontent-footer { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 16px 16px; background: #fff; }
+  .sj-prev__atc { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 240px; min-height: 48px; padding: 0 28px; border: 0; border-radius: 999px; background: var(--c-primary, #C8102E); color: #fff; font-size: 16px; font-weight: 800; letter-spacing: .02em; cursor: pointer; box-shadow: 0 6px 16px rgba(200,16,46,.28); }
+  .sj-prev__atc:hover { background: #a50d25; }
+  .sj-prev__atc[disabled] { opacity: .7; cursor: default; }
+  .tee-dialog-gallery.sj-prev .tee-dcontent-footer .tee-btn:not(.sj-prev__atc) { min-height: 0; height: auto !important; padding: 4px 10px !important; border: 0; background: none; color: var(--c-muted, #6b7280); font-weight: 600; text-decoration: underline; }
+  @media (max-width: 749px) {
+    .sj-prev__head { padding: 14px 44px 10px; }
+    .sj-prev__title { font-size: 16px; }
+    .sj-prev__sub { font-size: 12.5px; }
+    .sj-prev__atc { width: 100%; }
+  }
 </style>
+{%- capture sj_cart_svg -%}{% render 'icon', name: 'cart', px: 18 %}{%- endcapture -%}
 <script>
   (function () {
     var section = document.getElementById('shopify-section-{{ section_id }}');
     if (!section) return;
+
+    // Preview popup: when opened from the Preview button, add a "check carefully" header
+    // and an Add to Cart button that closes the popup and runs Teeinblue's Add to Cart.
+    var previewRequested = 0;
+    document.addEventListener('click', function (e) {
+      if (e.target.closest && e.target.closest('.tee-btn--preview')) previewRequested = Date.now();
+    }, true);
+    function decoratePreview(dlg) {
+      if (dlg.classList.contains('sj-prev')) return;
+      var content = dlg.querySelector('.tee-dcontent');
+      var footer = dlg.querySelector('.tee-dcontent-footer');
+      if (!content || !footer) return;
+      dlg.classList.add('sj-prev');
+      var head = document.createElement('div');
+      head.className = 'sj-prev__head';
+      head.innerHTML = '<p class="sj-prev__title">Please check the preview carefully</p><p class="sj-prev__sub">Make sure names, dates and spelling are correct — we print exactly what you see.</p>';
+      content.insertBefore(head, content.firstChild);
+      var atc = document.createElement('button');
+      atc.type = 'button';
+      atc.className = 'tee-btn sj-prev__atc';
+      atc.innerHTML = {{ sj_cart_svg | strip_newlines | json }} + '<span>Add to Cart</span>';
+      footer.insertBefore(atc, footer.firstChild);
+      var close = footer.querySelector('.tee-btn:not(.sj-prev__atc)');
+      if (close) { var s = close.querySelector('span'); if (s) s.textContent = 'Edit design'; }
+      atc.addEventListener('click', function () {
+        atc.disabled = true;
+        var x = dlg.querySelector('.tee-dialog-close') || close;
+        if (x) x.click();
+        setTimeout(function () {
+          var teeAtc = document.querySelector('#teeinblue-form .tee-btn--atc');
+          if (teeAtc) teeAtc.click();
+        }, 150);
+      });
+    }
+    if (window.MutationObserver) {
+      new MutationObserver(function () {
+        if (!previewRequested || Date.now() - previewRequested > 15000) return;
+        var dlg = document.querySelector('.tee-dialog-gallery');
+        if (dlg && dlg.querySelector('.tee-dcontent-footer')) { decoratePreview(dlg); previewRequested = 0; }
+      }).observe(document.body, { childList: true, subtree: true });
+    }
 
     // Place the Buy more, save more box after the personalization fields, right above
     // Teeinblue's Add to Cart. Until Teeinblue has rendered (or if its markup changes),

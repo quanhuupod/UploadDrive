@@ -21,10 +21,6 @@
           "type": "variant_picker",
           "settings": {}
         },
-        "personalize": {
-          "type": "personalization",
-          "settings": {}
-        },
         "delivery": {
           "type": "delivery",
           "settings": {}
@@ -75,13 +71,6 @@
         "bundle": {
           "type": "bundle",
           "settings": {}
-        },
-        "image2": {
-          "type": "image",
-          "settings": {
-            "image_url": "",
-            "alt": ""
-          }
         }
       },
       "block_order": [
@@ -90,13 +79,11 @@
         "price",
         "delivery",
         "variants",
-        "personalize",
         "bundle",
         "quantity",
         "buy",
         "trust",
         "image",
-        "image2",
         "desc",
         "shipping",
         "returns"

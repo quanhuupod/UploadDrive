@@ -58,20 +58,37 @@
   }
   body.teeinblue-enabled .tee-btn { font-weight: 700; }
   body.teeinblue-enabled .tee-btn--preview { border-radius: 999px; }
-  /* Mobile: live preview pinned under the header while filling in the form */
-  .tib-pinbar { display: none; }
+  /* Mobile: live preview pinned under the header while filling in the form.
+     Only the preview box goes fixed and the image is shrunk with transform, so scrolling
+     stays smooth (no relayout / re-render of the design). */
+  .tib-pinbar, .tib-reopen { display: none; }
+  @keyframes tibIn { from { transform: translate3d(0, -100%, 0); } to { transform: translate3d(0, 0, 0); } }
+  @keyframes tibOut { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(0, -100%, 0); } }
   @media (max-width: 749px) {
-    #teeinblue-gallery.tib-pin { position: fixed !important; z-index: 46; top: calc(var(--tib-pin-top, 60px) + 8px); left: calc((100vw - var(--tib-pin-w, 62vw)) / 2); width: var(--tib-pin-w, 62vw) !important; max-width: none; border-radius: 12px; overflow: hidden; box-shadow: 0 8px 24px rgba(0,0,0,.22); background: #fff; }
-    #teeinblue-gallery.tib-pin .tee-gallery__thumbnails, #teeinblue-gallery.tib-pin [class*="thumbnail"], #teeinblue-gallery.tib-pin [class*="navigation"] { display: none !important; }
-    .tib-pinbar.is-on { display: block; position: fixed; z-index: 45; left: 0; right: 0; top: var(--tib-pin-top, 60px); height: calc(var(--tib-pin-h, 62vw) + 16px); background: rgba(255,251,245,.97); box-shadow: 0 6px 16px rgba(0,0,0,.12); }
-    .tib-pinbar__btn { display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid var(--c-border, #e5e7eb); border-radius: 10px; background: #fff; color: #222; font-size: 22px; line-height: 1; cursor: pointer; }
+    body.tib-sticky #shopify-section-{{ section_id }} #teeinblue-gallery .tee-gallery-content {
+      position: fixed !important; top: var(--tib-pin-top, 0px); left: 0; width: 100vw; z-index: 46;
+      height: var(--tib-sticky-h, 240px) !important; overflow: hidden; background: #fff;
+      display: flex; justify-content: center; align-items: flex-start;
+      box-shadow: 0 4px 12px rgba(0,0,0,.15);
+      animation: tibIn .3s ease-out both; will-change: transform; transition: height .2s ease;
+    }
+    body.tib-sticky #teeinblue-gallery .tee-gallery { width: 100%; flex-shrink: 0; transform: scale(var(--tib-scale, .62)); transform-origin: top center; transition: transform .2s ease; }
+    body.tib-sticky #teeinblue-gallery .tee-slider { border-radius: 0; }
+    body.tib-sticky #teeinblue-gallery .tee-thumbnails, body.tib-sticky #teeinblue-gallery .tee-gallery__thumbnails,
+    body.tib-sticky #teeinblue-gallery .tee-slider__dots, body.tib-sticky #teeinblue-gallery [class*="arrow"] { display: none !important; }
+    body.tib-sticky.tib-leaving #shopify-section-{{ section_id }} #teeinblue-gallery .tee-gallery-content, body.tib-leaving .tib-pinbar.is-on { animation: tibOut .2s ease-in both; }
+    /* the blurred header is costly to repaint over a fixed image */
+    body.tib-sticky .header { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--c-bg, #fffbf5); }
+    .tib-pinbar.is-on { display: block; position: fixed; z-index: 47; left: 0; right: 0; top: var(--tib-pin-top, 0px); height: var(--tib-sticky-h, 240px); pointer-events: none; animation: tibIn .3s ease-out both; transition: height .2s ease; }
+    .tib-pinbar__btn { pointer-events: auto; display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid var(--c-border, #e5e7eb); background: #fff; color: #222; font-size: 20px; line-height: 1; cursor: pointer; padding: 0; }
     .tib-pinbar__btn[disabled] { opacity: .35; }
+    .tib-pinbar__close { position: absolute; top: 8px; right: 10px; border: 0; background: transparent; font-size: 28px; opacity: .6; }
+    .tib-pinbar__zoom { position: absolute; right: 10px; bottom: 8px; display: grid; }
+    .tib-pinbar__zoom .tib-pinbar__btn:first-child { border-radius: 8px 8px 0 0; }
+    .tib-pinbar__zoom .tib-pinbar__btn:last-child { border-radius: 0 0 8px 8px; border-top: 0; }
+    .tib-reopen.is-on { display: grid; place-items: center; position: fixed; z-index: 47; right: 12px; top: calc(var(--tib-pin-top, 0px) + 12px); width: 44px; height: 44px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.25); color: #222; cursor: pointer; padding: 0; }
     /* while typing, Teeinblue's sticky Preview / Add to Cart bar would cover the field */
     body.tib-typing .tee-form-actions { position: static !important; }
-    .tib-pinbar__close { position: absolute; top: 10px; right: 10px; border: 0; background: transparent; font-size: 32px; }
-    .tib-pinbar__zoom { position: absolute; right: 10px; bottom: 10px; display: grid; }
-    .tib-pinbar__zoom .tib-pinbar__btn:first-child { border-radius: 10px 10px 0 0; }
-    .tib-pinbar__zoom .tib-pinbar__btn:last-child { border-radius: 0 0 10px 10px; border-top: 0; }
   }
   /* Preview popup: "check carefully" header + Add to Cart inside the popup */
   /* Teeinblue renders its popups inside a z-index:2 layer; lift it above the sticky header while a popup is open */
@@ -129,25 +146,25 @@
     window.addEventListener('orientationchange', function () { setTimeout(fitTeeGallery, 300); });
 
     // Mobile: pin the live preview under the header while the shopper fills in the
-    // personalization form, so every change is visible. ✕ hides it (until the shopper
-    // scrolls back up), + / − change its size.
+    // personalization form (only after they start personalizing). Enter/leave points are
+    // apart so it never flickers; ✕ hides it (a small button brings it back), + / − resize.
     (function () {
       var gal = tibGallery;
       var form = section.querySelector('#teeinblue-form');
       var galleryCol = section.querySelector('.product__gallery');
       if (!gal || !form || !galleryCol) return;
       var mq = window.matchMedia('(max-width: 749px)');
-      var sizes = [46, 60, 72]; // vw (largest still leaves room for the ✕ and +/− buttons)
-      var sizeIdx = 1;
-      var pinned = false, dismissed = false;
-      // Only pin once the shopper starts personalizing (taps an option or types)
-      var engaged = false;
+      var scales = [0.5, 0.62, 0.75];
+      var scaleIdx = 1;
+      var state = 'normal'; // normal | sticky | leaving
+      var dismissed = false, engaged = false, naturalH = 0, leaveTimer = null, ticking = false;
+
       // Teeinblue fires its own input/change events on load, so listen only to real touches/keys
       // (captured on document so Teeinblue's own handlers can't swallow them)
       function engage(e) {
         if (engaged || !e.isTrusted || !e.target || !e.target.closest || !e.target.closest('#teeinblue-form')) return;
         engaged = true;
-        [50, 400, 900].forEach(function (t) { setTimeout(check, t); }); // again after the phone keyboard opens
+        [50, 400, 900].forEach(function (t) { setTimeout(update, t); }); // again after the phone keyboard opens
       }
       ['pointerdown', 'touchstart', 'mousedown', 'click', 'keydown', 'beforeinput'].forEach(function (ev) {
         document.addEventListener(ev, engage, { capture: true, passive: true });
@@ -159,65 +176,82 @@
         + '<div class="tib-pinbar__zoom"><button type="button" class="tib-pinbar__btn" data-z="1" aria-label="Bigger preview">+</button>'
         + '<button type="button" class="tib-pinbar__btn" data-z="-1" aria-label="Smaller preview">&minus;</button></div>';
       document.body.appendChild(bar);
+      var reopen = document.createElement('button');
+      reopen.type = 'button'; reopen.className = 'tib-reopen'; reopen.setAttribute('aria-label', 'Show preview');
+      reopen.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>';
+      document.body.appendChild(reopen);
 
       function headerBottom() {
         var h = document.querySelector('.section-header');
-        if (!h) return 0;
-        var r = h.getBoundingClientRect();
-        return Math.max(0, Math.round(r.bottom));
+        return h ? Math.max(0, Math.round(h.getBoundingClientRect().bottom)) : 0;
       }
+      function panelH() { return Math.round(naturalH * scales[scaleIdx]); }
       function applySize() {
-        var w = Math.round(window.innerWidth * sizes[sizeIdx] / 100);
+        var root = document.documentElement.style;
+        root.setProperty('--tib-scale', String(scales[scaleIdx]));
+        root.setProperty('--tib-sticky-h', panelH() + 'px');
+        bar.querySelector('[data-z="1"]').disabled = scaleIdx === scales.length - 1;
+        bar.querySelector('[data-z="-1"]').disabled = scaleIdx === 0;
+      }
+      function enter() {
+        clearTimeout(leaveTimer);
+        var slider = gal.querySelector('.tee-slider');
+        naturalH = slider ? slider.getBoundingClientRect().height : gal.offsetWidth;
+        galleryCol.style.minHeight = galleryCol.offsetHeight + 'px'; // keep the page from jumping
+        document.documentElement.style.setProperty('--tib-pin-top', headerBottom() + 'px');
+        applySize();
+        document.body.classList.remove('tib-leaving');
+        document.body.classList.add('tib-sticky');
+        bar.classList.add('is-on');
+        state = 'sticky';
+        setTimeout(keepFieldVisible, 60);
+      }
+      function cleanup() {
+        document.body.classList.remove('tib-sticky', 'tib-leaving');
+        bar.classList.remove('is-on');
+        galleryCol.style.minHeight = '';
+        state = 'normal';
+      }
+      function leave(animate) {
+        if (state !== 'sticky') return;
+        if (!animate) { cleanup(); return; }
+        state = 'leaving';
+        document.body.classList.add('tib-leaving');
+        leaveTimer = setTimeout(cleanup, 200);
+      }
+      function update() {
+        ticking = false;
+        if (!mq.matches) { leave(false); reopen.classList.remove('is-on'); return; }
         var top = headerBottom();
-        document.documentElement.style.setProperty('--tib-pin-w', w + 'px');
-        document.documentElement.style.setProperty('--tib-pin-top', top + 'px');
-        document.documentElement.style.setProperty('--tib-pin-h', w + 'px');
-        bar.querySelector('[data-z="1"]').disabled = sizeIdx === sizes.length - 1;
-        bar.querySelector('[data-z="-1"]').disabled = sizeIdx === 0;
+        var colBottom = galleryCol.getBoundingClientRect().bottom;
+        var formBottom = form.getBoundingClientRect().bottom;
+        var h = state === 'normal' ? gal.offsetWidth * scales[scaleIdx] : panelH();
+        if (colBottom > top) dismissed = false; // back at the photo: allow pinning again
+        var zone = colBottom < top - 80 && formBottom > top + h + 120;
+        if (state === 'normal' && engaged && !dismissed && zone) enter();
+        else if (state === 'sticky' && (colBottom > top - 40 || formBottom < top + h)) leave(true);
+        reopen.classList.toggle('is-on', dismissed && state === 'normal' && colBottom < top - 80 && formBottom > top + 200);
       }
-      function pin(on) {
-        if (on === pinned) return;
-        pinned = on;
-        if (on) {
-          galleryCol.style.minHeight = galleryCol.offsetHeight + 'px';
-          applySize();
-          gal.classList.add('tib-pin');
-          bar.classList.add('is-on');
-          setTimeout(keepFieldVisible, 60);
-        } else {
-          gal.classList.remove('tib-pin');
-          bar.classList.remove('is-on');
-          galleryCol.style.minHeight = '';
-        }
-        fitTeeGallery();
-      }
-      function check() {
-        if (!mq.matches) { pin(false); return; }
-        var colRect = galleryCol.getBoundingClientRect();
-        var formRect = form.getBoundingClientRect();
-        var top = headerBottom();
-        if (colRect.bottom > top) dismissed = false; // back at the photo: allow pinning again
-        var inForm = colRect.bottom <= top + 40 && formRect.bottom > top + 200;
-        pin(engaged && inForm && !dismissed);
-      }
+      function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(update); } }
+
       // The phone scrolls a focused field to the top of the screen, right under the pinned
       // preview. Push it back down so the shopper can see what they type (shrink the preview
       // if the keyboard leaves too little room).
       function keepFieldVisible() {
         var el = document.activeElement;
-        if (!pinned || !el || !form.contains(el) || !el.matches('input, textarea, select')) return;
+        if (state !== 'sticky' || !el || !form.contains(el) || !(isTextField(el) || el.matches('select'))) return;
         var vv = window.visualViewport;
         var viewH = vv ? vv.height : window.innerHeight;
         var r = el.getBoundingClientRect();
-        var barBottom = bar.getBoundingClientRect().bottom;
+        var barBottom = headerBottom() + panelH();
         var actions = form.querySelector('.tee-form-actions');
         if (actions && getComputedStyle(actions).position !== 'static') {
           var at = actions.getBoundingClientRect().top;
           if (at > barBottom && at < viewH) viewH = at;
         }
-        if (viewH - barBottom < r.height + 60 && sizeIdx > 0) {
-          sizeIdx = 0; applySize(); fitTeeGallery();
-          barBottom = bar.getBoundingClientRect().bottom;
+        if (viewH - barBottom < r.height + 60 && scaleIdx > 0) {
+          scaleIdx = 0; applySize();
+          barBottom = headerBottom() + panelH();
         }
         if (r.top < barBottom + 12) window.scrollBy(0, r.top - barBottom - 16);
         else if (r.bottom > viewH - 8) window.scrollBy(0, r.bottom - viewH + 16);
@@ -230,19 +264,24 @@
       form.addEventListener('focusout', function () {
         setTimeout(function () { if (!isTextField(document.activeElement) || !form.contains(document.activeElement)) document.body.classList.remove('tib-typing'); }, 100);
       });
-      form.addEventListener('input', function () { requestAnimationFrame(keepFieldVisible); });
       if (window.visualViewport) visualViewport.addEventListener('resize', function () { setTimeout(keepFieldVisible, 50); });
-      bar.querySelector('.tib-pinbar__close').addEventListener('click', function () { dismissed = true; pin(false); });
-      bar.querySelectorAll('[data-z]').forEach(function (b) {
-        b.addEventListener('click', function () {
-          sizeIdx = Math.max(0, Math.min(sizes.length - 1, sizeIdx + Number(b.getAttribute('data-z'))));
-          applySize(); fitTeeGallery();
+
+      bar.querySelector('.tib-pinbar__close').addEventListener('click', function () { dismissed = true; leave(true); setTimeout(update, 220); });
+      reopen.addEventListener('click', function () { dismissed = false; engaged = true; reopen.classList.remove('is-on'); enter(); });
+      bar.querySelectorAll('[data-z]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          scaleIdx = Math.max(0, Math.min(scales.length - 1, scaleIdx + Number(btn.getAttribute('data-z'))));
+          applySize();
         });
       });
-      window.addEventListener('scroll', check, { passive: true });
-      if (window.visualViewport) { visualViewport.addEventListener('scroll', check); visualViewport.addEventListener('resize', check); }
-      window.addEventListener('resize', function () { if (pinned) applySize(); check(); });
-      check();
+      window.addEventListener('scroll', onScroll, { passive: true });
+      // phones fire resize when the toolbar/keyboard shows: only react to a real width change
+      var lastW = window.innerWidth;
+      window.addEventListener('resize', function () {
+        if (window.innerWidth !== lastW) { lastW = window.innerWidth; if (state === 'sticky') leave(false); }
+        onScroll();
+      });
+      update();
     })();
 
     // Preview popup: when opened from the Preview button, add a "check carefully" header

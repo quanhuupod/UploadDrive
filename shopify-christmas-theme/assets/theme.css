@@ -458,6 +458,11 @@ textarea.input { resize: vertical; }
 .variants { display: grid; gap: 18px; }
 .opt { border: 0; padding: 0; margin: 0; min-width: 0; }
 .opt__label { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; font-weight: 600; font-size: 15px; margin-bottom: 10px; padding: 0; }
+.opt__placeholder { color: var(--c-sale, #c8102e); font-weight: 600; }
+.opt__error { color: var(--c-sale, #c8102e); font-size: 13px; font-weight: 600; margin: 8px 0 0; }
+.opt.is-missing .opt__values { animation: opt-shake .4s; }
+.opt.is-missing .pill { border-color: var(--c-sale, #c8102e); }
+@keyframes opt-shake { 0%,100% { transform: none; } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
 .opt__values { display: flex; flex-wrap: wrap; gap: 8px; }
 .pill { display: inline-flex; align-items: center; gap: 8px; min-width: 52px; min-height: 44px; justify-content: center; padding: 8px 16px; border: 1.5px solid var(--c-border); border-radius: 999px; background: #fff; font-weight: 600; font-size: 15px; cursor: pointer; user-select: none; }
 .pill:hover { border-color: var(--c-text); }

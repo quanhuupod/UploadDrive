@@ -353,7 +353,7 @@
         $$('input', fs).forEach(function (input) {
           var test = opts.slice(); test[optIndex] = input.value;
           var ok = variants.some(function (v) {
-            return v.available && v.options.every(function (o, i) { return o === test[i]; });
+            return v.available && v.options.every(function (o, i) { return test[i] == null || o === test[i]; });
           });
           var label = input.nextElementSibling;
           if (label) label.classList.toggle('is-unavailable', !ok);
@@ -371,6 +371,12 @@
         return v.options.every(function (o, i) { return o === opts[i]; });
       })[0];
       updateAvailability(opts);
+      $$('.opt', section).forEach(function (fs, i) {
+        if (opts[i] == null) return;
+        fs.classList.remove('is-missing');
+        var e = $('[data-opt-error]', fs); if (e) e.hidden = true;
+      });
+      if (opts.some(function (o) { return o == null; })) return; // still choosing
 
       if (!variant) {
         if (atc) atc.disabled = true;
@@ -412,6 +418,35 @@
     }
 
     $$('.opt input', section).forEach(function (input) { input.addEventListener('change', onVariantChange); });
+
+    // No option is pre-selected: stop Add to Cart (theme or Teeinblue) until every option is picked
+    function missingOptions() {
+      var missing = $$('.opt', section).filter(function (fs) { return !$('input:checked', fs); });
+      missing.forEach(function (fs) {
+        fs.classList.remove('is-missing'); void fs.offsetWidth; fs.classList.add('is-missing');
+        var e = $('[data-opt-error]', fs); if (e) e.hidden = false;
+      });
+      if (missing.length) {
+        // land just below whatever is fixed at the top (header, or the pinned mobile preview)
+        var pinbar = document.querySelector('.tib-pinbar.is-on');
+        var header = document.querySelector('.section-header');
+        var cover = pinbar ? pinbar.getBoundingClientRect().bottom : (header ? Math.max(0, header.getBoundingClientRect().bottom) : 0);
+        var y = missing[0].getBoundingClientRect().top + window.pageYOffset - cover - 16;
+        window.scrollTo({ top: y, behavior: reduceMotion ? 'auto' : 'smooth' });
+      }
+      return missing.length > 0;
+    }
+    if ($$('.opt', section).length) {
+      document.addEventListener('submit', function (e) {
+        var form = e.target;
+        if (!form.matches || !form.matches('form[data-product-form]') || !section.contains(form)) return;
+        if (missingOptions()) { e.preventDefault(); e.stopImmediatePropagation(); }
+      }, true);
+      document.addEventListener('click', function (e) {
+        if (!e.target.closest || !e.target.closest('#teeinblue-form .tee-btn--atc')) return;
+        if (missingOptions()) { e.preventDefault(); e.stopImmediatePropagation(); }
+      }, true);
+    }
     if (variants.length > 1) updateAvailability(selectedOptions());
 
     thumbs.forEach(function (t) {

@@ -147,11 +147,14 @@
 
           {%- when 'variant_picker' -%}
             {%- unless product.has_only_default_variant -%}
+              {%- comment -%} Nothing is pre-selected: the shopper picks each option (unless a ?variant= link chose one) {%- endcomment -%}
+              {%- assign preselect = false -%}
+              {%- if product.selected_variant != blank -%}{%- assign preselect = true -%}{%- endif -%}
               <div class="variants" {{ block.shopify_attributes }} data-variant-picker>
                 {%- for option in product.options_with_values -%}
                   <fieldset class="opt"{% if option.values.size == 1 %} hidden{% endif %}>
                     <legend class="opt__label">
-                      <span>{{ option.name }}: <strong data-option-label="{{ forloop.index0 }}">{{ option.selected_value }}</strong></span>
+                      <span>{{ option.name }}: <strong data-option-label="{{ forloop.index0 }}">{% if preselect or option.values.size == 1 %}{{ option.selected_value }}{% else %}<span class="opt__placeholder">Please select</span>{% endif %}</strong></span>
                       {%- assign oname = option.name | downcase -%}
                       {%- if block.settings.size_chart != blank and oname contains 'size' -%}
                         <button type="button" class="link-btn" data-dialog-open="SizeChart-{{ section.id }}">📏 Size guide</button>
@@ -160,13 +163,14 @@
                     <div class="opt__values">
                       {%- assign option_index = forloop.index0 -%}
                       {%- for value in option.values -%}
-                        <input type="radio" class="visually-hidden" id="{{ section.id }}-{{ option_index }}-{{ forloop.index0 }}" name="option-{{ section.id }}-{{ option_index }}" value="{{ value | escape }}" data-option-index="{{ option_index }}"{% if value.selected or option.selected_value == value %} checked{% endif %}>
+                        <input type="radio" class="visually-hidden" id="{{ section.id }}-{{ option_index }}-{{ forloop.index0 }}" name="option-{{ section.id }}-{{ option_index }}" value="{{ value | escape }}" data-option-index="{{ option_index }}"{% if option.values.size == 1 or preselect and option.selected_value == value %} checked{% endif %}>
                         <label class="pill" for="{{ section.id }}-{{ option_index }}-{{ forloop.index0 }}">
                           {%- if value.swatch.color -%}<span class="pill__swatch" style="background: {{ value.swatch.color }}"></span>{%- endif -%}
                           {{ value }}
                         </label>
                       {%- endfor -%}
                     </div>
+                    <p class="opt__error" data-opt-error hidden>Please select a {{ option.name | downcase }}</p>
                   </fieldset>
                 {%- endfor -%}
               </div>

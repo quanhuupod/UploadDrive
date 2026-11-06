@@ -75,6 +75,13 @@
         "bundle": {
           "type": "bundle",
           "settings": {}
+        },
+        "image2": {
+          "type": "image",
+          "settings": {
+            "image_url": "",
+            "alt": ""
+          }
         }
       },
       "block_order": [
@@ -89,6 +96,7 @@
         "buy",
         "trust",
         "image",
+        "image2",
         "desc",
         "shipping",
         "returns"

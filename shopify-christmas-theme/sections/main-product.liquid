@@ -323,6 +323,8 @@
                 {%- endif -%}
                 {%- if block.settings.link != blank -%}</a>{%- endif -%}
               </div>
+            {%- elsif request.design_mode -%}
+              <div class="p-image p-image--empty" {{ block.shopify_attributes }} style="display:flex;align-items:center;justify-content:center;min-height:140px;border:2px dashed var(--c-border);border-radius:12px;color:var(--c-muted);font-size:14px;font-weight:600;">Image block — add an image link or upload an image</div>
             {%- endif -%}
 
           {%- when 'text' -%}

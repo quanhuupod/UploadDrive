@@ -62,6 +62,10 @@
 
     {%- comment -%} Gallery {%- endcomment -%}
     <div class="product__gallery gallery" data-gallery>
+      {%- if product.metafields.teeinblue.campaign_version != blank -%}
+        {%- comment -%} Teeinblue draws its live personalized mockups here {%- endcomment -%}
+        <div id="teeinblue-gallery" class="tib-gallery"></div>
+      {%- endif -%}
       <div class="gallery__main" data-gallery-track>
         {%- for media in product.media -%}
           <div class="gallery__slide" data-media-id="{{ media.id }}">

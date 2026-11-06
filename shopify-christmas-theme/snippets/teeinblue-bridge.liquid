@@ -21,6 +21,9 @@
   #shopify-section-{{ section_id }} .product__price [data-price] { display: inline !important; }
   #shopify-section-{{ section_id }} .bundle { display: block !important; }
   #shopify-section-{{ section_id }} .bundle--in-tib { margin: 14px 0 10px; }
+  /* Once Teeinblue's live mockup gallery is in place, hide the theme's own slider */
+  #shopify-section-{{ section_id }} .product__gallery:has(#teeinblue-gallery > *) > :not(#teeinblue-gallery) { display: none !important; }
+  #shopify-section-{{ section_id }} #teeinblue-gallery { border-radius: var(--radius, 16px); overflow: hidden; background: #fff; }
   /* The theme already shows price, options and description; Teeinblue keeps its options in sync but hidden */
   #teeinblue-form .tee-product-price,
   #teeinblue-form .tee-variants,

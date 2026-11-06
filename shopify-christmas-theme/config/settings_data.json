@@ -28,7 +28,7 @@
     "cart_show_note": true,
     "cart_trust_text": "Secure checkout · 30-day happiness guarantee",
     "card_hover_image": true,
-    "card_quick_add": true,
+    "card_quick_add": false,
     "card_show_rating": true,
     "bundle_enabled": true,
     "bundle_tier1_qty": 2,

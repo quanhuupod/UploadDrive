@@ -8,52 +8,6 @@
         "sticker_bottom": "Bundle & save"
       }
     },
-    "trust": {
-      "type": "trust-bar",
-      "blocks": {
-        "t1": {
-          "type": "badge",
-          "settings": {
-            "icon": "gift",
-            "title": "Bundle & Save",
-            "text": "10% off 2 · 15% off 3+"
-          }
-        },
-        "t2": {
-          "type": "badge",
-          "settings": {
-            "icon": "printer",
-            "title": "Printed in the USA",
-            "text": "Premium quality inks"
-          }
-        },
-        "t3": {
-          "type": "badge",
-          "settings": {
-            "icon": "heart",
-            "title": "Happiness Guarantee",
-            "text": "Free fix if damaged or misprinted"
-          }
-        },
-        "t4": {
-          "type": "badge",
-          "settings": {
-            "icon": "lock",
-            "title": "Secure Checkout",
-            "text": "Shop Pay · Apple Pay · Cards"
-          }
-        }
-      },
-      "block_order": [
-        "t1",
-        "t2",
-        "t3",
-        "t4"
-      ],
-      "settings": {
-        "style": "bar"
-      }
-    },
     "categories": {
       "type": "collection-tiles",
       "blocks": {
@@ -394,7 +348,6 @@
   },
   "order": [
     "hero",
-    "trust",
     "categories",
     "bestsellers",
     "cutoff",

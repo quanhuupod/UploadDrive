@@ -313,8 +313,9 @@
       update();
     })();
 
-    // Preview only once every required personalization field is filled in
-    // (Teeinblue already blocks Add to Cart; its Preview opens with empty fields).
+    // Preview / Add to Cart only once the size (theme options) and every required
+    // personalization field are filled in. Errors show on all of them; the page
+    // scrolls to the first one from the top.
     (function () {
       function fieldIsEmpty(field) {
         var text = field.querySelectorAll('input[type="text"], input:not([type]), textarea');
@@ -329,6 +330,11 @@
         field.classList.remove('tib-missing');
         var e = field.querySelector('.tib-req-error'); if (e) e.remove();
       }
+      function missingOptions() {
+        return [].filter.call(section.querySelectorAll('.opt'), function (fs) {
+          return !fs.hidden && fs.querySelector('input[type="radio"]') && !fs.querySelector('input:checked');
+        });
+      }
       function missingFields() {
         var form = document.getElementById('teeinblue-form');
         if (!form) return [];
@@ -336,7 +342,12 @@
           return f.offsetParent !== null && f.querySelector('.tee-asterisk') && fieldIsEmpty(f);
         });
       }
-      function showErrors(list) {
+      function showErrors(opts, fields) {
+        opts.forEach(function (fs) {
+          fs.classList.remove('is-missing'); void fs.offsetWidth; fs.classList.add('is-missing');
+          var err = fs.querySelector('[data-opt-error]'); if (err) err.hidden = false;
+        });
+        var list = fields;
         list.forEach(function (f) {
           f.classList.remove('tib-missing'); void f.offsetWidth; f.classList.add('tib-missing');
           if (!f.querySelector('.tib-req-error') && !/field is required/i.test(f.textContent)) {
@@ -346,7 +357,11 @@
             f.appendChild(msg);
           }
         });
-        var first = list[0];
+        var all = opts.concat(fields).sort(function (a, b) {
+          return a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1;
+        });
+        var first = all[0];
+        if (!first) return;
         function coverBottom() {
           var pinbar = document.querySelector('.tib-pinbar.is-on');
           var header = document.querySelector('.section-header');
@@ -357,16 +372,16 @@
         setTimeout(function () {
           var gap = first.getBoundingClientRect().top - coverBottom() - 16;
           if (Math.abs(gap) > 4) window.scrollBy(0, gap);
-          var input = first.querySelector('input[type="text"], textarea');
+          var input = first.classList.contains('tee-field') && first.querySelector('input[type="text"], textarea');
           if (input) input.focus({ preventScroll: true });
         }, 650);
       }
       document.addEventListener('click', function (e) {
-        if (!e.target.closest || !e.target.closest('#teeinblue-form .tee-btn--preview')) return;
-        var list = missingFields();
-        if (!list.length) return;
+        if (!e.target.closest || !e.target.closest('#teeinblue-form .tee-btn--preview, #teeinblue-form .tee-btn--atc')) return;
+        var opts = missingOptions(), fields = missingFields();
+        if (!opts.length && !fields.length) return;
         e.preventDefault(); e.stopImmediatePropagation();
-        showErrors(list);
+        showErrors(opts, fields);
       }, true);
       ['input', 'change'].forEach(function (ev) {
         document.addEventListener(ev, function (e) {

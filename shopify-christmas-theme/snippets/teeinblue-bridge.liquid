@@ -90,6 +90,12 @@
     /* while typing, Teeinblue's sticky Preview / Add to Cart bar would cover the field */
     body.tib-typing .tee-form-actions { position: static !important; }
   }
+  /* Required personalization fields left empty when the shopper taps Preview */
+  #teeinblue-form .tee-field.tib-missing .tee-input, #teeinblue-form .tee-field.tib-missing input[type="text"],
+  #teeinblue-form .tee-field.tib-missing textarea, #teeinblue-form .tee-field.tib-missing select { border-color: #C8102E !important; }
+  .tib-req-error { margin: 6px 0 0; color: #C8102E; font-size: 14px; font-weight: 600; }
+  #teeinblue-form .tee-field.tib-missing { animation: tibShake .35s; }
+  @keyframes tibShake { 0%,100% { transform: none; } 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
   /* "We found your previous customization" popup */
   .tib-refill { position: fixed; inset: 0; z-index: 2147483001; display: grid; place-items: center; padding: 16px; background: rgba(0,0,0,.55); animation: tibFade .2s ease-out; }
   .tib-refill[hidden] { display: none; }
@@ -269,7 +275,14 @@
           scaleIdx = 0; applySize();
           barBottom = headerBottom() + panelH();
         }
-        if (r.top < barBottom + 12) window.scrollBy(0, r.top - barBottom - 16);
+        // keep the field's label in view too, when it fits
+        var field = el.closest('.tee-field');
+        var top = r.top;
+        if (field) {
+          var fr = field.getBoundingClientRect();
+          if (r.bottom - fr.top + 24 < viewH - barBottom) top = fr.top;
+        }
+        if (top < barBottom + 12) window.scrollBy(0, top - barBottom - 16);
         else if (r.bottom > viewH - 8) window.scrollBy(0, r.bottom - viewH + 16);
       }
       function isTextField(el) { return el && el.matches && el.matches('input:not([type=radio]):not([type=checkbox]):not([type=file]), textarea'); }
@@ -298,6 +311,69 @@
         onScroll();
       });
       update();
+    })();
+
+    // Preview only once every required personalization field is filled in
+    // (Teeinblue already blocks Add to Cart; its Preview opens with empty fields).
+    (function () {
+      function fieldIsEmpty(field) {
+        var text = field.querySelectorAll('input[type="text"], input:not([type]), textarea');
+        if (text.length) return [].some.call(text, function (i) { return i.offsetParent !== null && i.value === ''; });
+        var radios = field.querySelectorAll('input[type="radio"]');
+        if (radios.length) return ![].some.call(radios, function (i) { return i.checked; });
+        var sel = field.querySelector('select');
+        if (sel) return !sel.value;
+        return false; // uploads etc.: Teeinblue validates those itself
+      }
+      function clearError(field) {
+        field.classList.remove('tib-missing');
+        var e = field.querySelector('.tib-req-error'); if (e) e.remove();
+      }
+      function missingFields() {
+        var form = document.getElementById('teeinblue-form');
+        if (!form) return [];
+        return [].filter.call(form.querySelectorAll('.tee-field'), function (f) {
+          return f.offsetParent !== null && f.querySelector('.tee-asterisk') && fieldIsEmpty(f);
+        });
+      }
+      function showErrors(list) {
+        list.forEach(function (f) {
+          f.classList.remove('tib-missing'); void f.offsetWidth; f.classList.add('tib-missing');
+          if (!f.querySelector('.tib-req-error') && !/field is required/i.test(f.textContent)) {
+            var msg = document.createElement('p');
+            msg.className = 'tib-req-error'; msg.setAttribute('role', 'alert');
+            msg.textContent = 'This field is required!';
+            f.appendChild(msg);
+          }
+        });
+        var first = list[0];
+        function coverBottom() {
+          var pinbar = document.querySelector('.tib-pinbar.is-on');
+          var header = document.querySelector('.section-header');
+          return pinbar ? pinbar.getBoundingClientRect().bottom : (header ? Math.max(0, header.getBoundingClientRect().bottom) : 0);
+        }
+        window.scrollTo({ top: first.getBoundingClientRect().top + window.pageYOffset - coverBottom() - 16, behavior: 'smooth' });
+        // the pinned mobile preview may slide in during the scroll: settle below it
+        setTimeout(function () {
+          var gap = first.getBoundingClientRect().top - coverBottom() - 16;
+          if (Math.abs(gap) > 4) window.scrollBy(0, gap);
+          var input = first.querySelector('input[type="text"], textarea');
+          if (input) input.focus({ preventScroll: true });
+        }, 650);
+      }
+      document.addEventListener('click', function (e) {
+        if (!e.target.closest || !e.target.closest('#teeinblue-form .tee-btn--preview')) return;
+        var list = missingFields();
+        if (!list.length) return;
+        e.preventDefault(); e.stopImmediatePropagation();
+        showErrors(list);
+      }, true);
+      ['input', 'change'].forEach(function (ev) {
+        document.addEventListener(ev, function (e) {
+          var f = e.target.closest && e.target.closest('#teeinblue-form .tee-field.tib-missing');
+          if (f && !fieldIsEmpty(f)) clearError(f);
+        }, true);
+      });
     })();
 
     // Returning shopper: Teeinblue restores their last customization of this product.

@@ -393,6 +393,70 @@
       });
     })();
 
+    // Some campaigns have plain photos first and the mockup that carries the design (print area)
+    // later. Live preview and the Preview popup only show the customer's text on that mockup, so
+    // switch the gallery to it when the shopper starts personalizing and before Preview opens.
+    (function () {
+      var gal = section.querySelector('#teeinblue-gallery');
+      var form = section.querySelector('#teeinblue-form');
+      if (!gal || !form) return;
+      var designIdx = null, loading = null;
+      function findDesignIdx() {
+        if (designIdx !== null) return Promise.resolve(designIdx);
+        if (loading) return loading;
+        var entry = (performance.getEntriesByType ? performance.getEntriesByType('resource') : [])
+          .filter(function (r) { return /\/api\/merchant\/campaigns\/\d+\.json/.test(r.name); }).pop();
+        if (!entry) return Promise.resolve(-1);
+        loading = fetch(entry.name).then(function (r) { return r.json(); }).then(function (d) {
+          var cp = (d.campaign_products || [])[0];
+          var mockups = ((cp && cp.campaign_mockups) || []).slice().sort(function (a, b) { return a.position - b.position; });
+          designIdx = -1;
+          mockups.some(function (m, i) {
+            var has = (m.layers || []).some(function (l) { return l.type !== 'image'; });
+            if (has) designIdx = i;
+            return has;
+          });
+          return designIdx;
+        }).catch(function () { designIdx = -1; return -1; });
+        return loading;
+      }
+      function onDesign(i) {
+        var slides = gal.querySelectorAll('.tee-slide');
+        return i < 0 || !slides[i] || slides[i].classList.contains('tee-slide--active');
+      }
+      function goTo(i) {
+        var thumbs = gal.querySelectorAll('.tee-thumbnail');
+        if (thumbs[i]) { thumbs[i].click(); return true; }
+        return false;
+      }
+      function showDesign() {
+        return findDesignIdx().then(function (i) { if (i > 0 && !onDesign(i)) goTo(i); return i; });
+      }
+      // shopper starts personalizing -> show the live design
+      var lastSwitch = 0;
+      ['pointerdown', 'keydown'].forEach(function (ev) {
+        form.addEventListener(ev, function (e) {
+          if (!e.isTrusted || e.target.closest('.tee-btn--preview, .tee-btn--atc')) return;
+          var now = Date.now();
+          if (now - lastSwitch < 1500) return;
+          lastSwitch = now;
+          showDesign();
+        }, { passive: true });
+      });
+      // Preview opens on the current slide: make sure it is the design one
+      var reopening = false;
+      document.addEventListener('click', function (e) {
+        var btn = e.target.closest && e.target.closest('#teeinblue-form .tee-btn--preview');
+        if (!btn || reopening) return;
+        if (designIdx !== null && onDesign(designIdx)) return;
+        e.preventDefault(); e.stopImmediatePropagation();
+        showDesign().then(function () {
+          setTimeout(function () { reopening = true; btn.click(); reopening = false; }, 350);
+        });
+      }, true);
+      findDesignIdx();
+    })();
+
     // Returning shopper: Teeinblue restores their last customization of this product.
     // Ask whether to keep it (Yes) or start fresh (No), like giftsoul.co.
     (function () {

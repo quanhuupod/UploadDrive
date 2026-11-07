@@ -111,7 +111,7 @@
       "type": "shipping-countdown",
       "settings": {
         "btn_link": "shopify://collections/best-sellers",
-        "text": "Each gift is made to order — order by the cutoff so it arrives in time!",
+        "text": "Each gift is made to order. Items shipped from overseas: order by Nov 25 — check the date on each product page.",
         "expired_text": "The Christmas cutoff has passed — new orders may arrive after Christmas."
       }
     },
@@ -330,14 +330,14 @@
           "type": "question",
           "settings": {
             "question": "Will my order arrive before Christmas?",
-            "answer": "<p>Order by <strong>Dec 4</strong> for delivery before Christmas within the USA. Every gift is made to order, so orders placed later may arrive after Christmas.</p>"
+            "answer": "<p>Order by <strong>Dec 4</strong> for delivery before Christmas within the USA. Items shipped from overseas need to be ordered by <strong>Nov 25</strong>; each product page shows its own order-by date. Every gift is made to order, so orders placed later may arrive after Christmas.</p>"
           }
         },
         "q2": {
           "type": "question",
           "settings": {
             "question": "How long does production take?",
-            "answer": "<p>Every item is printed on demand just for you. Production takes 2–4 business days, then tracked US shipping takes 7–10 business days.</p>"
+            "answer": "<p>Every item is printed on demand just for you. Production takes 2–4 business days, then tracked shipping takes 7–10 business days for most items, or 10–15 business days for items shipped from overseas. Each product page shows the estimated delivery date.</p>"
           }
         },
         "q3": {

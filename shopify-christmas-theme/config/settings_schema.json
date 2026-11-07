@@ -196,6 +196,50 @@
         "max": 20,
         "step": 1,
         "default": 6
+      },
+      {
+        "type": "header",
+        "content": "Items shipped from overseas"
+      },
+      {
+        "type": "paragraph",
+        "content": "Products with this tag use the overseas shipping time and Christmas cutoff below (delivery estimate on the product page)."
+      },
+      {
+        "type": "text",
+        "id": "intl_tag",
+        "label": "Product tag",
+        "default": "ship-vn"
+      },
+      {
+        "type": "range",
+        "id": "intl_shipping_min",
+        "label": "Shipping days (min)",
+        "min": 1,
+        "max": 30,
+        "step": 1,
+        "default": 10
+      },
+      {
+        "type": "range",
+        "id": "intl_shipping_max",
+        "label": "Shipping days (max)",
+        "min": 1,
+        "max": 30,
+        "step": 1,
+        "default": 15
+      },
+      {
+        "type": "text",
+        "id": "intl_cutoff",
+        "label": "Christmas cutoff",
+        "default": "2026-11-25T23:59:00-05:00"
+      },
+      {
+        "type": "text",
+        "id": "intl_cutoff_label",
+        "label": "Cutoff label",
+        "default": "Nov 25"
       }
     ]
   },

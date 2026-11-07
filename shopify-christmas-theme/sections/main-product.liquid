@@ -238,12 +238,33 @@
             {%- endif -%}
 
           {%- when 'delivery' -%}
+            {%- liquid
+              assign ship_min = settings.shipping_min
+              assign ship_max = settings.shipping_max
+              assign order_by = settings.xmas_cutoff
+              assign order_by_label = settings.xmas_cutoff_label
+              assign intl_tag = settings.intl_tag | default: 'ship-vn' | downcase | strip
+              if tag_list contains intl_tag
+                assign ship_min = settings.intl_shipping_min | default: 10
+                assign ship_max = settings.intl_shipping_max | default: 15
+                assign order_by = settings.intl_cutoff
+                assign order_by_label = settings.intl_cutoff_label
+              endif
+              assign now_ts = 'now' | date: '%s' | plus: 0
+              assign order_by_ts = 0
+              if order_by != blank
+                assign order_by_ts = order_by | date: '%s' | plus: 0
+              endif
+            -%}
             <div class="delivery" {{ block.shopify_attributes }} data-delivery
               data-pmin="{{ settings.processing_min }}" data-pmax="{{ settings.processing_max }}"
-              data-smin="{{ settings.shipping_min }}" data-smax="{{ settings.shipping_max }}">
+              data-smin="{{ ship_min }}" data-smax="{{ ship_max }}">
               <span class="delivery__icon">{% render 'icon', name: 'truck', px: 22 %}</span>
               <div>
                 <p class="delivery__line"><strong>Standard Shipping,</strong> arrives <span class="delivery__date" data-delivery-range>—</span></p>
+                {%- if order_by_label != blank and order_by_ts > now_ts -%}
+                  <p class="delivery__xmas">🎄 Order by <strong>{{ order_by_label }}</strong> for Christmas delivery</p>
+                {%- endif -%}
                 {%- if block.settings.show_checkout_note -%}
                   <p class="delivery__note">{% if cart.taxes_included %}Tax included. {% endif %}<a href="{{ shop.shipping_policy.url }}">Shipping</a> &amp; taxes calculated at checkout.</p>
                 {%- endif -%}

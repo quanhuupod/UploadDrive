@@ -11,14 +11,14 @@
           "type": "question",
           "settings": {
             "question": "Will my order arrive before Christmas?",
-            "answer": "<p>Order by <strong>Dec 4</strong> for delivery before Christmas within the USA. Every gift is made to order, so orders placed later may arrive after Christmas.</p>"
+            "answer": "<p>Order by <strong>Dec 4</strong> for delivery before Christmas within the USA. Items shipped from overseas need to be ordered by <strong>Nov 25</strong>; each product page shows its own order-by date. Every gift is made to order, so orders placed later may arrive after Christmas.</p>"
           }
         },
         "q2": {
           "type": "question",
           "settings": {
             "question": "How long does production take?",
-            "answer": "<p>Every item is printed on demand just for you. Production takes 2–4 business days, then tracked US shipping takes 7–10 business days.</p>"
+            "answer": "<p>Every item is printed on demand just for you. Production takes 2–4 business days, then tracked shipping takes 7–10 business days for most items, or 10–15 business days for items shipped from overseas. Each product page shows the estimated delivery date.</p>"
           }
         },
         "q3": {

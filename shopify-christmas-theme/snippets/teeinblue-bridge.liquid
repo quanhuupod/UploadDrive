@@ -313,8 +313,8 @@
       update();
     })();
 
-    // Preview / Add to Cart only once the size (theme options) and every required
-    // personalization field are filled in. Errors show on all of them; the page
+    // Preview needs every required personalization field; Add to Cart also needs the
+    // size (theme options). Errors show on all of them; the page
     // scrolls to the first one from the top.
     (function () {
       function fieldIsEmpty(field) {
@@ -378,7 +378,9 @@
       }
       document.addEventListener('click', function (e) {
         if (!e.target.closest || !e.target.closest('#teeinblue-form .tee-btn--preview, #teeinblue-form .tee-btn--atc')) return;
-        var opts = missingOptions(), fields = missingFields();
+        // size is only needed to add to cart; Preview just needs the personalization
+        var isAtc = !!e.target.closest('#teeinblue-form .tee-btn--atc');
+        var opts = isAtc ? missingOptions() : [], fields = missingFields();
         if (!opts.length && !fields.length) return;
         e.preventDefault(); e.stopImmediatePropagation();
         showErrors(opts, fields);

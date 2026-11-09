@@ -400,6 +400,9 @@
   </div>
 </section>
 
+{%- if is_customily -%}
+  {% render 'customily-bridge', section_id: section.id %}
+{%- endif -%}
 {%- if use_tib -%}
   {% render 'teeinblue-bridge', section_id: section.id %}
 {%- endif -%}

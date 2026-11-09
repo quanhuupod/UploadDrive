@@ -1,0 +1,69 @@
+{%- comment -%}
+  Customily integration (products tagged "customily"):
+  - moves the Buy more save more block and the quantity under Customily's personalization
+    options, above Preview / Add to Cart (same order as Teeinblue products)
+  - the sticky Add to Cart bar uses Customily's own button so its checks and preview run
+  Without the Customily app nothing here does anything.
+{%- endcomment -%}
+<style>
+  #shopify-section-{{ section_id }} .customily-product-form .bundle { margin: 14px 0 10px; }
+  #shopify-section-{{ section_id }} .customily-product-form .product__qty { margin: 0 0 14px; }
+</style>
+<script>
+  (function () {
+    var section = document.getElementById('shopify-section-{{ section_id }}');
+    if (!section) return;
+    var form = section.querySelector('form.customily-product-form');
+    if (!form) return;
+
+    // Personalization first, then the bundle offer and quantity, then the buttons
+    function placeBlocks() {
+      var opts = form.querySelector('#customily-options');
+      if (!opts) return false;
+      var anchor = opts;
+      [section.querySelector('.bundle'), section.querySelector('.product__qty')].forEach(function (el) {
+        if (!el) return;
+        if (anchor.nextElementSibling !== el) anchor.parentNode.insertBefore(el, anchor.nextElementSibling);
+        anchor = el;
+      });
+      return true;
+    }
+    var mo = new MutationObserver(function () { placeBlocks(); });
+    mo.observe(form, { childList: true, subtree: true });
+    placeBlocks();
+    setTimeout(function () { mo.disconnect(); }, 30000);
+
+    // Sticky Add to Cart bar -> Customily's Add to Cart button
+    function clButton() {
+      var b = document.getElementById('customily-cart-btn');
+      return b && b.offsetParent !== null ? b : null;
+    }
+    document.addEventListener('click', function (e) {
+      if (!e.target.closest || !e.target.closest('[data-sticky-atc-btn]')) return;
+      var btn = clButton();
+      if (!btn) return;
+      e.preventDefault(); e.stopImmediatePropagation();
+      btn.click();
+    }, true);
+
+    // Show the sticky bar once Customily's button has scrolled out of view
+    var sticky = section.querySelector('[data-sticky-atc]');
+    if (sticky && 'IntersectionObserver' in window) {
+      var watched = null;
+      var io = new IntersectionObserver(function (entries) {
+        var en = entries[0];
+        var visible = !en.isIntersecting && en.boundingClientRect.top < 0;
+        sticky.classList.toggle('is-visible', visible);
+        sticky.setAttribute('aria-hidden', visible ? 'false' : 'true');
+        var sb = sticky.querySelector('[data-sticky-atc-btn]');
+        if (sb) sb.tabIndex = visible ? 0 : -1;
+      });
+      var watch = function () {
+        var btn = clButton();
+        if (btn && btn !== watched) { if (watched) io.unobserve(watched); io.observe(btn); watched = btn; }
+      };
+      new MutationObserver(watch).observe(form, { childList: true, subtree: true });
+      watch();
+    }
+  })();
+</script>

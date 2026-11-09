@@ -74,7 +74,11 @@
   <div class="container product__grid">
 
     {%- comment -%} Gallery {%- endcomment -%}
-    <div class="product__gallery gallery" data-gallery>
+    <div class="product__gallery gallery{% if is_customily %} customily_gallery{% endif %}" data-gallery>
+      {%- if is_customily -%}
+        {%- comment -%} Customily draws its live preview into this slot (over the main image) instead of inside the image slider {%- endcomment -%}
+        <div class="customily_gallery_slide cl-slot" aria-hidden="true"></div>
+      {%- endif -%}
       {%- if use_tib -%}
         {%- comment -%} Teeinblue draws its live personalized mockups here {%- endcomment -%}
         <div id="teeinblue-gallery" class="tib-gallery"></div>

@@ -41,6 +41,11 @@
   }
   #shopify-section-{{ section_id }} .customily-product-form .customily-download-button:hover { background: #eef5f0 !important; }
   #shopify-section-{{ section_id }} .customily-product-form .customily-download-button span { display: inline; }
+  /* Customily shows its own icon (e.g. on "Replace"): keep one icon, on one line */
+  #shopify-section-{{ section_id }} .customily-product-form .customily-download-button:has(> :not([style*="none"]) svg, > :not([style*="none"]) img, > svg)::before { display: none; }
+  #shopify-section-{{ section_id }} .customily-product-form .customily-download-button { flex-direction: row !important; flex-wrap: nowrap; }
+  #shopify-section-{{ section_id }} .customily-product-form .customily-download-button > :not([style*="none"]) { display: inline-flex !important; align-items: center; gap: 6px; flex-direction: row !important; }
+  #shopify-section-{{ section_id }} .customily-product-form .customily-download-button svg { width: 18px; height: 18px; flex: 0 0 18px; }
   /* while Customily processes the photo it shows its own spinner: drop the upload icon */
   #shopify-section-{{ section_id }} .customily-product-form .customily-download-button.disabled::before,
   #shopify-section-{{ section_id }} .customily-product-form .customily-download-button[disabled]::before { display: none; }
@@ -71,6 +76,25 @@
   #shopify-section-{{ section_id }} #customily-preview-button:hover { background: #fdf1f3 !important; }
   #shopify-section-{{ section_id }} #customily-preview-button > svg,
   #shopify-section-{{ section_id }} #customily-preview-button .icon-cart { display: none !important; }
+  /* Live preview slot over the main product image (Customily "built-in gallery" placement) */
+  #shopify-section-{{ section_id }} .customily_gallery .cl-slot {
+    position: absolute; top: 0; left: 0; width: 100%; height: var(--cl-slot-h, 100%); z-index: 3; pointer-events: none;
+  }
+  #shopify-section-{{ section_id }} .customily_gallery .cl-slot > * { pointer-events: auto; }
+  #shopify-section-{{ section_id }} .customily_gallery .cl-slot .cl-canvas-container { background: #fff; border-radius: var(--radius, 16px); overflow: hidden; }
+  /* Mobile: pin the live preview under the header while the shopper fills in the options */
+  @keyframes clIn { from { transform: translate3d(0, -100%, 0); } to { transform: translate3d(0, 0, 0); } }
+  @media (max-width: 749px) {
+    #shopify-section-{{ section_id }} .customily_gallery .cl-slot.cl-pinned {
+      position: fixed; top: var(--cl-pin-top, 0px); left: 0; width: 100vw; height: var(--cl-pin-h, 240px);
+      z-index: 46; background: #fff; box-shadow: 0 4px 12px rgba(0,0,0,.15); overflow: hidden;
+      display: flex; justify-content: center; align-items: flex-start; animation: clIn .3s ease-out both;
+    }
+    #shopify-section-{{ section_id }} .customily_gallery .cl-slot.cl-pinned .cl-canvas-container {
+      position: relative !important; flex-shrink: 0; transform: scale(var(--cl-pin-scale, .62)); transform-origin: top center; border-radius: 0;
+    }
+    body.cl-pinning .header { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  }
 </style>
 <script>
   (function () {
@@ -78,6 +102,65 @@
     if (!section) return;
     var form = section.querySelector('form.customily-product-form');
     if (!form) return;
+
+    // Live preview slot: same size and place as the main image
+    var gallery = section.querySelector('.customily_gallery');
+    var slot = gallery && gallery.querySelector('.cl-slot');
+    var main = gallery && gallery.querySelector('.gallery__main');
+    if (slot && main) {
+      // (mobile: the gallery is static; make it the slot's anchor without picking up its desktop sticky offset)
+      if (getComputedStyle(gallery).position === 'static') { gallery.style.position = 'relative'; gallery.style.top = 'auto'; }
+      var fit = function () { gallery.style.setProperty('--cl-slot-h', main.offsetHeight + 'px'); };
+      fit();
+      if (window.ResizeObserver) new ResizeObserver(fit).observe(main);
+      // the preview (with its zoom / rotate bar) can be taller than the photo: make room under it
+      var room = function () {
+        var c = slot.querySelector('.cl-canvas-container');
+        var extra = c && c.style.display !== 'none' ? Math.max(0, c.offsetHeight - main.offsetHeight) : 0;
+        main.style.marginBottom = extra ? extra + 'px' : '';
+      };
+      new MutationObserver(room).observe(slot, { childList: true, subtree: true, attributes: true, attributeFilter: ['style'] });
+      if (window.ResizeObserver) { var ro = new ResizeObserver(room); new MutationObserver(function () { var c = slot.querySelector('.cl-canvas-container'); if (c) ro.observe(c); }).observe(slot, { childList: true }); }
+    }
+
+    // Mobile: keep the live preview in view (under the header) while scrolling through the options
+    if (slot && main) (function () {
+      var mq = window.matchMedia('(max-width: 749px)');
+      var pinned = false, ticking = false, SCALE = 0.62;
+      function headerBottom() {
+        var h = document.querySelector('.section-header');
+        return h ? Math.max(0, Math.round(h.getBoundingClientRect().bottom)) : 0;
+      }
+      function canvas() {
+        var c = slot.querySelector('.cl-canvas-container');
+        return c && c.style.display !== 'none' && c.offsetHeight > 0 ? c : null;
+      }
+      function pin(on) {
+        if (on === pinned) return;
+        pinned = on;
+        if (on) {
+          var c = canvas();
+          var h = Math.round((c ? c.offsetHeight : main.offsetHeight) * SCALE);
+          gallery.style.setProperty('--cl-pin-top', headerBottom() + 'px');
+          gallery.style.setProperty('--cl-pin-h', h + 'px');
+          gallery.style.setProperty('--cl-pin-scale', SCALE);
+        }
+        slot.classList.toggle('cl-pinned', on);
+        document.body.classList.toggle('cl-pinning', on);
+      }
+      function update() {
+        ticking = false;
+        if (!mq.matches || !canvas()) { pin(false); return; }
+        var top = headerBottom();
+        var gb = main.getBoundingClientRect().bottom;
+        var fb = form.getBoundingClientRect().bottom;
+        var h = Math.round(main.offsetHeight * SCALE);
+        if (!pinned && gb < top - 80 && fb > top + h + 120) pin(true);
+        else if (pinned && (gb > top - 40 || fb < top + h)) pin(false);
+      }
+      window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+      window.addEventListener('resize', update);
+    })();
 
     // Personalization first, then the bundle offer and quantity, then the buttons
     function placeBlocks() {

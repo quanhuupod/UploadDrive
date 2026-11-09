@@ -52,6 +52,25 @@
   }
   #shopify-section-{{ section_id }} .customily-product-form .customily-file-input .cl-flex-no-wrap > button:not(.customily-download-button) * { color: inherit !important; fill: currentColor; }
   #shopify-section-{{ section_id }} .customily-product-form .customily-file-input-thumbnail img { border-radius: 8px; }
+  /* Preview: secondary outlined button (white, red outline) like Teeinblue's, Add to Cart stays the solid one.
+     Customily copies the cart button's styles inline, so these need !important. */
+  #shopify-section-{{ section_id }} #customily-preview-button {
+    display: flex !important; align-items: center !important; justify-content: center !important; gap: 8px;
+    width: 100% !important; height: auto !important; min-height: 52px !important; padding: 12px 24px !important; margin: 0 0 10px !important;
+    background: #fff !important; color: #C8102E !important; border: 1.5px solid #C8102E !important; border-radius: 999px !important;
+    box-shadow: none !important; font-size: 17px !important; font-weight: 700 !important; line-height: 1.2 !important;
+    text-transform: none !important; letter-spacing: 0 !important; transition: background-color .15s ease !important;
+    -webkit-text-fill-color: currentColor !important; text-indent: 0 !important; overflow: visible !important;
+  }
+  /* icon on ::after (Customily uses ::before for its loading overlay) */
+  #shopify-section-{{ section_id }} #customily-preview-button::after {
+    content: ""; order: -1; position: static; width: 20px; height: 20px; flex: 0 0 20px; background-color: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E") center / contain no-repeat;
+            mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  #shopify-section-{{ section_id }} #customily-preview-button:hover { background: #fdf1f3 !important; }
+  #shopify-section-{{ section_id }} #customily-preview-button > svg,
+  #shopify-section-{{ section_id }} #customily-preview-button .icon-cart { display: none !important; }
 </style>
 <script>
   (function () {

@@ -3,6 +3,18 @@
   assign form_id = 'product-form-' | append: section.id
   assign tag_list = product.tags | join: '|' | downcase | split: '|'
   assign tib_form_done = false
+  comment
+    Products tagged "customily" are personalized by Customily: the buy buttons sit inside a
+    regular visible product form (what Customily looks for) and Teeinblue is switched off.
+  endcomment
+  assign is_customily = false
+  if tag_list contains 'customily'
+    assign is_customily = true
+  endif
+  assign use_tib = false
+  if product.metafields.teeinblue.campaign_version != blank and is_customily == false
+    assign use_tib = true
+  endif
   assign on_sale = false
   if current_variant.compare_at_price > current_variant.price
     assign on_sale = true
@@ -63,7 +75,7 @@
 
     {%- comment -%} Gallery {%- endcomment -%}
     <div class="product__gallery gallery" data-gallery>
-      {%- if product.metafields.teeinblue.campaign_version != blank -%}
+      {%- if use_tib -%}
         {%- comment -%} Teeinblue draws its live personalized mockups here {%- endcomment -%}
         <div id="teeinblue-gallery" class="tib-gallery"></div>
       {%- endif -%}
@@ -108,7 +120,9 @@
 
     {%- comment -%} Info {%- endcomment -%}
     <div class="product__info">
-      <form method="post" action="{{ routes.cart_add_url }}" id="{{ form_id }}" accept-charset="UTF-8" enctype="multipart/form-data" data-product-form data-ajax-cart></form>
+      {%- unless is_customily -%}
+        <form method="post" action="{{ routes.cart_add_url }}" id="{{ form_id }}" accept-charset="UTF-8" enctype="multipart/form-data" data-product-form data-ajax-cart></form>
+      {%- endunless -%}
 
       {%- for block in section.blocks -%}
         {%- case block.type -%}
@@ -185,7 +199,7 @@
               [{%- for v in product.variants -%}{"id":{{ v.id }},"options":{{ v.options | json }},"price":{{ v.price }},"compare":{{ v.compare_at_price | default: 0 }},"available":{{ v.available }},"media":{{ v.featured_media.id | default: 'null' }},"inv":{% if v.inventory_management == 'shopify' and v.inventory_policy == 'deny' %}{{ v.inventory_quantity }}{% else %}null{% endif %}}{% unless forloop.last %},{% endunless %}{%- endfor -%}]
             </script>
             {%- comment -%} Teeinblue renders its personalization form here (shortcode mode), right after the options {%- endcomment -%}
-            {%- if product.metafields.teeinblue.campaign_version != blank and tib_form_done != true -%}
+            {%- if use_tib and tib_form_done != true -%}
               <div id="teeinblue-form" class="tib-form"></div>
               {%- assign tib_form_done = true -%}
             {%- endif -%}
@@ -200,7 +214,7 @@
                 endunless
               endif
               assign is_tib = false
-              if block.settings.hide_app_products and product.metafields.teeinblue.campaign_version != blank
+              if block.settings.hide_app_products and use_tib
                 assign show_field = false
                 assign is_tib = true
               endif
@@ -284,12 +298,19 @@
 
           {%- when 'buy_buttons' -%}
             <div class="buy" {{ block.shopify_attributes }}>
+              {%- if is_customily -%}
+                {%- comment -%} Customily adds its personalization fields to this form, above the button {%- endcomment -%}
+                <form method="post" action="{{ routes.cart_add_url }}" id="{{ form_id }}" accept-charset="UTF-8" enctype="multipart/form-data" class="customily-product-form shopify-product-form" data-product-form data-ajax-cart data-product-id="{{ product.id }}">
+              {%- endif -%}
               <input type="hidden" name="id" value="{{ current_variant.id }}" form="{{ form_id }}" data-variant-id>
               <p class="buy__stock" data-stock hidden></p>
-              <button type="submit" form="{{ form_id }}" class="btn btn--primary btn--lg btn--block btn--shine buy__atc" data-atc{% unless current_variant.available %} disabled{% endunless %}>
+              <button type="submit" form="{{ form_id }}"{% if is_customily %} name="add"{% endif %} class="btn btn--primary btn--lg btn--block btn--shine buy__atc" data-atc{% unless current_variant.available %} disabled{% endunless %}>
                 {% render 'icon', name: 'cart', px: 20 %}
                 <span data-atc-text>{% if current_variant.available %}Add to Cart{% else %}Sold Out{% endif %}</span>
               </button>
+              {%- if is_customily -%}
+                </form>
+              {%- endif -%}
               {%- liquid
                 assign is_custom = false
                 if tag_list contains 'personalized' or tag_list contains 'custom'
@@ -336,7 +357,7 @@
             {%- if settings.bundle_enabled -%}
               {%- liquid
                 assign is_tib_product = false
-                if product.metafields.teeinblue.campaign_version != blank
+                if use_tib
                   assign is_tib_product = true
                 endif
               -%}
@@ -379,7 +400,7 @@
   </div>
 </section>
 
-{%- if product.metafields.teeinblue.campaign_version != blank -%}
+{%- if use_tib -%}
   {% render 'teeinblue-bridge', section_id: section.id %}
 {%- endif -%}
 

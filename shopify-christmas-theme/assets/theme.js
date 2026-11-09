@@ -384,7 +384,11 @@
         if (stickyBtn) stickyBtn.textContent = theme.strings.unavailable;
         return;
       }
-      idInputs.forEach(function (input) { input.value = variant.id; });
+      idInputs.forEach(function (input) {
+        if (String(input.value) === String(variant.id)) return;
+        input.value = variant.id;
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+      });
       $$('[data-price]', section).forEach(function (el) {
         el.textContent = formatMoney(variant.price);
         el.classList.toggle('is-sale', variant.compare > variant.price);

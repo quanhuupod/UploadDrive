@@ -79,7 +79,11 @@
   #shopify-section-{{ section_id }} #customily-preview-button .icon-cart { display: none !important; }
   /* Live preview slot over the main product image (Customily "built-in gallery" placement) */
   #shopify-section-{{ section_id }} .customily_gallery .cl-slot {
-    position: absolute; top: 0; left: 0; width: 100%; height: var(--cl-slot-h, 100%); z-index: 3; pointer-events: none;
+    position: absolute; top: var(--cl-slot-y, 0px); left: var(--cl-slot-x, 0px); width: var(--cl-slot-w, 100%); height: var(--cl-slot-h, 100%); z-index: 3; pointer-events: none;
+  }
+  /* the gallery anchors the slot; on mobile it is otherwise static (desktop keeps its sticky position) */
+  @media (max-width: 749px) {
+    #shopify-section-{{ section_id }} .product__gallery.customily_gallery { position: relative; top: auto; }
   }
   #shopify-section-{{ section_id }} .customily_gallery .cl-slot > * { pointer-events: auto; }
   #shopify-section-{{ section_id }} .customily_gallery .cl-slot .cl-canvas-container { background: #fff; border-radius: var(--radius, 16px); overflow: hidden; }
@@ -129,11 +133,29 @@
     var slot = gallery && gallery.querySelector('.cl-slot');
     var main = gallery && gallery.querySelector('.gallery__main');
     if (slot && main) {
-      // (mobile: the gallery is static; make it the slot's anchor without picking up its desktop sticky offset)
-      if (getComputedStyle(gallery).position === 'static') { gallery.style.position = 'relative'; gallery.style.top = 'auto'; }
-      var fit = function () { gallery.style.setProperty('--cl-slot-h', main.offsetHeight + 'px'); };
+      // keep the slot exactly over the main photo, also when the window is resized (e.g. dev tools device mode)
+      var fit = function () {
+        var g = gallery.getBoundingClientRect(), m = main.getBoundingClientRect();
+        gallery.style.setProperty('--cl-slot-x', Math.round(m.left - g.left) + 'px');
+        gallery.style.setProperty('--cl-slot-y', Math.round(m.top - g.top) + 'px');
+        gallery.style.setProperty('--cl-slot-w', Math.round(m.width) + 'px');
+        gallery.style.setProperty('--cl-slot-h', main.offsetHeight + 'px');
+        // Customily sizes its canvas on window resize, before this runs: let it measure again
+        var w = Math.round(m.width);
+        if (lastW && w !== lastW) {
+          clearTimeout(redraw);
+          redraw = setTimeout(function () {
+            var eng = window.engraver;
+            if (eng && typeof eng.setWidth === 'function' && slot.querySelector('canvas')) { try { eng.setWidth(Math.round(main.getBoundingClientRect().width)); } catch (err) {} }
+            window.dispatchEvent(new Event('resize'));
+          }, 120);
+        }
+        lastW = w;
+      };
+      var lastW = 0, redraw;
       fit();
       if (window.ResizeObserver) new ResizeObserver(fit).observe(main);
+      window.addEventListener('resize', fit);
       // the preview (with its zoom / rotate bar) can be taller than the photo: make room under it
       var room = function () {
         var c = slot.querySelector('.cl-canvas-container');

@@ -17,12 +17,6 @@
     content: "Personalize"; display: block; padding: 16px 0; background: #e8e8e8;
     font-size: 1.05rem; font-weight: 600; text-transform: uppercase; text-align: center; color: #1f2937;
   }
-  /* While Customily is still fetching the product's options the box is empty: say so */
-  #shopify-section-{{ section_id }} .customily-product-form #customily-options:not(:has(input, select, textarea, img))::after {
-    content: "Loading personalization options…"; display: block; padding: 26px 15px; text-align: center;
-    font-size: .95rem; color: #6b7280; animation: clLoadPulse 1.2s ease-in-out infinite alternate;
-  }
-  @keyframes clLoadPulse { from { opacity: .35; } to { opacity: 1; } }
   #shopify-section-{{ section_id }} .customily-product-form #customily-options .customily-options-wrapper { padding: 16px 15px 4px !important; background: transparent !important; }
   #shopify-section-{{ section_id }} .customily-product-form #customily-options input[type="text"],
   #shopify-section-{{ section_id }} .customily-product-form #customily-options input[type="number"],

@@ -8,6 +8,21 @@
 <style>
   #shopify-section-{{ section_id }} .customily-product-form .bundle { margin: 14px 0 10px; }
   #shopify-section-{{ section_id }} .customily-product-form .product__qty { margin: 0 0 14px; }
+  /* Personalization fields in one box with a "Personalize" header, like Teeinblue's form */
+  #shopify-section-{{ section_id }} .customily-product-form #customily-options {
+    margin: 0 0 15px; background: #f8f8f8; border: 1px solid #d6d6d6; border-radius: 6px; overflow: hidden;
+  }
+  #shopify-section-{{ section_id }} .customily-product-form #customily-options::before {
+    content: "Personalize"; display: block; padding: 16px 0; background: #e8e8e8;
+    font-size: 1.05rem; font-weight: 600; text-transform: uppercase; text-align: center; color: #1f2937;
+  }
+  #shopify-section-{{ section_id }} .customily-product-form #customily-options .customily-options-wrapper { padding: 16px 15px 4px !important; background: transparent !important; }
+  #shopify-section-{{ section_id }} .customily-product-form #customily-options input[type="text"],
+  #shopify-section-{{ section_id }} .customily-product-form #customily-options input[type="number"],
+  #shopify-section-{{ section_id }} .customily-product-form #customily-options textarea,
+  #shopify-section-{{ section_id }} .customily-product-form #customily-options select {
+    border: 1px solid #d6d6d6; border-radius: 6px; background-color: #fff;
+  }
 </style>
 <script>
   (function () {

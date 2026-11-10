@@ -23,12 +23,12 @@
       {%- if section.settings.source == 'judgeme' -%}
         {%- comment -%}
           Cards come from Judge.me's own data (the reviews_grid metafield it keeps up to date):
-          featured reviews first, then product reviews, then store reviews. Only reviews with
-          enough text and the minimum star rating are shown.
+          product and store reviews together, newest first. Only reviews with enough text and
+          the minimum star rating are shown.
         {%- endcomment -%}
         {%- liquid
           assign grid = shop.metafields.judgeme.reviews_grid.value
-          assign pool = grid.featured_reviews.reviews | concat: grid.product_reviews.reviews | concat: grid.store_reviews.reviews
+          assign pool = grid.all_reviews.reviews | concat: grid.product_reviews.reviews | concat: grid.store_reviews.reviews | concat: grid.featured_reviews.reviews | sort: 'created_at' | reverse
           assign seen = ''
           assign shown = 0
         -%}

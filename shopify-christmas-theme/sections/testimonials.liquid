@@ -3,12 +3,75 @@
     <div class="section-head">
       {%- if section.settings.eyebrow != blank -%}<p class="eyebrow">{{ section.settings.eyebrow }}</p>{%- endif -%}
       <h2 class="section-title">{{ section.settings.heading }}</h2>
-      {%- if section.settings.summary != blank -%}
-        <p class="reviews__summary">{% render 'stars', rating: 5 %} <span>{{ section.settings.summary }}</span></p>
+      {%- liquid
+        assign jdgm_count = shop.metafields.judgeme.all_reviews_count.value | default: shop.metafields.judgeme.all_reviews_count | plus: 0
+        assign jdgm_rating = shop.metafields.judgeme.all_reviews_rating.value | default: shop.metafields.judgeme.all_reviews_rating | times: 1.0 | round: 1
+        assign summary = section.settings.summary
+        if summary contains '[count]' or summary contains '[rating]'
+          if jdgm_count > 0
+            assign summary = summary | replace: '[count]', jdgm_count | replace: '[rating]', jdgm_rating
+          else
+            assign summary = blank
+          endif
+        endif
+      -%}
+      {%- if summary != blank -%}
+        <p class="reviews__summary">{% render 'stars', rating: 5 %} <span>{{ summary }}</span></p>
       {%- endif -%}
     </div>
     <div class="reviews__track" data-scroller>
+      {%- if section.settings.source == 'judgeme' -%}
+        {%- comment -%}
+          Cards come from Judge.me's own data (the reviews_grid metafield it keeps up to date):
+          featured reviews first, then product reviews, then store reviews. Only reviews with
+          enough text and the minimum star rating are shown.
+        {%- endcomment -%}
+        {%- liquid
+          assign grid = shop.metafields.judgeme.reviews_grid.value
+          assign pool = grid.featured_reviews.reviews | concat: grid.product_reviews.reviews | concat: grid.store_reviews.reviews
+          assign seen = ''
+          assign shown = 0
+        -%}
+        {%- for r in pool -%}
+          {%- liquid
+            if shown >= section.settings.jdgm_limit
+              break
+            endif
+            if seen contains r.uuid
+              continue
+            endif
+            if r.rating < section.settings.jdgm_min_rating
+              continue
+            endif
+            assign body = r.body | strip | strip_newlines
+            if body.size < section.settings.jdgm_min_chars
+              continue
+            endif
+            assign seen = seen | append: r.uuid | append: ','
+            assign shown = shown | plus: 1
+          -%}
+          <figure class="review">
+            {%- if r.pictures_urls.size > 0 -%}
+              {%- assign pic = r.pictures_urls | first -%}
+              <div class="review__img"><img src="{{ pic.compact | default: pic.huge | default: pic.original | default: pic }}" alt="" loading="lazy" width="600" height="600"></div>
+            {%- endif -%}
+            <div class="review__body">
+              {% render 'stars', rating: r.rating %}
+              <blockquote class="review__quote">“{{ body | truncate: 220 }}”</blockquote>
+              <figcaption class="review__author">
+                <strong>{{ r.reviewer_name }}</strong>
+                {%- if r.location != blank -%}<span> · {{ r.location }}</span>{%- endif -%}
+                {%- if r.verified_buyer -%}<span class="review__verified">{% render 'icon', name: 'check', px: 13, stroke: 3 %} Verified buyer</span>{%- endif -%}
+              </figcaption>
+              {%- unless r.is_shop_review -%}
+                <p class="review__product">Purchased: <a href="{{ r.product_url }}">{{ r.product_title | split: ' - ' | first }}</a></p>
+              {%- endunless -%}
+            </div>
+          </figure>
+        {%- endfor -%}
+      {%- endif -%}
       {%- for block in section.blocks -%}
+        {%- if section.settings.source == 'judgeme' -%}{%- break -%}{%- endif -%}
         <figure class="review" {{ block.shopify_attributes }}>
           {%- if block.settings.image != blank -%}
             <div class="review__img">{{ block.settings.image | image_url: width: 600 | image_tag: loading: 'lazy', alt: block.settings.product }}</div>
@@ -35,7 +98,11 @@
   "settings": [
     { "type": "text", "id": "eyebrow", "label": "Script text", "default": "Real families, real smiles" },
     { "type": "text", "id": "heading", "label": "Heading", "default": "What Our Customers Say" },
-    { "type": "text", "id": "summary", "label": "Rating summary", "default": "4.9/5 based on verified reviews", "info": "Only use your real review stats." },
+    { "type": "text", "id": "summary", "label": "Rating summary", "default": "[rating]/5 from [count] reviews", "info": "[count] and [rating] are filled in live from Judge.me. Only use real review stats." },
+    { "type": "select", "id": "source", "label": "Reviews shown", "default": "manual", "options": [ { "value": "manual", "label": "Review blocks below" }, { "value": "judgeme", "label": "Judge.me (automatic)" } ] },
+    { "type": "range", "id": "jdgm_limit", "label": "Judge.me: number of reviews", "min": 3, "max": 15, "step": 1, "default": 8 },
+    { "type": "range", "id": "jdgm_min_rating", "label": "Judge.me: minimum stars", "min": 1, "max": 5, "step": 1, "default": 4 },
+    { "type": "range", "id": "jdgm_min_chars", "label": "Judge.me: minimum review length", "min": 0, "max": 120, "step": 10, "unit": "ch", "default": 40, "info": "Skips very short reviews like \"nice\"." },
     { "type": "checkbox", "id": "alt_bg", "label": "Alternate background", "default": false }
   ],
   "blocks": [

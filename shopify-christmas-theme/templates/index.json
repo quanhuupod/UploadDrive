@@ -312,17 +312,17 @@
       }
     },
     "reviews": {
-      "type": "apps",
-      "blocks": {
-        "jdgm_carousel": {
-          "type": "shopify://apps/judge-me-reviews/blocks/featured_carousel/61ccd3b1-a9f2-4160-9fe9-4fec8413e5d8",
-          "settings": {}
-        }
-      },
-      "block_order": [
-        "jdgm_carousel"
-      ],
-      "settings": {}
+      "type": "testimonials",
+      "settings": {
+        "eyebrow": "Real families, real smiles",
+        "heading": "What Our Customers Say",
+        "summary": "[rating]/5 from [count] reviews",
+        "source": "judgeme",
+        "jdgm_limit": 8,
+        "jdgm_min_rating": 4,
+        "jdgm_min_chars": 40,
+        "alt_bg": true
+      }
     },
     "faq": {
       "type": "faq",

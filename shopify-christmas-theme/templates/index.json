@@ -376,16 +376,6 @@
         "open_first": false,
         "alt_bg": false
       }
-    },
-    "newsletter": {
-      "type": "newsletter",
-      "settings": {
-        "eyebrow": "Join the Nice List",
-        "heading": "Get 10% OFF Your First Order",
-        "text": "Plus early access to holiday deals and new designs.",
-        "button": "Unlock 10% Off",
-        "discount_code": ""
-      }
     }
   },
   "order": [
@@ -398,7 +388,6 @@
     "ornaments",
     "how",
     "reviews",
-    "faq",
-    "newsletter"
+    "faq"
   ]
 }

@@ -22,7 +22,7 @@
         "btn2_link": "shopify://collections/personalized-gifts",
         "show_countdown": true,
         "countdown_label": "Christmas is coming in",
-        "social_proof": "Rated 4.9/5 in 199 customer reviews",
+        "social_proof": "Rated [rating]/5 from [count] customer reviews",
         "sticker_top": "Save up to",
         "sticker_main": "15% OFF",
         "sticker_bottom": "Bundle & save",
@@ -312,77 +312,17 @@
       }
     },
     "reviews": {
-      "type": "testimonials",
+      "type": "apps",
       "blocks": {
-        "r1": {
-          "type": "review",
-          "settings": {
-            "rating": 5,
-            "quote": "Got this for my daughter and she put it on her desk straight away, really nice detail on the little outfit",
-            "author": "Megan W.",
-            "location": "",
-            "product": "AI Photo Custom Mini Doll",
-            "verified": false
-          }
-        },
-        "r2": {
-          "type": "review",
-          "settings": {
-            "rating": 5,
-            "quote": "The custom photo turned out surprisingly sharp. Very happy with the little figure.",
-            "author": "Hannah H.",
-            "location": "",
-            "product": "AI Photo Custom Mini Doll",
-            "verified": false
-          }
-        },
-        "r3": {
-          "type": "review",
-          "settings": {
-            "rating": 5,
-            "quote": "Got this for my kid's birthday, she was cracking up when she saw her own face on it.",
-            "author": "Alexander C.",
-            "location": "",
-            "product": "AI Photo Custom Mini Doll",
-            "verified": false
-          }
-        },
-        "r4": {
-          "type": "review",
-          "settings": {
-            "rating": 5,
-            "quote": "My little girl was so excited to have a mini doll of herself.",
-            "author": "Emily",
-            "location": "",
-            "product": "AI Photo Custom Mini Doll",
-            "verified": false
-          }
-        },
-        "r5": {
-          "type": "review",
-          "settings": {
-            "rating": 4,
-            "quote": "Customisation was accurate, just shipping took an extra couple of days.",
-            "author": "Molly W.",
-            "location": "",
-            "product": "AI Photo Custom Mini Doll",
-            "verified": false
-          }
+        "jdgm_carousel": {
+          "type": "shopify://apps/judge-me-reviews/blocks/featured_carousel/61ccd3b1-a9f2-4160-9fe9-4fec8413e5d8",
+          "settings": {}
         }
       },
       "block_order": [
-        "r1",
-        "r2",
-        "r3",
-        "r4",
-        "r5"
+        "jdgm_carousel"
       ],
-      "settings": {
-        "eyebrow": "Real families, real smiles",
-        "heading": "What Our Customers Say",
-        "summary": "4.9/5 from 199 customer reviews",
-        "alt_bg": true
-      }
+      "settings": {}
     },
     "faq": {
       "type": "faq",

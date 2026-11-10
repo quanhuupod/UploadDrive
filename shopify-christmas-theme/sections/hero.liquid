@@ -32,8 +32,24 @@
         </div>
       {%- endif -%}
 
-      {%- if s.social_proof != blank -%}
-        <p class="hero__proof">{% render 'stars', rating: 5 %} <span>{{ s.social_proof }}</span></p>
+      {%- liquid
+        comment
+          [count] and [rating] in the social proof text are filled in live from Judge.me's store totals.
+          If the text uses them and Judge.me has no totals, the line is hidden rather than showing made-up numbers.
+        endcomment
+        assign proof = s.social_proof
+        if proof contains '[count]' or proof contains '[rating]'
+          assign jdgm_count = shop.metafields.judgeme.all_reviews_count.value | default: shop.metafields.judgeme.all_reviews_count | plus: 0
+          assign jdgm_rating = shop.metafields.judgeme.all_reviews_rating.value | default: shop.metafields.judgeme.all_reviews_rating | times: 1.0 | round: 1
+          if jdgm_count > 0
+            assign proof = proof | replace: '[count]', jdgm_count | replace: '[rating]', jdgm_rating
+          else
+            assign proof = blank
+          endif
+        endif
+      -%}
+      {%- if proof != blank -%}
+        <p class="hero__proof">{% render 'stars', rating: 5 %} <span>{{ proof }}</span></p>
       {%- endif -%}
     </div>
 
@@ -71,7 +87,7 @@
     { "type": "url", "id": "btn2_link", "label": "Secondary link" },
     { "type": "checkbox", "id": "show_countdown", "label": "Show Christmas countdown", "default": true },
     { "type": "text", "id": "countdown_label", "label": "Countdown label", "default": "Christmas is coming in" },
-    { "type": "text", "id": "social_proof", "label": "Social proof text", "default": "Loved by 10,000+ happy families", "info": "Use your real numbers." },
+    { "type": "text", "id": "social_proof", "label": "Social proof text", "default": "Rated [rating]/5 from [count] customer reviews", "info": "[count] and [rating] are filled in live from Judge.me. Use real numbers only." },
     { "type": "header", "content": "Badges on image" },
     { "type": "text", "id": "sticker_top", "label": "Round sticker – top", "default": "Up to" },
     { "type": "text", "id": "sticker_main", "label": "Round sticker – main", "default": "30% OFF" },

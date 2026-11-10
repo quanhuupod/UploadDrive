@@ -12,32 +12,46 @@
     "hero": {
       "type": "hero",
       "settings": {
-        "image": "shopify://shop_images/870a2400210456116af6cdea6384605a.png",
+        "image": "shopify://shop_images/Personalized_Acrylic_Ornament_in_Evergreen_Gift_Box.png",
+        "eyebrow": "Merry Christmas 2026",
+        "heading": "Personalized Gifts They'll Treasure Forever",
         "text": "<p>Custom shirts, ornaments, blankets & pillows — designed by you, made to order and delivered in time for Christmas.</p>",
+        "btn1_label": "Shop Christmas Gifts",
+        "btn1_link": "shopify://collections/best-sellers",
+        "btn2_label": "Personalize Yours",
+        "btn2_link": "shopify://collections/personalized-gifts",
+        "show_countdown": true,
+        "countdown_label": "Christmas is coming in",
+        "social_proof": "Rated 4.9/5 in 199 customer reviews",
         "sticker_top": "Save up to",
         "sticker_main": "15% OFF",
         "sticker_bottom": "Bundle & save",
-        "btn1_link": "shopify://collections/best-sellers",
-        "btn2_link": "shopify://collections/personalized-gifts"
+        "chip_text": "Add any name for FREE",
+        "bg_color": "#0f4d2e",
+        "bg_color_2": "#0a3320"
       }
     },
     "categories": {
       "type": "collection-tiles",
       "blocks": {
+        "c6": {
+          "type": "tile",
+          "settings": {
+            "collection": "christmas-ornaments",
+            "title": "Ornaments",
+            "caption": "Personalized keepsakes",
+            "image": "shopify://shop_images/700e1fa4-ae33-4ad4-be1a-65f209a5bcb4.png",
+            "link": ""
+          }
+        },
         "c0": {
           "type": "tile",
           "settings": {
             "collection": "christmas-shirts",
-            "title": "T-Shirts & Sweaters",
-            "caption": "Cozy & festive"
-          }
-        },
-        "c1": {
-          "type": "tile",
-          "settings": {
-            "collection": "stocking-stuffers",
-            "title": "Stocking Stuffers",
-            "caption": "Under $30"
+            "title": "Apparel",
+            "caption": "Cozy & festive",
+            "image": "shopify://shop_images/00ab3d9b-2b10-437f-b123-1476c02f145a.png",
+            "link": ""
           }
         },
         "c2": {
@@ -45,7 +59,9 @@
           "settings": {
             "collection": "christmas-blankets",
             "title": "Blankets",
-            "caption": "Snuggle season"
+            "caption": "Snuggle season",
+            "image": "shopify://shop_images/2aa4a22a-9307-45a5-b2c2-368068c66e6a.png",
+            "link": ""
           }
         },
         "c3": {
@@ -53,66 +69,60 @@
           "settings": {
             "collection": "christmas-pillows",
             "title": "Pillows & Throws",
-            "caption": "Home décor"
-          }
-        },
-        "c4": {
-          "type": "tile",
-          "settings": {
-            "collection": "christmas-mugs",
-            "title": "Mugs",
-            "caption": "Cocoa ready"
+            "caption": "Home décor",
+            "image": "shopify://shop_images/7fbc38eb-4dfb-4c0c-a8d2-3aed05f0c798.png",
+            "link": ""
           }
         },
         "c5": {
           "type": "tile",
           "settings": {
-            "collection": "christmas-home-decor",
+            "collection": "personalized-gifts",
             "title": "Home Décor",
-            "caption": "Deck the halls"
-          }
-        },
-        "c6": {
-          "type": "tile",
-          "settings": {
-            "collection": "christmas-ornaments",
-            "title": "Ornaments",
-            "caption": "Personalized keepsakes"
+            "caption": "Deck the halls",
+            "image": "shopify://shop_images/aebe1a55-d5aa-4d22-8038-cec9383450cb.png",
+            "link": ""
           }
         }
       },
       "block_order": [
         "c6",
         "c0",
-        "c1",
         "c2",
         "c3",
-        "c4",
         "c5"
       ],
       "settings": {
         "style": "card",
         "eyebrow": "Find the perfect gift",
         "heading": "Shop by Category",
-        "columns": 7
+        "subheading": "",
+        "columns": 5,
+        "alt_bg": false
       }
     },
     "bestsellers": {
       "type": "featured-collection",
       "settings": {
+        "collection": "best-sellers",
         "eyebrow": "Customer favorites",
         "heading": "Best-Selling Christmas Gifts",
+        "subheading": "",
         "limit": 8,
         "columns": 4,
-        "collection": "best-sellers"
+        "show_view_all": true,
+        "alt_bg": false
       }
     },
     "cutoff": {
       "type": "shipping-countdown",
       "settings": {
-        "btn_link": "shopify://collections/best-sellers",
+        "heading": "Order by [date] for Christmas Delivery 🎄",
         "text": "Each gift is made to order. Items shipped from overseas: order by Nov 25 — check the date on each product page.",
-        "expired_text": "The Christmas cutoff has passed — new orders may arrive after Christmas."
+        "cutoff": "",
+        "expired_text": "The Christmas cutoff has passed — new orders may arrive after Christmas.",
+        "btn_label": "Shop Now",
+        "btn_link": "shopify://collections/best-sellers"
       }
     },
     "recipients": {
@@ -121,49 +131,61 @@
         "r0": {
           "type": "tile",
           "settings": {
+            "collection": "gifts-for-mom",
             "title": "For Mom",
             "caption": "",
-            "collection": "gifts-for-mom"
+            "image": "shopify://shop_images/6a786b1c-1659-49a9-a0bf-e621529ad406.png",
+            "link": ""
           }
         },
         "r1": {
           "type": "tile",
           "settings": {
+            "collection": "gifts-for-dad",
             "title": "For Dad",
             "caption": "",
-            "collection": "gifts-for-dad"
+            "image": "shopify://shop_images/1f19b89d-805f-4145-800b-0de9e37d6e13.png",
+            "link": ""
           }
         },
         "r2": {
           "type": "tile",
           "settings": {
+            "collection": "gifts-for-grandparents",
             "title": "For Grandparents",
             "caption": "",
-            "collection": "gifts-for-grandparents"
+            "image": "shopify://shop_images/Cozy_Chibi_Grandparents_in_Matching_Knits.png",
+            "link": ""
           }
         },
         "r3": {
           "type": "tile",
           "settings": {
+            "collection": "gifts-for-kids",
             "title": "For Kids",
             "caption": "",
-            "collection": "gifts-for-kids"
+            "image": "shopify://shop_images/Happy_Chibi_Christmas_Duo.png",
+            "link": ""
           }
         },
         "r4": {
           "type": "tile",
           "settings": {
+            "collection": "gifts-for-couples",
             "title": "For Couples",
             "caption": "",
-            "collection": "gifts-for-couples"
+            "image": "shopify://shop_images/Chibi_couple_in_matching_Christmas_sweaters.png",
+            "link": ""
           }
         },
         "r5": {
           "type": "tile",
           "settings": {
+            "collection": "gifts-for-pet-lovers",
             "title": "For Pet Lovers",
             "caption": "",
-            "collection": "gifts-for-pet-lovers"
+            "image": "shopify://shop_images/SnowyJoy_Puppy_and_Ginger_Kitten.png",
+            "link": ""
           }
         }
       },
@@ -179,6 +201,7 @@
         "style": "circle",
         "eyebrow": "Gifts for everyone on your list",
         "heading": "Shop by Recipient",
+        "subheading": "",
         "columns": 6,
         "alt_bg": true
       }
@@ -218,20 +241,27 @@
         "p4"
       ],
       "settings": {
-        "alt_bg": false,
-        "image": "shopify://shop_images/2243f7ca737c4ccd2eccf8c4a7489c6f.png",
-        "btn_link": "shopify://collections/personalized-gifts"
+        "image": "shopify://shop_images/1_a1f61703-16f5-40e6-a326-6ffad662b397.webp",
+        "reverse": false,
+        "eyebrow": "Made just for them",
+        "heading": "Make It Personal in 60 Seconds",
+        "text": "<p>Add names, dates, photos or a sweet message. Preview your design instantly — we'll print it with love and ship it right to their door.</p>",
+        "btn_label": "Start Personalizing",
+        "btn_link": "shopify://collections/personalized-gifts",
+        "alt_bg": false
       }
     },
     "ornaments": {
       "type": "featured-collection",
       "settings": {
+        "collection": "personalized-gifts",
         "eyebrow": "Made just for them",
         "heading": "Personalized Christmas Gifts",
+        "subheading": "",
         "limit": 4,
         "columns": 4,
-        "alt_bg": true,
-        "collection": "personalized-gifts"
+        "show_view_all": true,
+        "alt_bg": true
       }
     },
     "how": {
@@ -276,40 +306,67 @@
         "s3",
         "s4"
       ],
-      "settings": {}
+      "settings": {
+        "eyebrow": "Easy as 1-2-3",
+        "heading": "How It Works"
+      }
     },
     "reviews": {
       "type": "testimonials",
       "blocks": {
         "r1": {
           "type": "review",
-          "settings": {}
+          "settings": {
+            "rating": 5,
+            "quote": "Got this for my daughter and she put it on her desk straight away, really nice detail on the little outfit",
+            "author": "Megan W.",
+            "location": "",
+            "product": "AI Photo Custom Mini Doll",
+            "verified": false
+          }
         },
         "r2": {
           "type": "review",
           "settings": {
-            "quote": "Ordered matching shirts for the whole family — great quality, soft fabric, and they arrived a week early.",
-            "author": "Michael R.",
-            "location": "Columbus, OH",
-            "product": "Family Christmas Tee"
+            "rating": 5,
+            "quote": "The custom photo turned out surprisingly sharp. Very happy with the little figure.",
+            "author": "Hannah H.",
+            "location": "",
+            "product": "AI Photo Custom Mini Doll",
+            "verified": false
           }
         },
         "r3": {
           "type": "review",
           "settings": {
-            "quote": "The photo blanket is so cozy and the print is crisp. Best gift I've ever given my grandparents.",
-            "author": "Ashley K.",
-            "location": "Tampa, FL",
-            "product": "Photo Fleece Blanket"
+            "rating": 5,
+            "quote": "Got this for my kid's birthday, she was cracking up when she saw her own face on it.",
+            "author": "Alexander C.",
+            "location": "",
+            "product": "AI Photo Custom Mini Doll",
+            "verified": false
           }
         },
         "r4": {
           "type": "review",
           "settings": {
-            "quote": "Customer service helped me fix a typo after I ordered. Super friendly and fast!",
-            "author": "Brandon T.",
-            "location": "Denver, CO",
-            "product": "Pet Portrait Pillow"
+            "rating": 5,
+            "quote": "My little girl was so excited to have a mini doll of herself.",
+            "author": "Emily",
+            "location": "",
+            "product": "AI Photo Custom Mini Doll",
+            "verified": false
+          }
+        },
+        "r5": {
+          "type": "review",
+          "settings": {
+            "rating": 4,
+            "quote": "Customisation was accurate, just shipping took an extra couple of days.",
+            "author": "Molly W.",
+            "location": "",
+            "product": "AI Photo Custom Mini Doll",
+            "verified": false
           }
         }
       },
@@ -317,9 +374,13 @@
         "r1",
         "r2",
         "r3",
-        "r4"
+        "r4",
+        "r5"
       ],
       "settings": {
+        "eyebrow": "Real families, real smiles",
+        "heading": "What Our Customers Say",
+        "summary": "4.9/5 from 199 customer reviews",
         "alt_bg": true
       }
     },
@@ -369,11 +430,22 @@
         "q4",
         "q5"
       ],
-      "settings": {}
+      "settings": {
+        "eyebrow": "Got questions?",
+        "heading": "Frequently Asked Questions",
+        "open_first": false,
+        "alt_bg": false
+      }
     },
     "newsletter": {
       "type": "newsletter",
-      "settings": {}
+      "settings": {
+        "eyebrow": "Join the Nice List",
+        "heading": "Get 10% OFF Your First Order",
+        "text": "Plus early access to holiday deals and new designs.",
+        "button": "Unlock 10% Off",
+        "discount_code": ""
+      }
     }
   },
   "order": [

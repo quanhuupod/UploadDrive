@@ -19,7 +19,7 @@
             <figcaption class="review__author">
               <strong>{{ block.settings.author }}</strong>
               {%- if block.settings.location != blank -%}<span> · {{ block.settings.location }}</span>{%- endif -%}
-              <span class="review__verified">{% render 'icon', name: 'check', px: 13, stroke: 3 %} Verified buyer</span>
+              {%- if block.settings.verified -%}<span class="review__verified">{% render 'icon', name: 'check', px: 13, stroke: 3 %} Verified buyer</span>{%- endif -%}
             </figcaption>
             {%- if block.settings.product != blank -%}<p class="review__product">Purchased: {{ block.settings.product }}</p>{%- endif -%}
           </div>
@@ -47,7 +47,8 @@
         { "type": "textarea", "id": "quote", "label": "Quote", "default": "The ornament came out absolutely beautiful. My mom cried when she opened it!" },
         { "type": "text", "id": "author", "label": "Name", "default": "Jessica M." },
         { "type": "text", "id": "location", "label": "Location", "default": "Austin, TX" },
-        { "type": "text", "id": "product", "label": "Product", "default": "Custom Family Ornament" }
+        { "type": "text", "id": "product", "label": "Product", "default": "Custom Family Ornament" },
+        { "type": "checkbox", "id": "verified", "label": "Show \"Verified buyer\" badge", "default": false, "info": "Only tick this if the review is verified (e.g. marked Verified in Judge.me)." }
       ]
     }
   ],

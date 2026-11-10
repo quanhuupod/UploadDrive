@@ -144,25 +144,11 @@
         "heading": "You May Also Like",
         "limit": 4
       }
-    },
-    "shop_reviews": {
-      "type": "testimonials",
-      "settings": {
-        "eyebrow": "Real families, real smiles",
-        "heading": "What Our Customers Say",
-        "summary": "[rating]/5 from [count] reviews",
-        "source": "judgeme",
-        "jdgm_limit": 8,
-        "jdgm_min_rating": 4,
-        "jdgm_min_chars": 40,
-        "alt_bg": true
-      }
     }
   },
   "order": [
     "main",
     "judgeme",
-    "shop_reviews",
     "recs"
   ]
 }

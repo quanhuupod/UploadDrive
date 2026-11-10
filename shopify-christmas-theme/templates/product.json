@@ -141,7 +141,7 @@
       "type": "product-recommendations",
       "settings": {
         "eyebrow": "Complete the look",
-        "heading": "You May Also Love",
+        "heading": "You May Also Like",
         "limit": 4
       }
     },

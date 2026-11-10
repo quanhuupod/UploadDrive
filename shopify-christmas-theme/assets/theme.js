@@ -548,12 +548,17 @@
         else el.remove();
       }).catch(function () {});
     };
+    // The section is empty (0px tall) until filled, which an IntersectionObserver may never
+    // report as visible, so watch its wrapper and fall back to loading after the page settles.
+    var started = false;
+    var go = function () { if (!started) { started = true; load(); } };
     if ('IntersectionObserver' in window) {
       var io = new IntersectionObserver(function (entries) {
-        if (entries[0].isIntersecting) { io.disconnect(); load(); }
-      }, { rootMargin: '400px' });
-      io.observe(el);
-    } else { load(); }
+        if (entries.some(function (e) { return e.isIntersecting; })) { io.disconnect(); go(); }
+      }, { rootMargin: '600px' });
+      io.observe(el.parentElement || el);
+    }
+    setTimeout(go, 2500);
   });
 
   /* ---------------- Collection filters ---------------- */

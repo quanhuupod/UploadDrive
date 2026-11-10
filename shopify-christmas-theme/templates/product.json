@@ -22,6 +22,10 @@
           "type": "title",
           "settings": {}
         },
+        "jdgm_badge": {
+          "type": "shopify://apps/judge-me-reviews/blocks/preview_badge/61ccd3b1-a9f2-4160-9fe9-4fec8413e5d8",
+          "settings": {}
+        },
         "price": {
           "type": "price",
           "settings": {
@@ -105,6 +109,7 @@
       "block_order": [
         "badges",
         "title",
+        "jdgm_badge",
         "price",
         "delivery",
         "variants",
@@ -119,51 +124,18 @@
       ],
       "settings": {}
     },
-    "reviews": {
-      "type": "testimonials",
+    "judgeme": {
+      "type": "apps",
       "blocks": {
-        "r1": {
-          "type": "review",
-          "settings": {
-            "rating": 5,
-            "quote": "The ornament came out absolutely beautiful. My mom cried when she opened it!",
-            "author": "Jessica M.",
-            "location": "Austin, TX",
-            "product": "Custom Family Ornament"
-          }
-        },
-        "r2": {
-          "type": "review",
-          "settings": {
-            "rating": 5,
-            "quote": "Great quality and it arrived a week early. Will order again next year!",
-            "author": "Michael R.",
-            "location": "Columbus, OH",
-            "product": ""
-          }
-        },
-        "r3": {
-          "type": "review",
-          "settings": {
-            "rating": 5,
-            "quote": "Print is crisp and colors are exactly like the photos.",
-            "author": "Ashley K.",
-            "location": "Tampa, FL",
-            "product": ""
-          }
+        "jdgm_widget": {
+          "type": "shopify://apps/judge-me-reviews/blocks/review_widget/61ccd3b1-a9f2-4160-9fe9-4fec8413e5d8",
+          "settings": {}
         }
       },
       "block_order": [
-        "r1",
-        "r2",
-        "r3"
+        "jdgm_widget"
       ],
-      "settings": {
-        "eyebrow": "Real families, real smiles",
-        "heading": "Loved by Families Across the USA",
-        "summary": "4.9/5 based on verified reviews",
-        "alt_bg": false
-      }
+      "settings": {}
     },
     "recs": {
       "type": "product-recommendations",
@@ -176,7 +148,7 @@
   },
   "order": [
     "main",
-    "reviews",
+    "judgeme",
     "recs"
   ]
 }

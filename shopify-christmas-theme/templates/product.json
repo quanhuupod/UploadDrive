@@ -22,10 +22,6 @@
           "type": "title",
           "settings": {}
         },
-        "jdgm_badge": {
-          "type": "shopify://apps/judge-me-reviews/blocks/preview_badge/61ccd3b1-a9f2-4160-9fe9-4fec8413e5d8",
-          "settings": {}
-        },
         "price": {
           "type": "price",
           "settings": {
@@ -109,7 +105,6 @@
       "block_order": [
         "badges",
         "title",
-        "jdgm_badge",
         "price",
         "delivery",
         "variants",
@@ -129,7 +124,12 @@
       "blocks": {
         "jdgm_widget": {
           "type": "shopify://apps/judge-me-reviews/blocks/review_widget/61ccd3b1-a9f2-4160-9fe9-4fec8413e5d8",
-          "settings": {}
+          "settings": {
+            "review_data": "real_data",
+            "max_width": 1200,
+            "show_shop_reviews": true,
+            "empty_state": "hide_widget"
+          }
         }
       },
       "block_order": [
@@ -144,11 +144,25 @@
         "heading": "You May Also Love",
         "limit": 4
       }
+    },
+    "shop_reviews": {
+      "type": "testimonials",
+      "settings": {
+        "eyebrow": "Real families, real smiles",
+        "heading": "What Our Customers Say",
+        "summary": "[rating]/5 from [count] reviews",
+        "source": "judgeme",
+        "jdgm_limit": 8,
+        "jdgm_min_rating": 4,
+        "jdgm_min_chars": 40,
+        "alt_bg": true
+      }
     }
   },
   "order": [
     "main",
     "judgeme",
+    "shop_reviews",
     "recs"
   ]
 }

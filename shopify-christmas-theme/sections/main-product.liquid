@@ -21,6 +21,36 @@
   endif
   assign rating = product.metafields.reviews.rating.value
   assign rating_count = product.metafields.reviews.rating_count.value
+  comment
+    Rating line under the title, always real numbers:
+    1) this product's own reviews (Shopify reviews metafields, else Judge.me's product badge data);
+    2) otherwise the shop-wide Judge.me totals, labelled "shop reviews".
+  endcomment
+  assign star_value = blank
+  assign star_text = blank
+  assign star_link = '#judgeme_product_reviews'
+  if rating != blank and rating_count > 0
+    assign star_value = rating.rating
+    assign star_text = '(' | append: rating_count | append: ')'
+  else
+    assign jbadge = product.metafields.judgeme.badge | default: ''
+    if jbadge contains 'data-number-of-reviews'
+      assign p_count = jbadge | split: "data-number-of-reviews='" | last | split: "'" | first | plus: 0
+      assign p_avg = jbadge | split: "data-average-rating='" | last | split: "'" | first | times: 1.0
+      if p_count > 0
+        assign star_value = p_avg
+        assign star_text = '(' | append: p_count | append: ')'
+      endif
+    endif
+  endif
+  if star_value == blank
+    assign s_count = shop.metafields.judgeme.all_reviews_count.value | default: shop.metafields.judgeme.all_reviews_count | plus: 0
+    if s_count > 0
+      assign star_value = shop.metafields.judgeme.all_reviews_rating.value | default: shop.metafields.judgeme.all_reviews_rating | times: 1.0
+      assign star_text = star_value | round: 1 | append: ' · ' | append: s_count | append: ' shop reviews'
+      assign star_link = '#reviews'
+    endif
+  endif
 -%}
 
 <style>
@@ -144,8 +174,8 @@
 
           {%- when 'title' -%}
             <h1 class="product__title" {{ block.shopify_attributes }}>{{ product.title }}</h1>
-            {%- if rating != blank -%}
-              <a href="#reviews" class="product__rating">{% render 'stars', rating: rating.rating, count: rating_count %}</a>
+            {%- if star_value != blank -%}
+              <a href="{{ star_link }}" class="product__rating">{% render 'stars', rating: star_value %}<span class="stars__count">{{ star_text }}</span></a>
             {%- endif -%}
 
           {%- when 'price' -%}

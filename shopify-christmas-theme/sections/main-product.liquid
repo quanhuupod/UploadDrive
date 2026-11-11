@@ -48,7 +48,7 @@
     if s_count > 0
       assign star_value = shop.metafields.judgeme.all_reviews_rating.value | default: shop.metafields.judgeme.all_reviews_rating | times: 1.0
       assign star_text = star_value | round: 1 | append: ' · ' | append: s_count | append: ' shop reviews'
-      assign star_link = '#reviews'
+      assign star_link = '#judgeme_product_reviews'
     endif
   endif
 -%}

@@ -535,6 +535,22 @@
     }
   });
 
+  /* ---------------- Judge.me: open "Store reviews" when the product has none ---------------- */
+  (function () {
+    if (!document.querySelector('#judgeme_product_reviews')) return;
+    var tries = 0;
+    var timer = setInterval(function () {
+      tries++;
+      var tabs = $$('#judgeme_product_reviews button.jdgm-tab');
+      if (tabs.length || tries > 40) clearInterval(timer);
+      if (!tabs.length) return;
+      var zero = /\(\s*0\s*\)/;
+      var active = tabs.filter(function (t) { return t.classList.contains('jdgm-tab--active'); })[0];
+      var other = tabs.filter(function (t) { return t !== active && !zero.test(t.textContent); })[0];
+      if (active && zero.test(active.textContent) && other) other.click();
+    }, 400);
+  })();
+
   /* ---------------- Product recommendations ---------------- */
   $$('[data-recommendations]').forEach(function (el) {
     if (el.children.length) return;

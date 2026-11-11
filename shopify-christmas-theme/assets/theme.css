@@ -711,3 +711,12 @@ input:focus-visible + .pill { outline: 3px solid var(--c-accent); outline-offset
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
   .snow { display: none; }
 }
+
+/* Judge.me product widget: one "Reviews" view instead of "Product reviews | Store reviews" tabs.
+   The theme picks the list (product reviews, or store reviews when the product has none). */
+#judgeme_product_reviews .jdgm-tablist__viewport { display: none !important; }
+#judgeme_product_reviews .jm-review-widget-minimal-header__title { font-size: 0 !important; }
+#judgeme_product_reviews .jm-review-widget-minimal-header__title::after { content: "Reviews"; font-size: 20px; }
+#judgeme_product_reviews .jdgm-tablist__content { width: 100%; }
+#judgeme_product_reviews .jm-review-widget-minimal-header__filters { display: flex !important; justify-content: flex-start !important; margin-left: 0 !important; max-width: none !important; }
+#judgeme_product_reviews .jm-review-widget-minimal-header__filters > * { margin-left: 0 !important; }

@@ -175,11 +175,7 @@
           {%- when 'title' -%}
             <h1 class="product__title" {{ block.shopify_attributes }}>{{ product.title }}</h1>
             {%- if star_value != blank -%}
-              {%- if star_link == '#reviews' -%}
-                <span class="product__rating">{% render 'stars', rating: star_value %}<span class="stars__count">{{ star_text }}</span></span>
-              {%- else -%}
-                <a href="{{ star_link }}" class="product__rating">{% render 'stars', rating: star_value %}<span class="stars__count">{{ star_text }}</span></a>
-              {%- endif -%}
+              <a href="{{ star_link }}" class="product__rating">{% render 'stars', rating: star_value %}<span class="stars__count">{{ star_text }}</span></a>
             {%- endif -%}
 
           {%- when 'price' -%}

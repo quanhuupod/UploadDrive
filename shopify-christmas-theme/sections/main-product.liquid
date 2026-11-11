@@ -2,6 +2,11 @@
   assign current_variant = product.selected_or_first_available_variant
   assign form_id = 'product-form-' | append: section.id
   assign tag_list = product.tags | join: '|' | downcase | split: '|'
+  assign tag_str = product.tags | join: '|' | downcase
+  assign is_personal = false
+  if tag_str contains 'personali' or tag_str contains 'custom' or product.metafields.teeinblue.campaign_version != blank
+    assign is_personal = true
+  endif
   assign tib_form_done = false
   comment
     Products tagged "customily" are personalized by Customily: the buy buttons sit inside a
@@ -168,7 +173,7 @@
             <div class="product__badges" {{ block.shopify_attributes }}>
               {%- if tag_list contains 'bestseller' or tag_list contains 'best seller' -%}<span class="badge badge--gold">★ Bestseller</span>{%- endif -%}
               {%- if tag_list contains 'new' -%}<span class="badge badge--green">New</span>{%- endif -%}
-              {%- if tag_list contains 'personalized' or tag_list contains 'custom' -%}<span class="badge badge--green">{% render 'icon', name: 'pen', px: 12 %} Personalized</span>{%- endif -%}
+              {%- if is_personal -%}<span class="badge badge--green">{% render 'icon', name: 'pen', px: 12 %} Personalized</span>{%- endif -%}
               {%- if block.settings.text != blank -%}<span class="badge badge--soft">{{ block.settings.text }}</span>{%- endif -%}
             </div>
 
@@ -347,7 +352,7 @@
               {%- endif -%}
               {%- liquid
                 assign is_custom = false
-                if tag_list contains 'personalized' or tag_list contains 'custom'
+                if is_personal
                   assign is_custom = true
                 endif
                 assign dyn_id = 'DynamicCheckout-' | append: section.id

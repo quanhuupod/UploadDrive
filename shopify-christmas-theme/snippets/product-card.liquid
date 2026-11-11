@@ -10,8 +10,9 @@
     assign save_pct = p.compare_at_price | minus: p.price | times: 100 | divided_by: p.compare_at_price | floor
   endif
   assign tag_list = p.tags | join: '|' | downcase | split: '|'
+  assign tag_str = p.tags | join: '|' | downcase
   assign is_personal = false
-  if tag_list contains 'personalized' or tag_list contains 'custom'
+  if tag_str contains 'personali' or tag_str contains 'custom' or p.metafields.teeinblue.campaign_version != blank
     assign is_personal = true
   endif
   assign second_media = p.media[1]

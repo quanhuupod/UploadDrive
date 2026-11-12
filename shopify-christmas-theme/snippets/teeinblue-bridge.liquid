@@ -321,7 +321,9 @@
         var text = field.querySelectorAll('input[type="text"], input:not([type]), textarea');
         if (text.length) return [].some.call(text, function (i) { return i.offsetParent !== null && i.value === ''; });
         var radios = field.querySelectorAll('input[type="radio"]');
-        if (radios.length) return ![].some.call(radios, function (i) { return i.checked; });
+        // Teeinblue can mark its default choice with an "active" class without checking the input.
+        if (radios.length) return ![].some.call(radios, function (i) { return i.checked; }) &&
+          !field.querySelector('.tee-radio.active, .tee-clipart.active, .tee-swatch.active, [aria-checked="true"]');
         var sel = field.querySelector('select');
         if (sel) return !sel.value;
         return false; // uploads etc.: Teeinblue validates those itself

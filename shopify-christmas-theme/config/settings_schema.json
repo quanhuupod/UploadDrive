@@ -403,6 +403,17 @@
     ]
   },
   {
+    "name": "Tracking",
+    "settings": [
+      {
+        "type": "text",
+        "id": "meta_pixel_id",
+        "label": "Meta (Facebook) Pixel ID",
+        "info": "Tracks PageView, ViewContent and AddToCart on the storefront. Don't also add the same ID in a pixel app or the Facebook channel, or events are counted twice. Purchase is tracked with a custom pixel in Settings > Customer events."
+      }
+    ]
+  },
+  {
     "name": "Social media",
     "settings": [
       {

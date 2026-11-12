@@ -1,0 +1,84 @@
+{%- comment -%}
+  Meta (Facebook) Pixel for the storefront: PageView on every page, ViewContent on product pages,
+  AddToCart whenever anything is added to the cart (theme, Teeinblue, Customily, sticky bar...).
+  Checkout and Purchase can't be tracked from the theme: add the Customer events custom pixel in
+  Settings > Customer events for those.
+{%- endcomment -%}
+{%- assign meta_pixel_id = settings.meta_pixel_id | strip -%}
+{%- if meta_pixel_id != blank -%}
+<script>
+  !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+  n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+  n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+  t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
+  document,'script','https://connect.facebook.net/en_US/fbevents.js');
+  fbq('init', '{{ meta_pixel_id | escape }}');
+  fbq('track', 'PageView');
+  {%- if template.name == 'product' and product %}
+  fbq('track', 'ViewContent', {
+    content_ids: ['{{ product.id }}'],
+    content_type: 'product_group',
+    content_name: {{ product.title | json }},
+    value: {{ product.selected_or_first_available_variant.price | divided_by: 100.0 }},
+    currency: {{ cart.currency.iso_code | json }}
+  });
+  {%- endif %}
+
+  (function () {
+    var currency = {{ cart.currency.iso_code | json }};
+    var last = 0;
+    function track(data) {
+      var now = Date.now();
+      if (now - last < 1500) return; // one add = one event, even if two scripts report it
+      last = now;
+      var items = (data && (data.items || (data.id ? [data] : []))) || [];
+      var ids = [], value = 0, names = [];
+      items.forEach(function (it) {
+        ids.push(String(it.product_id || it.id));
+        value += (it.final_line_price || it.line_price || (it.price || 0) * (it.quantity || 1)) / 100;
+        if (it.product_title) names.push(it.product_title);
+      });
+      var payload = { content_type: 'product_group', currency: currency };
+      if (ids.length) { payload.content_ids = ids; payload.value = Math.round(value * 100) / 100; }
+      if (names.length) payload.content_name = names.join(', ');
+      if (window.fbq) fbq('track', 'AddToCart', payload);
+    }
+    function isAdd(url) { return /\/cart\/add(\.js|\.json)?(\?|$)/.test(String(url || '')); }
+
+    if (window.fetch) {
+      var origFetch = window.fetch;
+      window.fetch = function (input, init) {
+        var url = typeof input === 'string' ? input : (input && input.url);
+        var p = origFetch.apply(this, arguments);
+        if (isAdd(url)) {
+          p.then(function (res) {
+            if (!res.ok) return;
+            res.clone().json().then(track).catch(function () { track(null); });
+          }).catch(function () {});
+        }
+        return p;
+      };
+    }
+    var open = XMLHttpRequest.prototype.open, send = XMLHttpRequest.prototype.send;
+    XMLHttpRequest.prototype.open = function (m, url) { this._sjAdd = isAdd(url); return open.apply(this, arguments); };
+    XMLHttpRequest.prototype.send = function () {
+      if (this._sjAdd) {
+        this.addEventListener('load', function () {
+          if (this.status < 200 || this.status >= 300) return;
+          var data = null; try { data = JSON.parse(this.responseText); } catch (e) {}
+          track(data);
+        });
+      }
+      return send.apply(this, arguments);
+    };
+    // Plain (non-ajax) add-to-cart form posts
+    document.addEventListener('submit', function (e) {
+      var f = e.target;
+      if (f && f.action && isAdd(f.action) && !e.defaultPrevented) {
+        setTimeout(function () { if (!e.defaultPrevented) track(null); }, 0);
+      }
+    }, true);
+  })();
+</script>
+<noscript><img height="1" width="1" style="display:none" alt="" src="https://www.facebook.com/tr?id={{ meta_pixel_id | escape }}&ev=PageView&noscript=1"></noscript>
+{%- endif -%}

@@ -111,7 +111,9 @@
         "limit": 8,
         "columns": 4,
         "show_view_all": true,
-        "alt_bg": false
+        "alt_bg": false,
+        "view_all_link": "shopify://collections/personalized-gifts",
+        "view_all_label": "Shop All Personalized Gifts"
       }
     },
     "cutoff": {

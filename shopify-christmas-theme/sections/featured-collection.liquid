@@ -1,3 +1,19 @@
+{%- liquid
+  comment
+    "View all" / "Shop ..." go to the collection shown, unless a different link is set
+    (e.g. show best sellers but send shoppers to all personalized gifts).
+  endcomment
+  assign c_more = section.settings.collection
+  assign more_url = section.settings.view_all_link | default: c_more.url | default: routes.all_products_collection_url
+  assign more_label = section.settings.view_all_label
+  if more_label == blank
+    if c_more.title != blank and c_more.title.size <= 22
+      assign more_label = 'Shop All ' | append: c_more.title
+    else
+      assign more_label = 'Shop the Collection'
+    endif
+  endif
+-%}
 {%- assign s = section.settings -%}
 {%- assign c = s.collection -%}
 {%- liquid
@@ -16,7 +32,7 @@
         {%- if s.subheading != blank -%}<p class="section-sub">{{ s.subheading }}</p>{%- endif -%}
       </div>
       {%- if s.show_view_all -%}
-        <a href="{{ c.url | default: routes.all_products_collection_url }}" class="link-arrow">View all {% render 'icon', name: 'arrow-right', px: 16 %}</a>
+        <a href="{{ more_url }}" class="link-arrow">View all {% render 'icon', name: 'arrow-right', px: 16 %}</a>
       {%- endif -%}
     </div>
 
@@ -39,7 +55,7 @@
     </ul>
 
     {%- if s.show_view_all -%}
-      <div class="featured__more"><a href="{{ c.url | default: routes.all_products_collection_url }}" class="btn btn--secondary btn--lg">{%- if c.title != blank and c.title.size <= 22 -%}Shop All {{ c.title }}{%- else -%}Shop the Collection{%- endif -%}</a></div>
+      <div class="featured__more"><a href="{{ more_url }}" class="btn btn--secondary btn--lg">{{ more_label }}</a></div>
     {%- endif -%}
   </div>
 </section>
@@ -56,6 +72,8 @@
     { "type": "range", "id": "limit", "label": "Products to show", "min": 2, "max": 16, "step": 1, "default": 8 },
     { "type": "range", "id": "columns", "label": "Columns on desktop", "min": 2, "max": 5, "step": 1, "default": 4 },
     { "type": "checkbox", "id": "show_view_all", "label": "Show \"View all\"", "default": true },
+    { "type": "url", "id": "view_all_link", "label": "\"View all\" link", "info": "Leave empty to open the collection above." },
+    { "type": "text", "id": "view_all_label", "label": "Bottom button text", "info": "Leave empty for \"Shop All [collection]\"." },
     { "type": "checkbox", "id": "alt_bg", "label": "Alternate background", "default": false }
   ],
   "presets": [ { "name": "Featured products" } ]

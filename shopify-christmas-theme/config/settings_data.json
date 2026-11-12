@@ -1,3 +1,12 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "current": {
     "color_primary": "#C8102E",
@@ -11,6 +20,7 @@
     "page_width": 1280,
     "radius": 16,
     "button_style": "pill",
+    "favicon": "shopify://shop_images/snowyjoy-favicon.png",
     "snow_enabled": true,
     "snow_amount": "light",
     "christmas_date": "2026-12-25T00:00:00-05:00",
@@ -20,21 +30,60 @@
     "processing_max": 4,
     "shipping_min": 7,
     "shipping_max": 10,
+    "bundle_enabled": true,
+    "bundle_tier1_qty": 2,
+    "bundle_tier1_pct": 10,
+    "bundle_tier2_qty": 3,
+    "bundle_tier2_pct": 15,
     "cart_type": "drawer",
     "free_shipping_mode": "amount",
     "free_shipping_threshold": 0,
     "free_shipping_min_qty": 2,
+    "cart_upsell_collection": "stocking-stuffers",
     "cart_upsell_heading": "Complete the gift 🎁",
     "cart_show_note": true,
     "cart_trust_text": "Secure checkout · 30-day happiness guarantee",
     "card_hover_image": true,
     "card_quick_add": false,
     "card_show_rating": true,
-    "bundle_enabled": true,
-    "bundle_tier1_qty": 2,
-    "bundle_tier1_pct": 10,
-    "bundle_tier2_qty": 3,
-    "bundle_tier2_pct": 15
+    "meta_pixel_id": "978425202947762",
+    "sections": {
+      "cart-drawer": {
+        "type": "cart-drawer",
+        "settings": {}
+      }
+    },
+    "content_for_index": [],
+    "blocks": {
+      "421424240597080315": {
+        "type": "shopify://apps/teeinblue-product-personalizer/blocks/product-personalizer/67212f31-32b0-450c-97dd-7e182a5fac7b",
+        "disabled": false,
+        "settings": {}
+      },
+      "855628211100114053": {
+        "type": "shopify://apps/klaviyo-email-marketing-sms/blocks/klaviyo-onsite-embed/2632fe16-c075-4321-a88b-50b567f42507",
+        "disabled": false,
+        "settings": {}
+      },
+      "14060646107696862457": {
+        "type": "shopify://apps/judge-me-reviews/blocks/judgeme_core/61ccd3b1-a9f2-4160-9fe9-4fec8413e5d8",
+        "disabled": false,
+        "settings": {}
+      },
+      "3845416719256879722": {
+        "type": "shopify://apps/customily/blocks/customily-embed/38e5281a-51b4-4383-badc-af97d3fb7e7b",
+        "disabled": false,
+        "settings": {
+          "disable_atc_until_customily_loads": false,
+          "disable_atc_selector": "button[type='submit'][name='add']"
+        }
+      },
+      "4684129713794663398": {
+        "type": "shopify://apps/onepixel/blocks/one-pixel/fbbf7f1f-cacf-481b-802e-aa7043758c9c",
+        "disabled": false,
+        "settings": {}
+      }
+    }
   },
   "presets": {
     "Default": {}

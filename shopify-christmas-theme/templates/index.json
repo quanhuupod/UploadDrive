@@ -17,7 +17,7 @@
         "heading": "Personalized Gifts They'll Treasure Forever",
         "text": "<p>Custom shirts, ornaments, blankets & pillows — designed by you, made to order and delivered in time for Christmas.</p>",
         "btn1_label": "Shop Christmas Gifts",
-        "btn1_link": "shopify://collections/best-sellers",
+        "btn1_link": "shopify://collections/personalized-gifts",
         "btn2_label": "Personalize Yours",
         "btn2_link": "shopify://collections/personalized-gifts",
         "show_countdown": true,
@@ -124,7 +124,7 @@
         "cutoff": "",
         "expired_text": "The Christmas cutoff has passed — new orders may arrive after Christmas.",
         "btn_label": "Shop Now",
-        "btn_link": "shopify://collections/best-sellers"
+        "btn_link": "shopify://collections/personalized-gifts"
       }
     },
     "recipients": {

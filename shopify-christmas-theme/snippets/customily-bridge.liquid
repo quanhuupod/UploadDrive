@@ -346,10 +346,11 @@
       var el = box.querySelector('.sj-ai__note');
       if (el.textContent !== note) el.textContent = note;
     }
-    function start() {
-      active++;
-      if (active > 1) return;
+    var visible = false, pending = null;
+    function show() {
       if (!box) build();
+      if (visible) return;
+      visible = true;
       started = Date.now(); pct = 0; render();
       box.classList.add('is-on');
       clearInterval(timer);
@@ -360,20 +361,43 @@
         render();
       }, 200);
     }
+    function hide(ok) {
+      clearInterval(timer); clearTimeout(pending);
+      if (!box || !visible) return;
+      visible = false;
+      if (ok) { pct = 100; render(); box.querySelector('.sj-ai__note').textContent = 'Done! Take a look at your preview.'; }
+      setTimeout(function () { if (!visible) box.classList.remove('is-on'); }, ok ? 700 : 0);
+    }
+    // Products without AI also have photo uploads: if no AI job starts shortly after the
+    // photo is uploaded, close the card again.
+    function waitForAi(ms) {
+      clearTimeout(pending);
+      pending = setTimeout(function () { if (!active) hide(false); }, ms);
+    }
+    function start() { active++; clearTimeout(pending); show(); }
     function finish(ok) {
       active = Math.max(0, active - 1);
-      if (active) return;
-      clearInterval(timer);
-      if (!box) return;
-      if (ok) { pct = 100; render(); box.querySelector('.sj-ai__note').textContent = 'Done! Take a look at your preview.'; }
-      setTimeout(function () { box.classList.remove('is-on'); }, ok ? 700 : 0);
+      if (!active) hide(ok);
     }
+    // Show the card as soon as the shopper picks a photo
+    document.addEventListener('change', function (e) {
+      var inp = e.target;
+      if (!inp || inp.type !== 'file' || !inp.files || !inp.files.length) return;
+      if (!inp.closest('#customily-options, #cl_optionsapp, .customily-product-form')) return;
+      show();
+      waitForAi(15000); // safety net if the upload itself stalls
+    }, true);
+    var UPLOAD = /js-lib-temp-images\//;
 
     if (window.fetch) {
       var of = window.fetch;
       window.fetch = function (input) {
         var url = typeof input === 'string' ? input : (input && input.url);
         var p = of.apply(this, arguments);
+        var init = arguments[1] || {};
+        if (UPLOAD.test(String(url || '')) && /put/i.test(init.method || (input && input.method) || '')) {
+          p.then(function () { if (visible && !active) waitForAi(3000); }, function () {});
+        }
         if (GEN.test(String(url || ''))) {
           start();
           p.then(function (r) { finish(r.ok); }, function () { finish(false); });
@@ -382,8 +406,9 @@
       };
     }
     var xo = XMLHttpRequest.prototype.open, xs = XMLHttpRequest.prototype.send;
-    XMLHttpRequest.prototype.open = function (m, url) { this._sjGen = GEN.test(String(url || '')); return xo.apply(this, arguments); };
+    XMLHttpRequest.prototype.open = function (m, url) { this._sjGen = GEN.test(String(url || '')); this._sjUp = /put/i.test(m) && UPLOAD.test(String(url || '')); return xo.apply(this, arguments); };
     XMLHttpRequest.prototype.send = function () {
+      if (this._sjUp) this.addEventListener('loadend', function () { if (visible && !active) waitForAi(3000); });
       if (this._sjGen) {
         start();
         var x = this, done = false;

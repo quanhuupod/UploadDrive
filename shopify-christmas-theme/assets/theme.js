@@ -425,18 +425,28 @@
 
     // No option is pre-selected: stop Add to Cart (theme or Teeinblue) until every option is picked
     function missingOptions() {
-      var missing = $$('.opt', section).filter(function (fs) { return !$('input:checked', fs); });
+      var missing = $$('.opt', section).filter(function (fs) { return !fs.hidden && $('input[type="radio"]', fs) && !$('input:checked', fs); });
       missing.forEach(function (fs) {
         fs.classList.remove('is-missing'); void fs.offsetWidth; fs.classList.add('is-missing');
         var e = $('[data-opt-error]', fs); if (e) e.hidden = false;
       });
       if (missing.length) {
         // land just below whatever is fixed at the top (header, or the pinned mobile preview)
-        var pinbar = document.querySelector('.tib-pinbar.is-on');
-        var header = document.querySelector('.section-header');
-        var cover = pinbar ? pinbar.getBoundingClientRect().bottom : (header ? Math.max(0, header.getBoundingClientRect().bottom) : 0);
-        var y = missing[0].getBoundingClientRect().top + window.pageYOffset - cover - 16;
-        window.scrollTo({ top: y, behavior: reduceMotion ? 'auto' : 'smooth' });
+        var cover = function () {
+          var c = 0;
+          ['.section-header', '.tib-pinbar.is-on', '.cl-slot.cl-pinned'].forEach(function (sel) {
+            var el = document.querySelector(sel);
+            if (el) c = Math.max(c, el.getBoundingClientRect().bottom);
+          });
+          return c;
+        };
+        var target = missing[0];
+        window.scrollTo({ top: target.getBoundingClientRect().top + window.pageYOffset - cover() - 16, behavior: reduceMotion ? 'auto' : 'smooth' });
+        // a pinned preview may appear or go away during the scroll: settle once it has stopped
+        setTimeout(function () {
+          var gap = target.getBoundingClientRect().top - cover() - 16;
+          if (Math.abs(gap) > 4) window.scrollBy({ top: gap, behavior: 'auto' });
+        }, 700);
       }
       return missing.length > 0;
     }
@@ -447,7 +457,9 @@
         if (missingOptions()) { e.preventDefault(); e.stopImmediatePropagation(); }
       }, true);
       document.addEventListener('click', function (e) {
-        if (!e.target.closest || !e.target.closest('#teeinblue-form .tee-btn--atc')) return;
+        // Teeinblue and Customily add to cart with their own buttons: check the size first, before
+        // the app checks (and scrolls to) its own fields, so the shopper goes top-down
+        if (!e.target.closest || !e.target.closest('#teeinblue-form .tee-btn--atc, #customily-cart-btn, .customily-product-form [name="add"]')) return;
         if (missingOptions()) { e.preventDefault(); e.stopImmediatePropagation(); }
       }, true);
     }

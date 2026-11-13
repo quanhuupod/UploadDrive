@@ -206,6 +206,15 @@
         slot.classList.toggle('cl-pinned', on);
         document.body.classList.toggle('cl-pinning', on);
       }
+      // The size picker sits right under the photo: never pin the preview over it, so the
+      // shopper can always scroll back and tap a size.
+      function pickerBottom() {
+        var vp = document.querySelector('#shopify-section-{{ section_id }} [data-variant-picker]');
+        if (!vp || !vp.offsetParent) return -Infinity;
+        var opts = [].filter.call(vp.querySelectorAll('.opt'), function (o) { return !o.hidden; });
+        if (!opts.length) return -Infinity;
+        return opts[opts.length - 1].getBoundingClientRect().bottom;
+      }
       function update() {
         ticking = false;
         if (!mq.matches || !canvas()) { pin(false); return; }
@@ -213,8 +222,9 @@
         var gb = main.getBoundingClientRect().bottom;
         var fb = form.getBoundingClientRect().bottom;
         var h = Math.round(main.offsetHeight * SCALE);
-        if (!pinned && gb < top - 80 && fb > top + h + 120) pin(true);
-        else if (pinned && (gb > top - 40 || fb < top + h)) pin(false);
+        var pb = pickerBottom();
+        if (!pinned && gb < top - 80 && fb > top + h + 120 && pb < top - 20) pin(true);
+        else if (pinned && (gb > top - 40 || fb < top + h || pb > top + 20)) pin(false);
       }
       window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
       window.addEventListener('resize', update);

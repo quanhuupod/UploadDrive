@@ -241,6 +241,15 @@
         document.body.classList.add('tib-leaving');
         leaveTimer = setTimeout(cleanup, 200);
       }
+      // The size picker sits right under the photo: never pin the preview over it, so the
+      // shopper can always scroll back and tap a size.
+      function pickerBottom() {
+        var vp = document.querySelector('#shopify-section-{{ section_id }} [data-variant-picker]');
+        if (!vp || !vp.offsetParent) return -Infinity;
+        var opts = [].filter.call(vp.querySelectorAll('.opt'), function (o) { return !o.hidden; });
+        if (!opts.length) return -Infinity;
+        return opts[opts.length - 1].getBoundingClientRect().bottom;
+      }
       function update() {
         ticking = false;
         if (!mq.matches) { leave(false); reopen.classList.remove('is-on'); return; }
@@ -249,9 +258,10 @@
         var formBottom = form.getBoundingClientRect().bottom;
         var h = state === 'normal' ? gal.offsetWidth * scales[scaleIdx] : panelH();
         if (colBottom > top) dismissed = false; // back at the photo: allow pinning again
-        var zone = colBottom < top - 80 && formBottom > top + h + 120;
+        var pb = pickerBottom();
+        var zone = colBottom < top - 80 && formBottom > top + h + 120 && pb < top - 20;
         if (state === 'normal' && engaged && !dismissed && zone) enter();
-        else if (state === 'sticky' && (colBottom > top - 40 || formBottom < top + h)) leave(true);
+        else if (state === 'sticky' && (colBottom > top - 40 || formBottom < top + h || pb > top + 20)) leave(true);
         reopen.classList.toggle('is-on', dismissed && state === 'normal' && colBottom < top - 80 && formBottom > top + 200);
       }
       function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(update); } }

@@ -120,6 +120,21 @@
     .customily-modal-preview-only .sj-clp-sub { font-size: 12.5px; }
     .customily-modal-preview-only .sj-clp-atc { width: 100%; }
   }
+
+  /* AI image progress: shown while Customily generates the customer's AI image (about 15-25 s) */
+  .sj-ai { position: fixed; inset: 0; z-index: 900; display: flex; align-items: center; justify-content: center; padding: 16px; pointer-events: none; opacity: 0; transition: opacity .25s ease; }
+  .sj-ai.is-on { opacity: 1; }
+  .sj-ai__card { pointer-events: auto; width: min(420px, 100%); background: #fff; border-radius: 24px; padding: 32px 28px 26px; text-align: center; box-shadow: 0 24px 60px -18px rgba(0,0,0,.35), 0 0 0 1px rgba(0,0,0,.04); transform: translateY(8px) scale(.98); transition: transform .3s ease; }
+  .sj-ai.is-on .sj-ai__card { transform: none; }
+  .sj-ai__icon { width: 64px; height: 64px; margin: 0 auto 18px; display: block; }
+  .sj-ai__icon .sparkle { transform-origin: 50px 12px; animation: sjAiTwinkle 1.6s ease-in-out infinite; }
+  @keyframes sjAiTwinkle { 0%, 100% { opacity: .55; transform: scale(.8); } 50% { opacity: 1; transform: scale(1.1); } }
+  .sj-ai__title { margin: 0 0 6px; font-size: 1.15rem; font-weight: 700; color: #1f2937; }
+  .sj-ai__pct { margin: 0 0 14px; font-size: 2.25rem; font-weight: 800; color: #1f2937; font-variant-numeric: tabular-nums; }
+  .sj-ai__bar { height: 6px; border-radius: 99px; background: #eee; overflow: hidden; }
+  .sj-ai__fill { height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, #C8102E, #E0A93B); transition: width .35s ease; }
+  .sj-ai__note { margin: 14px 0 0; font-size: .9rem; color: #6b7280; min-height: 1.3em; }
+  @media (prefers-reduced-motion: reduce) { .sj-ai, .sj-ai__card, .sj-ai__fill { transition: none; } .sj-ai__icon .sparkle { animation: none; } }
 </style>
 <script>
   (function () {
@@ -290,5 +305,92 @@
       new MutationObserver(watch).observe(form, { childList: true, subtree: true });
       watch();
     }
+  })();
+
+  // AI image progress overlay: Customily sends the photo to its AI service
+  // (/image/processing/generate) and the result takes 15-25 s. Show the shopper that work is
+  // happening, with a progress estimate, until the response comes back.
+  (function () {
+    var GEN = /\/image\/processing\/generate/;
+    var box = null, timer = null, started = 0, pct = 0, active = 0;
+    var notes = [
+      [0, 'Uploading your photo…'],
+      [18, 'Our AI is creating your design…'],
+      [55, 'Adding the finishing touches…'],
+      [80, 'Almost done — just a few seconds left']
+    ];
+    function build() {
+      box = document.createElement('div');
+      box.className = 'sj-ai'; box.setAttribute('role', 'status'); box.setAttribute('aria-live', 'polite');
+      box.innerHTML =
+        '<div class="sj-ai__card">' +
+          '<svg class="sj-ai__icon" viewBox="0 0 64 64" aria-hidden="true">' +
+            '<defs><linearGradient id="sjAiG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C8102E"/><stop offset="1" stop-color="#E0A93B"/></linearGradient></defs>' +
+            '<rect x="6" y="14" width="42" height="42" rx="11" fill="none" stroke="url(#sjAiG)" stroke-width="4"/>' +
+            '<text x="27" y="44" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="20" font-weight="800" fill="url(#sjAiG)">AI</text>' +
+            '<path class="sparkle" d="M50 4 L52.2 10 L58 12 L52.2 14 L50 20 L47.8 14 L42 12 L47.8 10 Z" fill="#E0A93B"/>' +
+          '</svg>' +
+          '<p class="sj-ai__title">Your image is getting ready</p>' +
+          '<p class="sj-ai__pct">0%</p>' +
+          '<div class="sj-ai__bar"><div class="sj-ai__fill"></div></div>' +
+          '<p class="sj-ai__note"></p>' +
+        '</div>';
+      document.body.appendChild(box);
+    }
+    function render() {
+      var shown = Math.floor(pct);
+      box.querySelector('.sj-ai__pct').textContent = shown + '%';
+      box.querySelector('.sj-ai__fill').style.width = shown + '%';
+      var note = notes[0][1];
+      notes.forEach(function (n) { if (shown >= n[0]) note = n[1]; });
+      var el = box.querySelector('.sj-ai__note');
+      if (el.textContent !== note) el.textContent = note;
+    }
+    function start() {
+      active++;
+      if (active > 1) return;
+      if (!box) build();
+      started = Date.now(); pct = 0; render();
+      box.classList.add('is-on');
+      clearInterval(timer);
+      // eases toward 95% over ~25 s; the real finish jumps to 100%
+      timer = setInterval(function () {
+        var t = (Date.now() - started) / 1000;
+        pct = Math.min(95, 95 * (1 - Math.exp(-t / 9)));
+        render();
+      }, 200);
+    }
+    function finish(ok) {
+      active = Math.max(0, active - 1);
+      if (active) return;
+      clearInterval(timer);
+      if (!box) return;
+      if (ok) { pct = 100; render(); box.querySelector('.sj-ai__note').textContent = 'Done! Take a look at your preview.'; }
+      setTimeout(function () { box.classList.remove('is-on'); }, ok ? 700 : 0);
+    }
+
+    if (window.fetch) {
+      var of = window.fetch;
+      window.fetch = function (input) {
+        var url = typeof input === 'string' ? input : (input && input.url);
+        var p = of.apply(this, arguments);
+        if (GEN.test(String(url || ''))) {
+          start();
+          p.then(function (r) { finish(r.ok); }, function () { finish(false); });
+        }
+        return p;
+      };
+    }
+    var xo = XMLHttpRequest.prototype.open, xs = XMLHttpRequest.prototype.send;
+    XMLHttpRequest.prototype.open = function (m, url) { this._sjGen = GEN.test(String(url || '')); return xo.apply(this, arguments); };
+    XMLHttpRequest.prototype.send = function () {
+      if (this._sjGen) {
+        start();
+        var x = this, done = false;
+        var end = function () { if (done) return; done = true; finish(x.status >= 200 && x.status < 300); };
+        this.addEventListener('loadend', end);
+      }
+      return xs.apply(this, arguments);
+    };
   })();
 </script>

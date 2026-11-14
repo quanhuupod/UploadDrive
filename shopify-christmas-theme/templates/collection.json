@@ -2,7 +2,9 @@
   "sections": {
     "main": {
       "type": "main-collection",
-      "settings": {}
+      "settings": {
+        "per_page": 48
+      }
     }
   },
   "order": [

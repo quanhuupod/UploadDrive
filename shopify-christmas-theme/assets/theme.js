@@ -563,6 +563,60 @@
     }, 400);
   })();
 
+
+  /* ---------------- Add to cart in progress (Teeinblue / Customily need a few seconds) ---------------- */
+  (function () {
+    var BUSY = /(^|\s)(tee-processing|running)(\s|$)/;
+    var SEL = '.tee-btn--atc, #customily-cart-btn';
+    function note(btn, on) {
+      var n = btn.nextElementSibling && btn.nextElementSibling.classList.contains('sj-adding') ? btn.nextElementSibling : null;
+      if (on && !n) {
+        n = document.createElement('p');
+        n.className = 'sj-adding'; n.setAttribute('role', 'status');
+        n.textContent = 'Saving your design and adding it to your cart…';
+        btn.insertAdjacentElement('afterend', n);
+      } else if (!on && n) n.remove();
+    }
+    function check(btn) { note(btn, BUSY.test(btn.className)); }
+    new MutationObserver(function (list) {
+      list.forEach(function (m) { if (m.target.matches && m.target.matches(SEL)) check(m.target); });
+    }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class'] });
+    // no second add while the first one is still being processed
+    document.addEventListener('click', function (e) {
+      var btn = e.target.closest && e.target.closest(SEL);
+      if (btn && BUSY.test(btn.className)) { e.preventDefault(); e.stopImmediatePropagation(); }
+    }, true);
+  })();
+
+  /* ---------------- Product photo zoom ---------------- */
+  (function () {
+    var main = document.querySelector('[data-gallery-track]');
+    if (!main) return;
+    function open(src, alt) {
+      var box = document.createElement('div');
+      box.className = 'sj-zoom'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Zoomed product photo');
+      box.innerHTML = '<button type="button" class="sj-zoom__close" aria-label="Close">×</button>';
+      var img = new Image(); img.src = src; img.alt = alt || '';
+      box.appendChild(img);
+      document.body.appendChild(box);
+      requestAnimationFrame(function () { box.classList.add('is-on'); });
+      var close = function () { box.classList.remove('is-on'); setTimeout(function () { box.remove(); }, 200); document.removeEventListener('keydown', onKey); };
+      var onKey = function (ev) { if (ev.key === 'Escape') close(); };
+      box.addEventListener('click', close);
+      document.addEventListener('keydown', onKey);
+    }
+    main.addEventListener('click', function (e) {
+      var img = e.target.closest && e.target.closest('.gallery__slide img');
+      if (!img) return;
+      // a personalized live preview (Customily) sits over the photo: zoom that instead when possible
+      var gal = main.closest('[data-gallery]');
+      var cv = gal && gal.querySelector('.cl-slot canvas');
+      if (cv && cv.offsetWidth) { try { open(cv.toDataURL('image/png'), img.alt); return; } catch (err) {} }
+      var src = img.currentSrc || img.src;
+      open(src.replace(/([?&])width=\d+/, '$1width=1600'), img.alt);
+    });
+  })();
+
   /* ---------------- Product recommendations ---------------- */
   $$('[data-recommendations]').forEach(function (el) {
     if (el.children.length) return;

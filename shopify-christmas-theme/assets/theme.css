@@ -720,3 +720,27 @@ input:focus-visible + .pill { outline: 3px solid var(--c-accent); outline-offset
 #judgeme_product_reviews .jdgm-tablist__content { width: 100%; }
 #judgeme_product_reviews .jm-review-widget-minimal-header__filters { display: flex !important; justify-content: flex-start !important; margin-left: 0 !important; max-width: none !important; }
 #judgeme_product_reviews .jm-review-widget-minimal-header__filters > * { margin-left: 0 !important; }
+
+/* Announcement: only the visible message takes clicks, and its link covers the whole bar */
+.announce__msg { pointer-events: none; }
+.announce__msg.is-active { pointer-events: auto; }
+.announce__msg a { display: block; }
+
+/* Product cards: the whole card opens the product (price, stars, empty space included) */
+.card__title a::after { content: ""; position: absolute; inset: 0; z-index: 1; }
+.card__form, .card button, .card .card__form a { position: relative; z-index: 2; }
+
+/* Add to cart is processing (Teeinblue / Customily save the design first: 3-5 s) */
+.sj-adding { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 8px 0 0; font-size: 14px; font-weight: 600; color: var(--c-secondary, #0F4D2E); }
+.sj-adding::before { content: ""; width: 14px; height: 14px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: sjSpin .7s linear infinite; }
+@keyframes sjSpin { to { transform: rotate(360deg); } }
+
+/* Product photo zoom */
+.gallery__slide img { cursor: zoom-in; }
+.sj-zoom { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; background: rgba(15, 20, 18, .88); padding: 16px; cursor: zoom-out; opacity: 0; transition: opacity .2s ease; }
+.sj-zoom.is-on { opacity: 1; }
+.sj-zoom img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 12px; background: #fff; }
+.sj-zoom__close { position: absolute; top: 14px; right: 14px; width: 44px; height: 44px; border-radius: 50%; border: 0; background: #fff; font-size: 26px; line-height: 1; cursor: pointer; }
+
+/* Cart: personalized design thumbnail link */
+.cart-item__design { display: inline-block; margin: 2px 0 4px; font-size: 13px; font-weight: 600; color: var(--c-secondary, #0F4D2E); }

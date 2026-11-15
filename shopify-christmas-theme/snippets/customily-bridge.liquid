@@ -99,6 +99,9 @@
       position: relative !important; flex-shrink: 0; transform: scale(var(--cl-pin-scale, .62)); transform-origin: top center; border-radius: 0;
     }
     body.cl-pinning .header { -webkit-backdrop-filter: none; backdrop-filter: none; }
+    /* the pinned preview is only for looking: taps go through to the page */
+    #shopify-section-{{ section_id }} .customily_gallery .cl-slot.cl-pinned,
+    #shopify-section-{{ section_id }} .customily_gallery .cl-slot.cl-pinned * { pointer-events: none !important; }
   }
   /* Preview popup: "check carefully" header + Add to Cart / Edit design, like the Teeinblue popup */
   .customily-modal-preview-only .main { max-height: 100vh; overflow-y: auto; }
@@ -220,11 +223,13 @@
         if (!mq.matches || !canvas()) { pin(false); return; }
         var top = headerBottom();
         var gb = main.getBoundingClientRect().bottom;
-        var fb = form.getBoundingClientRect().bottom;
+        // stop pinning before the preview would cover Add to Cart (and the Preview button above it)
+        var atc = section.querySelector('#customily-preview-button') || section.querySelector('#customily-cart-btn');
+        var fb = atc && atc.offsetParent ? atc.getBoundingClientRect().top - 16 : form.getBoundingClientRect().bottom;
         var h = Math.round(main.offsetHeight * SCALE);
         var pb = pickerBottom();
-        if (!pinned && gb < top - 80 && fb > top + h + 120 && pb < top - 20) pin(true);
-        else if (pinned && (gb > top - 40 || fb < top + h || pb > top + 20)) pin(false);
+        if (!pinned && gb < top - 80 && fb > top + h + 80 && pb < top - 20) pin(true);
+        else if (pinned && (gb > top - 40 || fb < top + h + 8 || pb > top + 20)) pin(false);
       }
       window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
       window.addEventListener('resize', update);

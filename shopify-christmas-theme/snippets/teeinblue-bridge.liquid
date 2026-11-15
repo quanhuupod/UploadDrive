@@ -255,13 +255,15 @@
         if (!mq.matches) { leave(false); reopen.classList.remove('is-on'); return; }
         var top = headerBottom();
         var colBottom = galleryCol.getBoundingClientRect().bottom;
-        var formBottom = form.getBoundingClientRect().bottom;
+        // stop pinning before the preview would cover the Preview / Add to Cart buttons
+        var actions = form.querySelector('.tee-btn--preview') || form.querySelector('.tee-btn--atc');
+        var formBottom = actions && actions.offsetParent ? actions.getBoundingClientRect().top - 16 : form.getBoundingClientRect().bottom;
         var h = state === 'normal' ? gal.offsetWidth * scales[scaleIdx] : panelH();
         if (colBottom > top) dismissed = false; // back at the photo: allow pinning again
         var pb = pickerBottom();
-        var zone = colBottom < top - 80 && formBottom > top + h + 120 && pb < top - 20;
+        var zone = colBottom < top - 80 && formBottom > top + h + 80 && pb < top - 20;
         if (state === 'normal' && engaged && !dismissed && zone) enter();
-        else if (state === 'sticky' && (colBottom > top - 40 || formBottom < top + h || pb > top + 20)) leave(true);
+        else if (state === 'sticky' && (colBottom > top - 40 || formBottom < top + h + 8 || pb > top + 20)) leave(true);
         reopen.classList.toggle('is-on', dismissed && state === 'normal' && colBottom < top - 80 && formBottom > top + 200);
       }
       function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(update); } }

@@ -125,9 +125,10 @@
   }
 
   /* AI image progress: shown while Customily generates the customer's AI image (about 15-25 s) */
-  .sj-ai { position: fixed; inset: 0; z-index: 900; display: flex; align-items: center; justify-content: center; padding: 16px; pointer-events: none; opacity: 0; transition: opacity .25s ease; }
-  .sj-ai.is-on { opacity: 1; }
-  .sj-ai__card { pointer-events: auto; width: min(420px, 100%); background: #fff; border-radius: 24px; padding: 32px 28px 26px; text-align: center; box-shadow: 0 24px 60px -18px rgba(0,0,0,.35), 0 0 0 1px rgba(0,0,0,.04); transform: translateY(8px) scale(.98); transition: transform .3s ease; }
+  /* hidden = really gone (no invisible card left in the middle of the screen to swallow taps) */
+  .sj-ai { position: fixed; inset: 0; z-index: 900; display: flex; align-items: center; justify-content: center; padding: 16px; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity .25s ease, visibility 0s linear .25s; }
+  .sj-ai.is-on { opacity: 1; visibility: visible; transition: opacity .25s ease; }
+  .sj-ai__card { pointer-events: none; width: min(420px, 100%); background: #fff; border-radius: 24px; padding: 32px 28px 26px; text-align: center; box-shadow: 0 24px 60px -18px rgba(0,0,0,.35), 0 0 0 1px rgba(0,0,0,.04); transform: translateY(8px) scale(.98); transition: transform .3s ease; }
   .sj-ai.is-on .sj-ai__card { transform: none; }
   .sj-ai__icon { width: 64px; height: 64px; margin: 0 auto 18px; display: block; }
   .sj-ai__icon .sparkle { transform-origin: 50px 12px; animation: sjAiTwinkle 1.6s ease-in-out infinite; }
@@ -226,7 +227,8 @@
         // stop pinning before the preview would cover Add to Cart (and the Preview button above it)
         var atc = section.querySelector('#customily-preview-button') || section.querySelector('#customily-cart-btn');
         var fb = atc && atc.offsetParent ? atc.getBoundingClientRect().top - 16 : form.getBoundingClientRect().bottom;
-        var h = Math.round(main.offsetHeight * SCALE);
+        var cv = canvas();
+        var h = pinned ? Math.round(slot.getBoundingClientRect().height) : Math.round((cv ? cv.offsetHeight : main.offsetHeight) * SCALE);
         var pb = pickerBottom();
         if (!pinned && gb < top - 80 && fb > top + h + 80 && pb < top - 20) pin(true);
         else if (pinned && (gb > top - 40 || fb < top + h + 8 || pb > top + 20)) pin(false);

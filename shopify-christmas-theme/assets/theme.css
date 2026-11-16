@@ -762,3 +762,6 @@ input:focus-visible + .pill { outline: 3px solid var(--c-accent); outline-offset
   .cart-drawer__foot .cart-total__trust { display: none; }
   .cart-drawer__foot .cart-drawer__view { margin-top: 4px; }
 }
+
+/* Phones: a quick second tap on a button must not zoom the page (iPhone double-tap zoom). Pinch zoom still works. */
+html { touch-action: manipulation; }

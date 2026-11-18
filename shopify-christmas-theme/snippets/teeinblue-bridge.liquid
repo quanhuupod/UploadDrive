@@ -75,7 +75,8 @@
     body.tib-sticky #teeinblue-gallery .tee-gallery { width: 100%; flex-shrink: 0; transform: scale(var(--tib-scale, .62)); transform-origin: top center; transition: transform .2s ease; }
     body.tib-sticky #teeinblue-gallery .tee-slider { border-radius: 0; }
     body.tib-sticky #teeinblue-gallery .tee-thumbnails, body.tib-sticky #teeinblue-gallery .tee-gallery__thumbnails,
-    body.tib-sticky #teeinblue-gallery .tee-slider__dots, body.tib-sticky #teeinblue-gallery [class*="arrow"] { display: none !important; }
+    body.tib-sticky #teeinblue-gallery .tee-slider__dots, body.tib-sticky #teeinblue-gallery [class*="arrow"],
+    body.tib-sticky #teeinblue-gallery .tee-slider__button { display: none !important; }
     body.tib-sticky.tib-leaving #shopify-section-{{ section_id }} #teeinblue-gallery .tee-gallery-content, body.tib-leaving .tib-pinbar.is-on { animation: tibOut .2s ease-in both; }
     /* the blurred header is costly to repaint over a fixed image */
     body.tib-sticky .header { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--c-bg, #fffbf5); }
@@ -225,6 +226,7 @@
         document.body.classList.remove('tib-leaving');
         document.body.classList.add('tib-sticky');
         bar.classList.add('is-on');
+        if (window.tibShowDesign) window.tibShowDesign(); // the pinned preview always shows the live design
         state = 'sticky';
         setTimeout(keepFieldVisible, 60);
       }
@@ -444,18 +446,16 @@
         return false;
       }
       function showDesign() {
-        return findDesignIdx().then(function (i) { if (i > 0 && !onDesign(i)) goTo(i); return i; });
+        return findDesignIdx().then(function (i) { if (i >= 0 && !onDesign(i)) goTo(i); return i; });
       }
-      // shopper starts personalizing -> show the live design
-      var lastSwitch = 0;
-      ['pointerdown', 'keydown'].forEach(function (ev) {
+      window.tibShowDesign = showDesign;
+      // Only the design slide shows the live personalization: whenever the shopper touches or
+      // changes anything in the form, bring that slide back (other slides are static photos).
+      ['pointerdown', 'keydown', 'input', 'change'].forEach(function (ev) {
         form.addEventListener(ev, function (e) {
-          if (!e.isTrusted || e.target.closest('.tee-btn--preview, .tee-btn--atc')) return;
-          var now = Date.now();
-          if (now - lastSwitch < 1500) return;
-          lastSwitch = now;
+          if (!e.isTrusted || !e.target.closest || e.target.closest('.tee-btn--preview, .tee-btn--atc')) return;
           showDesign();
-        }, { passive: true });
+        }, { capture: true, passive: true });
       });
       // Preview opens on the current slide: make sure it is the design one
       var reopening = false;

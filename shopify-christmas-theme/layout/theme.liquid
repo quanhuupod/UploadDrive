@@ -29,7 +29,7 @@
   <script>document.documentElement.className = document.documentElement.className.replace('no-js', 'js');</script>
 
   {{ content_for_header }}
-  {% render 'meta-pixel' %}
+  {%- comment -%} Meta Pixel now comes from the Facebook & Instagram app (with Conversions API), not the theme {%- endcomment -%}
 </head>
 
 <body class="template-{{ template.name }}{% if template.suffix %} template-{{ template.name }}-{{ template.suffix }}{% endif %}">

@@ -196,3 +196,41 @@ st['current']['color_sale'] = DEEP_NAVY
 save_json('config/settings_data.json', st)
 edit_out_all('assets/theme.css', [('var(--c-sale, #c8102e)', '#DC2626', 3)])
 print('navy prices done')
+
+# ---- buttons like Wanderprints (7 points)
+BTN_CSS = '''
+/* ===== Evergreen: Wanderprints-style buttons ===== */
+/* 1. lighter, flat buttons: medium weight, 16px, no lift / glow / shine */
+.btn { font-weight: 500; font-size: 16px; letter-spacing: 0; }
+.btn--lg { font-size: 16px; padding: 14px 28px; }
+.btn:hover { transform: none; box-shadow: none; }
+.btn--shine::after { display: none; }
+/* 3. "Shop all" buttons are orange, not navy */
+.featured__more .btn--secondary { --btn-bg: var(--c-primary); }
+.featured__more .btn--secondary:hover { --btn-bg: var(--c-primary-dark); }
+/* 6. price on the product page in orange (product cards keep navy) */
+.product__price .price__current, .product__price .price__current.is-sale { color: var(--c-primary); }
+/* 4. bigger Add to Cart + quantity (56px) and Preview (48px) */
+#teeinblue-form .tee-btn--atc, #customily-cart-btn, .customily-product-form [name="add"] {
+  min-height: 56px !important; height: 56px !important; font-size: 16px !important; font-weight: 600 !important; border-radius: 999px !important; }
+#teeinblue-form .tee-quantity-group { height: 56px; border-radius: 999px; overflow: hidden; }
+#teeinblue-form .tee-quantity-handle, #teeinblue-form .tee-quantity-input { height: 54px !important; }
+#teeinblue-form .tee-btn--preview { min-height: 48px !important; height: 48px !important; font-size: 16px !important; font-weight: 600 !important; }
+@media (max-width: 749px) {
+  /* 2. on phones buttons fit their text and sit centred (Add to Cart stays wide) */
+  .hero__ctas .btn, .iwt .btn { width: auto; }
+  .iwt .btn { align-self: center; }
+}
+'''
+s = open(os.path.join(OUT, 'assets/theme.css')).read()
+if 'Evergreen: Wanderprints-style buttons' not in s:
+    open(os.path.join(OUT, 'assets/theme.css'), 'w').write(s.rstrip('\n') + '\n' + BTN_CSS)
+# 5. size options: normal case, medium-bold, 1px border, 8px corners; selected = navy border
+edit_out('sections/main-product.liquid', [
+    ("#shopify-section-{{ section.id }} .pill { border-radius: 10px; min-height: 46px; padding: 8px 14px; border-width: 2px; font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: .02em; }",
+     "#shopify-section-{{ section.id }} .pill { border-radius: 8px; min-height: 46px; padding: 8px 16px; border-width: 1px; font-size: 15px; font-weight: 600; text-transform: none; letter-spacing: 0; }")], src=True)
+# 7. one button in the home banner, like Wanderprints
+idx = load_json(os.path.join(OUT, 'templates/index.json'))
+idx['sections']['hero']['settings']['btn2_label'] = ''
+save_json('templates/index.json', idx)
+print('buttons done')

@@ -40,16 +40,16 @@
   body.teeinblue-enabled .tee-form-wrapper,
   body.teeinblue-enabled .tee-gallery,
   body.teeinblue-enabled .teeinblue-item {
-    --tee-primary-color: #C8102E;
-    --tee-primary-darken-color: #a50d25;
-    --tee-primary-lighten-color: #e0475e;
-    --tee-preview-button-text-color: #C8102E;
+    --tee-primary-color: var(--c-primary);
+    --tee-primary-darken-color: var(--c-primary-dark);
+    --tee-primary-lighten-color: var(--c-primary);
+    --tee-preview-button-text-color: var(--c-primary);
     --tee-personalize-button-color: var(--c-secondary);
     --tee-personalize-button-hover-color: var(--c-secondary-dark);
     --tee-variant-active-color: var(--c-secondary);
     --tee-clipart-boxshadow-active: 0 0 0 3px #fff, 0 0 0 5px var(--c-secondary);
     --tee-success-message-color: var(--c-secondary);
-    --tee-atc-bg-color: #C8102E;
+    --tee-atc-bg-color: var(--c-primary);
     --tee-atc-text-color: #fff;
     --tee-atc-text-hover-color: #fff;
     --tee-atc-border-radius: 999px;
@@ -130,7 +130,7 @@
   .sj-prev__sub { margin: 4px 0 0; font-size: 13.5px; color: var(--c-muted, #6b7280); }
   .tee-dialog-gallery.sj-prev .tee-dcontent-footer { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 16px 16px; background: #fff; }
   .sj-prev__atc { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 240px; min-height: 48px; padding: 0 28px; border: 0; border-radius: 999px; background: var(--c-primary, #C8102E); color: #fff; font-size: 16px; font-weight: 800; letter-spacing: .02em; cursor: pointer; box-shadow: 0 6px 16px rgba(200,16,46,.28); }
-  .sj-prev__atc:hover { background: #a50d25; }
+  .sj-prev__atc:hover { background: var(--c-primary-dark); }
   .sj-prev__atc[disabled] { opacity: .7; cursor: default; }
   .tee-dialog-gallery.sj-prev .tee-dcontent-footer .tee-btn:not(.sj-prev__atc) { min-height: 0; height: auto !important; padding: 4px 10px !important; border: 0; background: none; color: var(--c-muted, #6b7280); font-weight: 600; text-decoration: underline; }
   @media (max-width: 749px) {

@@ -1,0 +1,44 @@
+{%- liquid
+  assign c_primary = settings.color_primary | default: '#C8102E'
+  assign c_secondary = settings.color_secondary | default: '#0F4D2E'
+  assign c_accent = settings.color_accent | default: '#E0A93B'
+  assign c_bg = settings.color_background | default: '#FFFBF5'
+  assign c_bg_alt = settings.color_background_alt | default: '#F6EFE4'
+  assign c_text = settings.color_text | default: '#1F2937'
+  assign c_heading = settings.color_heading | default: '#12301F'
+  assign c_sale = settings.color_sale | default: c_primary
+  assign page_width = settings.page_width | default: 1280
+  assign radius = settings.radius | default: 16
+  assign radius_sm = radius | divided_by: 2
+  assign button_style = settings.button_style | default: 'pill'
+-%}
+<style>
+  :root {
+    --c-primary: {{ c_primary }};
+    --c-primary-dark: {{ c_primary | color_darken: 8 }};
+    --c-secondary: {{ c_secondary }};
+    --c-secondary-dark: {{ c_secondary | color_darken: 6 }};
+    --c-accent: {{ c_accent }};
+    --c-bg: {{ c_bg }};
+    --c-bg-alt: {{ c_bg_alt }};
+    --c-surface: #ffffff;
+    --c-text: {{ c_text }};
+    --c-heading: {{ c_heading }};
+    --c-muted: {{ c_text | color_mix: c_bg, 68 }};
+    --c-border: {{ c_text | color_mix: c_bg, 14 }};
+    --c-sale: {{ c_sale }};
+    --c-success: #15803d;
+
+    --f-heading: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+    --f-body: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    --f-script: 'Great Vibes', 'Brush Script MT', cursive;
+
+    --page-width: {{ page_width }}px;
+    --radius: {{ radius }}px;
+    --radius-sm: {{ radius_sm }}px;
+    --radius-btn: {% if button_style == 'pill' %}999px{% else %}{{ radius_sm }}px{% endif %};
+    --shadow: 0 1px 2px rgba(17, 24, 39, .06), 0 8px 24px rgba(17, 24, 39, .08);
+    --shadow-lg: 0 20px 50px rgba(17, 24, 39, .18);
+    --space: clamp(48px, 7vw, 88px);
+  }
+</style>

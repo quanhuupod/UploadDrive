@@ -139,3 +139,52 @@ recolor('snippets/teeinblue-bridge.liquid', [('#0F4D2E', 'var(--c-secondary)', 7
                                              ('var(--c-heading, #12301F)', 'var(--c-heading)', 1)])
 recolor('snippets/customily-bridge.liquid', [('#0F4D2E', 'var(--c-secondary)', 2), ('var(--c-heading, #12301F)', 'var(--c-heading)', 1)])
 print('palette done')
+
+# ---- Wanderprints-style look: orange buttons, deep navy, warm off-white + peach, Poppins / Source Serif 4
+ORANGE, DEEP_NAVY, NAVY_2 = '#E5713A', '#0A1C39', '#172D4A'
+st = load_json(os.path.join(OUT, 'config/settings_data.json'))
+st['current'].update({'color_primary': ORANGE, 'color_sale': ORANGE, 'color_secondary': DEEP_NAVY,
+                      'color_heading': DEEP_NAVY, 'color_accent': '#FFC500', 'color_text': '#171717',
+                      'color_background': '#FCFBF9', 'color_background_alt': '#FFF3E7'})
+save_json('config/settings_data.json', st)
+idx = load_json(os.path.join(OUT, 'templates/index.json'))
+idx['sections']['hero']['settings'].update({'bg_color': DEEP_NAVY, 'bg_color_2': NAVY_2})
+save_json('templates/index.json', idx)
+hg = load_json(os.path.join(OUT, 'sections/header-group.json'))
+hg['sections']['announcement']['settings']['bg'] = DEEP_NAVY
+save_json('sections/header-group.json', hg)
+
+def edit_out(rel, pairs, src=None):
+    path = os.path.join(OUT, rel)
+    s = open(path if os.path.exists(path) and src is None else os.path.join(SRC, rel)).read()
+    for a, b in pairs:
+        assert s.count(a) == 1, (rel, a[:60])
+        s = s.replace(a, b)
+    os.makedirs(os.path.dirname(path), exist_ok=True); open(path, 'w').write(s)
+edit_out('assets/theme.css', [('.eyebrow { font-family: var(--f-script); font-size: clamp(26px, 3vw, 34px); color: var(--c-primary); line-height: 1; margin: 0 0 6px; }',
+                               '.eyebrow { font-family: var(--f-body); font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--c-primary); line-height: 1.3; margin: 0 0 8px; }')])
+edit_out('layout/theme.liquid', [('family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800;900&family=Great+Vibes&display=swap',
+                                  'family=Poppins:wght@400;500;600;700;800&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700;8..60,800&display=swap')], src=True)
+edit_out('snippets/css-variables.liquid', [("--f-heading: 'Playfair Display', Georgia, 'Times New Roman', serif;", "--f-heading: 'Source Serif 4', Georgia, 'Times New Roman', serif;"),
+                                           ("--f-body: 'Inter', -apple-system,", "--f-body: 'Poppins', -apple-system,")], src=True)
+print('wanderprints look done')
+
+# ---- brand red that was fixed in the Teeinblue / Customily styles now follows the theme's primary colour
+# (error red for missing fields stays red on purpose)
+def edit_out_all(rel, pairs):
+    path = os.path.join(OUT, rel); s = open(path).read()
+    for a, b, n in pairs:
+        assert s.count(a) == n, (rel, a, s.count(a)); s = s.replace(a, b)
+    open(path, 'w').write(s)
+edit_out_all('snippets/teeinblue-bridge.liquid', [
+    ('--tee-primary-color: #C8102E;', '--tee-primary-color: var(--c-primary);', 1),
+    ('--tee-primary-darken-color: #a50d25;', '--tee-primary-darken-color: var(--c-primary-dark);', 1),
+    ('--tee-primary-lighten-color: #e0475e;', '--tee-primary-lighten-color: var(--c-primary);', 1),
+    ('--tee-preview-button-text-color: #C8102E;', '--tee-preview-button-text-color: var(--c-primary);', 1),
+    ('--tee-atc-bg-color: #C8102E;', '--tee-atc-bg-color: var(--c-primary);', 1),
+    ('.sj-prev__atc:hover { background: #a50d25; }', '.sj-prev__atc:hover { background: var(--c-primary-dark); }', 1)])
+edit_out_all('snippets/customily-bridge.liquid', [
+    ('color: #C8102E !important; border: 1.5px solid #C8102E !important;', 'color: var(--c-primary) !important; border: 1.5px solid var(--c-primary) !important;', 1),
+    ('.sj-clp-atc:hover { background: #a50d25; }', '.sj-clp-atc:hover { background: var(--c-primary-dark); }', 1),
+    ('background: linear-gradient(90deg, #C8102E, #E0A93B);', 'background: linear-gradient(90deg, var(--c-primary), var(--c-accent));', 1)])
+print('brand colour vars done')

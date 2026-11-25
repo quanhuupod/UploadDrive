@@ -9,14 +9,14 @@
  */
 {
   "current": {
-    "color_primary": "#C8102E",
-    "color_secondary": "#1F2A44",
-    "color_accent": "#E0A93B",
-    "color_background": "#FFFBF5",
-    "color_background_alt": "#F3F4F7",
-    "color_text": "#1F2937",
-    "color_heading": "#1F2A44",
-    "color_sale": "#C8102E",
+    "color_primary": "#E5713A",
+    "color_secondary": "#0A1C39",
+    "color_accent": "#FFC500",
+    "color_background": "#FCFBF9",
+    "color_background_alt": "#FFF3E7",
+    "color_text": "#171717",
+    "color_heading": "#0A1C39",
+    "color_sale": "#E5713A",
     "page_width": 1280,
     "radius": 16,
     "button_style": "pill",

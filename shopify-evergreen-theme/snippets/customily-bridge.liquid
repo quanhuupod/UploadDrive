@@ -1,0 +1,438 @@
+{%- comment -%}
+  Customily integration (products tagged "customily"):
+  - moves the Buy more save more block and the quantity under Customily's personalization
+    options, above Preview / Add to Cart (same order as Teeinblue products)
+  - the sticky Add to Cart bar uses Customily's own button so its checks and preview run
+  Without the Customily app nothing here does anything.
+{%- endcomment -%}
+{%- capture sj_cl_cart_svg -%}{% render 'icon', name: 'cart', px: 18 %}{%- endcapture -%}
+<style>
+  #shopify-section-{{ section_id }} .customily-product-form .bundle { margin: 14px 0 10px; }
+  #shopify-section-{{ section_id }} .customily-product-form .product__qty { margin: 0 0 14px; }
+  /* Personalization fields in one box with a "Personalize" header, like Teeinblue's form */
+  #shopify-section-{{ section_id }} .customily-product-form #customily-options {
+    margin: 0 0 15px; background: #f8f8f8; border: 1px solid #d6d6d6; border-radius: 6px; overflow: hidden;
+  }
+  #shopify-section-{{ section_id }} .customily-product-form #customily-options::before {
+    content: "Personalize"; display: block; padding: 16px 0; background: #e8e8e8;
+    font-size: 1.05rem; font-weight: 600; text-transform: uppercase; text-align: center; color: #1f2937;
+  }
+  #shopify-section-{{ section_id }} .customily-product-form #customily-options .customily-options-wrapper { padding: 16px 15px 4px !important; background: transparent !important; }
+  #shopify-section-{{ section_id }} .customily-product-form #customily-options input[type="text"],
+  #shopify-section-{{ section_id }} .customily-product-form #customily-options input[type="number"],
+  #shopify-section-{{ section_id }} .customily-product-form #customily-options textarea,
+  #shopify-section-{{ section_id }} .customily-product-form #customily-options select {
+    border: 1px solid #d6d6d6; border-radius: 6px; background-color: #fff;
+  }
+  /* Photo upload: a full-width dashed drop zone with an upload icon instead of a dark pill */
+  #shopify-section-{{ section_id }} .customily-product-form .customily-file-input .cl-container,
+  #shopify-section-{{ section_id }} .customily-product-form .customily-file-input .cl-flex-no-wrap { width: 100%; }
+  #shopify-section-{{ section_id }} .customily-product-form .customily-download-button {
+    flex: 1 1 auto; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    min-height: 52px; padding: 12px 16px !important; margin: 0;
+    background: #fff !important; color: var(--c-secondary) !important;
+    border: 1.5px dashed var(--c-secondary) !important; border-radius: 10px !important; box-shadow: none !important;
+    font-size: 15px; font-weight: 600; line-height: 1.2; text-transform: none; letter-spacing: 0;
+    transition: background-color .15s ease;
+  }
+  #shopify-section-{{ section_id }} .customily-product-form .customily-download-button::before {
+    content: ""; width: 20px; height: 20px; flex: 0 0 20px; background-color: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4'/%3E%3Cpolyline points='17 8 12 3 7 8'/%3E%3Cline x1='12' y1='3' x2='12' y2='15'/%3E%3C/svg%3E") center / contain no-repeat;
+            mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4'/%3E%3Cpolyline points='17 8 12 3 7 8'/%3E%3Cline x1='12' y1='3' x2='12' y2='15'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  #shopify-section-{{ section_id }} .customily-product-form .customily-download-button:hover { background: #eef5f0 !important; }
+  #shopify-section-{{ section_id }} .customily-product-form .customily-download-button span { display: inline; }
+  /* Customily shows its own icon (e.g. on "Replace"): keep one icon, on one line */
+  #shopify-section-{{ section_id }} .customily-product-form .customily-download-button:has(> :not([style*="none"]) svg, > :not([style*="none"]) img, > svg)::before { display: none; }
+  #shopify-section-{{ section_id }} .customily-product-form .customily-download-button { flex-direction: row !important; flex-wrap: nowrap; }
+  #shopify-section-{{ section_id }} .customily-product-form .customily-download-button > :not([style*="none"]) { display: inline-flex !important; align-items: center; gap: 6px; flex-direction: row !important; }
+  #shopify-section-{{ section_id }} .customily-product-form .customily-download-button svg { width: 18px; height: 18px; flex: 0 0 18px; }
+  /* while Customily processes the photo it shows its own spinner: drop the upload icon */
+  #shopify-section-{{ section_id }} .customily-product-form .customily-download-button.disabled::before,
+  #shopify-section-{{ section_id }} .customily-product-form .customily-download-button[disabled]::before { display: none; }
+  /* remove-photo (✕) button: light outlined circle instead of a solid grey one */
+  #shopify-section-{{ section_id }} .customily-product-form .customily-file-input .cl-flex-no-wrap > button:not(.customily-download-button) {
+    flex: 0 0 44px; width: 44px; height: 44px; min-height: 0; padding: 0 !important; margin-left: 8px;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: #fff !important; color: #6b7280 !important; border: 1px solid #d6d6d6 !important; border-radius: 50% !important; box-shadow: none !important;
+  }
+  #shopify-section-{{ section_id }} .customily-product-form .customily-file-input .cl-flex-no-wrap > button:not(.customily-download-button) * { color: inherit !important; fill: currentColor; }
+  #shopify-section-{{ section_id }} .customily-product-form .customily-file-input-thumbnail img { border-radius: 8px; }
+  /* Preview: secondary outlined button (white, red outline) like Teeinblue's, Add to Cart stays the solid one.
+     Customily copies the cart button's styles inline, so these need !important. */
+  #shopify-section-{{ section_id }} #customily-preview-button {
+    display: flex !important; align-items: center !important; justify-content: center !important; gap: 8px;
+    width: 100% !important; height: auto !important; min-height: 52px !important; padding: 12px 24px !important; margin: 0 0 10px !important;
+    background: #fff !important; color: #C8102E !important; border: 1.5px solid #C8102E !important; border-radius: 999px !important;
+    box-shadow: none !important; font-size: 17px !important; font-weight: 700 !important; line-height: 1.2 !important;
+    text-transform: none !important; letter-spacing: 0 !important; transition: background-color .15s ease !important;
+    -webkit-text-fill-color: currentColor !important; text-indent: 0 !important; overflow: visible !important;
+  }
+  /* icon on ::after (Customily uses ::before for its loading overlay) */
+  #shopify-section-{{ section_id }} #customily-preview-button::after {
+    content: ""; order: -1; position: static; width: 20px; height: 20px; flex: 0 0 20px; background-color: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E") center / contain no-repeat;
+            mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  #shopify-section-{{ section_id }} #customily-preview-button:hover { background: #fdf1f3 !important; }
+  #shopify-section-{{ section_id }} #customily-preview-button > svg,
+  #shopify-section-{{ section_id }} #customily-preview-button .icon-cart { display: none !important; }
+  /* Live preview slot over the main product image (Customily "built-in gallery" placement) */
+  #shopify-section-{{ section_id }} .customily_gallery .cl-slot {
+    position: absolute; top: var(--cl-slot-y, 0px); left: var(--cl-slot-x, 0px); width: var(--cl-slot-w, 100%); height: var(--cl-slot-h, 100%); z-index: 3; pointer-events: none;
+  }
+  /* the gallery anchors the slot; on mobile it is otherwise static (desktop keeps its sticky position) */
+  @media (max-width: 749px) {
+    #shopify-section-{{ section_id }} .product__gallery.customily_gallery { position: relative; top: auto; }
+  }
+  #shopify-section-{{ section_id }} .customily_gallery .cl-slot > * { pointer-events: auto; }
+  #shopify-section-{{ section_id }} .customily_gallery .cl-slot .cl-canvas-container { background: #fff; border-radius: var(--radius, 16px); overflow: hidden; }
+  /* Mobile: pin the live preview under the header while the shopper fills in the options */
+  @keyframes clIn { from { transform: translate3d(0, -100%, 0); } to { transform: translate3d(0, 0, 0); } }
+  @media (max-width: 749px) {
+    #shopify-section-{{ section_id }} .customily_gallery .cl-slot.cl-pinned {
+      position: fixed; top: var(--cl-pin-top, 0px); left: 0; width: 100vw; height: var(--cl-pin-h, 240px);
+      z-index: 46; background: #fff; box-shadow: 0 4px 12px rgba(0,0,0,.15); overflow: hidden;
+      display: flex; justify-content: center; align-items: flex-start; animation: clIn .3s ease-out both;
+    }
+    #shopify-section-{{ section_id }} .customily_gallery .cl-slot.cl-pinned .cl-canvas-container {
+      position: relative !important; flex-shrink: 0; transform: scale(var(--cl-pin-scale, .62)); transform-origin: top center; border-radius: 0;
+    }
+    body.cl-pinning .header { -webkit-backdrop-filter: none; backdrop-filter: none; }
+    /* the pinned preview is only for looking: taps go through to the page */
+    #shopify-section-{{ section_id }} .customily_gallery .cl-slot.cl-pinned,
+    #shopify-section-{{ section_id }} .customily_gallery .cl-slot.cl-pinned * { pointer-events: none !important; }
+  }
+  /* Preview popup: "check carefully" header + Add to Cart / Edit design, like the Teeinblue popup */
+  .customily-modal-preview-only .main { max-height: 100vh; overflow-y: auto; }
+  .customily-modal-preview-only .sj-clp-head,
+  .customily-modal-preview-only .sj-clp-foot { width: 100%; box-sizing: border-box; align-self: stretch; }
+  .customily-modal-preview-only .cl-preview-wrapper { display: flex; justify-content: center; background: #fff; }
+  .customily-modal-preview-only .cl-preview-wrapper img.cl-preview-image { width: auto !important; max-width: 100% !important; height: auto !important; max-height: calc(100vh - 300px) !important; object-fit: contain; }
+  .customily-modal-preview-only .sj-clp-head { padding: 16px 48px 12px; text-align: center; background: #fff; }
+  .customily-modal-preview-only .sj-clp-title { margin: 0; font-size: 18px; font-weight: 800; color: var(--c-heading); }
+  .customily-modal-preview-only .sj-clp-sub { margin: 4px 0 0; font-size: 13.5px; color: var(--c-muted, #6b7280); }
+  .customily-modal-preview-only .sj-clp-foot { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 16px 16px; background: #fff; }
+  .customily-modal-preview-only .sj-clp-atc { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 240px; min-height: 48px; padding: 0 28px; border: 0; border-radius: 999px; background: var(--c-primary, #C8102E); color: #fff; font-size: 16px; font-weight: 800; letter-spacing: .02em; cursor: pointer; box-shadow: 0 6px 16px rgba(200,16,46,.28); }
+  .customily-modal-preview-only .sj-clp-atc:hover { background: #a50d25; }
+  .customily-modal-preview-only .sj-clp-atc[disabled] { opacity: .7; cursor: default; }
+  .customily-modal-preview-only .sj-clp-edit { padding: 4px 10px; border: 0; background: none; color: var(--c-muted, #6b7280); font-size: 14px; font-weight: 600; text-decoration: underline; cursor: pointer; }
+  @media (max-width: 749px) {
+    .customily-modal-preview-only .sj-clp-head { padding: 14px 40px 10px; }
+    .customily-modal-preview-only .sj-clp-title { font-size: 16px; }
+    .customily-modal-preview-only .sj-clp-sub { font-size: 12.5px; }
+    .customily-modal-preview-only .sj-clp-atc { width: 100%; }
+  }
+
+  /* AI image progress: shown while Customily generates the customer's AI image (about 15-25 s) */
+  /* hidden = really gone (no invisible card left in the middle of the screen to swallow taps) */
+  .sj-ai { position: fixed; inset: 0; z-index: 900; display: flex; align-items: center; justify-content: center; padding: 16px; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity .25s ease, visibility 0s linear .25s; }
+  .sj-ai.is-on { opacity: 1; visibility: visible; transition: opacity .25s ease; }
+  .sj-ai__card { pointer-events: none; width: min(420px, 100%); background: #fff; border-radius: 24px; padding: 32px 28px 26px; text-align: center; box-shadow: 0 24px 60px -18px rgba(0,0,0,.35), 0 0 0 1px rgba(0,0,0,.04); transform: translateY(8px) scale(.98); transition: transform .3s ease; }
+  .sj-ai.is-on .sj-ai__card { transform: none; }
+  .sj-ai__icon { width: 64px; height: 64px; margin: 0 auto 18px; display: block; }
+  .sj-ai__icon .sparkle { transform-origin: 50px 12px; animation: sjAiTwinkle 1.6s ease-in-out infinite; }
+  @keyframes sjAiTwinkle { 0%, 100% { opacity: .55; transform: scale(.8); } 50% { opacity: 1; transform: scale(1.1); } }
+  .sj-ai__title { margin: 0 0 6px; font-size: 1.15rem; font-weight: 700; color: #1f2937; }
+  .sj-ai__pct { margin: 0 0 14px; font-size: 2.25rem; font-weight: 800; color: #1f2937; font-variant-numeric: tabular-nums; }
+  .sj-ai__bar { height: 6px; border-radius: 99px; background: #eee; overflow: hidden; }
+  .sj-ai__fill { height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, #C8102E, #E0A93B); transition: width .35s ease; }
+  .sj-ai__note { margin: 14px 0 0; font-size: .9rem; color: #6b7280; min-height: 1.3em; }
+  @media (prefers-reduced-motion: reduce) { .sj-ai, .sj-ai__card, .sj-ai__fill { transition: none; } .sj-ai__icon .sparkle { animation: none; } }
+</style>
+<script>
+  (function () {
+    var section = document.getElementById('shopify-section-{{ section_id }}');
+    if (!section) return;
+    var form = section.querySelector('form.customily-product-form');
+    if (!form) return;
+
+    // Live preview slot: same size and place as the main image
+    var gallery = section.querySelector('.customily_gallery');
+    var slot = gallery && gallery.querySelector('.cl-slot');
+    var main = gallery && gallery.querySelector('.gallery__main');
+    if (slot && main) {
+      // keep the slot exactly over the main photo, also when the window is resized (e.g. dev tools device mode)
+      var fit = function () {
+        var g = gallery.getBoundingClientRect(), m = main.getBoundingClientRect();
+        gallery.style.setProperty('--cl-slot-x', Math.round(m.left - g.left) + 'px');
+        gallery.style.setProperty('--cl-slot-y', Math.round(m.top - g.top) + 'px');
+        gallery.style.setProperty('--cl-slot-w', Math.round(m.width) + 'px');
+        gallery.style.setProperty('--cl-slot-h', main.offsetHeight + 'px');
+        // Customily sizes its canvas on window resize, before this runs: let it measure again
+        var w = Math.round(m.width);
+        if (lastW && w !== lastW) {
+          clearTimeout(redraw);
+          redraw = setTimeout(function () {
+            var eng = window.engraver;
+            if (eng && typeof eng.setWidth === 'function' && slot.querySelector('canvas')) { try { eng.setWidth(Math.round(main.getBoundingClientRect().width)); } catch (err) {} }
+            window.dispatchEvent(new Event('resize'));
+          }, 120);
+        }
+        lastW = w;
+      };
+      var lastW = 0, redraw;
+      fit();
+      if (window.ResizeObserver) new ResizeObserver(fit).observe(main);
+      window.addEventListener('resize', fit);
+      // the preview (with its zoom / rotate bar) can be taller than the photo: make room under it
+      var room = function () {
+        var c = slot.querySelector('.cl-canvas-container');
+        var extra = c && c.style.display !== 'none' ? Math.max(0, c.offsetHeight - main.offsetHeight) : 0;
+        main.style.marginBottom = extra ? extra + 'px' : '';
+      };
+      new MutationObserver(room).observe(slot, { childList: true, subtree: true, attributes: true, attributeFilter: ['style'] });
+      if (window.ResizeObserver) { var ro = new ResizeObserver(room); new MutationObserver(function () { var c = slot.querySelector('.cl-canvas-container'); if (c) ro.observe(c); }).observe(slot, { childList: true }); }
+    }
+
+    // Mobile: keep the live preview in view (under the header) while scrolling through the options
+    if (slot && main) (function () {
+      var mq = window.matchMedia('(max-width: 749px)');
+      var pinned = false, ticking = false, SCALE = 0.62;
+      function headerBottom() {
+        var h = document.querySelector('.section-header');
+        return h ? Math.max(0, Math.round(h.getBoundingClientRect().bottom)) : 0;
+      }
+      function canvas() {
+        var c = slot.querySelector('.cl-canvas-container');
+        return c && c.style.display !== 'none' && c.offsetHeight > 0 ? c : null;
+      }
+      function pin(on) {
+        if (on === pinned) return;
+        pinned = on;
+        if (on) {
+          var c = canvas();
+          var h = Math.round((c ? c.offsetHeight : main.offsetHeight) * SCALE);
+          gallery.style.setProperty('--cl-pin-top', headerBottom() + 'px');
+          gallery.style.setProperty('--cl-pin-h', h + 'px');
+          gallery.style.setProperty('--cl-pin-scale', SCALE);
+        }
+        slot.classList.toggle('cl-pinned', on);
+        document.body.classList.toggle('cl-pinning', on);
+      }
+      // The size picker sits right under the photo: never pin the preview over it, so the
+      // shopper can always scroll back and tap a size.
+      function pickerBottom() {
+        var vp = document.querySelector('#shopify-section-{{ section_id }} [data-variant-picker]');
+        if (!vp || !vp.offsetParent) return -Infinity;
+        var opts = [].filter.call(vp.querySelectorAll('.opt'), function (o) { return !o.hidden; });
+        if (!opts.length) return -Infinity;
+        return opts[opts.length - 1].getBoundingClientRect().bottom;
+      }
+      function update() {
+        ticking = false;
+        if (!mq.matches || !canvas()) { pin(false); return; }
+        var top = headerBottom();
+        var gb = main.getBoundingClientRect().bottom;
+        // stop pinning before the preview would cover Add to Cart (and the Preview button above it)
+        var atc = section.querySelector('#customily-preview-button') || section.querySelector('#customily-cart-btn');
+        var fb = atc && atc.offsetParent ? atc.getBoundingClientRect().top - 16 : form.getBoundingClientRect().bottom;
+        var cv = canvas();
+        var h = pinned ? Math.round(slot.getBoundingClientRect().height) : Math.round((cv ? cv.offsetHeight : main.offsetHeight) * SCALE);
+        var pb = pickerBottom();
+        if (!pinned && gb < top - 80 && fb > top + h + 80 && pb < top - 20) pin(true);
+        else if (pinned && (gb > top - 40 || fb < top + h + 8 || pb > top + 20)) pin(false);
+      }
+      window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+      window.addEventListener('resize', update);
+    })();
+
+    // Preview popup: header, Add to Cart (runs Customily's own Add to Cart) and Edit design
+    (function () {
+      function decorate(modal) {
+        var wrap = modal.querySelector('.cl-preview-wrapper');
+        if (!wrap || modal.querySelector('.sj-clp-head')) return;
+        var head = document.createElement('div');
+        head.className = 'sj-clp-head';
+        head.innerHTML = '<p class="sj-clp-title">Please check the preview carefully</p><p class="sj-clp-sub">Make sure names, dates and spelling are correct — we print exactly what you see.</p>';
+        wrap.parentNode.insertBefore(head, wrap);
+        var foot = document.createElement('div');
+        foot.className = 'sj-clp-foot';
+        foot.innerHTML = '<button type="button" class="sj-clp-atc">' + {{ sj_cl_cart_svg | strip_newlines | json }} + '<span>Add to Cart</span></button><button type="button" class="sj-clp-edit">Edit design</button>';
+        wrap.parentNode.insertBefore(foot, wrap.nextSibling);
+        function close() { var x = modal.querySelector('.customily-close-button'); if (x) x.click(); }
+        var atc = foot.querySelector('.sj-clp-atc');
+        atc.addEventListener('click', function () {
+          atc.disabled = true;
+          close();
+          setTimeout(function () {
+            atc.disabled = false;
+            var btn = document.getElementById('customily-cart-btn');
+            if (btn) btn.click();
+          }, 150);
+        });
+        foot.querySelector('.sj-clp-edit').addEventListener('click', function () {
+          close();
+          var opts = form.querySelector('#customily-options');
+          if (opts) setTimeout(function () { opts.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 150);
+        });
+      }
+      new MutationObserver(function () {
+        var m = document.querySelector('.customily-modal-preview-only');
+        if (m) decorate(m);
+      }).observe(document.body, { childList: true, subtree: true });
+    })();
+
+    // Personalization first, then the bundle offer and quantity, then the buttons
+    function placeBlocks() {
+      var opts = form.querySelector('#customily-options');
+      if (!opts) return false;
+      var anchor = opts;
+      [section.querySelector('.bundle'), section.querySelector('.product__qty')].forEach(function (el) {
+        if (!el) return;
+        if (anchor.nextElementSibling !== el) anchor.parentNode.insertBefore(el, anchor.nextElementSibling);
+        anchor = el;
+      });
+      return true;
+    }
+    var mo = new MutationObserver(function () { placeBlocks(); });
+    mo.observe(form, { childList: true, subtree: true });
+    placeBlocks();
+    setTimeout(function () { mo.disconnect(); }, 30000);
+
+    // Sticky Add to Cart bar -> Customily's Add to Cart button
+    function clButton() {
+      var b = document.getElementById('customily-cart-btn');
+      return b && b.offsetParent !== null ? b : null;
+    }
+    document.addEventListener('click', function (e) {
+      if (!e.target.closest || !e.target.closest('[data-sticky-atc-btn]')) return;
+      var btn = clButton();
+      if (!btn) return;
+      e.preventDefault(); e.stopImmediatePropagation();
+      btn.click();
+    }, true);
+
+    // Show the sticky bar once Customily's button has scrolled out of view
+    var sticky = section.querySelector('[data-sticky-atc]');
+    if (sticky && 'IntersectionObserver' in window) {
+      var watched = null;
+      var io = new IntersectionObserver(function (entries) {
+        var en = entries[0];
+        var visible = !en.isIntersecting && en.boundingClientRect.top < 0;
+        sticky.classList.toggle('is-visible', visible);
+        sticky.setAttribute('aria-hidden', visible ? 'false' : 'true');
+        var sb = sticky.querySelector('[data-sticky-atc-btn]');
+        if (sb) sb.tabIndex = visible ? 0 : -1;
+      });
+      var watch = function () {
+        var btn = clButton();
+        if (btn && btn !== watched) { if (watched) io.unobserve(watched); io.observe(btn); watched = btn; }
+      };
+      new MutationObserver(watch).observe(form, { childList: true, subtree: true });
+      watch();
+    }
+  })();
+
+  // AI image progress overlay: Customily sends the photo to its AI service
+  // (/image/processing/generate) and the result takes 15-25 s. Show the shopper that work is
+  // happening, with a progress estimate, until the response comes back.
+  (function () {
+    var GEN = /\/image\/processing\/generate/;
+    var box = null, timer = null, started = 0, pct = 0, active = 0;
+    var notes = [
+      [0, 'Uploading your photo…'],
+      [18, 'Our AI is creating your design…'],
+      [55, 'Adding the finishing touches…'],
+      [80, 'Almost done — just a few seconds left']
+    ];
+    function build() {
+      box = document.createElement('div');
+      box.className = 'sj-ai'; box.setAttribute('role', 'status'); box.setAttribute('aria-live', 'polite');
+      box.innerHTML =
+        '<div class="sj-ai__card">' +
+          '<svg class="sj-ai__icon" viewBox="0 0 64 64" aria-hidden="true">' +
+            '<defs><linearGradient id="sjAiG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C8102E"/><stop offset="1" stop-color="#E0A93B"/></linearGradient></defs>' +
+            '<rect x="6" y="14" width="42" height="42" rx="11" fill="none" stroke="url(#sjAiG)" stroke-width="4"/>' +
+            '<text x="27" y="44" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="20" font-weight="800" fill="url(#sjAiG)">AI</text>' +
+            '<path class="sparkle" d="M50 4 L52.2 10 L58 12 L52.2 14 L50 20 L47.8 14 L42 12 L47.8 10 Z" fill="#E0A93B"/>' +
+          '</svg>' +
+          '<p class="sj-ai__title">Your image is getting ready</p>' +
+          '<p class="sj-ai__pct">0%</p>' +
+          '<div class="sj-ai__bar"><div class="sj-ai__fill"></div></div>' +
+          '<p class="sj-ai__note"></p>' +
+        '</div>';
+      document.body.appendChild(box);
+    }
+    function render() {
+      var shown = Math.floor(pct);
+      box.querySelector('.sj-ai__pct').textContent = shown + '%';
+      box.querySelector('.sj-ai__fill').style.width = shown + '%';
+      var note = notes[0][1];
+      notes.forEach(function (n) { if (shown >= n[0]) note = n[1]; });
+      var el = box.querySelector('.sj-ai__note');
+      if (el.textContent !== note) el.textContent = note;
+    }
+    var visible = false, pending = null;
+    function show() {
+      if (!box) build();
+      if (visible) return;
+      visible = true;
+      started = Date.now(); pct = 0; render();
+      box.classList.add('is-on');
+      clearInterval(timer);
+      // eases toward 95% over ~25 s; the real finish jumps to 100%
+      timer = setInterval(function () {
+        var t = (Date.now() - started) / 1000;
+        pct = Math.min(95, 95 * (1 - Math.exp(-t / 9)));
+        render();
+      }, 200);
+    }
+    function hide(ok) {
+      clearInterval(timer); clearTimeout(pending);
+      if (!box || !visible) return;
+      visible = false;
+      if (ok) { pct = 100; render(); box.querySelector('.sj-ai__note').textContent = 'Done! Take a look at your preview.'; }
+      setTimeout(function () { if (!visible) box.classList.remove('is-on'); }, ok ? 700 : 0);
+    }
+    // Products without AI also have photo uploads: if no AI job starts shortly after the
+    // photo is uploaded, close the card again.
+    function waitForAi(ms) {
+      clearTimeout(pending);
+      pending = setTimeout(function () { if (!active) hide(false); }, ms);
+    }
+    function start() { active++; clearTimeout(pending); show(); }
+    function finish(ok) {
+      active = Math.max(0, active - 1);
+      if (!active) hide(ok);
+    }
+    // Show the card as soon as the shopper picks a photo
+    document.addEventListener('change', function (e) {
+      var inp = e.target;
+      if (!inp || inp.type !== 'file' || !inp.files || !inp.files.length) return;
+      if (!inp.closest('#customily-options, #cl_optionsapp, .customily-product-form')) return;
+      show();
+      waitForAi(15000); // safety net if the upload itself stalls
+    }, true);
+    var UPLOAD = /js-lib-temp-images\//;
+
+    if (window.fetch) {
+      var of = window.fetch;
+      window.fetch = function (input) {
+        var url = typeof input === 'string' ? input : (input && input.url);
+        var p = of.apply(this, arguments);
+        var init = arguments[1] || {};
+        if (UPLOAD.test(String(url || '')) && /put/i.test(init.method || (input && input.method) || '')) {
+          p.then(function () { if (visible && !active) waitForAi(3000); }, function () {});
+        }
+        if (GEN.test(String(url || ''))) {
+          start();
+          p.then(function (r) { finish(r.ok); }, function () { finish(false); });
+        }
+        return p;
+      };
+    }
+    var xo = XMLHttpRequest.prototype.open, xs = XMLHttpRequest.prototype.send;
+    XMLHttpRequest.prototype.open = function (m, url) { this._sjGen = GEN.test(String(url || '')); this._sjUp = /put/i.test(m) && UPLOAD.test(String(url || '')); return xo.apply(this, arguments); };
+    XMLHttpRequest.prototype.send = function () {
+      if (this._sjUp) this.addEventListener('loadend', function () { if (visible && !active) waitForAi(3000); });
+      if (this._sjGen) {
+        start();
+        var x = this, done = false;
+        var end = function () { if (done) return; done = true; finish(x.status >= 200 && x.status < 300); };
+        this.addEventListener('loadend', end);
+      }
+      return xs.apply(this, arguments);
+    };
+  })();
+</script>

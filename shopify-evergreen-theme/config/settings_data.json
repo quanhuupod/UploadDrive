@@ -10,12 +10,12 @@
 {
   "current": {
     "color_primary": "#C8102E",
-    "color_secondary": "#0F4D2E",
+    "color_secondary": "#1F2A44",
     "color_accent": "#E0A93B",
     "color_background": "#FFFBF5",
-    "color_background_alt": "#F6EFE4",
+    "color_background_alt": "#F3F4F7",
     "color_text": "#1F2937",
-    "color_heading": "#12301F",
+    "color_heading": "#1F2A44",
     "color_sale": "#C8102E",
     "page_width": 1280,
     "radius": 16,

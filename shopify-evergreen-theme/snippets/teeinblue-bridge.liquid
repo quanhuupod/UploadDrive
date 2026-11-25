@@ -1,0 +1,662 @@
+{%- comment -%}
+  Teeinblue integration for products created by a Teeinblue campaign.
+  Teeinblue renders its form (and its own Add to Cart, which saves the design first)
+  into #teeinblue-form. This snippet:
+  - hides the theme's quantity, Add to Cart and sticky bar so there is only one of each
+  - styles Teeinblue's buttons with the theme colours
+  - keeps the Buy 2 / Buy 3 selector in sync with Teeinblue's quantity
+  - tells Teeinblue when the theme's variant picker changes
+  - refreshes and opens the theme's cart drawer after Teeinblue adds to cart
+  Usage: {% render 'teeinblue-bridge', section_id: section.id %}
+{%- endcomment -%}
+<style>
+  #shopify-section-{{ section_id }} .product__qty,
+  #shopify-section-{{ section_id }} .buy__atc,
+  #shopify-section-{{ section_id }} .buy__dynamic,
+  #shopify-section-{{ section_id }} [data-sticky-atc] { display: none !important; }
+  #shopify-section-{{ section_id }} .tib-form:empty { min-height: 120px; border-radius: 12px; background: linear-gradient(90deg, #f3ece1 25%, #faf5ee 50%, #f3ece1 75%); background-size: 200% 100%; animation: tibLoad 1.2s infinite; }
+  @keyframes tibLoad { to { background-position: -200% 0; } }
+  /* Teeinblue hides anything with [data-price]; keep the theme's price and Buy 2 / Buy 3 selector */
+  #shopify-section-{{ section_id }} .product__price { display: flex !important; }
+  #shopify-section-{{ section_id }} .product__price [data-price] { display: inline !important; }
+  #shopify-section-{{ section_id }} .bundle { display: block !important; }
+  #shopify-section-{{ section_id }} .bundle--in-tib { margin: 14px 0 10px; }
+  /* Once Teeinblue's live mockup gallery is in place, hide the theme's own slider */
+  #shopify-section-{{ section_id }} .product__gallery:has(#teeinblue-gallery > *) > :not(#teeinblue-gallery) { display: none !important; }
+  #shopify-section-{{ section_id }} #teeinblue-gallery { min-width: 0; max-width: 100%; }
+  #shopify-section-{{ section_id }} #teeinblue-gallery .tee-slider { border-radius: var(--radius, 16px); overflow: hidden; }
+  #shopify-section-{{ section_id }} .product__gallery { min-width: 0; }
+  /* Teeinblue stretches its gallery to the form height to make it sticky. The theme's gallery
+     column is already sticky on desktop, so keep Teeinblue's gallery at its natural height. */
+  #shopify-section-{{ section_id }} #teeinblue-gallery .tee-gallery-content { height: auto !important; }
+  #shopify-section-{{ section_id }} #teeinblue-gallery .tee-gallery { position: relative !important; top: auto !important; }
+  /* The theme already shows price, options and description; Teeinblue keeps its options in sync but hidden */
+  #teeinblue-form .tee-product-price,
+  #teeinblue-form .tee-variants,
+  #teeinblue-form .tee-description { display: none !important; }
+  #teeinblue-form .tee-customize-main-form { margin-top: 0; }
+  body.teeinblue-enabled,
+  body.teeinblue-enabled .tee-dialog,
+  body.teeinblue-enabled .tee-form-wrapper,
+  body.teeinblue-enabled .tee-gallery,
+  body.teeinblue-enabled .teeinblue-item {
+    --tee-primary-color: #C8102E;
+    --tee-primary-darken-color: #a50d25;
+    --tee-primary-lighten-color: #e0475e;
+    --tee-preview-button-text-color: #C8102E;
+    --tee-personalize-button-color: var(--c-secondary);
+    --tee-personalize-button-hover-color: var(--c-secondary-dark);
+    --tee-variant-active-color: var(--c-secondary);
+    --tee-clipart-boxshadow-active: 0 0 0 3px #fff, 0 0 0 5px var(--c-secondary);
+    --tee-success-message-color: var(--c-secondary);
+    --tee-atc-bg-color: #C8102E;
+    --tee-atc-text-color: #fff;
+    --tee-atc-text-hover-color: #fff;
+    --tee-atc-border-radius: 999px;
+    --tee-button-rounded-border-radius: 999px;
+    --tee-button-text-transform: none;
+  }
+  body.teeinblue-enabled .tee-btn { font-weight: 700; }
+  body.teeinblue-enabled .tee-btn--preview { border-radius: 999px; }
+  /* Mobile: live preview pinned under the header while filling in the form.
+     Only the preview box goes fixed and the image is shrunk with transform, so scrolling
+     stays smooth (no relayout / re-render of the design). */
+  .tib-pinbar, .tib-reopen { display: none; }
+  @keyframes tibIn { from { transform: translate3d(0, -100%, 0); } to { transform: translate3d(0, 0, 0); } }
+  @keyframes tibOut { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(0, -100%, 0); } }
+  @media (max-width: 749px) {
+    body.tib-sticky #shopify-section-{{ section_id }} #teeinblue-gallery .tee-gallery-content {
+      position: fixed !important; top: var(--tib-pin-top, 0px); left: 0; width: 100vw; z-index: 46;
+      height: var(--tib-sticky-h, 240px) !important; overflow: hidden; background: #fff;
+      display: flex; justify-content: center; align-items: flex-start;
+      box-shadow: 0 4px 12px rgba(0,0,0,.15);
+      animation: tibIn .3s ease-out both; will-change: transform; transition: height .2s ease;
+    }
+    body.tib-sticky #teeinblue-gallery .tee-gallery { width: 100%; flex-shrink: 0; transform: scale(var(--tib-scale, .62)); transform-origin: top center; transition: transform .2s ease; }
+    body.tib-sticky #teeinblue-gallery .tee-slider { border-radius: 0; }
+    body.tib-sticky #teeinblue-gallery .tee-thumbnails, body.tib-sticky #teeinblue-gallery .tee-gallery__thumbnails,
+    body.tib-sticky #teeinblue-gallery .tee-slider__dots, body.tib-sticky #teeinblue-gallery [class*="arrow"],
+    body.tib-sticky #teeinblue-gallery .tee-slider__button { display: none !important; }
+    body.tib-sticky.tib-leaving #shopify-section-{{ section_id }} #teeinblue-gallery .tee-gallery-content, body.tib-leaving .tib-pinbar.is-on { animation: tibOut .2s ease-in both; }
+    /* the blurred header is costly to repaint over a fixed image */
+    body.tib-sticky .header { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--c-bg, #fffbf5); }
+    .tib-pinbar.is-on { display: block; position: fixed; z-index: 47; left: 0; right: 0; top: var(--tib-pin-top, 0px); height: var(--tib-sticky-h, 240px); pointer-events: none; animation: tibIn .3s ease-out both; transition: height .2s ease; }
+    .tib-pinbar__btn { pointer-events: auto; display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid var(--c-border, #e5e7eb); background: #fff; color: #222; font-size: 20px; line-height: 1; cursor: pointer; padding: 0; }
+    .tib-pinbar__btn[disabled] { opacity: .35; }
+    .tib-pinbar__close { position: absolute; top: 8px; right: 10px; border: 0; background: transparent; font-size: 28px; opacity: .6; }
+    .tib-pinbar__zoom { position: absolute; right: 10px; bottom: 8px; display: grid; }
+    .tib-pinbar__zoom .tib-pinbar__btn:first-child { border-radius: 8px 8px 0 0; }
+    .tib-pinbar__zoom .tib-pinbar__btn:last-child { border-radius: 0 0 8px 8px; border-top: 0; }
+    .tib-reopen.is-on { display: grid; place-items: center; position: fixed; z-index: 47; right: 12px; top: calc(var(--tib-pin-top, 0px) + 12px); width: 44px; height: 44px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.25); color: #222; cursor: pointer; padding: 0; }
+    /* while typing, Teeinblue's sticky Preview / Add to Cart bar would cover the field */
+    body.tib-typing .tee-form-actions { position: static !important; }
+  }
+  /* Required personalization fields left empty when the shopper taps Preview */
+  #teeinblue-form .tee-field.tib-missing .tee-input, #teeinblue-form .tee-field.tib-missing input[type="text"],
+  #teeinblue-form .tee-field.tib-missing textarea, #teeinblue-form .tee-field.tib-missing select { border-color: #C8102E !important; }
+  .tib-req-error { margin: 6px 0 0; color: #C8102E; font-size: 14px; font-weight: 600; }
+  #teeinblue-form .tee-field.tib-missing { animation: tibShake .35s; }
+  @keyframes tibShake { 0%,100% { transform: none; } 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+  /* "We found your previous customization" popup */
+  .tib-refill { position: fixed; inset: 0; z-index: 2147483001; display: grid; place-items: center; padding: 16px; background: rgba(0,0,0,.55); animation: tibFade .2s ease-out; }
+  .tib-refill[hidden] { display: none; }
+  @keyframes tibFade { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes tibPop { from { transform: translateY(12px) scale(.97); opacity: 0; } to { transform: none; opacity: 1; } }
+  .tib-refill__box { position: relative; width: 100%; max-width: 440px; padding: 32px 24px 24px; border-radius: 20px; background: #fff; text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,.3); animation: tibPop .25s ease-out; }
+  .tib-refill__icon { display: inline-grid; place-items: center; width: 72px; height: 72px; margin-bottom: 14px; border-radius: 50%; background: #eef5f0; color: var(--c-secondary); }
+  .tib-refill__title { margin: 0 0 8px; font-size: 22px; font-weight: 800; line-height: 1.25; color: #1f2937; }
+  .tib-refill__text { margin: 0 0 22px; font-size: 16px; line-height: 1.5; color: #4b5563; }
+  .tib-refill__actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .tib-refill__btn { min-height: 48px; padding: 10px 14px; border-radius: 999px; font-size: 15px; font-weight: 700; cursor: pointer; }
+  .tib-refill__btn--no { border: 1.5px solid #d1d5db; background: #fff; color: #1f2937; }
+  .tib-refill__btn--yes { border: 1.5px solid var(--c-secondary); background: var(--c-secondary); color: #fff; }
+  .tib-refill__btn--yes:hover { background: var(--c-secondary-dark); }
+  .tib-refill__btn[disabled] { opacity: .6; cursor: default; }
+  .tib-refill__close { position: absolute; top: 10px; right: 10px; width: 36px; height: 36px; border: 0; background: transparent; font-size: 26px; line-height: 1; color: #6b7280; cursor: pointer; }
+  /* Preview popup: "check carefully" header + Add to Cart inside the popup */
+  /* Teeinblue renders its popups inside a z-index:2 layer; lift it above the sticky header while a popup is open */
+  body.vm--block-scroll .teeinblue-item--product { z-index: 2147483000 !important; }
+  .vm--container.tee-dialog { z-index: 2147483000 !important; }
+  /* Desktop: fit the whole preview (header, image, button) on screen */
+  @media (min-width: 750px) {
+    .tee-dialog-gallery.sj-prev .vm--modal { left: 0 !important; top: 0 !important; margin: 2vh auto !important; }
+  }
+  @media (min-width: 750px) and (max-height: 1040px) { .tee-dialog-gallery.sj-prev .vm--modal { zoom: .86; } }
+  @media (min-width: 750px) and (max-height: 920px) { .tee-dialog-gallery.sj-prev .vm--modal { zoom: .76; } }
+  @media (min-width: 750px) and (max-height: 800px) { .tee-dialog-gallery.sj-prev .vm--modal { zoom: .66; } }
+  .tee-dialog-gallery .vm--modal { border-radius: 18px; overflow: hidden; }
+  .sj-prev__head { padding: 16px 52px 12px; text-align: center; background: #fff; }
+  .sj-prev__title { margin: 0; font-size: 18px; font-weight: 800; color: var(--c-heading); }
+  .sj-prev__sub { margin: 4px 0 0; font-size: 13.5px; color: var(--c-muted, #6b7280); }
+  .tee-dialog-gallery.sj-prev .tee-dcontent-footer { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 16px 16px; background: #fff; }
+  .sj-prev__atc { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 240px; min-height: 48px; padding: 0 28px; border: 0; border-radius: 999px; background: var(--c-primary, #C8102E); color: #fff; font-size: 16px; font-weight: 800; letter-spacing: .02em; cursor: pointer; box-shadow: 0 6px 16px rgba(200,16,46,.28); }
+  .sj-prev__atc:hover { background: #a50d25; }
+  .sj-prev__atc[disabled] { opacity: .7; cursor: default; }
+  .tee-dialog-gallery.sj-prev .tee-dcontent-footer .tee-btn:not(.sj-prev__atc) { min-height: 0; height: auto !important; padding: 4px 10px !important; border: 0; background: none; color: var(--c-muted, #6b7280); font-weight: 600; text-decoration: underline; }
+  @media (max-width: 749px) {
+    .sj-prev__head { padding: 14px 44px 10px; }
+    .sj-prev__title { font-size: 16px; }
+    .sj-prev__sub { font-size: 12.5px; }
+    .sj-prev__atc { width: 100%; }
+  }
+</style>
+{%- capture sj_cart_svg -%}{% render 'icon', name: 'cart', px: 18 %}{%- endcapture -%}
+<script>
+  (function () {
+    var section = document.getElementById('shopify-section-{{ section_id }}');
+    if (!section) return;
+
+    // Teeinblue sizes its gallery once, at page load. Keep it fitting the column when the
+    // window is resized or the phone is rotated (zoom keeps the text placement intact).
+    var tibGallery = section.querySelector('#teeinblue-gallery');
+    function fitTeeGallery() {
+      if (!tibGallery) return;
+      var slider = tibGallery.querySelector('.tee-slider');
+      if (!slider) return;
+      var natural = parseFloat(slider.style.width) || 0;
+      var avail = tibGallery.clientWidth;
+      if (!natural || !avail) return;
+      var z = Math.min(2, avail / natural);
+      var want = Math.abs(z - 1) < 0.01 ? '' : String(Math.round(z * 1000) / 1000);
+      if (slider.style.zoom !== want) slider.style.zoom = want;
+      var thumbs = tibGallery.querySelector('.tee-gallery__thumbnails, .tee-thumbnails');
+      if (thumbs) thumbs.style.maxWidth = '100%';
+    }
+    if (tibGallery && window.ResizeObserver) {
+      new ResizeObserver(fitTeeGallery).observe(tibGallery);
+      new MutationObserver(fitTeeGallery).observe(tibGallery, { childList: true, subtree: true, attributes: true, attributeFilter: ['style'] });
+    }
+    window.addEventListener('orientationchange', function () { setTimeout(fitTeeGallery, 300); });
+
+    // Mobile: pin the live preview under the header while the shopper fills in the
+    // personalization form (only after they start personalizing). Enter/leave points are
+    // apart so it never flickers; ✕ hides it (a small button brings it back), + / − resize.
+    (function () {
+      var gal = tibGallery;
+      var form = section.querySelector('#teeinblue-form');
+      var galleryCol = section.querySelector('.product__gallery');
+      if (!gal || !form || !galleryCol) return;
+      var mq = window.matchMedia('(max-width: 749px)');
+      var scales = [0.5, 0.62, 0.75];
+      var scaleIdx = 1;
+      var state = 'normal'; // normal | sticky | leaving
+      var dismissed = false, engaged = false, naturalH = 0, leaveTimer = null, ticking = false;
+
+      // Teeinblue fires its own input/change events on load, so listen only to real touches/keys
+      // (captured on document so Teeinblue's own handlers can't swallow them)
+      function engage(e) {
+        if (engaged || !e.isTrusted || !e.target || !e.target.closest || !e.target.closest('#teeinblue-form')) return;
+        engaged = true;
+        [50, 400, 900].forEach(function (t) { setTimeout(update, t); }); // again after the phone keyboard opens
+      }
+      ['pointerdown', 'touchstart', 'mousedown', 'click', 'keydown', 'beforeinput'].forEach(function (ev) {
+        document.addEventListener(ev, engage, { capture: true, passive: true });
+      });
+
+      var bar = document.createElement('div');
+      bar.className = 'tib-pinbar';
+      bar.innerHTML = '<button type="button" class="tib-pinbar__btn tib-pinbar__close" aria-label="Hide preview">&times;</button>'
+        + '<div class="tib-pinbar__zoom"><button type="button" class="tib-pinbar__btn" data-z="1" aria-label="Bigger preview">+</button>'
+        + '<button type="button" class="tib-pinbar__btn" data-z="-1" aria-label="Smaller preview">&minus;</button></div>';
+      document.body.appendChild(bar);
+      var reopen = document.createElement('button');
+      reopen.type = 'button'; reopen.className = 'tib-reopen'; reopen.setAttribute('aria-label', 'Show preview');
+      reopen.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>';
+      document.body.appendChild(reopen);
+
+      function headerBottom() {
+        var h = document.querySelector('.section-header');
+        return h ? Math.max(0, Math.round(h.getBoundingClientRect().bottom)) : 0;
+      }
+      function panelH() { return Math.round(naturalH * scales[scaleIdx]); }
+      function applySize() {
+        var root = document.documentElement.style;
+        root.setProperty('--tib-scale', String(scales[scaleIdx]));
+        root.setProperty('--tib-sticky-h', panelH() + 'px');
+        bar.querySelector('[data-z="1"]').disabled = scaleIdx === scales.length - 1;
+        bar.querySelector('[data-z="-1"]').disabled = scaleIdx === 0;
+      }
+      function enter() {
+        clearTimeout(leaveTimer);
+        var slider = gal.querySelector('.tee-slider');
+        naturalH = slider ? slider.getBoundingClientRect().height : gal.offsetWidth;
+        galleryCol.style.minHeight = galleryCol.offsetHeight + 'px'; // keep the page from jumping
+        document.documentElement.style.setProperty('--tib-pin-top', headerBottom() + 'px');
+        applySize();
+        document.body.classList.remove('tib-leaving');
+        document.body.classList.add('tib-sticky');
+        bar.classList.add('is-on');
+        if (window.tibShowDesign) window.tibShowDesign(); // the pinned preview always shows the live design
+        state = 'sticky';
+        setTimeout(keepFieldVisible, 60);
+      }
+      function cleanup() {
+        document.body.classList.remove('tib-sticky', 'tib-leaving');
+        bar.classList.remove('is-on');
+        galleryCol.style.minHeight = '';
+        state = 'normal';
+      }
+      function leave(animate) {
+        if (state !== 'sticky') return;
+        if (!animate) { cleanup(); return; }
+        state = 'leaving';
+        document.body.classList.add('tib-leaving');
+        leaveTimer = setTimeout(cleanup, 200);
+      }
+      // The size picker sits right under the photo: never pin the preview over it, so the
+      // shopper can always scroll back and tap a size.
+      function pickerBottom() {
+        var vp = document.querySelector('#shopify-section-{{ section_id }} [data-variant-picker]');
+        if (!vp || !vp.offsetParent) return -Infinity;
+        var opts = [].filter.call(vp.querySelectorAll('.opt'), function (o) { return !o.hidden; });
+        if (!opts.length) return -Infinity;
+        return opts[opts.length - 1].getBoundingClientRect().bottom;
+      }
+      function update() {
+        ticking = false;
+        if (!mq.matches) { leave(false); reopen.classList.remove('is-on'); return; }
+        var top = headerBottom();
+        var colBottom = galleryCol.getBoundingClientRect().bottom;
+        // stop pinning before the preview would cover the Preview / Add to Cart buttons
+        var actions = form.querySelector('.tee-btn--preview') || form.querySelector('.tee-btn--atc');
+        var formBottom = actions && actions.offsetParent ? actions.getBoundingClientRect().top - 16 : form.getBoundingClientRect().bottom;
+        var h = state === 'normal' ? gal.offsetWidth * scales[scaleIdx] : panelH();
+        if (colBottom > top) dismissed = false; // back at the photo: allow pinning again
+        var pb = pickerBottom();
+        var zone = colBottom < top - 80 && formBottom > top + h + 80 && pb < top - 20;
+        if (state === 'normal' && engaged && !dismissed && zone) enter();
+        else if (state === 'sticky' && (colBottom > top - 40 || formBottom < top + h + 8 || pb > top + 20)) leave(true);
+        reopen.classList.toggle('is-on', dismissed && state === 'normal' && colBottom < top - 80 && formBottom > top + 200);
+      }
+      function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(update); } }
+
+      // The phone scrolls a focused field to the top of the screen, right under the pinned
+      // preview. Push it back down so the shopper can see what they type (shrink the preview
+      // if the keyboard leaves too little room).
+      function keepFieldVisible() {
+        var el = document.activeElement;
+        if (state !== 'sticky' || !el || !form.contains(el) || !(isTextField(el) || el.matches('select'))) return;
+        var vv = window.visualViewport;
+        var viewH = vv ? vv.height : window.innerHeight;
+        var r = el.getBoundingClientRect();
+        var barBottom = headerBottom() + panelH();
+        var actions = form.querySelector('.tee-form-actions');
+        if (actions && getComputedStyle(actions).position !== 'static') {
+          var at = actions.getBoundingClientRect().top;
+          if (at > barBottom && at < viewH) viewH = at;
+        }
+        if (viewH - barBottom < r.height + 60 && scaleIdx > 0) {
+          scaleIdx = 0; applySize();
+          barBottom = headerBottom() + panelH();
+        }
+        // keep the field's label in view too, when it fits
+        var field = el.closest('.tee-field');
+        var top = r.top;
+        if (field) {
+          var fr = field.getBoundingClientRect();
+          if (r.bottom - fr.top + 24 < viewH - barBottom) top = fr.top;
+        }
+        if (top < barBottom + 12) window.scrollBy(0, top - barBottom - 16);
+        else if (r.bottom > viewH - 8) window.scrollBy(0, r.bottom - viewH + 16);
+      }
+      function isTextField(el) { return el && el.matches && el.matches('input:not([type=radio]):not([type=checkbox]):not([type=file]), textarea'); }
+      form.addEventListener('focusin', function (e) {
+        if (mq.matches && isTextField(e.target)) document.body.classList.add('tib-typing');
+        [80, 350, 700].forEach(function (t) { setTimeout(keepFieldVisible, t); });
+      });
+      form.addEventListener('focusout', function () {
+        setTimeout(function () { if (!isTextField(document.activeElement) || !form.contains(document.activeElement)) document.body.classList.remove('tib-typing'); }, 100);
+      });
+      if (window.visualViewport) visualViewport.addEventListener('resize', function () { setTimeout(keepFieldVisible, 50); });
+
+      bar.querySelector('.tib-pinbar__close').addEventListener('click', function () { dismissed = true; leave(true); setTimeout(update, 220); });
+      reopen.addEventListener('click', function () { dismissed = false; engaged = true; reopen.classList.remove('is-on'); enter(); });
+      bar.querySelectorAll('[data-z]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          scaleIdx = Math.max(0, Math.min(scales.length - 1, scaleIdx + Number(btn.getAttribute('data-z'))));
+          applySize();
+        });
+      });
+      window.addEventListener('scroll', onScroll, { passive: true });
+      // phones fire resize when the toolbar/keyboard shows: only react to a real width change
+      var lastW = window.innerWidth;
+      window.addEventListener('resize', function () {
+        if (window.innerWidth !== lastW) { lastW = window.innerWidth; if (state === 'sticky') leave(false); }
+        onScroll();
+      });
+      update();
+    })();
+
+    // Preview needs every required personalization field; Add to Cart also needs the
+    // size (theme options). Errors show on all of them; the page
+    // scrolls to the first one from the top.
+    (function () {
+      function fieldIsEmpty(field) {
+        var text = field.querySelectorAll('input[type="text"], input:not([type]), textarea');
+        if (text.length) return [].some.call(text, function (i) { return i.offsetParent !== null && i.value === ''; });
+        var radios = field.querySelectorAll('input[type="radio"]');
+        // Teeinblue can mark its default choice with an "active" class without checking the input.
+        if (radios.length) return ![].some.call(radios, function (i) { return i.checked; }) &&
+          !field.querySelector('.tee-radio.active, .tee-clipart.active, .tee-swatch.active, [aria-checked="true"]');
+        var sel = field.querySelector('select');
+        if (sel) return !sel.value;
+        return false; // uploads etc.: Teeinblue validates those itself
+      }
+      function clearError(field) {
+        field.classList.remove('tib-missing');
+        var e = field.querySelector('.tib-req-error'); if (e) e.remove();
+      }
+      function missingOptions() {
+        return [].filter.call(section.querySelectorAll('.opt'), function (fs) {
+          return !fs.hidden && fs.querySelector('input[type="radio"]') && !fs.querySelector('input:checked');
+        });
+      }
+      function missingFields() {
+        var form = document.getElementById('teeinblue-form');
+        if (!form) return [];
+        return [].filter.call(form.querySelectorAll('.tee-field'), function (f) {
+          return f.offsetParent !== null && f.querySelector('.tee-asterisk') && fieldIsEmpty(f);
+        });
+      }
+      function showErrors(opts, fields) {
+        opts.forEach(function (fs) {
+          fs.classList.remove('is-missing'); void fs.offsetWidth; fs.classList.add('is-missing');
+          var err = fs.querySelector('[data-opt-error]'); if (err) err.hidden = false;
+        });
+        var list = fields;
+        list.forEach(function (f) {
+          f.classList.remove('tib-missing'); void f.offsetWidth; f.classList.add('tib-missing');
+          if (!f.querySelector('.tib-req-error') && !/field is required/i.test(f.textContent)) {
+            var msg = document.createElement('p');
+            msg.className = 'tib-req-error'; msg.setAttribute('role', 'alert');
+            msg.textContent = 'This field is required!';
+            f.appendChild(msg);
+          }
+        });
+        var all = opts.concat(fields).sort(function (a, b) {
+          return a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1;
+        });
+        var first = all[0];
+        if (!first) return;
+        function coverBottom() {
+          var pinbar = document.querySelector('.tib-pinbar.is-on');
+          var header = document.querySelector('.section-header');
+          return pinbar ? pinbar.getBoundingClientRect().bottom : (header ? Math.max(0, header.getBoundingClientRect().bottom) : 0);
+        }
+        window.scrollTo({ top: first.getBoundingClientRect().top + window.pageYOffset - coverBottom() - 16, behavior: 'smooth' });
+        // the pinned mobile preview may slide in during the scroll: settle below it
+        setTimeout(function () {
+          var gap = first.getBoundingClientRect().top - coverBottom() - 16;
+          if (Math.abs(gap) > 4) window.scrollBy(0, gap);
+          var input = first.classList.contains('tee-field') && first.querySelector('input[type="text"], textarea');
+          if (input) input.focus({ preventScroll: true });
+        }, 650);
+      }
+      document.addEventListener('click', function (e) {
+        if (!e.target.closest || !e.target.closest('#teeinblue-form .tee-btn--preview, #teeinblue-form .tee-btn--atc')) return;
+        // size is only needed to add to cart; Preview just needs the personalization
+        var isAtc = !!e.target.closest('#teeinblue-form .tee-btn--atc');
+        var opts = isAtc ? missingOptions() : [], fields = missingFields();
+        if (!opts.length && !fields.length) return;
+        e.preventDefault(); e.stopImmediatePropagation();
+        showErrors(opts, fields);
+      }, true);
+      ['input', 'change'].forEach(function (ev) {
+        document.addEventListener(ev, function (e) {
+          var f = e.target.closest && e.target.closest('#teeinblue-form .tee-field.tib-missing');
+          if (f && !fieldIsEmpty(f)) clearError(f);
+        }, true);
+      });
+    })();
+
+    // Some campaigns have plain photos first and the mockup that carries the design (print area)
+    // later. Live preview and the Preview popup only show the customer's text on that mockup, so
+    // switch the gallery to it when the shopper starts personalizing and before Preview opens.
+    (function () {
+      var gal = section.querySelector('#teeinblue-gallery');
+      var form = section.querySelector('#teeinblue-form');
+      if (!gal || !form) return;
+      var designIdx = null, loading = null;
+      function findDesignIdx() {
+        if (designIdx !== null) return Promise.resolve(designIdx);
+        if (loading) return loading;
+        var entry = (performance.getEntriesByType ? performance.getEntriesByType('resource') : [])
+          .filter(function (r) { return /\/api\/merchant\/campaigns\/\d+\.json/.test(r.name); }).pop();
+        if (!entry) return Promise.resolve(-1);
+        loading = fetch(entry.name).then(function (r) { return r.json(); }).then(function (d) {
+          var cp = (d.campaign_products || [])[0];
+          var mockups = ((cp && cp.campaign_mockups) || []).slice().sort(function (a, b) { return a.position - b.position; });
+          designIdx = -1;
+          mockups.some(function (m, i) {
+            var has = (m.layers || []).some(function (l) { return l.type !== 'image'; });
+            if (has) designIdx = i;
+            return has;
+          });
+          return designIdx;
+        }).catch(function () { designIdx = -1; return -1; });
+        return loading;
+      }
+      function onDesign(i) {
+        var slides = gal.querySelectorAll('.tee-slide');
+        return i < 0 || !slides[i] || slides[i].classList.contains('tee-slide--active');
+      }
+      function goTo(i) {
+        var thumbs = gal.querySelectorAll('.tee-thumbnail');
+        if (thumbs[i]) { thumbs[i].click(); return true; }
+        return false;
+      }
+      function showDesign() {
+        return findDesignIdx().then(function (i) { if (i >= 0 && !onDesign(i)) goTo(i); return i; });
+      }
+      window.tibShowDesign = showDesign;
+      // Only the design slide shows the live personalization: whenever the shopper touches or
+      // changes anything in the form, bring that slide back (other slides are static photos).
+      ['pointerdown', 'keydown', 'input', 'change'].forEach(function (ev) {
+        form.addEventListener(ev, function (e) {
+          if (!e.isTrusted || !e.target.closest || e.target.closest('.tee-btn--preview, .tee-btn--atc')) return;
+          showDesign();
+        }, { capture: true, passive: true });
+      });
+      // Preview opens on the current slide: make sure it is the design one
+      var reopening = false;
+      document.addEventListener('click', function (e) {
+        var btn = e.target.closest && e.target.closest('#teeinblue-form .tee-btn--preview');
+        if (!btn || reopening) return;
+        if (designIdx !== null && onDesign(designIdx)) return;
+        e.preventDefault(); e.stopImmediatePropagation();
+        showDesign().then(function () {
+          setTimeout(function () { reopening = true; btn.click(); reopening = false; }, 350);
+        });
+      }, true);
+      findDesignIdx();
+    })();
+
+    // Returning shopper: Teeinblue restores their last customization of this product.
+    // Ask whether to keep it (Yes) or start fresh (No), like giftsoul.co.
+    (function () {
+      var asked = false;
+      function ask() {
+        var tib = window.teeinblue, camp = window.teeinblueCampaign;
+        var pid = camp && camp.productId;
+        if (asked || !tib || !pid || typeof tib.hasCustomization !== 'function') return;
+        var has = false;
+        try { has = tib.hasCustomization(pid); } catch (err) { has = false; }
+        if (!has) return;
+        asked = true;
+        var wrap = document.createElement('div');
+        wrap.className = 'tib-refill';
+        wrap.setAttribute('role', 'dialog');
+        wrap.setAttribute('aria-modal', 'true');
+        wrap.setAttribute('aria-labelledby', 'tib-refill-title');
+        wrap.innerHTML = '<div class="tib-refill__box">'
+          + '<button type="button" class="tib-refill__close" aria-label="Close" data-refill="close">&times;</button>'
+          + '<span class="tib-refill__icon" aria-hidden="true"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 7v5l3 2"/></svg></span>'
+          + '<h2 class="tib-refill__title" id="tib-refill-title">Let us save you time!</h2>'
+          + '<p class="tib-refill__text">We found your previous customization. Would you like to auto-fill it?</p>'
+          + '<div class="tib-refill__actions">'
+          + '<button type="button" class="tib-refill__btn tib-refill__btn--no" data-refill="no">No, thanks</button>'
+          + '<button type="button" class="tib-refill__btn tib-refill__btn--yes" data-refill="yes">Yes, please</button>'
+          + '</div></div>';
+        document.body.appendChild(wrap);
+        var prevOverflow = document.documentElement.style.overflow;
+        document.documentElement.style.overflow = 'hidden';
+        function close() {
+          wrap.hidden = true;
+          document.documentElement.style.overflow = prevOverflow;
+          document.removeEventListener('keydown', onKey);
+          setTimeout(function () { wrap.remove(); }, 50);
+        }
+        function onKey(e) { if (e.key === 'Escape') close(); }
+        document.addEventListener('keydown', onKey);
+        wrap.addEventListener('click', function (e) {
+          var btn = e.target.closest('[data-refill]');
+          if (!btn) { if (e.target === wrap) close(); return; }
+          var act = btn.getAttribute('data-refill');
+          try {
+            if (act === 'yes' && typeof tib.refillCustomization === 'function') tib.refillCustomization(pid);
+            if (act === 'no' && typeof tib.resetCustomization === 'function') tib.resetCustomization(pid);
+          } catch (err) {}
+          close();
+        });
+        var yes = wrap.querySelector('[data-refill="yes"]');
+        if (yes && !window.matchMedia('(pointer: coarse)').matches) yes.focus({ preventScroll: true });
+      }
+      document.addEventListener('teeinblue-event-component-injected', function () { setTimeout(ask, 300); });
+      // in case Teeinblue was already on the page before this ran
+      if (document.querySelector('#teeinblue-form .tee-field')) setTimeout(ask, 300);
+    })();
+
+    // Preview popup: when opened from the Preview button, add a "check carefully" header
+    // and an Add to Cart button that closes the popup and runs Teeinblue's Add to Cart.
+    var previewRequested = 0;
+    document.addEventListener('click', function (e) {
+      if (e.target.closest && e.target.closest('.tee-btn--preview')) previewRequested = Date.now();
+    }, true);
+    function decoratePreview(dlg) {
+      if (dlg.classList.contains('sj-prev')) return;
+      var content = dlg.querySelector('.tee-dcontent');
+      var footer = dlg.querySelector('.tee-dcontent-footer');
+      if (!content || !footer) return;
+      dlg.classList.add('sj-prev');
+      var head = document.createElement('div');
+      head.className = 'sj-prev__head';
+      head.innerHTML = '<p class="sj-prev__title">Please check the preview carefully</p><p class="sj-prev__sub">Make sure names, dates and spelling are correct — we print exactly what you see.</p>';
+      content.insertBefore(head, content.firstChild);
+      var atc = document.createElement('button');
+      atc.type = 'button';
+      atc.className = 'tee-btn sj-prev__atc';
+      atc.innerHTML = {{ sj_cart_svg | strip_newlines | json }} + '<span>Add to Cart</span>';
+      footer.insertBefore(atc, footer.firstChild);
+      var close = footer.querySelector('.tee-btn:not(.sj-prev__atc)');
+      if (close) { var s = close.querySelector('span'); if (s) s.textContent = 'Edit design'; }
+      atc.addEventListener('click', function () {
+        atc.disabled = true;
+        var x = dlg.querySelector('.tee-dialog-close') || close;
+        if (x) x.click();
+        setTimeout(function () {
+          var teeAtc = document.querySelector('#teeinblue-form .tee-btn--atc');
+          if (teeAtc) teeAtc.click();
+        }, 150);
+      });
+    }
+    if (window.MutationObserver) {
+      new MutationObserver(function () {
+        if (!previewRequested || Date.now() - previewRequested > 15000) return;
+        var dlg = document.querySelector('.tee-dialog-gallery');
+        if (dlg && dlg.querySelector('.tee-dcontent-footer')) { decoratePreview(dlg); previewRequested = 0; }
+      }).observe(document.body, { childList: true, subtree: true });
+    }
+
+    // Place the Buy more, save more box after the personalization fields, right above
+    // Teeinblue's Add to Cart. Until Teeinblue has rendered (or if its markup changes),
+    // keep it just before the form so it is never lost.
+    var tibForm = section.querySelector('#teeinblue-form');
+    var bundle = section.querySelector('.bundle');
+    function placeBundle() {
+      if (!tibForm || !bundle) return false;
+      var actions = tibForm.querySelector('.tee-form-actions');
+      if (actions) {
+        if (bundle.nextElementSibling !== actions) actions.parentNode.insertBefore(bundle, actions);
+        bundle.classList.add('bundle--in-tib');
+        return true;
+      }
+      if (!bundle.isConnected || bundle.parentNode !== tibForm.parentNode) tibForm.parentNode.insertBefore(bundle, tibForm);
+      return false;
+    }
+    placeBundle();
+    if (tibForm && bundle && window.MutationObserver) {
+      // Teeinblue renders late and may re-render; keep the box in place
+      var mo = new MutationObserver(function () { placeBundle(); });
+      mo.observe(tibForm, { childList: true, subtree: true });
+      setTimeout(function () { mo.disconnect(); placeBundle(); }, 30000);
+    }
+
+    function teeQty() { return document.querySelector('.tee-quantity-input'); }
+    function setTeeQty(q) {
+      var input = teeQty();
+      if (!input || String(input.value) === String(q)) return;
+      input.value = q;
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+
+    // Theme variant picker -> Teeinblue's own (hidden) option inputs, matched by value
+    function syncTeeVariant() {
+      section.querySelectorAll('.opt input:checked').forEach(function (picked) {
+        var val = picked.value;
+        var teeInputs = document.querySelectorAll('[class*="tee-"] input[type="radio"]:not([name^="layer-"]), [class*="tee-"] select:not([name^="layer-"])');
+        teeInputs.forEach(function (el) {
+          if (el.tagName === 'SELECT') {
+            var has = [].some.call(el.options, function (o) { return o.value === val; });
+            if (has && el.value !== val) { el.value = val; el.dispatchEvent(new Event('change', { bubbles: true })); }
+          } else if (el.value === val && !el.checked) {
+            el.click();
+          }
+        });
+      });
+    }
+
+    // Buy 2 / Buy 3 selector -> Teeinblue quantity
+    section.addEventListener('change', function (e) {
+      if (e.target.matches('.qty__input')) setTeeQty(e.target.value);
+      if (e.target.closest('.opt')) {
+        setTimeout(function () {
+          syncTeeVariant();
+          var id = (section.querySelector('[data-variant-id]') || {}).value;
+          if (id) document.dispatchEvent(new CustomEvent('shopify-event-variant-changed', { detail: { id: id } }));
+        }, 0);
+      }
+    });
+    // Teeinblue's own quantity changes -> keep the bundle highlight in step
+    document.addEventListener('input', function (e) {
+      if (!e.target.matches || !e.target.matches('.tee-quantity-input')) return;
+      var q = section.querySelector('.qty__input');
+      if (q && q.value !== e.target.value) { q.value = e.target.value; q.dispatchEvent(new Event('change', { bubbles: true })); }
+    });
+    // Teeinblue renders late: apply the current bundle quantity once it is there
+    document.addEventListener('teeinblue-event-component-injected', function () {
+      var q = section.querySelector('.qty__input');
+      if (q) setTeeQty(q.value);
+      syncTeeVariant();
+    });
+
+    // After Teeinblue adds to cart, refresh and open the theme's cart drawer
+    document.addEventListener('teeinblue-event-after-cart-added', function () {
+      fetch('{{ routes.root_url }}?sections=cart-drawer', { headers: { Accept: 'application/json' } })
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+          var html = data && data['cart-drawer'];
+          if (!html) return;
+          var doc = new DOMParser().parseFromString(html, 'text/html');
+          var fresh = doc.querySelector('[data-cart-drawer-content]');
+          var current = document.querySelector('[data-cart-drawer-content]');
+          if (fresh && current) current.replaceWith(fresh);
+          var count = fresh ? Number(fresh.getAttribute('data-count')) : null;
+          if (count !== null) document.querySelectorAll('[data-cart-count]').forEach(function (el) { el.textContent = count; el.classList.toggle('is-empty', !count); });
+          var opener = document.querySelector('[data-cart-open]');
+          if (opener) opener.click();
+        })
+        .catch(function () {});
+    });
+  })();
+</script>

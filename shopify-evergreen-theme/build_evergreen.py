@@ -112,3 +112,30 @@ print('done')
 text_edit('sections/footer.liquid', [('  <div class="footer__trees" aria-hidden="true"></div>\n', ''),
                                      ("{% render 'icon', name: 'tree', px: 26 %}", "{% render 'icon', name: 'gift', px: 26 %}")])
 print('footer done')
+
+# ---- colour palette: logo red + navy instead of Christmas red + green
+NAVY, NAVY_DARK = '#1F2A44', '#141C30'
+st = load_json(os.path.join(OUT, 'config/settings_data.json'))
+st['current'].update({'color_secondary': NAVY, 'color_heading': NAVY, 'color_background_alt': '#F3F4F7'})
+save_json('config/settings_data.json', st)
+idx = load_json(os.path.join(OUT, 'templates/index.json'))
+idx['sections']['hero']['settings'].update({'bg_color': NAVY, 'bg_color_2': NAVY_DARK})
+save_json('templates/index.json', idx)
+hg = load_json(os.path.join(OUT, 'sections/header-group.json'))
+hg['sections']['announcement']['settings']['bg'] = NAVY
+save_json('sections/header-group.json', hg)
+
+def recolor(rel, pairs):
+    s = open(os.path.join(SRC, rel)).read()
+    for a, b, n in pairs:
+        assert s.count(a) == n, (rel, a, s.count(a))
+        s = s.replace(a, b)
+    p = os.path.join(OUT, rel); os.makedirs(os.path.dirname(p), exist_ok=True)
+    open(p, 'w').write(s)
+# fixed greens now follow the theme colours
+recolor('assets/theme.css', [('.footer { position: relative; background: #0b2a1b;', '.footer { position: relative; background: var(--c-heading);', 1),
+                             ('var(--c-secondary, #0F4D2E)', 'var(--c-secondary)', 2)])
+recolor('snippets/teeinblue-bridge.liquid', [('#0F4D2E', 'var(--c-secondary)', 7), ('#0b3a22', 'var(--c-secondary-dark)', 2),
+                                             ('var(--c-heading, #12301F)', 'var(--c-heading)', 1)])
+recolor('snippets/customily-bridge.liquid', [('#0F4D2E', 'var(--c-secondary)', 2), ('var(--c-heading, #12301F)', 'var(--c-heading)', 1)])
+print('palette done')

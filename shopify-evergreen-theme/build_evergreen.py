@@ -188,3 +188,11 @@ edit_out_all('snippets/customily-bridge.liquid', [
     ('.sj-clp-atc:hover { background: #a50d25; }', '.sj-clp-atc:hover { background: var(--c-primary-dark); }', 1),
     ('background: linear-gradient(90deg, #C8102E, #E0A93B);', 'background: linear-gradient(90deg, var(--c-primary), var(--c-accent));', 1)])
 print('brand colour vars done')
+
+# ---- prices in deep navy like Wanderprints (the Save badge stays orange); "please select" / missing-option
+#      messages keep a clear error red instead of following the price colour
+st = load_json(os.path.join(OUT, 'config/settings_data.json'))
+st['current']['color_sale'] = DEEP_NAVY
+save_json('config/settings_data.json', st)
+edit_out_all('assets/theme.css', [('var(--c-sale, #c8102e)', '#DC2626', 3)])
+print('navy prices done')

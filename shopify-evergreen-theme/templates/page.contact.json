@@ -1,0 +1,61 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "contact-form",
+      "settings": {}
+    },
+    "faq": {
+      "type": "faq",
+      "blocks": {
+        "q2": {
+          "type": "question",
+          "settings": {
+            "question": "How long does production take?",
+            "answer": "<p>Every item is printed on demand just for you. Production takes 2–4 business days, then tracked shipping takes 7–10 business days for most items, or 10–15 business days for items shipped from overseas. Each product page shows the estimated delivery date.</p>"
+          }
+        },
+        "q3": {
+          "type": "question",
+          "settings": {
+            "question": "Can I double-check my personalization?",
+            "answer": "<p>Yes! Please review spelling carefully before checkout. Spot a mistake? Email us within 12 hours and we'll fix it before printing.</p>"
+          }
+        },
+        "q4": {
+          "type": "question",
+          "settings": {
+            "question": "What if I'm not happy with my order?",
+            "answer": "<p>Our 30-day Happiness Guarantee has you covered. If your item arrives damaged or misprinted, we'll reprint it or refund you.</p>"
+          }
+        },
+        "q5": {
+          "type": "question",
+          "settings": {
+            "question": "Which sizes are available?",
+            "answer": "<p>Sizes depend on the product and are listed on each product page. See our <a href=\"/pages/size-guide\">size guide</a> for how to measure.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "q2",
+        "q3",
+        "q4",
+        "q5"
+      ],
+      "settings": {}
+    }
+  },
+  "order": [
+    "main",
+    "faq"
+  ]
+}

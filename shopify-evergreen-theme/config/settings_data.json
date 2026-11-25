@@ -1,0 +1,105 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "current": {
+    "color_primary": "#C8102E",
+    "color_secondary": "#0F4D2E",
+    "color_accent": "#E0A93B",
+    "color_background": "#FFFBF5",
+    "color_background_alt": "#F6EFE4",
+    "color_text": "#1F2937",
+    "color_heading": "#12301F",
+    "color_sale": "#C8102E",
+    "page_width": 1280,
+    "radius": 16,
+    "button_style": "pill",
+    "favicon": "shopify://shop_images/snowyjoy-favicon.png",
+    "snow_enabled": false,
+    "snow_amount": "light",
+    "christmas_date": "2026-12-25T00:00:00-05:00",
+    "xmas_cutoff": "",
+    "xmas_cutoff_label": "",
+    "processing_min": 2,
+    "processing_max": 4,
+    "shipping_min": 7,
+    "shipping_max": 10,
+    "bundle_enabled": true,
+    "bundle_tier1_qty": 2,
+    "bundle_tier1_pct": 10,
+    "bundle_tier2_qty": 3,
+    "bundle_tier2_pct": 15,
+    "cart_type": "drawer",
+    "free_shipping_mode": "amount",
+    "free_shipping_threshold": 0,
+    "free_shipping_min_qty": 2,
+    "cart_upsell_collection": "best-sellers",
+    "cart_upsell_heading": "You may also like",
+    "cart_show_note": true,
+    "cart_trust_text": "Secure checkout · 30-day happiness guarantee",
+    "card_hover_image": true,
+    "card_quick_add": false,
+    "card_show_rating": true,
+    "meta_pixel_id": "978425202947762",
+    "sections": {
+      "cart-drawer": {
+        "type": "cart-drawer",
+        "settings": {}
+      }
+    },
+    "content_for_index": [],
+    "blocks": {
+      "421424240597080315": {
+        "type": "shopify://apps/teeinblue-product-personalizer/blocks/product-personalizer/67212f31-32b0-450c-97dd-7e182a5fac7b",
+        "disabled": false,
+        "settings": {}
+      },
+      "855628211100114053": {
+        "type": "shopify://apps/klaviyo-email-marketing-sms/blocks/klaviyo-onsite-embed/2632fe16-c075-4321-a88b-50b567f42507",
+        "disabled": false,
+        "settings": {}
+      },
+      "14060646107696862457": {
+        "type": "shopify://apps/judge-me-reviews/blocks/judgeme_core/61ccd3b1-a9f2-4160-9fe9-4fec8413e5d8",
+        "disabled": false,
+        "settings": {}
+      },
+      "2200952712151285029": {
+        "type": "shopify://apps/microsoft-clarity/blocks/brandAgents_js/31c3d126-8116-4b4a-8ba1-baeda7c4aeea",
+        "disabled": false,
+        "settings": {}
+      },
+      "2567389343055140935": {
+        "type": "shopify://apps/microsoft-clarity/blocks/clarity_js/31c3d126-8116-4b4a-8ba1-baeda7c4aeea",
+        "disabled": false,
+        "settings": {}
+      },
+      "13047258039897440615": {
+        "type": "shopify://apps/judge-me-reviews/blocks/cart_drawer_widget/61ccd3b1-a9f2-4160-9fe9-4fec8413e5d8",
+        "disabled": true,
+        "settings": {
+          "widget_type": "review-widget"
+        }
+      },
+      "3845416719256879722": {
+        "type": "shopify://apps/customily/blocks/customily-embed/38e5281a-51b4-4383-badc-af97d3fb7e7b",
+        "disabled": false,
+        "settings": {
+          "disable_atc_until_customily_loads": false,
+          "disable_atc_selector": "button[type='submit'][name='add']"
+        }
+      }
+    },
+    "intl_cutoff": "",
+    "intl_cutoff_label": ""
+  },
+  "presets": {
+    "Default": {}
+  }
+}

@@ -1,0 +1,153 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "main-product",
+      "blocks": {
+        "badges": {
+          "type": "badges",
+          "settings": {
+            "text": "✨ Made to Order"
+          }
+        },
+        "title": {
+          "type": "title",
+          "settings": {}
+        },
+        "price": {
+          "type": "price",
+          "settings": {
+            "show_tax": false,
+            "promo": ""
+          }
+        },
+        "delivery": {
+          "type": "delivery",
+          "settings": {
+            "show_checkout_note": true
+          }
+        },
+        "variants": {
+          "type": "variant_picker",
+          "settings": {
+            "size_chart": ""
+          }
+        },
+        "bundle": {
+          "type": "bundle",
+          "settings": {
+            "heading": "Buy more, save more 🎁"
+          }
+        },
+        "quantity": {
+          "type": "quantity",
+          "settings": {
+            "bundle_text": ""
+          }
+        },
+        "buy": {
+          "type": "buy_buttons",
+          "settings": {
+            "show_dynamic": false
+          }
+        },
+        "trust": {
+          "type": "trust",
+          "disabled": true,
+          "settings": {
+            "line1": "Buy 2, save 10% · Buy 3+, save 15%",
+            "line2": "30-day Happiness Guarantee",
+            "line3": "Tracked shipping on every order",
+            "line4": "Secure checkout with SSL encryption",
+            "show_payment": true
+          }
+        },
+        "image": {
+          "type": "image",
+          "settings": {
+            "image_url": "",
+            "image": "shopify://shop_images/170894131044ee72a122.png",
+            "alt": "",
+            "link": ""
+          }
+        },
+        "desc": {
+          "type": "description",
+          "settings": {
+            "open": false
+          }
+        },
+        "shipping": {
+          "type": "collapsible",
+          "settings": {
+            "heading": "Shipping & Delivery",
+            "content": "<p><strong>Production:</strong> 2–4 business days (made just for you).<br><strong>US Shipping:</strong> tracked, 7–10 business days for most items or 10–15 business days for items shipped from overseas (see the estimated delivery date above) — $6.95 flat per order, no matter how many items.<br>Buy 2 items save 10%, buy 3+ save 15% — applied automatically at checkout.</p>",
+            "page": ""
+          }
+        },
+        "returns": {
+          "type": "collapsible",
+          "settings": {
+            "heading": "30-Day Happiness Guarantee",
+            "content": "<p>If your item arrives damaged, defective or misprinted, contact us within 30 days and we'll send a free replacement or a full refund.</p>",
+            "page": ""
+          }
+        }
+      },
+      "block_order": [
+        "badges",
+        "title",
+        "price",
+        "delivery",
+        "variants",
+        "bundle",
+        "quantity",
+        "buy",
+        "trust",
+        "image",
+        "desc",
+        "shipping",
+        "returns"
+      ],
+      "settings": {}
+    },
+    "judgeme": {
+      "type": "apps",
+      "blocks": {
+        "jdgm_widget": {
+          "type": "shopify://apps/judge-me-reviews/blocks/review_widget/61ccd3b1-a9f2-4160-9fe9-4fec8413e5d8",
+          "settings": {
+            "review_data": "real_data",
+            "max_width": 1200,
+            "show_shop_reviews": true
+          }
+        }
+      },
+      "block_order": [
+        "jdgm_widget"
+      ],
+      "settings": {}
+    },
+    "recs": {
+      "type": "product-recommendations",
+      "settings": {
+        "eyebrow": "Complete the look",
+        "heading": "You May Also Like",
+        "limit": 4
+      }
+    }
+  },
+  "order": [
+    "main",
+    "recs",
+    "judgeme"
+  ]
+}

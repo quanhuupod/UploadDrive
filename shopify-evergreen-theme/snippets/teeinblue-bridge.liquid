@@ -139,6 +139,21 @@
     .sj-prev__sub { font-size: 12.5px; }
     .sj-prev__atc { width: 100%; }
   }
+  /* AI photo progress card (Teeinblue AI photo layers). It is only ever looked at:
+     it never takes a tap, and when it is off it is fully hidden. */
+  .tib-ai { position: fixed; inset: 0; z-index: 900; display: flex; align-items: center; justify-content: center; padding: 16px; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity .25s ease, visibility 0s linear .25s; }
+  .tib-ai.is-on { opacity: 1; visibility: visible; transition: opacity .25s ease; }
+  .tib-ai__card { pointer-events: none; width: min(400px, 100%); background: #fff; border-radius: 22px; padding: 28px 26px 24px; text-align: center; box-shadow: 0 24px 60px -18px rgba(0,0,0,.35), 0 0 0 1px rgba(0,0,0,.05); transform: translateY(8px) scale(.98); transition: transform .3s ease; }
+  .tib-ai.is-on .tib-ai__card { transform: none; }
+  .tib-ai__icon { width: 60px; height: 60px; margin: 0 auto 14px; display: block; color: var(--c-primary, #C8102E); }
+  .tib-ai__icon .sparkle { transform-origin: 50px 12px; animation: tibAiTwinkle 1.6s ease-in-out infinite; }
+  @keyframes tibAiTwinkle { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(.6); opacity: .5; } }
+  .tib-ai__title { margin: 0 0 4px; font-size: 1.1rem; font-weight: 700; color: var(--c-heading, #1f2937); }
+  .tib-ai__pct { margin: 0 0 12px; font-size: 2.1rem; font-weight: 800; color: var(--c-heading, #1f2937); font-variant-numeric: tabular-nums; }
+  .tib-ai__bar { height: 6px; border-radius: 99px; background: #eee; overflow: hidden; }
+  .tib-ai__fill { height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, var(--c-primary, #C8102E), var(--c-accent, #E0A93B)); transition: width .35s ease; }
+  .tib-ai__note { margin: 12px 0 0; font-size: .9rem; color: #6b7280; min-height: 1.3em; }
+  @media (prefers-reduced-motion: reduce) { .tib-ai, .tib-ai__card, .tib-ai__fill { transition: none; } .tib-ai__icon .sparkle { animation: none; } }
 </style>
 {%- capture sj_cart_svg -%}{% render 'icon', name: 'cart', px: 18 %}{%- endcapture -%}
 <script>
@@ -658,5 +673,131 @@
         })
         .catch(function () {});
     });
+  })();
+
+  // AI photo progress: on AI photo layers Teeinblue sends the photo to its AI service
+  // (POST upload.teeinblue.com/.../genai-uploads), then polls .../image-filter-effects/status.
+  // That takes ~20-40 s and Teeinblue only shows a small "NN% Uploading" line in the field,
+  // so show a clear card in the middle of the screen until the result is back.
+  (function () {
+    var GENAI = /upload\.teeinblue\.com\/.*genai-uploads/;
+    var box = null, timer = null, watch = null, started = 0, pct = 0, visible = false, field = null, safety = null;
+    var notes = [
+      [0, 'Uploading your photo…'],
+      [20, 'Our AI is creating your design…'],
+      [60, 'Adding the finishing touches…'],
+      [85, 'Almost done — just a few seconds left']
+    ];
+    function build() {
+      box = document.createElement('div');
+      box.className = 'tib-ai'; box.setAttribute('role', 'status'); box.setAttribute('aria-live', 'polite');
+      box.innerHTML =
+        '<div class="tib-ai__card">' +
+          '<svg class="tib-ai__icon" viewBox="0 0 64 64" aria-hidden="true">' +
+            '<rect x="6" y="14" width="42" height="42" rx="11" fill="none" stroke="currentColor" stroke-width="4"/>' +
+            '<text x="27" y="44" text-anchor="middle" font-family="Arial, sans-serif" font-size="20" font-weight="800" fill="currentColor">AI</text>' +
+            '<path class="sparkle" d="M50 4 L52.2 10 L58 12 L52.2 14 L50 20 L47.8 14 L42 12 L47.8 10 Z" fill="currentColor"/>' +
+          '</svg>' +
+          '<p class="tib-ai__title">Your image is getting ready</p>' +
+          '<p class="tib-ai__pct">0%</p>' +
+          '<div class="tib-ai__bar"><div class="tib-ai__fill"></div></div>' +
+          '<p class="tib-ai__note"></p>' +
+        '</div>';
+      document.body.appendChild(box);
+    }
+    function render() {
+      var shown = Math.floor(pct);
+      box.querySelector('.tib-ai__pct').textContent = shown + '%';
+      box.querySelector('.tib-ai__fill').style.width = shown + '%';
+      var note = notes[0][1];
+      notes.forEach(function (n) { if (shown >= n[0]) note = n[1]; });
+      var el = box.querySelector('.tib-ai__note');
+      if (el.textContent !== note) el.textContent = note;
+    }
+    function fieldText() { return field ? (field.innerText || '') : ''; }
+    function editorOpen() {
+      // the dialog is position: fixed, so offsetParent is always null: check its size and style
+      return [].some.call(document.querySelectorAll('.vm--container, .tee-dialog'), function (d) {
+        var cs = getComputedStyle(d), r = d.getBoundingClientRect();
+        return cs.display !== 'none' && cs.visibility !== 'hidden' && r.width > 0 && r.height > 0;
+      });
+    }
+    function show() {
+      if (!box) build();
+      if (visible) return;
+      visible = true; started = Date.now(); pct = 0; lastBusy = 0; render();
+      box.classList.add('is-on');
+      clearInterval(timer);
+      // eases toward 95% over ~35 s; never below Teeinblue's own number; the real finish jumps to 100%
+      timer = setInterval(function () {
+        var t = (Date.now() - started) / 1000;
+        var est = 95 * (1 - Math.exp(-t / 12));
+        var m = fieldText().match(/(\d{1,3})%/);
+        var own = m ? Math.min(95, Number(m[1])) : 0;
+        pct = Math.max(pct, est, own);
+        render();
+      }, 250);
+      clearInterval(watch);
+      watch = setInterval(check, 300);
+      clearTimeout(safety);
+      safety = setTimeout(function () { hide(false); }, 120000); // never stay up forever
+    }
+    function hide(ok, now) {
+      clearInterval(timer); clearInterval(watch); clearTimeout(safety);
+      if (!box || !visible) return;
+      visible = false;
+      if (ok) { pct = 100; render(); box.querySelector('.tib-ai__note').textContent = 'Done! Take a look at your design.'; }
+      // when Teeinblue's photo editor opens, step aside at once
+      if (now) { box.classList.remove('is-on'); return; }
+      setTimeout(function () { if (!visible) box.classList.remove('is-on'); }, ok ? 600 : 0);
+    }
+    // Finished when Teeinblue's editor opens, or the field leaves its "Uploading" state
+    function check() {
+      if (!visible) return;
+      if (editorOpen()) { hide(true, true); return; }
+      if (Date.now() - started < 1500) return;
+      var txt = fieldText();
+      if (/couldn.t upload|failed|error|try again/i.test(txt)) { hide(false); return; }
+      var busy = /uploading|\d{1,3}%/i.test(txt);
+      if (busy) lastBusy = Date.now();
+      if (field && !busy && /choose another|recustomi|replace/i.test(txt)) { hide(true); return; }
+      // other layouts: the progress text has been gone for 4 s
+      if (field && !busy && lastBusy && Date.now() - lastBusy > 4000) hide(true);
+    }
+    var lastBusy = 0;
+    function start() {
+      // the field that holds the photo input being processed
+      var inp = document.activeElement && document.activeElement.type === 'file' ? document.activeElement : null;
+      field = (lastInput && (lastInput.closest('.tee-field') || lastInput.parentElement)) || (inp && inp.closest('.tee-field')) || null;
+      show();
+    }
+    var lastInput = null;
+    document.addEventListener('change', function (e) {
+      var t = e.target;
+      if (t && t.type === 'file' && t.closest && t.closest('#teeinblue-form')) lastInput = t;
+    }, true);
+
+    if (window.fetch) {
+      var of = window.fetch;
+      window.fetch = function (input, init) {
+        var url = String(typeof input === 'string' ? input : (input && input.url) || '');
+        var p = of.apply(this, arguments);
+        if (GENAI.test(url)) {
+          start();
+          p.then(function (r) { if (!r.ok) hide(false); }, function () { hide(false); });
+        }
+        return p;
+      };
+    }
+    var xo = XMLHttpRequest.prototype.open, xs = XMLHttpRequest.prototype.send;
+    XMLHttpRequest.prototype.open = function (m, url) { this._tibAi = GENAI.test(String(url || '')); return xo.apply(this, arguments); };
+    XMLHttpRequest.prototype.send = function () {
+      if (this._tibAi) {
+        start();
+        var x = this;
+        this.addEventListener('loadend', function () { if (!(x.status >= 200 && x.status < 300)) hide(false); });
+      }
+      return xs.apply(this, arguments);
+    };
   })();
 </script>

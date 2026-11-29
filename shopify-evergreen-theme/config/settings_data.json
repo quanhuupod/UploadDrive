@@ -97,7 +97,8 @@
       }
     },
     "intl_cutoff": "",
-    "intl_cutoff_label": ""
+    "intl_cutoff_label": "",
+    "share_image": "shopify://shop_images/snowyjoy-favicon.png"
   },
   "presets": {
     "Default": {}

@@ -1,0 +1,89 @@
+{%- comment -%}
+  Usage: {% render 'product-card', product: product, show_quick_add: true %}
+  Tags that create badges (exact tag, any case): "personalized" (or "custom"), "bestseller" (or "best seller"), "new"
+{%- endcomment -%}
+{%- liquid
+  assign p = product
+  assign on_sale = false
+  if p.compare_at_price > p.price
+    assign on_sale = true
+    assign save_pct = p.compare_at_price | minus: p.price | times: 100 | divided_by: p.compare_at_price | floor
+  endif
+  assign tag_list = p.tags | join: '|' | downcase | split: '|'
+  assign tag_str = p.tags | join: '|' | downcase
+  assign is_personal = false
+  if tag_str contains 'personali' or tag_str contains 'custom' or p.metafields.teeinblue.campaign_version != blank
+    assign is_personal = true
+  endif
+  assign second_media = p.media[1]
+  assign rating = p.metafields.reviews.rating.value
+  assign rating_count = p.metafields.reviews.rating_count.value
+-%}
+<article class="card">
+  <a href="{{ p.url }}" class="card__media{% if second_media and settings.card_hover_image %} card__media--hover{% endif %}" tabindex="-1" aria-hidden="true">
+    {%- if p.featured_media -%}
+      {%- assign card_alt = p.featured_media.alt | default: p.title -%}
+      {{ p.featured_media | image_url: width: 720 | image_tag:
+        loading: 'lazy',
+        widths: '240,360,480,600,720',
+        sizes: '(min-width: 1100px) 280px, (min-width: 750px) 33vw, 50vw',
+        class: 'card__img',
+        alt: card_alt
+      }}
+      {%- if second_media and settings.card_hover_image -%}
+        {%- assign second_alt = second_media.alt | default: card_alt -%}
+        {{ second_media | image_url: width: 720 | image_tag:
+          loading: 'lazy',
+          widths: '240,360,480,600,720',
+          sizes: '(min-width: 1100px) 280px, (min-width: 750px) 33vw, 50vw',
+          class: 'card__img card__img--alt',
+          alt: second_alt
+        }}
+      {%- endif -%}
+    {%- else -%}
+      {{ 'product-1' | placeholder_svg_tag: 'card__img placeholder' }}
+    {%- endif -%}
+    {%- if is_personal -%}
+    <span class="card__ribbon">{% render 'icon', name: 'pen', px: 13 %} Personalize it</span>
+  {%- endif -%}
+  </a>
+
+  <div class="card__badges">
+    {%- if p.available == false -%}
+      <span class="badge badge--dark">Sold out</span>
+    {%- elsif on_sale -%}
+      <span class="badge badge--sale">Save {{ save_pct }}%</span>
+    {%- endif -%}
+    {%- if tag_list contains 'bestseller' or tag_list contains 'best seller' -%}
+      <span class="badge badge--gold">Bestseller</span>
+    {%- endif -%}
+    {%- if tag_list contains 'new' -%}
+      <span class="badge badge--green">New</span>
+    {%- endif -%}
+  </div>
+
+
+  <div class="card__body">
+    <h3 class="card__title"><a href="{{ p.url }}">{{ p.title }}</a></h3>
+    {%- if rating != blank and settings.card_show_rating -%}
+      <div class="card__rating">{% render 'stars', rating: rating.rating, count: rating_count %}</div>
+    {%- endif -%}
+    {% render 'price', product: p %}
+
+    {%- if show_quick_add and settings.card_quick_add -%}
+      {%- if p.available and p.has_only_default_variant -%}
+        <form action="{{ routes.cart_add_url }}" method="post" class="card__form" data-ajax-cart>
+          <input type="hidden" name="id" value="{{ p.selected_or_first_available_variant.id }}">
+          <input type="hidden" name="quantity" value="1">
+          <button type="submit" class="btn btn--primary btn--sm btn--block">
+            {% render 'icon', name: 'cart', px: 16 %} <span>Add to Cart</span>
+          </button>
+        </form>
+      {%- elsif p.available -%}
+        <a href="{{ p.url }}" class="btn btn--outline btn--sm btn--block card__form">
+          {%- if is_personal -%}Personalize Now{%- else -%}Choose Options{%- endif -%}
+        </a>
+      {%- endif -%}
+    {%- endif -%}
+  </div>
+</article>

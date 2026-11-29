@@ -417,6 +417,12 @@
     "name": "Social media",
     "settings": [
       {
+        "type": "image_picker",
+        "id": "share_image",
+        "label": "Share image / logo for Google",
+        "info": "Shown when the home page or a collection is shared on Facebook, Messenger or iMessage, and used as the store logo for Google. Square or 1200 × 630 works best."
+      },
+      {
         "type": "text",
         "id": "social_facebook",
         "label": "Facebook URL"

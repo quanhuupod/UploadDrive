@@ -31,12 +31,13 @@
         alt: card_alt
       }}
       {%- if second_media and settings.card_hover_image -%}
+        {%- assign second_alt = second_media.alt | default: card_alt -%}
         {{ second_media | image_url: width: 720 | image_tag:
           loading: 'lazy',
           widths: '240,360,480,600,720',
           sizes: '(min-width: 1100px) 280px, (min-width: 750px) 33vw, 50vw',
           class: 'card__img card__img--alt',
-          alt: ''
+          alt: second_alt
         }}
       {%- endif -%}
     {%- else -%}

@@ -234,3 +234,13 @@ idx = load_json(os.path.join(OUT, 'templates/index.json'))
 idx['sections']['hero']['settings']['btn2_label'] = ''
 save_json('templates/index.json', idx)
 print('buttons done')
+
+# ---- SEO (same as the Christmas theme): store brand in structured data, share image, alt texts
+import shutil
+for rel in ['snippets/meta-tags.liquid', 'snippets/product-card.liquid', 'config/settings_schema.json']:
+    os.makedirs(os.path.dirname(os.path.join(OUT, rel)), exist_ok=True)
+    shutil.copyfile(os.path.join(SRC, rel), os.path.join(OUT, rel))
+st = load_json(os.path.join(OUT, 'config/settings_data.json'))
+st['current']['share_image'] = 'shopify://shop_images/snowyjoy-favicon.png'
+save_json('config/settings_data.json', st)
+print('seo done')

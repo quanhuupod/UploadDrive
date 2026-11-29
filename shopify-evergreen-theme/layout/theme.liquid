@@ -16,7 +16,7 @@
     {%- unless page_title contains shop.name %} &ndash; {{ shop.name }}{% endunless -%}
   </title>
   {%- if page_description -%}
-    <meta name="description" content="{{ page_description | escape }}">
+    <meta name="description" content="{{ page_description | replace: '&amp;amp;', '&amp;' | escape_once }}">
   {%- endif -%}
   {% render 'meta-tags' %}
 

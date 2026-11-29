@@ -1,0 +1,452 @@
+[
+  {
+    "name": "theme_info",
+    "theme_name": "Jolly POD",
+    "theme_version": "1.0.0",
+    "theme_author": "Custom",
+    "theme_documentation_url": "https://help.shopify.com/manual/online-store/themes",
+    "theme_support_url": "https://help.shopify.com"
+  },
+  {
+    "name": "Colors",
+    "settings": [
+      {
+        "type": "color",
+        "id": "color_primary",
+        "label": "Primary (buttons, sale)",
+        "default": "#C8102E"
+      },
+      {
+        "type": "color",
+        "id": "color_secondary",
+        "label": "Secondary (evergreen)",
+        "default": "#0F4D2E"
+      },
+      {
+        "type": "color",
+        "id": "color_accent",
+        "label": "Accent (gold)",
+        "default": "#E0A93B"
+      },
+      {
+        "type": "color",
+        "id": "color_background",
+        "label": "Background",
+        "default": "#FFFBF5"
+      },
+      {
+        "type": "color",
+        "id": "color_background_alt",
+        "label": "Alternate background",
+        "default": "#F6EFE4"
+      },
+      {
+        "type": "color",
+        "id": "color_text",
+        "label": "Body text",
+        "default": "#1F2937"
+      },
+      {
+        "type": "color",
+        "id": "color_heading",
+        "label": "Headings",
+        "default": "#12301F"
+      },
+      {
+        "type": "color",
+        "id": "color_sale",
+        "label": "Sale price",
+        "default": "#C8102E"
+      }
+    ]
+  },
+  {
+    "name": "Layout",
+    "settings": [
+      {
+        "type": "range",
+        "id": "page_width",
+        "label": "Page width",
+        "min": 1000,
+        "max": 1600,
+        "step": 20,
+        "unit": "px",
+        "default": 1280
+      },
+      {
+        "type": "range",
+        "id": "radius",
+        "label": "Corner radius",
+        "min": 0,
+        "max": 24,
+        "step": 2,
+        "unit": "px",
+        "default": 16
+      },
+      {
+        "type": "select",
+        "id": "button_style",
+        "label": "Button style",
+        "default": "pill",
+        "options": [
+          {
+            "value": "pill",
+            "label": "Pill"
+          },
+          {
+            "value": "rounded",
+            "label": "Rounded"
+          }
+        ]
+      },
+      {
+        "type": "image_picker",
+        "id": "favicon",
+        "label": "Favicon"
+      }
+    ]
+  },
+  {
+    "name": "Christmas",
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "Dates use the format YYYY-MM-DDTHH:MM:SS-05:00 (Eastern Time). Leave the Christmas date blank to automatically count down to the next Dec 25."
+      },
+      {
+        "type": "checkbox",
+        "id": "snow_enabled",
+        "label": "Show falling snow",
+        "default": true
+      },
+      {
+        "type": "select",
+        "id": "snow_amount",
+        "label": "Snow amount",
+        "default": "light",
+        "options": [
+          {
+            "value": "light",
+            "label": "Light"
+          },
+          {
+            "value": "medium",
+            "label": "Medium"
+          },
+          {
+            "value": "heavy",
+            "label": "Heavy"
+          }
+        ]
+      },
+      {
+        "type": "text",
+        "id": "christmas_date",
+        "label": "Christmas date",
+        "default": "2026-12-25T00:00:00-05:00"
+      },
+      {
+        "type": "text",
+        "id": "xmas_cutoff",
+        "label": "Standard shipping cutoff for Christmas delivery",
+        "default": "2026-12-14T23:59:00-05:00"
+      },
+      {
+        "type": "text",
+        "id": "xmas_cutoff_label",
+        "label": "Cutoff label",
+        "default": "Dec 14"
+      },
+      {
+        "type": "header",
+        "content": "Delivery estimate (product page)"
+      },
+      {
+        "type": "range",
+        "id": "processing_min",
+        "label": "Production days (min)",
+        "min": 0,
+        "max": 10,
+        "step": 1,
+        "default": 2
+      },
+      {
+        "type": "range",
+        "id": "processing_max",
+        "label": "Production days (max)",
+        "min": 0,
+        "max": 15,
+        "step": 1,
+        "default": 4
+      },
+      {
+        "type": "range",
+        "id": "shipping_min",
+        "label": "Shipping days (min)",
+        "min": 1,
+        "max": 15,
+        "step": 1,
+        "default": 3
+      },
+      {
+        "type": "range",
+        "id": "shipping_max",
+        "label": "Shipping days (max)",
+        "min": 1,
+        "max": 20,
+        "step": 1,
+        "default": 6
+      },
+      {
+        "type": "header",
+        "content": "Items shipped from overseas"
+      },
+      {
+        "type": "paragraph",
+        "content": "Products with this tag use the overseas shipping time and Christmas cutoff below (delivery estimate on the product page)."
+      },
+      {
+        "type": "text",
+        "id": "intl_tag",
+        "label": "Product tag",
+        "default": "ship-vn"
+      },
+      {
+        "type": "range",
+        "id": "intl_shipping_min",
+        "label": "Shipping days (min)",
+        "min": 1,
+        "max": 30,
+        "step": 1,
+        "default": 10
+      },
+      {
+        "type": "range",
+        "id": "intl_shipping_max",
+        "label": "Shipping days (max)",
+        "min": 1,
+        "max": 30,
+        "step": 1,
+        "default": 15
+      },
+      {
+        "type": "text",
+        "id": "intl_cutoff",
+        "label": "Christmas cutoff",
+        "default": "2026-11-25T23:59:00-05:00"
+      },
+      {
+        "type": "text",
+        "id": "intl_cutoff_label",
+        "label": "Cutoff label",
+        "default": "Nov 25"
+      }
+    ]
+  },
+  {
+    "name": "Cart",
+    "settings": [
+      {
+        "type": "header",
+        "content": "Buy more, save more"
+      },
+      {
+        "type": "paragraph",
+        "content": "Only the display. Create matching automatic discounts in Discounts (e.g. 10% off with min. 2 items, 15% off with min. 3 items)."
+      },
+      {
+        "type": "checkbox",
+        "id": "bundle_enabled",
+        "label": "Show bundle tiers (product page + cart)",
+        "default": true
+      },
+      {
+        "type": "range",
+        "id": "bundle_tier1_qty",
+        "label": "Tier 1: items",
+        "min": 2,
+        "max": 10,
+        "step": 1,
+        "default": 2
+      },
+      {
+        "type": "range",
+        "id": "bundle_tier1_pct",
+        "label": "Tier 1: % off",
+        "min": 1,
+        "max": 50,
+        "step": 1,
+        "unit": "%",
+        "default": 10
+      },
+      {
+        "type": "range",
+        "id": "bundle_tier2_qty",
+        "label": "Tier 2: items",
+        "min": 2,
+        "max": 10,
+        "step": 1,
+        "default": 3
+      },
+      {
+        "type": "range",
+        "id": "bundle_tier2_pct",
+        "label": "Tier 2: % off",
+        "min": 1,
+        "max": 60,
+        "step": 1,
+        "unit": "%",
+        "default": 15
+      },
+      {
+        "type": "header",
+        "content": "Shipping"
+      },
+      {
+        "type": "select",
+        "id": "cart_type",
+        "label": "Cart type",
+        "default": "drawer",
+        "options": [
+          {
+            "value": "drawer",
+            "label": "Slide-out drawer (recommended)"
+          },
+          {
+            "value": "page",
+            "label": "Cart page"
+          }
+        ]
+      },
+      {
+        "type": "select",
+        "id": "free_shipping_mode",
+        "label": "Free shipping rule",
+        "default": "amount",
+        "options": [
+          {
+            "value": "amount",
+            "label": "Order amount"
+          },
+          {
+            "value": "quantity",
+            "label": "Number of items"
+          }
+        ],
+        "info": "Must match your real shipping rates or automatic discount"
+      },
+      {
+        "type": "number",
+        "id": "free_shipping_threshold",
+        "label": "Free shipping threshold in $ (0 = off)",
+        "default": 0
+      },
+      {
+        "type": "range",
+        "id": "free_shipping_min_qty",
+        "label": "Items needed for free shipping",
+        "min": 1,
+        "max": 10,
+        "step": 1,
+        "default": 2
+      },
+      {
+        "type": "collection",
+        "id": "cart_upsell_collection",
+        "label": "\"Complete the gift\" upsell collection"
+      },
+      {
+        "type": "text",
+        "id": "cart_upsell_heading",
+        "label": "Upsell heading",
+        "default": "Complete the gift 🎁"
+      },
+      {
+        "type": "checkbox",
+        "id": "cart_show_note",
+        "label": "Enable gift note on cart page",
+        "default": true
+      },
+      {
+        "type": "text",
+        "id": "cart_trust_text",
+        "label": "Text under checkout button",
+        "default": "Secure checkout · 30-day happiness guarantee"
+      }
+    ]
+  },
+  {
+    "name": "Product cards",
+    "settings": [
+      {
+        "type": "checkbox",
+        "id": "card_hover_image",
+        "label": "Show second image on hover",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "card_quick_add",
+        "label": "Show add to cart button",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "card_show_rating",
+        "label": "Show star rating (reviews.rating metafield)",
+        "default": true
+      },
+      {
+        "type": "paragraph",
+        "content": "Product tags create badges: \"bestseller\", \"new\", \"personalized\"."
+      }
+    ]
+  },
+  {
+    "name": "Tracking",
+    "settings": [
+      {
+        "type": "text",
+        "id": "meta_pixel_id",
+        "label": "Meta (Facebook) Pixel ID",
+        "info": "Tracks PageView, ViewContent and AddToCart on the storefront. Don't also add the same ID in a pixel app or the Facebook channel, or events are counted twice. Purchase is tracked with a custom pixel in Settings > Customer events."
+      }
+    ]
+  },
+  {
+    "name": "Social media",
+    "settings": [
+      {
+        "type": "image_picker",
+        "id": "share_image",
+        "label": "Share image / logo for Google",
+        "info": "Shown when the home page or a collection is shared on Facebook, Messenger or iMessage, and used as the store logo for Google. Square or 1200 × 630 works best."
+      },
+      {
+        "type": "text",
+        "id": "social_facebook",
+        "label": "Facebook URL"
+      },
+      {
+        "type": "text",
+        "id": "social_instagram",
+        "label": "Instagram URL"
+      },
+      {
+        "type": "text",
+        "id": "social_tiktok",
+        "label": "TikTok URL"
+      },
+      {
+        "type": "text",
+        "id": "social_pinterest",
+        "label": "Pinterest URL"
+      },
+      {
+        "type": "text",
+        "id": "social_youtube",
+        "label": "YouTube URL"
+      }
+    ]
+  }
+]

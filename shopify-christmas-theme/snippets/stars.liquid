@@ -1,7 +1,18 @@
-{%- comment -%} Usage: {% render 'stars', rating: 4.8, count: 120 %} {%- endcomment -%}
+{%- comment -%} Usage: {% render 'stars', rating: 4.8, count: 120 %} — full, half (outlined) and empty stars {%- endcomment -%}
 {%- assign r = rating | default: 5 | times: 1.0 -%}
-{%- assign pct = r | divided_by: 5.0 | times: 100 | round -%}
-<span class="stars" style="--rating: {{ pct }}%" role="img" aria-label="{{ r | round: 1 }} out of 5 stars">
-  <span class="stars__bg">★★★★★</span><span class="stars__fg">★★★★★</span>
+<span class="stars" role="img" aria-label="{{ r | round: 1 }} out of 5 stars">
+  {%- for i in (1..5) -%}
+    {%- liquid
+      assign d = r | minus: i | plus: 1
+      if d >= 0.75
+        assign fill = 100
+      elsif d >= 0.25
+        assign fill = 50
+      else
+        assign fill = 0
+      endif
+    -%}
+    <span class="star"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="star__line" d="M12 2.8l2.83 5.95 6.53.78-4.82 4.46 1.27 6.46L12 17.27l-5.81 3.18 1.27-6.46-4.82-4.46 6.53-.78z"/></svg>{%- if fill > 0 -%}<span class="star__fill" style="width: {{ fill }}%"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.8l2.83 5.95 6.53.78-4.82 4.46 1.27 6.46L12 17.27l-5.81 3.18 1.27-6.46-4.82-4.46 6.53-.78z"/></svg></span>{%- endif -%}</span>
+  {%- endfor -%}
 </span>
-{%- if count != blank -%}<span class="stars__count">({{ count }})</span>{%- endif -%}
+{%- if count != blank -%}<span class="stars__count">{{ count }}</span>{%- endif -%}

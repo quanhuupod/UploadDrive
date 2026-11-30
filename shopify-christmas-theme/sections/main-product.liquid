@@ -36,7 +36,7 @@
   assign star_link = '#judgeme_product_reviews'
   if rating != blank and rating_count > 0
     assign star_value = rating.rating
-    assign star_text = '(' | append: rating_count | append: ')'
+    assign star_text = rating_count
   else
     assign jbadge = product.metafields.judgeme.badge | default: ''
     if jbadge contains 'data-number-of-reviews'
@@ -44,7 +44,7 @@
       assign p_avg = jbadge | split: "data-average-rating='" | last | split: "'" | first | times: 1.0
       if p_count > 0
         assign star_value = p_avg
-        assign star_text = '(' | append: p_count | append: ')'
+        assign star_text = p_count
       endif
     endif
   endif

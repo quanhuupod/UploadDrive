@@ -91,10 +91,13 @@ p { margin: 0 0 1em; }
 .badge--soft { background: color-mix(in srgb, var(--c-primary) 10%, #fff); color: var(--c-primary); }
 
 /* ---------- Stars ---------- */
-.stars { position: relative; display: inline-block; font-size: 15px; line-height: 1; letter-spacing: 1px; vertical-align: middle; }
-.stars__bg { color: #e5e7eb; }
-.stars__fg { position: absolute; inset: 0; width: var(--rating, 100%); overflow: hidden; color: #f5a623; white-space: nowrap; }
-.stars__count { font-size: 13px; color: var(--c-muted); margin-left: 4px; vertical-align: middle; }
+.stars { display: inline-flex; align-items: center; gap: 1px; font-size: 16px; line-height: 1; vertical-align: middle; color: #f5a623; }
+.star { position: relative; display: inline-block; width: 1em; height: 1em; flex-shrink: 0; }
+.star svg { display: block; width: 1em; height: 1em; }
+.star__line { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; }
+.star__fill { position: absolute; top: 0; left: 0; bottom: 0; overflow: hidden; }
+.star__fill svg { fill: currentColor; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; }
+.stars__count { font-size: 14px; color: var(--c-muted); margin-left: 6px; vertical-align: middle; }
 
 /* ---------- Forms ---------- */
 .input, .select {

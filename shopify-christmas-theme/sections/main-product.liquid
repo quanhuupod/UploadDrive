@@ -110,6 +110,17 @@
   #shopify-section-{{ section.id }} .delivery.delivery--eta { --eta-soft: color-mix(in srgb, var(--c-accent) 32%, #fff); align-items: flex-start; gap: 10px; padding: 0; background: none; border: 0; border-radius: 0; }
   #shopify-section-{{ section.id }} .delivery--eta .delivery__icon { margin-top: 0; color: var(--c-text); }
   #shopify-section-{{ section.id }} .delivery--eta .eta__body { min-width: 0; }
+  #shopify-section-{{ section.id }} .delivery.delivery--eta { flex-direction: column; gap: 10px; }
+  #shopify-section-{{ section.id }} .eta-row { display: flex; align-items: flex-start; gap: 10px; }
+  #shopify-section-{{ section.id }} .eta-to { align-items: center; }
+  #shopify-section-{{ section.id }} .eta-to__flag { display: grid; place-items: center; flex-shrink: 0; width: 22px; }
+  #shopify-section-{{ section.id }} .eta-to__flag img { display: block; width: 22px; height: 16px; object-fit: cover; border-radius: 2px; box-shadow: 0 0 0 1px rgba(0, 0, 0, .08); }
+  #shopify-section-{{ section.id }} .eta-to__body { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 15px; line-height: 22px; color: var(--c-text); }
+  #shopify-section-{{ section.id }} .eta-to__form { display: inline; margin: 0; }
+  #shopify-section-{{ section.id }} .eta-to__pick { position: relative; display: inline-flex; align-items: center; gap: 4px; font-weight: 600; color: var(--c-secondary); cursor: pointer; }
+  #shopify-section-{{ section.id }} .eta-to__name { font-weight: 600; color: var(--c-secondary); }
+  #shopify-section-{{ section.id }} .eta-to__select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 16px; }
+  #shopify-section-{{ section.id }} .eta-to__pick:focus-within { outline: 2px solid var(--c-secondary); outline-offset: 2px; border-radius: 4px; }
   #shopify-section-{{ section.id }} .eta { position: relative; }
   #shopify-section-{{ section.id }} .delivery--eta .delivery__line { margin: 0; font-size: 15px; line-height: 22px; color: var(--c-text); }
   #shopify-section-{{ section.id }} .eta__date { margin: 0 0 0 2px; padding: 0; border: 0; border-bottom: 2px dashed currentColor; background: none; font: inherit; font-weight: 700; line-height: 1.15; color: var(--c-heading); cursor: pointer; white-space: nowrap; }
@@ -349,6 +360,33 @@
             <div class="delivery delivery--eta" {{ block.shopify_attributes }} data-delivery
               data-pmin="{{ settings.processing_min }}" data-pmax="{{ settings.processing_max }}"
               data-smin="{{ ship_min }}" data-smax="{{ ship_max }}">
+              {%- if block.settings.show_deliver_to -%}
+                {%- assign ship_country = localization.country -%}
+                <div class="eta-row eta-to">
+                  <span class="eta-to__flag">{{ ship_country | image_url: width: 44 | image_tag: width: 22, height: 16, alt: '', loading: 'lazy' }}</span>
+                  <div class="eta-to__body">
+                    <span>Deliver to</span>
+                    {%- if localization.available_countries.size > 1 -%}
+                      {%- assign deliver_form_id = 'DeliverTo-' | append: section.id -%}
+                      {%- form 'localization', id: deliver_form_id, class: 'eta-to__form' -%}
+                        <label class="eta-to__pick">
+                          <span class="visually-hidden">Choose delivery country</span>
+                          <span class="eta-to__name">{{ ship_country.name }}</span>
+                          {% render 'icon', name: 'chevron-down', px: 14 %}
+                          <select name="country_code" class="eta-to__select" onchange="this.form.submit()">
+                            {%- for c in localization.available_countries -%}
+                              <option value="{{ c.iso_code }}"{% if c.iso_code == ship_country.iso_code %} selected{% endif %}>{{ c.name }}</option>
+                            {%- endfor -%}
+                          </select>
+                        </label>
+                      {%- endform -%}
+                    {%- else -%}
+                      <span class="eta-to__name">{{ ship_country.name }}</span>
+                    {%- endif -%}
+                  </div>
+                </div>
+              {%- endif -%}
+              <div class="eta-row">
               <span class="delivery__icon">{% render 'icon', name: 'truck', px: 22 %}</span>
               <div class="eta__body">
                 <div class="eta" data-eta>
@@ -376,6 +414,7 @@
                 {%- if block.settings.show_checkout_note -%}
                   <p class="delivery__note">{% if cart.taxes_included %}Tax included. {% endif %}<a href="{{ shop.shipping_policy.url }}">Shipping</a> &amp; taxes calculated at checkout.</p>
                 {%- endif -%}
+              </div>
               </div>
             </div>
 
@@ -593,7 +632,7 @@
         { "type": "text", "id": "hide_tag", "label": "Hide for products tagged", "default": "teeinblue", "info": "Comma-separated. Use for products personalized by an app (e.g. Teeinblue) so customers don't see two forms" }
       ]
     },
-    { "type": "delivery", "name": "Delivery estimate", "limit": 1, "settings": [ { "type": "checkbox", "id": "show_checkout_note", "label": "Show \"Shipping & taxes calculated at checkout\"", "default": true } ] },
+    { "type": "delivery", "name": "Delivery estimate", "limit": 1, "settings": [ { "type": "checkbox", "id": "show_deliver_to", "label": "Show \"Deliver to\" country picker", "default": true }, { "type": "checkbox", "id": "show_checkout_note", "label": "Show \"Shipping & taxes calculated at checkout\"", "default": true } ] },
     { "type": "quantity", "name": "Quantity", "limit": 1, "settings": [ { "type": "text", "id": "bundle_text", "label": "Bundle hint", "default": "Most families order 2+ for siblings & grandparents" } ] },
     { "type": "buy_buttons", "name": "Buy buttons", "limit": 1, "settings": [ { "type": "checkbox", "id": "show_dynamic", "label": "Show Shop Pay / PayPal buttons", "default": false, "info": "Automatically hidden on products tagged personalized so the custom text is never skipped" } ] },
     {

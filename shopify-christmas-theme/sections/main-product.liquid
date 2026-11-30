@@ -185,8 +185,19 @@
             {%- if star_value != blank -%}
               <a href="{{ star_link }}" class="product__rating">{% render 'stars', rating: star_value %}<span class="stars__count">{{ star_text }}</span></a>
             {%- endif -%}
-            <p class="product__rand" data-rand-num aria-hidden="true"></p>
-            <script>(function(){var el=document.currentScript.previousElementSibling;if(el)el.textContent=Math.floor(Math.random()*68)+22;})();</script>
+            {%- if block.settings.rand_show -%}
+              {%- liquid
+                assign r_min = block.settings.rand_min | default: 22 | plus: 0
+                assign r_max = block.settings.rand_max | default: 89 | plus: 0
+                if r_max < r_min
+                  assign r_tmp = r_min
+                  assign r_min = r_max
+                  assign r_max = r_tmp
+                endif
+              -%}
+              <p class="product__rand" data-rand-num data-min="{{ r_min }}" data-max="{{ r_max }}" data-before="{{ block.settings.rand_before | escape }}" data-after="{{ block.settings.rand_after | escape }}" aria-hidden="true"></p>
+              <script>(function(){var el=document.currentScript.previousElementSibling;if(!el)return;var a=+el.dataset.min,b=+el.dataset.max;var n=Math.floor(Math.random()*(b-a+1))+a;el.textContent=(el.dataset.before||'')+n+(el.dataset.after||'');})();</script>
+            {%- endif -%}
 
           {%- when 'price' -%}
             <div class="product__price" {{ block.shopify_attributes }} data-price-wrap>
@@ -507,7 +518,17 @@
   "blocks": [
     { "type": "@app" },
     { "type": "badges", "name": "Badges", "limit": 1, "settings": [ { "type": "text", "id": "text", "label": "Extra badge", "default": "🎄 Christmas Edition" } ] },
-    { "type": "title", "name": "Title & rating", "limit": 1 },
+    {
+      "type": "title", "name": "Title & rating", "limit": 1,
+      "settings": [
+        { "type": "header", "content": "Number under the title" },
+        { "type": "checkbox", "id": "rand_show", "label": "Show number", "default": true },
+        { "type": "text", "id": "rand_before", "label": "Text before the number", "info": "Include a trailing space, e.g. \"🔥 \"" },
+        { "type": "text", "id": "rand_after", "label": "Text after the number", "info": "Include a leading space, e.g. \" left\"" },
+        { "type": "number", "id": "rand_min", "label": "Lowest number", "default": 22 },
+        { "type": "number", "id": "rand_max", "label": "Highest number", "default": 89 }
+      ]
+    },
     {
       "type": "price", "name": "Price", "limit": 1,
       "settings": [

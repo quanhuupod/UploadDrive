@@ -373,9 +373,6 @@
                     </ol>
                   </div>
                 </div>
-                {%- if order_by_label != blank and order_by_ts > now_ts -%}
-                  <p class="delivery__xmas">🎄 Order by <strong>{{ order_by_label }}</strong> for Christmas delivery</p>
-                {%- endif -%}
                 {%- if block.settings.show_checkout_note -%}
                   <p class="delivery__note">{% if cart.taxes_included %}Tax included. {% endif %}<a href="{{ shop.shipping_policy.url }}">Shipping</a> &amp; taxes calculated at checkout.</p>
                 {%- endif -%}

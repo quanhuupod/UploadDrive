@@ -29,7 +29,7 @@
   comment
     Rating line under the title, always real numbers:
     1) this product's own reviews (Shopify reviews metafields, else Judge.me's product badge data);
-    2) otherwise the shop-wide Judge.me totals, labelled "shop reviews".
+    2) otherwise the shop-wide Judge.me totals, shown as "4.9 · 339" (links to the reviews section).
   endcomment
   assign star_value = blank
   assign star_text = blank
@@ -52,7 +52,7 @@
     assign s_count = shop.metafields.judgeme.all_reviews_count.value | default: shop.metafields.judgeme.all_reviews_count | plus: 0
     if s_count > 0
       assign star_value = shop.metafields.judgeme.all_reviews_rating.value | default: shop.metafields.judgeme.all_reviews_rating | times: 1.0
-      assign star_text = star_value | round: 1 | append: ' · ' | append: s_count | append: ' shop reviews'
+      assign star_text = star_value | round: 1 | append: ' · ' | append: s_count
       assign star_link = '#judgeme_product_reviews'
     endif
   endif

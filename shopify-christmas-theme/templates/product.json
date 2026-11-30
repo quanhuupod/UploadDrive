@@ -1,12 +1,3 @@
-/*
- * ------------------------------------------------------------
- * IMPORTANT: The contents of this file are auto-generated.
- *
- * This file may be updated by the Shopify admin theme editor
- * or related systems. Please exercise caution as any changes
- * made to this file may be overwritten.
- * ------------------------------------------------------------
- */
 {
   "sections": {
     "main": {
@@ -100,6 +91,16 @@
             "content": "<p>If your item arrives damaged, defective or misprinted, contact us within 30 days and we'll send a free replacement or a full refund.</p>",
             "page": ""
           }
+        },
+        "checks": {
+          "type": "checklist",
+          "settings": {
+            "line1": "<b>Full refund</b> for faulty products. No questions asked",
+            "line2": "<b>Free replacement</b> for damaged or incorrect items",
+            "line3": "",
+            "line4": "",
+            "icon_color": "#D4880F"
+          }
         }
       },
       "block_order": [
@@ -113,6 +114,7 @@
         "buy",
         "trust",
         "image",
+        "checks",
         "desc",
         "shipping",
         "returns"

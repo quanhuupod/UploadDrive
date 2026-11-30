@@ -106,6 +106,10 @@
     #shopify-section-{{ section.id }} .delivery__icon { margin-top: 0; }
     #shopify-section-{{ section.id }} .delivery__xmas { font-size: 13px; }
   }
+  #shopify-section-{{ section.id }} .p-checks { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  #shopify-section-{{ section.id }} .p-checks__item { display: flex; align-items: flex-start; gap: 10px; font-size: 15px; line-height: 22px; color: var(--c-text); }
+  #shopify-section-{{ section.id }} .p-checks__ico { display: grid; place-items: center; flex-shrink: 0; width: 20px; height: 20px; margin-top: 1px; border-radius: 50%; background: var(--check-color, #D4880F); color: #fff; }
+  #shopify-section-{{ section.id }} .p-checks__text b, #shopify-section-{{ section.id }} .p-checks__text strong { font-weight: 700; color: var(--c-heading); }
   /* Delivery estimate: "Order today and get it by" + timeline popup */
   #shopify-section-{{ section.id }} .delivery.delivery--eta { --eta-soft: color-mix(in srgb, var(--c-accent) 32%, #fff); align-items: flex-start; gap: 10px; padding: 0; background: none; border: 0; border-radius: 0; }
   #shopify-section-{{ section.id }} .delivery--eta .delivery__icon { margin-top: 0; color: var(--c-text); }
@@ -514,6 +518,19 @@
               <div class="p-image p-image--empty" {{ block.shopify_attributes }} style="display:flex;align-items:center;justify-content:center;min-height:140px;border:2px dashed var(--c-border);border-radius:12px;color:var(--c-muted);font-size:14px;font-weight:600;">Image block — add an image link or upload an image</div>
             {%- endif -%}
 
+          {%- when 'checklist' -%}
+            <ul class="p-checks" role="list" {{ block.shopify_attributes }} style="--check-color: {{ block.settings.icon_color }}">
+              {%- for n in (1..4) -%}
+                {%- assign key = 'line' | append: n -%}
+                {%- if block.settings[key] != blank -%}
+                  <li class="p-checks__item">
+                    <span class="p-checks__ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+                    <span class="p-checks__text">{{ block.settings[key] }}</span>
+                  </li>
+                {%- endif -%}
+              {%- endfor -%}
+            </ul>
+
           {%- when 'text' -%}
             <div class="product__text rte" {{ block.shopify_attributes }}>{{ block.settings.text }}</div>
         {%- endcase -%}
@@ -662,6 +679,16 @@
         { "type": "image_picker", "id": "image", "label": "Or upload an image", "info": "Used instead of the link when set" },
         { "type": "text", "id": "alt", "label": "Alt text" },
         { "type": "url", "id": "link", "label": "Click-through link (optional)" }
+      ]
+    },
+    {
+      "type": "checklist", "name": "Checklist",
+      "settings": [
+        { "type": "inline_richtext", "id": "line1", "label": "Line 1", "default": "<b>Full refund</b> for faulty products. No questions asked" },
+        { "type": "inline_richtext", "id": "line2", "label": "Line 2", "default": "<b>Free replacement</b> for damaged or incorrect items" },
+        { "type": "inline_richtext", "id": "line3", "label": "Line 3" },
+        { "type": "inline_richtext", "id": "line4", "label": "Line 4" },
+        { "type": "color", "id": "icon_color", "label": "Icon color", "default": "#D4880F" }
       ]
     },
     { "type": "text", "name": "Text", "settings": [ { "type": "richtext", "id": "text", "label": "Text" } ] }

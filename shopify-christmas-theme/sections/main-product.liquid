@@ -203,9 +203,6 @@
 
           {%- when 'title' -%}
             <h1 class="product__title" {{ block.shopify_attributes }}>{{ product.title }}</h1>
-            {%- if star_value != blank -%}
-              <a href="{{ star_link }}" class="product__rating">{% render 'stars', rating: star_value %}<span class="stars__count">{{ star_text }}</span></a>
-            {%- endif -%}
             {%- if block.settings.rand_show -%}
               {%- liquid
                 assign r_min = block.settings.rand_min | default: 22 | plus: 0
@@ -218,6 +215,9 @@
               -%}
               <p class="product__rand" data-rand-num data-min="{{ r_min }}" data-max="{{ r_max }}" data-before="{{ block.settings.rand_before | escape }}" data-after="{{ block.settings.rand_after | escape }}" aria-hidden="true"></p>
               <script>(function(){var el=document.currentScript.previousElementSibling;if(!el)return;var a=+el.dataset.min,b=+el.dataset.max;var n=Math.floor(Math.random()*(b-a+1))+a;var t=[(el.dataset.before||'').trim(),n,(el.dataset.after||'').trim()].filter(function(x){return x!==''});el.textContent=t.join(' ');})();</script>
+            {%- endif -%}
+            {%- if star_value != blank -%}
+              <a href="{{ star_link }}" class="product__rating">{% render 'stars', rating: star_value %}<span class="stars__count">{{ star_text }}</span></a>
             {%- endif -%}
 
           {%- when 'price' -%}

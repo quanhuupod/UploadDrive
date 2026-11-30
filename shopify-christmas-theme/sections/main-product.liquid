@@ -66,7 +66,9 @@
   #shopify-section-{{ section.id }} .product__info { gap: 12px; }
   #shopify-section-{{ section.id }} .product__title { margin: 0; }
   #shopify-section-{{ section.id }} .product__rating { margin-top: -6px; }
-  #shopify-section-{{ section.id }} .product__rand { margin: -6px 0 0; color: #E0315A; font-size: 15px; font-weight: 700; line-height: 1.3; }
+  #shopify-section-{{ section.id }} .product__rand { display: flex; align-items: flex-start; gap: 6px; margin: -6px 0 0; color: #E0315A; font-size: 15px; font-weight: 700; line-height: 1.35; }
+  #shopify-section-{{ section.id }} .product__rand-ico { flex-shrink: 0; font-size: 16px; line-height: 20px; }
+  #shopify-section-{{ section.id }} .product__rand-txt { min-width: 0; }
   #shopify-section-{{ section.id }} .product__rand:empty { display: none; }
   #shopify-section-{{ section.id }} .variants { gap: 12px; }
   #shopify-section-{{ section.id }} .opt__label { margin-bottom: 6px; }
@@ -229,7 +231,7 @@
                 endif
               -%}
               <p class="product__rand" data-rand-num data-min="{{ r_min }}" data-max="{{ r_max }}" data-before="{{ block.settings.rand_before | escape }}" data-after="{{ block.settings.rand_after | escape }}" aria-hidden="true"></p>
-              <script>(function(){var el=document.currentScript.previousElementSibling;if(!el)return;var a=+el.dataset.min,b=+el.dataset.max;var n=Math.floor(Math.random()*(b-a+1))+a;var t=[(el.dataset.before||'').trim(),n,(el.dataset.after||'').trim()].filter(function(x){return x!==''});el.textContent=t.join(' ');})();</script>
+              <script>(function(){var el=document.currentScript.previousElementSibling;if(!el)return;var a=+el.dataset.min,b=+el.dataset.max;var n=Math.floor(Math.random()*(b-a+1))+a;var t=[(el.dataset.before||'').trim(),n,(el.dataset.after||'').trim()].filter(function(x){return x!==''});var txt=t.join(' ').replace(/\s+/g,' ');var m=txt.match(/^((?:\p{Extended_Pictographic}|\p{Emoji_Presentation})(?:\uFE0F|\u200D(?:\p{Extended_Pictographic}|\p{Emoji_Presentation}))*)\s*/u);el.textContent='';if(m){var i=document.createElement('span');i.className='product__rand-ico';i.textContent=m[1];el.appendChild(i);txt=txt.slice(m[0].length);}var s=document.createElement('span');s.className='product__rand-txt';s.textContent=txt;el.appendChild(s);})();</script>
             {%- endif -%}
             {%- if star_value != blank -%}
               <a href="{{ star_link }}" class="product__rating">{% render 'stars', rating: star_value %}<span class="stars__count">{{ star_text }}</span></a>

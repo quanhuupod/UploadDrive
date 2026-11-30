@@ -87,7 +87,8 @@
     .tib-pinbar__zoom { position: absolute; right: 10px; bottom: 8px; display: grid; }
     .tib-pinbar__zoom .tib-pinbar__btn:first-child { border-radius: 8px 8px 0 0; }
     .tib-pinbar__zoom .tib-pinbar__btn:last-child { border-radius: 0 0 8px 8px; border-top: 0; }
-    .tib-reopen.is-on { display: grid; place-items: center; position: fixed; z-index: 47; right: 12px; top: calc(var(--tib-pin-top, 0px) + 12px); width: 44px; height: 44px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.25); color: #222; cursor: pointer; padding: 0; }
+    .tib-reopen.is-on { display: inline-flex; align-items: center; gap: 8px; position: fixed; z-index: 47; right: 12px; top: calc(var(--tib-pin-top, 0px) + 12px); height: 40px; padding: 0 16px 0 14px; border: 0; border-radius: 12px; background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,.18); color: #1f2937; font: inherit; font-size: 14px; font-weight: 500; line-height: 1; white-space: nowrap; cursor: pointer; animation: tibIn .25s ease-out both; }
+    .tib-reopen svg { flex-shrink: 0; }
     /* while typing, Teeinblue's sticky Preview / Add to Cart bar would cover the field */
     body.tib-typing .tee-form-actions { position: static !important; }
   }
@@ -215,8 +216,8 @@
         + '<button type="button" class="tib-pinbar__btn" data-z="-1" aria-label="Smaller preview">&minus;</button></div>';
       document.body.appendChild(bar);
       var reopen = document.createElement('button');
-      reopen.type = 'button'; reopen.className = 'tib-reopen'; reopen.setAttribute('aria-label', 'Show preview');
-      reopen.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>';
+      reopen.type = 'button'; reopen.className = 'tib-reopen'; reopen.setAttribute('aria-label', 'Show live preview');
+      reopen.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Live preview</span>';
       document.body.appendChild(reopen);
 
       function headerBottom() {

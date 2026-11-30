@@ -196,7 +196,7 @@
                 endif
               -%}
               <p class="product__rand" data-rand-num data-min="{{ r_min }}" data-max="{{ r_max }}" data-before="{{ block.settings.rand_before | escape }}" data-after="{{ block.settings.rand_after | escape }}" aria-hidden="true"></p>
-              <script>(function(){var el=document.currentScript.previousElementSibling;if(!el)return;var a=+el.dataset.min,b=+el.dataset.max;var n=Math.floor(Math.random()*(b-a+1))+a;el.textContent=(el.dataset.before||'')+n+(el.dataset.after||'');})();</script>
+              <script>(function(){var el=document.currentScript.previousElementSibling;if(!el)return;var a=+el.dataset.min,b=+el.dataset.max;var n=Math.floor(Math.random()*(b-a+1))+a;var t=[(el.dataset.before||'').trim(),n,(el.dataset.after||'').trim()].filter(function(x){return x!==''});el.textContent=t.join(' ');})();</script>
             {%- endif -%}
 
           {%- when 'price' -%}
@@ -523,8 +523,8 @@
       "settings": [
         { "type": "header", "content": "Number under the title" },
         { "type": "checkbox", "id": "rand_show", "label": "Show number", "default": true },
-        { "type": "text", "id": "rand_before", "label": "Text before the number", "info": "Include a trailing space, e.g. \"🔥 \"" },
-        { "type": "text", "id": "rand_after", "label": "Text after the number", "info": "Include a leading space, e.g. \" left\"" },
+        { "type": "text", "id": "rand_before", "label": "Text before the number", "info": "A space is added automatically, e.g. 🔥" },
+        { "type": "text", "id": "rand_after", "label": "Text after the number", "info": "A space is added automatically, e.g. left" },
         { "type": "number", "id": "rand_min", "label": "Lowest number", "default": 22 },
         { "type": "number", "id": "rand_max", "label": "Highest number", "default": 89 }
       ]

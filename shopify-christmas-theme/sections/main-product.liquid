@@ -106,6 +106,27 @@
     #shopify-section-{{ section.id }} .delivery__icon { margin-top: 0; }
     #shopify-section-{{ section.id }} .delivery__xmas { font-size: 13px; }
   }
+  /* Delivery estimate: "Order today and get it by" + timeline popup */
+  #shopify-section-{{ section.id }} .delivery.delivery--eta { --eta-soft: color-mix(in srgb, var(--c-accent) 32%, #fff); align-items: flex-start; gap: 10px; padding: 0; background: none; border: 0; border-radius: 0; }
+  #shopify-section-{{ section.id }} .delivery--eta .delivery__icon { margin-top: 0; color: var(--c-text); }
+  #shopify-section-{{ section.id }} .delivery--eta .eta__body { min-width: 0; }
+  #shopify-section-{{ section.id }} .eta { position: relative; }
+  #shopify-section-{{ section.id }} .delivery--eta .delivery__line { margin: 0; font-size: 15px; line-height: 22px; color: var(--c-text); }
+  #shopify-section-{{ section.id }} .eta__date { margin: 0 0 0 2px; padding: 0; border: 0; border-bottom: 2px dashed currentColor; background: none; font: inherit; font-weight: 700; line-height: 1.15; color: var(--c-heading); cursor: pointer; white-space: nowrap; }
+  #shopify-section-{{ section.id }} .eta__pop { position: absolute; left: -32px; bottom: calc(100% + 10px); z-index: 30; width: min(440px, calc(100vw - 32px)); padding: 18px 18px 14px; background: #fff; border-radius: 16px; box-shadow: 0 12px 32px rgba(15, 23, 42, .16), 0 2px 6px rgba(15, 23, 42, .06); opacity: 0; visibility: hidden; transform: translateY(6px); transition: opacity .18s ease, transform .18s ease, visibility .18s; pointer-events: none; }
+  #shopify-section-{{ section.id }} .eta.is-open .eta__pop,
+  #shopify-section-{{ section.id }} .eta:has(.eta__date:focus-visible) .eta__pop { opacity: 1; visibility: visible; transform: none; pointer-events: auto; }
+  @media (hover: hover) {
+    #shopify-section-{{ section.id }} .eta:hover .eta__pop { opacity: 1; visibility: visible; transform: none; pointer-events: auto; }
+  }
+  #shopify-section-{{ section.id }} .eta__steps { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); margin: 0; padding: 0; list-style: none; }
+  #shopify-section-{{ section.id }} .eta__steps::before { content: ""; position: absolute; top: 16px; left: 17px; right: 17px; height: 3px; border-radius: 3px; background: var(--eta-soft); }
+  #shopify-section-{{ section.id }} .eta__step { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; }
+  #shopify-section-{{ section.id }} .eta__step:first-child { align-items: flex-start; text-align: left; }
+  #shopify-section-{{ section.id }} .eta__step:last-child { align-items: flex-end; text-align: right; }
+  #shopify-section-{{ section.id }} .eta__ico { display: grid; place-items: center; width: 34px; height: 34px; margin-bottom: 8px; border-radius: 50%; background: var(--eta-soft); color: var(--c-heading); }
+  #shopify-section-{{ section.id }} .eta__step strong { font-size: 15px; font-weight: 700; color: var(--c-heading); white-space: nowrap; }
+  #shopify-section-{{ section.id }} .eta__step small { font-size: 13px; font-weight: 500; color: var(--c-secondary); }
 </style>
 <section class="product section section--tight" data-product data-section-id="{{ section.id }}" data-url="{{ product.url }}">
   <div class="container product__grid">
@@ -325,12 +346,33 @@
                 assign order_by_ts = order_by | date: '%s' | plus: 0
               endif
             -%}
-            <div class="delivery" {{ block.shopify_attributes }} data-delivery
+            <div class="delivery delivery--eta" {{ block.shopify_attributes }} data-delivery
               data-pmin="{{ settings.processing_min }}" data-pmax="{{ settings.processing_max }}"
               data-smin="{{ ship_min }}" data-smax="{{ ship_max }}">
               <span class="delivery__icon">{% render 'icon', name: 'truck', px: 22 %}</span>
-              <div>
-                <p class="delivery__line"><strong>Standard Shipping,</strong> arrives <span class="delivery__date" data-delivery-range>—</span></p>
+              <div class="eta__body">
+                <div class="eta" data-eta>
+                  <p class="delivery__line">Order today and get it by: <button type="button" class="eta__date" data-delivery-range data-eta-toggle aria-expanded="false" aria-controls="EtaPop-{{ section.id }}">—</button></p>
+                  <div class="eta__pop" id="EtaPop-{{ section.id }}" role="tooltip">
+                    <ol class="eta__steps" role="list">
+                      <li class="eta__step">
+                        <span class="eta__ico">{% render 'icon', name: 'cart', px: 18 %}</span>
+                        <strong data-eta-placed>—</strong>
+                        <small>Order placed</small>
+                      </li>
+                      <li class="eta__step">
+                        <span class="eta__ico">{% render 'icon', name: 'truck', px: 18 %}</span>
+                        <strong data-eta-ships>—</strong>
+                        <small>Order ships</small>
+                      </li>
+                      <li class="eta__step">
+                        <span class="eta__ico">{% render 'icon', name: 'gift', px: 18 %}</span>
+                        <strong data-eta-delivered>—</strong>
+                        <small>Delivered</small>
+                      </li>
+                    </ol>
+                  </div>
+                </div>
                 {%- if order_by_label != blank and order_by_ts > now_ts -%}
                   <p class="delivery__xmas">🎄 Order by <strong>{{ order_by_label }}</strong> for Christmas delivery</p>
                 {%- endif -%}

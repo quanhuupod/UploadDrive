@@ -529,9 +529,30 @@
     var from = addBusinessDays(now, n('pmin') + n('smin'));
     var to = addBusinessDays(now, Math.max(n('pmax') + n('smax'), n('pmin') + n('smin')));
     var opt = { month: 'short', day: 'numeric' };
+    var md = function (d) { return d.toLocaleDateString('en-US', opt); };
+    var span = function (a, b) {
+      if (a.toDateString() === b.toDateString()) return md(a);
+      return md(a) + '-' + (a.getMonth() === b.getMonth() ? String(b.getDate()) : md(b));
+    };
     var range = $('[data-delivery-range]', el);
-    var toLabel = from.getMonth() === to.getMonth() ? String(to.getDate()) : to.toLocaleDateString('en-US', opt);
-    if (range) range.textContent = from.toLocaleDateString('en-US', opt) + ' – ' + toLabel;
+    if (range) range.textContent = span(from, to);
+
+    /* Timeline popup: order placed today → ships after processing → delivered */
+    var shipFrom = addBusinessDays(now, n('pmin'));
+    var shipTo = addBusinessDays(now, Math.max(n('pmax'), n('pmin')));
+    var setTxt = function (sel, txt) { var t = $(sel, el); if (t) t.textContent = txt; };
+    setTxt('[data-eta-placed]', md(now));
+    setTxt('[data-eta-ships]', span(shipFrom, shipTo));
+    setTxt('[data-eta-delivered]', span(from, to));
+    var eta = $('[data-eta]', el);
+    var toggle = $('[data-eta-toggle]', el);
+    if (eta && toggle) {
+      var setOpen = function (open) { eta.classList.toggle('is-open', open); toggle.setAttribute('aria-expanded', open ? 'true' : 'false'); };
+      toggle.addEventListener('click', function (e) { e.preventDefault(); setOpen(!eta.classList.contains('is-open')); });
+      document.addEventListener('click', function (e) { if (!eta.contains(e.target)) setOpen(false); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setOpen(false); });
+      window.addEventListener('scroll', function () { if (eta.classList.contains('is-open')) setOpen(false); }, { passive: true });
+    }
 
     var xmas = christmasDate();
     var daysToXmas = (xmas - now) / 86400000;

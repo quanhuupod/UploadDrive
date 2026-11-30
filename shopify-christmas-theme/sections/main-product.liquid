@@ -108,7 +108,7 @@
   }
   #shopify-section-{{ section.id }} .p-checks { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
   #shopify-section-{{ section.id }} .p-checks__item { display: flex; align-items: flex-start; gap: 10px; font-size: 15px; line-height: 22px; color: var(--c-text); }
-  #shopify-section-{{ section.id }} .p-checks__ico { display: grid; place-items: center; flex-shrink: 0; width: 20px; height: 20px; margin-top: 1px; border-radius: 50%; background: var(--check-color, #D4880F); color: #fff; }
+  #shopify-section-{{ section.id }} .p-checks__ico { display: grid; place-items: center; flex-shrink: 0; width: 20px; height: 20px; margin-top: 1px; border-radius: 50%; background: var(--check-color, var(--c-secondary)); color: #fff; }
   #shopify-section-{{ section.id }} .p-checks__text b, #shopify-section-{{ section.id }} .p-checks__text strong { font-weight: 700; color: var(--c-heading); }
   /* Delivery estimate: "Order today and get it by" + timeline popup */
   #shopify-section-{{ section.id }} .delivery.delivery--eta { --eta-soft: color-mix(in srgb, var(--c-accent) 32%, #fff); align-items: flex-start; gap: 10px; padding: 0; background: none; border: 0; border-radius: 0; }
@@ -519,7 +519,7 @@
             {%- endif -%}
 
           {%- when 'checklist' -%}
-            <ul class="p-checks" role="list" {{ block.shopify_attributes }} style="--check-color: {{ block.settings.icon_color }}">
+            <ul class="p-checks" role="list" {{ block.shopify_attributes }}{% if block.settings.icon_color != blank and block.settings.icon_color.alpha != 0 %} style="--check-color: {{ block.settings.icon_color }}"{% endif %}>
               {%- for n in (1..4) -%}
                 {%- assign key = 'line' | append: n -%}
                 {%- if block.settings[key] != blank -%}
@@ -688,7 +688,7 @@
         { "type": "inline_richtext", "id": "line2", "label": "Line 2", "default": "<b>Free replacement</b> for damaged or incorrect items" },
         { "type": "inline_richtext", "id": "line3", "label": "Line 3" },
         { "type": "inline_richtext", "id": "line4", "label": "Line 4" },
-        { "type": "color", "id": "icon_color", "label": "Icon color", "default": "#D4880F" }
+        { "type": "color", "id": "icon_color", "label": "Icon color", "info": "Leave empty to use the theme's secondary color" }
       ]
     },
     { "type": "text", "name": "Text", "settings": [ { "type": "richtext", "id": "text", "label": "Text" } ] }

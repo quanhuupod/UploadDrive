@@ -2,6 +2,7 @@
 
 Output: one transparent PNG, 1800 x 3600 px @300 DPI
   top half    = Shape: solid black silhouette of the design, with the hanging hole kept open
+                (if the design has no drawn ring, a round tab with a hole is added at its highest point)
   bottom half = Front: the design itself, with the drawn hanging ring removed
 Both halves use the same scale and position, centred with a 60 px margin.
 
@@ -15,6 +16,8 @@ from scipy import ndimage
 
 W = 1800
 MARGIN = 60
+TAB_R = 60   # hanging tab radius (px) added when the design has no ring
+HOLE_R = 26  # hole radius (px), ~4.4 mm wide on a 6x6
 
 
 def find_ring(alpha_mask, holes, h):
@@ -48,7 +51,8 @@ def find_ring(alpha_mask, holes, h):
 
 def build(design_path, out_path, preview_path=None):
     im = Image.open(design_path).convert('RGBA')
-    im = im.crop(im.getchannel('A').getbbox())
+    # crop to the visible artwork (ignore near-transparent specks that would shrink the design)
+    im = im.crop(im.getchannel('A').point(lambda v: 255 if v > 20 else 0).getbbox())
     A = np.array(im).astype(int)
     a = A[..., 3] > 20
     h, w = a.shape
@@ -71,16 +75,38 @@ def build(design_path, out_path, preview_path=None):
         print('ring at (%d,%d) r=%d' % (cx, cy, r_out))
     else:
         shape = ndimage.binary_dilation(solid, iterations=4)
-        print('no hanging ring found: shape has no hole')
+        print('no hanging ring in the design: adding a hanging tab with a hole at the top')
 
-    s = min((W - 2 * MARGIN) / h, (W - 2 * MARGIN) / w)
+    # layout; when we add a tab we keep room for it above the artwork
+    tab = None if ring else (TAB_R, HOLE_R)
+    room = TAB_R + HOLE_R + 8 if tab else 0
+    s = min((W - 2 * MARGIN - room) / h, (W - 2 * MARGIN) / w)
     nw, nh = round(w * s), round(h * s)
-    left, top = (W - nw) // 2, (W - nh) // 2
+    left = (W - nw) // 2
+    top = (W - nh + round(room)) // 2
     canvas = Image.new('RGBA', (W, 2 * W), (0, 0, 0, 0))
     sh = Image.fromarray((shape * 255).astype('uint8')).resize((nw, nh), Image.LANCZOS).point(lambda v: 255 if v >= 128 else 0)
-    shape_img = Image.new('RGBA', (nw, nh), (0, 0, 0, 255))
-    shape_img.putalpha(sh)
-    canvas.alpha_composite(shape_img, (left, top))
+    if tab:
+        # tab centred over the highest point of the silhouette, overlapping it so it is cut as one piece
+        full = Image.new('L', (W, W), 0)
+        full.paste(sh, (left, top))
+        arr = np.array(full) > 0
+        ys, xs = np.nonzero(arr)
+        y_top = ys.min()
+        x_top = int(np.median(xs[ys <= y_top + 6]))
+        cy = y_top - HOLE_R - 8  # hole sits just above the artwork, the tab overlaps the silhouette
+        d = ImageDraw.Draw(full)
+        d.ellipse((x_top - TAB_R, cy - TAB_R, x_top + TAB_R, cy + TAB_R), fill=255)
+        d.ellipse((x_top - HOLE_R, cy - HOLE_R, x_top + HOLE_R, cy + HOLE_R), fill=0)
+        shape_img = Image.new('RGBA', (W, W), (0, 0, 0, 255))
+        shape_img.putalpha(full)
+        canvas.alpha_composite(shape_img, (0, 0))
+        print('tab at (%d,%d) r=%d hole r=%d' % (x_top, cy, TAB_R, HOLE_R))
+        sh = None
+    if sh is not None:
+        shape_img = Image.new('RGBA', (nw, nh), (0, 0, 0, 255))
+        shape_img.putalpha(sh)
+        canvas.alpha_composite(shape_img, (left, top))
     canvas.alpha_composite(Image.fromarray(front.astype('uint8'), 'RGBA').resize((nw, nh), Image.LANCZOS), (left, top + W))
     canvas.save(out_path, dpi=(300, 300))
     print('scale %.3f size %dx%d px (%.2f x %.2f in at 6x6)' % (s, nw, nh, nw / 300, nh / 300))

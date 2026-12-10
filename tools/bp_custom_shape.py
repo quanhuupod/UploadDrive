@@ -51,7 +51,18 @@ def find_ring(alpha_mask, holes, h):
 
 def build(design_path, out_path, preview_path=None):
     im = Image.open(design_path).convert('RGBA')
-    # crop to the visible artwork (ignore near-transparent specks that would shrink the design)
+    # drop stray specks (tiny blobs detached from the artwork), then crop to the visible artwork
+    A = np.array(im).astype(int)
+    vis = A[..., 3] > 20
+    lab, n = ndimage.label(ndimage.binary_dilation(vis, iterations=3))
+    if n > 1:
+        sizes = ndimage.sum(vis, lab, range(1, n + 1))
+        keep_ids = [i + 1 for i, sz in enumerate(sizes) if sz >= max(2000, 0.002 * sizes.max())]
+        stray = ~np.isin(lab, keep_ids)
+        if (stray & vis).any():
+            print('removed %d stray px' % int((stray & vis).sum()))
+        A[stray, 3] = 0
+    im = Image.fromarray(A.astype('uint8'), 'RGBA')
     im = im.crop(im.getchannel('A').point(lambda v: 255 if v > 20 else 0).getbbox())
     A = np.array(im).astype(int)
     a = A[..., 3] > 20
@@ -64,10 +75,15 @@ def build(design_path, out_path, preview_path=None):
     front = A.copy()
     if ring:
         inner, cx, cy, r_out = ring
-        shape = ndimage.binary_dilation(solid, iterations=4) & ~inner
-        # remove the drawn ring (whitish / semi-transparent pixels) from the front, keep coloured artwork
         yy, xx = np.mgrid[0:h, 0:w]
-        disk = (xx - cx) ** 2 + (yy - cy) ** 2 <= (r_out + 12) ** 2
+        # cut a clean round hole (same area as the drawn one, centred on it) so the drill/cut line is regular
+        hy, hx = np.nonzero(inner)
+        hcx, hcy = hx.mean(), hy.mean()
+        hr = max(np.sqrt(inner.sum() / np.pi), 20)
+        hole = (xx - hcx) ** 2 + (yy - hcy) ** 2 <= hr ** 2
+        shape = ndimage.binary_dilation(solid, iterations=4) & ~hole
+        # remove the drawn ring (whitish / semi-transparent pixels) from the front, keep coloured artwork
+        disk = (xx - cx) ** 2 + (yy - cy) ** 2 <= (r_out + 30) ** 2
         mx = A[..., :3].max(2)
         sat = mx - A[..., :3].min(2)
         ringlike = (A[..., 3] <= 200) | ((sat <= 45) & (mx > 140))

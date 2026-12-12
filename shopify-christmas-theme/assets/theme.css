@@ -484,6 +484,7 @@ input:focus-visible + .pill { outline: 3px solid var(--c-accent); outline-offset
 .delivery__line { margin: 0; font-size: 15px; }
 .delivery__xmas { margin: 4px 0 0; font-size: 14px; font-weight: 700; color: var(--c-success); }
 .delivery__xmas.is-warn { color: #b45309; }
+.cart-total__xmas { margin: 6px 0 10px; padding: 8px 10px; border-radius: 8px; background: #fff7ed; color: #b45309; font-size: 13px; font-weight: 600; line-height: 1.4; }
 
 .product__qty .opt__label { justify-content: flex-start; }
 .product__bundle { display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--c-muted); margin: 10px 0 0; }

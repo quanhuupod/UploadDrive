@@ -105,6 +105,15 @@
             <strong>{{ cart.total_price | money }}</strong>
           </div>
           <p class="cart-total__note">Taxes and shipping calculated at checkout</p>
+          {%- liquid
+            assign xmas_ts = settings.christmas_date | date: '%s' | plus: 0
+            assign now_ts = 'now' | date: '%s' | plus: 0
+            assign max_days = settings.processing_max | plus: settings.shipping_max | times: 7 | divided_by: 5
+            assign late_after = max_days | times: 86400 | plus: now_ts
+          -%}
+          {%- if xmas_ts > now_ts and late_after >= xmas_ts -%}
+            <p class="cart-total__xmas">⚠️ Christmas delivery is not guaranteed for orders placed now. Every item is made to order; see the estimated delivery date on each product page.</p>
+          {%- endif -%}
           <form action="{{ routes.cart_url }}" method="post">
             <button type="submit" name="checkout" class="btn btn--primary btn--lg btn--block btn--shine">
               {% render 'icon', name: 'lock', px: 18 %} Secure Checkout

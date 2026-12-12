@@ -557,13 +557,12 @@
     var xmas = christmasDate();
     var daysToXmas = (xmas - now) / 86400000;
     var note = $('[data-delivery-xmas]', el);
-    if (note && daysToXmas > 0 && daysToXmas < 60) {
-      if (to < xmas) {
-        note.textContent = '🎄 Order today — arrives before Christmas!';
-      } else {
-        note.textContent = '⚠️ Christmas delivery not guaranteed with standard shipping — choose Express at checkout.';
-        note.classList.add('is-warn');
-      }
+    /* Only warn: never promise Christmas delivery. Shown once the latest estimate falls on/after Christmas Day. */
+    if (note && daysToXmas > 0 && daysToXmas < 60 && to >= xmas) {
+      note.textContent = from >= xmas
+        ? '⚠️ Orders placed now will arrive after Christmas (estimated ' + span(from, to) + ').'
+        : '⚠️ May arrive after Christmas: orders placed now are estimated to arrive ' + span(from, to) + '.';
+      note.classList.add('is-warn');
       note.hidden = false;
     }
   });

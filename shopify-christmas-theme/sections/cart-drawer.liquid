@@ -34,12 +34,7 @@
                   {%- if design_img contains 'http' -%}
                     <a class="cart-item__design" href="{{ design_img }}" target="_blank" rel="noopener">View your design</a>
                   {%- endif -%}
-                  {%- for p in item.properties -%}
-                    {%- assign first_char = p.first | slice: 0 -%}
-                    {%- if p.last != blank and first_char != '_' -%}
-                      <p class="cart-item__meta"><strong>{{ p.first }}:</strong> {{ p.last }}</p>
-                    {%- endif -%}
-                  {%- endfor -%}
+                  {% render 'cart-item-props', item: item %}
                   {%- for discount in item.line_level_discount_allocations -%}
                     <p class="cart-item__discount">{% render 'icon', name: 'gift', px: 14 %} {{ discount.discount_application.title }} (−{{ discount.amount | money }})</p>
                   {%- endfor -%}

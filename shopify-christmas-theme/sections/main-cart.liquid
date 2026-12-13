@@ -18,10 +18,7 @@
                   <a href="{{ item.url }}" class="cart-item__title">{{ item.product.title }}</a>
                   {%- unless item.product.has_only_default_variant -%}{% render 'cart-variant-label', item: item %}{%- endunless -%}
                   {%- if design_img contains 'http' -%}<a class="cart-item__design" href="{{ design_img }}" target="_blank" rel="noopener">View your design</a>{%- endif -%}
-                  {%- for p in item.properties -%}
-                    {%- assign first_char = p.first | slice: 0 -%}
-                    {%- if p.last != blank and first_char != '_' -%}<p class="cart-item__meta"><strong>{{ p.first }}:</strong> {{ p.last }}</p>{%- endif -%}
-                  {%- endfor -%}
+                  {% render 'cart-item-props', item: item %}
                   <div class="cart-item__row">
                     <div class="qty qty--sm" data-qty-input>
                       <button type="button" class="qty__btn" aria-label="Decrease" data-step="-1">{% render 'icon', name: 'minus', px: 14 %}</button>

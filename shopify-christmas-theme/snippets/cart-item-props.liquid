@@ -1,0 +1,19 @@
+{%- comment -%}
+  Personalization lines under a cart item.
+  - hidden properties (starting with "_") are skipped
+  - long labels are shortened to the part before " (" (helper text stays on the product page)
+  - links (uploaded photos etc.) show as a short "View" link instead of a long URL
+  Usage: {% render 'cart-item-props', item: item %}
+{%- endcomment -%}
+{%- for p in item.properties -%}
+  {%- assign first_char = p.first | slice: 0 -%}
+  {%- if p.last != blank and first_char != '_' -%}
+    {%- assign label = p.first | split: ' (' | first | strip -%}
+    {%- assign val = p.last | strip -%}
+    {%- assign val_start = val | slice: 0, 4 -%}
+    <p class="cart-item__meta"><strong>{{ label }}:</strong>
+      {%- if val_start == 'http' %} <a href="{{ val }}" target="_blank" rel="noopener">View photo</a>
+      {%- else %} {{ val }}{%- endif -%}
+    </p>
+  {%- endif -%}
+{%- endfor -%}

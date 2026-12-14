@@ -144,47 +144,22 @@ def hole_webs(des: Design) -> tuple[list[dict], float]:
     return issues, worst
 
 
-def loads(des: Design) -> tuple[dict, list[dict]]:
-    """Static checks for a wall-hung panel (gravity along -Y).
-    * pin root bending (cantilever from base, lever = piece COM height)
-    * axial retention each pin must provide (moment of weight about the
-      support line, worst case shared by the two farthest-apart pins)
-    * flat-assembly stability: COM inside the support triangle."""
-    cfg = des.cfg
-    issues = []
-    out = {}
-    allow = cfg.pin_yield_mpa / cfg.pin_safety_factor
+def flat_stability(des: Design) -> tuple[dict, list[dict]]:
+    """During assembly the art lies flat: COM must be inside the support
+    triangle of the shoulder contacts (else the plate tips over)."""
+    out, issues = {}, []
     for p in des.pieces.values():
         pins = des.own_pins(p)
-        if not pins:
+        if len(pins) < 3:
             continue
-        m = des.piece_mass_g(p)
-        W = m * G_ACC
         com = des.piece_com(p)
-        n = len(pins)
-        sig = 0.0
-        for q in pins:
-            d = cfg.pins.tier_diams[0]
-            M = W / n * com[2]
-            sig = max(sig, 32 * M / (math.pi * d ** 3))
-        zmid = np.array([p.plane.bottom_z(q.x, q.y, des.t) + des.t / 2 for q in pins])
-        arm = float(np.max(np.abs(com[2] - zmid)))
-        span = max(abs(a.y - b.y) for a in pins for b in pins) or 1e-3
-        F_ax = W * arm / span
-        # flat stability
-        cps = [q.xy + des.lib.radius(q.seat(des.lib).tier) * p.plane.downhill() for q in pins]
-        stable = None
-        if len(cps) >= 3:
-            tri = Polygon(cps).convex_hull
-            stable = bool(tri.buffer(-0.5).contains(shapely.Point(com[0], com[1])))
-        out[p.label] = {"mass_g": round(m, 2), "pin_root_stress_mpa": round(sig, 4),
-                        "pin_stress_allowable_mpa": round(allow, 2),
-                        "axial_retention_needed_n": round(F_ax, 4), "stable_flat": stable}
-        if sig > allow:
-            issues.append({"type": "pin-stress", "a": f"piece:{p.id}", "value": sig, "severity": "error"})
-        if stable is False:
+        cps = [q.xy + des.lib.contact_radius(q.seat(des.lib), p.plane.tilt) * p.plane.downhill() for q in pins]
+        tri = Polygon(cps).convex_hull
+        stable = bool(tri.buffer(-0.5).contains(shapely.Point(com[0], com[1])))
+        out[p.label] = stable
+        if not stable:
             issues.append({"type": "flat-stability", "a": f"piece:{p.id}", "severity": "warning",
-                           "what": "COM outside support triangle; relies on press-fit while assembling"})
+                           "what": "COM outside support triangle; relies on retention while assembling"})
     return out, issues
 
 
@@ -194,11 +169,18 @@ def finalize(des: Design, notes: list[dict], log=print):
     des.canonicalize()
     checker = getattr(des, "_checker", None) or Checker(des)
     issues, extra = checker.run_all()
-    order, aiss = assembly_sequence(des)
+    from .assembly import assembly_path
+    from .mechanics import design_mechanics
+    from .tolerance import design_tolerance
+
+    heuristic_order, aiss_h = assembly_sequence(des)
+    order, aiss, path_info = assembly_path(des)
     for k, pid in enumerate(order):
         des.pieces[pid].order = k + 1
     hw, worst_web = hole_webs(des)
-    ld, liss = loads(des)
+    ld, liss = design_mechanics(des)
+    stab, siss = flat_stability(des)
+    tol, tiss = design_tolerance(des)
     biss = check_base(des)
     gaps = visible_gaps(des)
     gap_issues = []
@@ -213,13 +195,13 @@ def finalize(des: Design, notes: list[dict], log=print):
         elif min(v.values()) < 0.15:
             occ_issues.append({"type": "occluded-oblique", "a": lbl, "value": min(v.values()),
                                "severity": "warning"})
-    all_issues = issues + aiss + hw + liss + biss + gap_issues + occ_issues
+    all_issues = issues + aiss + hw + liss + siss + tiss + biss + gap_issues + occ_issues
     errors = [i for i in all_issues if i.get("severity") == "error"]
     warns = [i for i in all_issues if i.get("severity") == "warning"]
     tilts = [math.degrees(p.plane.tilt) for p in des.pieces.values()]
     codes = {}
     for q in des.pins.values():
-        c = q.seat(des.lib).code
+        c = q.code(des.lib)
         codes[c] = codes.get(c, 0) + 1
     des.report = {
         "summary": {"pieces": len(des.pieces), "pins": len(des.pins), "pin_types_used": len(codes),
@@ -229,8 +211,14 @@ def finalize(des: Design, notes: list[dict], log=print):
                     "software_verdict": "PASS" if not errors else "FAIL"},
         "pin_type_counts": dict(sorted(codes.items())),
         "assembly_order": [des.pieces[i].label for i in order],
+        "assembly_order_heuristic_v01": [des.pieces[i].label for i in heuristic_order],
+        "assembly_path": path_info,
         "occlusion_visible_fraction": occ,
         "loads": ld,
+        "flat_stability": stab,
+        "tolerance": tol,
+        "artistic_deviation": art_deviation_summary(des),
+        "tessellation": _tess(des),
         "issues": all_issues,
         "build_notes": notes,
         "verification_status": verification_status(not errors),
@@ -242,16 +230,38 @@ def finalize(des: Design, notes: list[dict], log=print):
     return des.report
 
 
+def _tess(des):
+    from .collision import tessellation_bounds
+    return tessellation_bounds(des)
+
+
+def art_deviation_summary(des: Design) -> dict:
+    per = {p.label: des.artistic_deviation(p) for p in des.pieces.values()}
+    per = {k: v for k, v in per.items() if v}
+    if not per:
+        return {}
+    return {"max_abs_mm": max(v["max_abs_mm"] for v in per.values()),
+            "rms_mean_mm": round(float(np.mean([v["rms_mm"] for v in per.values()])), 4),
+            "max_art_nonplanarity_mm": max(v["art_nonplanarity_max_mm"] for v in per.values()),
+            "pieces": {k: {kk: vv for kk, vv in v.items() if kk != "per_vertex_mm"} for k, v in per.items()}}
+
+
 def verification_status(sw_ok: bool) -> list[dict]:
     S = "software-verified" if sw_ok else "software-FAILED"
     P = "NOT verified - needs physical prototype"
     return [
         {"criterion": "All plates are flat and laser-cuttable (2D outline, perpendicular cut)", "status": S},
         {"criterion": "Cut-file dimensions equal 3D model (isometric unfold, kerf compensated)", "status": S},
-        {"criterion": "No collisions plate/plate, pin/plate, pin/pin, keepouts (exact solids, FCL)", "status": S},
-        {"criterion": "Each plate rests on its 3 shoulders (contact solved and mesh-checked)", "status": S},
+        {"criterion": "No collisions plate/plate, pin/plate, pin/pin, keepouts (boolean volume + FCL, "
+                      "conservative tessellation, play-aware limits)", "status": S},
+        {"criterion": "Each plate rests on its 3 shoulders (analytic solver, fillet contact; contact location "
+                      "mesh-checked)", "status": S},
         {"criterion": "Base holes coincide with pin axes (same source data)", "status": S},
-        {"criterion": "Assembly sequence exists (vertical drop, DAG without cycles)", "status": S},
+        {"criterion": "Assembly path exists (exact swept volumes of the vertical drop, no cycle, no fixed-pin block)",
+         "status": S},
+        {"criterion": "Fits / bearing / head engagement under the tolerance profile", "status":
+            S + " against ASSUMED tolerances - " + P},
+        {"criterion": "Pin stresses (analytical, knocked-down allowable)", "status": "analytical only - " + P},
         {"criterion": "Regenerable from design.json", "status": S},
         {"criterion": "Pin press-fit retention force / creep when wall-hung", "status": P},
         {"criterion": "Real laser kerf and FDM pin diameter accuracy within tolerance", "status": P},

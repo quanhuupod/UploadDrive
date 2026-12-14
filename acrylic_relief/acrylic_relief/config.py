@@ -12,34 +12,93 @@ from typing import Any
 
 @dataclass
 class PinLibraryConfig:
-    """Standard stepped ("terraced") pin family.
+    """Pin family.
 
-    A pin is axisymmetric (no anti-rotation needed). From bottom to top:
-    plug (through base plate) | flange (sits on base) | shank (length S) |
-    tiers 0..N-1, each `tier_pitch` tall, diameters decreasing upward.
-    A piece hole is sized to PASS tier j+1 and REST on the shoulder of tier j,
-    so the hole size selects the seat height (poka-yoke) and the shank length
-    selects the height window. Seat height:
-        z_seat(S, j) = flange_t + S + (j + 1) * tier_pitch
-    Above the seat only a short "tip" of tier j+1 (length tip_len) is kept; it
-    locates the piece laterally and carries the press-fit ribs.
+    style = "single" (default since v0.2, see docs/TECHNICAL.md §P0):
+        one seat post of diameter tier_diams[0] (flat shoulder with an edge
+        fillet) and one locating head of diameter tier_diams[1]. The post
+        length selects the seat height (finished SKU, 1 mm grid by default),
+        the head length is chosen per pin from `head_lengths` so that the head
+        both ENGAGES the hole wall at the plate's tilt and stays HIDDEN below
+        the top face (P0.5). Bearing = R_seat - rho is large (~1.4 mm) and
+        independent of tilt (P0.3/P0.6).
+    style = "stepped" (v0.1 baseline, kept for comparison / rollback):
+        tiers 0..N-1 each `tier_pitch` tall; a hole passes tier j+1 and rests on
+        the shoulder of tier j, z_seat(S, j) = flange_t + S + (j + 1) * tier_pitch.
+        Tolerance analysis shows its 0.1 mm clearance / 0.3 mm bearing do not
+        survive the FDM + laser tolerance stack (reports/audit).
+    In both styles z_seat(S, j) = flange_t + S + (j + 1) * tier_pitch; for
+    "single" j = 0 and tier_pitch is the length of the post above the shank.
     """
 
-    tier_pitch: float = 2.0
-    tier_diams: list[float] = field(default_factory=lambda: [6.6, 5.8, 5.0, 4.2, 3.4, 2.6])
-    # Two interleaved families offset by 1 mm give 1 mm height resolution
-    # with a 2 mm tier pitch.
-    shank_lengths: list[float] = field(default_factory=lambda: [0.0, 1.0, 10.0, 11.0, 20.0, 21.0])
-    tip_len: float = 1.8          # length of pass-through tier kept above the seat
-    flange_d: float = 8.0
+    style: str = "single"
+    tier_pitch: float = 1.0
+    tier_diams: list[float] = field(default_factory=lambda: [8.0, 3.6])
+    shank_lengths: list[float] = field(default_factory=lambda: [float(x) for x in range(0, 31)])
+    tip_len: float = 2.4          # default head length (stepped: kept tip above the seat)
+    head_lengths: list[float] = field(default_factory=lambda: [2.4, 3.2])  # single: per-pin choice
+    flange_d: float = 9.0         # flange face seats flat on the base -> defines perpendicularity
     flange_t: float = 1.0
     plug_d: float = 3.6           # plug that goes through the base plate
     plug_extra: float = 0.0       # plug length beyond base thickness (snap lip)
-    hole_clearance: float = 0.10  # radial clearance hole <-> pass-through tier
-    min_bearing: float = 0.25     # radial shoulder overlap that must remain under the piece
-    rib_interference: float = 0.08  # radial interference of press-fit ribs (STL only)
+    plug_slit: bool = True        # axial slit in the plug (compliance; weakens it in bending)
+    hole_clearance: float = 0.22  # nominal radial clearance of the locating (A) hole <-> head
+    min_bearing: float = 0.25     # radial shoulder overlap that must remain under the piece at LMC
+    seat_fillet: float = 0.2      # outer edge fillet of the shoulder (contact on this torus)
+    root_fillet: float = 0.05     # concave fillet head -> shoulder (hole must clear it)
+    head_chamfer: float = 0.3     # lead-in chamfer on the head tip
+    engage_min: float = 0.3       # head must overlap the hole wall by this much (P0.5)
+    hide_margin: float = 0.3      # head tip stays this far below the top face
+    retention: str = "ribs"       # ribs | cap | snap | adhesive | none (P0.4)
+    rib_interference: float = 0.16  # radial interference of crush ribs vs the NOMINAL A-hole passage:
+    #   rib outer radius = r_head + hole_clearance + rib_interference (= 2.18 mm for the defaults).
+    #   Chosen so the ribs still touch at LMC (pin -0.075, hole +0.05, taper +0.03 radial).
     rib_count: int = 3
+    rib_width: float = 0.5
+    locating: str = "ABC"         # ABC (A tight, B slot along AB, C loose) | uniform (P0.7)
     segments: int = 64            # facets of printed/simulated cylinders
+
+
+@dataclass
+class ToleranceProfile:
+    """Manufacturing tolerances (mm, deg). DEFAULTS ARE ASSUMPTIONS until the
+    physical validation kit has been measured (kit/measurements/*.csv ->
+    `acrylic-relief calibrate`)."""
+
+    source: str = "assumed (not measured)"
+    pin_d: float = 0.15           # +- on printed diameters (head, post)
+    hole_d: float = 0.10          # +- on laser-cut hole size
+    hole_taper: float = 0.06      # laser cone: bottom vs top width difference (diameter)
+    hole_pos: float = 0.05        # radial position error of a hole in the piece
+    base_hole_pos: float = 0.05   # radial position error of a pin hole in the base (laser, same machine as pieces)
+    plug_play: float = 0.03       # radial play of the plug in the base hole
+    shoulder_z: float = 0.10      # +- seat height of a printed pin
+    perpendicularity_deg: float = 0.3   # pin axis tilt after pressing in (flange face seated on the base)
+    acrylic_t: float = 0.20       # +- sheet thickness
+    base_flatness: float = 0.20   # base plate bow over the canvas
+    rib_crush_max: float = 0.35   # REQUIREMENT on the rib design (to verify with kit A): max radial
+    #                               interference a rib crushes without cracking / crazing the acrylic
+    kerf: float = 0.03            # +- on kerf after calibration
+    stack: str = "rss"            # rss (statistical, used for hole allowances) | worst (100% worst case)
+
+
+@dataclass
+class MechanicsConfig:
+    """Material data for the analytical mechanics module (P0.8). All values
+    are literature/assumed values, NOT measured on our prints."""
+
+    pin_material: str = "PETG (FDM)"
+    pin_E_mpa: float = 2000.0
+    pin_nu: float = 0.40
+    pin_yield_mpa: float = 45.0
+    fdm_interlayer_factor: float = 0.5   # z-direction (interlayer) strength / bulk strength
+    creep_factor: float = 0.30           # sustained-load fraction of short-term strength
+    safety_factor: float = 2.0
+    acrylic_E_mpa: float = 3000.0
+    acrylic_nu: float = 0.37
+    acrylic_craze_mpa: float = 15.0      # sustained local stress that may craze laser-cut PMMA (assumed)
+    press_force_n: float = 20.0          # assumed hand force pressing one piece down
+    stress_concentration: float = 2.0    # Kt at flange -> plug step (r/d ~ 0.05, Peterson)
 
 
 @dataclass
@@ -111,7 +170,13 @@ class Config:
     pin_yield_mpa: float = 45.0
     pin_safety_factor: float = 4.0
 
+    gap_touch: float = 0.05       # min clearance left at the worst play/position extreme (P0.7)
+    kerf_mode: str = "software"   # software (CUT layer offset by kerf/2) | machine (nominal only; laser compensates)
+    tool_d: float = 8.0           # press tool (tube) outer diameter used for the access check (P0.10)
+
     pins: PinLibraryConfig = field(default_factory=PinLibraryConfig)
+    tolerances: ToleranceProfile = field(default_factory=ToleranceProfile)
+    mechanics: MechanicsConfig = field(default_factory=MechanicsConfig)
     elevation: ElevationConfig = field(default_factory=ElevationConfig)
     base: BaseConfig = field(default_factory=BaseConfig)
 
@@ -122,7 +187,8 @@ class Config:
     @classmethod
     def from_dict(cls, d: dict[str, Any] | None) -> "Config":
         d = dict(d or {})
-        sub = {"pins": PinLibraryConfig, "elevation": ElevationConfig, "base": BaseConfig}
+        sub = {"pins": PinLibraryConfig, "elevation": ElevationConfig, "base": BaseConfig,
+               "tolerances": ToleranceProfile, "mechanics": MechanicsConfig}
         kw: dict[str, Any] = {}
         names = {f.name for f in fields(cls)}
         for k, v in d.items():

@@ -1,0 +1,32 @@
+{
+  "pins": {
+    "style": "stepped",
+    "tier_pitch": 2.0,
+    "tier_diams": [
+      6.6,
+      5.8,
+      5.0,
+      4.2,
+      3.4,
+      2.6
+    ],
+    "shank_lengths": [
+      0.0,
+      1.0,
+      10.0,
+      11.0,
+      20.0,
+      21.0
+    ],
+    "tip_len": 1.8,
+    "head_lengths": [
+      1.8
+    ],
+    "flange_d": 8.0,
+    "hole_clearance": 0.1,
+    "rib_interference": 0.08,
+    "seat_fillet": 0.0,
+    "root_fillet": 0.0,
+    "locating": "uniform"
+  }
+}

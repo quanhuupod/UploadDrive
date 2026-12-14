@@ -1,0 +1,59 @@
+{
+ "P0.1": {
+  "fit_plane": [
+   9.5,
+   0.05000000000000008,
+   0.0500000000000001
+  ],
+  "artistic_residuals": [
+   0.5,
+   -0.5,
+   0.5,
+   -0.5
+  ],
+  "manufacturing_vertices_coplanar_residual": 0.0,
+  "verdict": "Reviewer đúng về dữ liệu nghệ thuật, nhưng hình học sản xuất baseline đã luôn phẳng (đỉnh 3D được sinh bằng plane.lift). Thiếu: báo cáo sai lệch thẩm mỹ theo từng mảnh."
+ },
+ "P0.3": {
+  "min_radial_clearance_worst_case_per_tier": [
+   -0.025,
+   -0.025,
+   -0.025,
+   -0.025,
+   -0.025
+  ],
+  "verdict": "Reviewer đúng: âm ở mọi tầng (-0.025 mm)."
+ },
+ "P0.5": {
+  "delta_z_uphill": 2.891,
+  "tip_len": 1.8,
+  "verdict": "Reviewer đúng: phía dốc lên mặt dưới mica cao hơn đỉnh đầu chốt ⇒ không có định vị chống trượt xuống dốc."
+ },
+ "P0.6": {
+  "nominal_bearing": 0.3,
+  "usable_with_fillet_0.15": 0.15,
+  "verdict": "Đúng."
+ },
+ "P0.8": {
+  "reviewer_3pins_d3.6_L30": 0.1221,
+  "reviewer_1pin": 0.3662,
+  "baseline_formula_d6.6_L20": 0.0132,
+  "verdict": "Công thức/đơn vị baseline đúng nhưng dùng tiết diện thân Ø6.6 thay vì tiết diện yếu nhất (chân xẻ rãnh, tầng nhỏ), không xét tải dồn 1 chốt, không Kt ⇒ đánh giá thấp."
+ },
+ "P0.9": {
+  "fcl_is_collision": false,
+  "fcl_distance": 4.0,
+  "verdict": "Reviewer đúng: FCL BVH mesh-mesh bỏ sót khối nằm trong khối. Ngoài ra baseline dùng đa giác NGOẠI tiếp cho lỗ (lỗ to hơn) ⇒ không bảo thủ."
+ },
+ "P1.2": {
+  "k3": {
+   "violation": 0.0,
+   "tilt": 21.04
+  },
+  "k30": {
+   "violation": 0.0,
+   "tilt": 21.04
+  },
+  "verdict": "So sánh tìm kiếm hẹp vs rộng trên mảnh dốc gần giới hạn."
+ }
+}

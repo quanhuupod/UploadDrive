@@ -63,9 +63,11 @@ def candidate_points(poly_xy: np.ndarray, plane: Plane, cfg: Config, lib: PinLib
     # per-candidate seat tier estimate -> passage radius
     rho = np.empty(len(G))
     for i, xy in enumerate(G):
-        z = seat_height_needed(plane, t, xy, lib.radius(1))
+        z = seat_height_needed(plane, t, xy, lib.radius(min(1, len(lib.cfg.tier_diams) - 2)), lib.r_f)
         seat = lib.nearest(z, 1)[0]
         rho[i] = lib.rho(seat)
+    # loose / slot holes are bigger than rho: budget the largest allowance
+    rho = rho + hole_allowance_estimate(cfg, lib)
     need = rho + 2 * s + cfg.hole_edge_margin + inset_est + cfg.tolerance + extra_margin
     d_edge = shapely.distance(pts, poly.exterior)
     ok = d_edge >= need
@@ -121,79 +123,181 @@ def choose_pins(cands: np.ndarray, com_xy: np.ndarray, n: int, dmin: float) -> l
     return best
 
 
+def hole_allowance_estimate(cfg: Config, lib: PinLibrary) -> float:
+    """Upper estimate of the extra hole radius of B/C holes (placement margin)."""
+    from .tolerance import _comb, pos_error_pin
+    tp = cfg.tolerances
+    e = pos_error_pin(tp, lib.z_range[1] + max(lib.head_options()))
+    if cfg.pins.locating == "uniform":
+        return _comb([e, tp.hole_pos], tp.stack)
+    rot = _comb([e, e, tp.hole_pos, tp.hole_pos], tp.stack) * 1.3
+    return max(_comb([e, tp.hole_pos, e, tp.hole_pos, rot], tp.stack), _comb([e, e, tp.hole_pos, tp.hole_pos], tp.stack))
+
+
 # ------------------------------------------------------------------ seats
 def _contact_plane(pins_xy, seats: list[Seat], lib: PinLibrary, cx, cy, t, start: Plane) -> Plane:
+    """Fixed-point solver (v0.1), kept as an independent ORACLE for the
+    analytic solver: iterate contact points -> plane through them."""
     plane = start
-    for _ in range(30):
-        pts = [np.r_[contact_point(plane, xy, lib.radius(s.tier)), s.z] for xy, s in zip(pins_xy, seats)]
+    for _ in range(60):
+        tilt = plane.tilt
+        pts = [np.r_[contact_point(plane, xy, lib.contact_radius(s, tilt)), s.z + lib.contact_dz(tilt)]
+               for xy, s in zip(pins_xy, seats)]
         new = plane_through_bottom_points(pts, cx, cy, t)
-        if abs(new.gx - plane.gx) + abs(new.gy - plane.gy) + abs(new.zc - plane.zc) < 1e-12:
+        if abs(new.gx - plane.gx) + abs(new.gy - plane.gy) + abs(new.zc - plane.zc) < 1e-13:
             plane = new
             break
         plane = new
     return plane
 
 
+class DegenerateSupport(ValueError):
+    pass
+
+
+def analytic_contact_plane(pins_xy, h, R, t, cx, cy, r_f: float = 0.0, cond_max: float = 1e6,
+                           min_height: float = 2.0, prefer_q: float | None = None) -> Plane:
+    """P1.1 - closed-form three-support solution.
+
+    Bottom plane z = b + g.x, q = |g|. Contact of seat i (radius R_i, height
+    h_i, sharp edge) on the downhill side:  b + g.x_i = h_i + R_i q.
+    With M = [1, x_i - cx, y_i - cy]:  [b, g] = M^-1 (h + R q) = u0 + v0 q,
+    g = u + v q, and q = |g| gives (1 - |v|^2) q^2 - 2 (u.v) q - |u|^2 = 0.
+    A fillet r_f is handled exactly by solving for the plane offset r_f below
+    the plate bottom, which passes through the torus core circles
+    (R - r_f, h - r_f); the plate is then t + r_f above that offset plane.
+    Raises DegenerateSupport for near-collinear supports."""
+    P = np.asarray(pins_xy, float)
+    if len(P) != 3:
+        raise DegenerateSupport("needs exactly 3 supports")
+    d = [np.linalg.norm(P[i] - P[j]) for i, j in ((0, 1), (1, 2), (0, 2))]
+    area2 = abs((P[1, 0] - P[0, 0]) * (P[2, 1] - P[0, 1]) - (P[1, 1] - P[0, 1]) * (P[2, 0] - P[0, 0]))
+    if area2 / max(d) < min_height:
+        raise DegenerateSupport(f"near-collinear supports (min triangle height {area2 / max(d):.3f} mm)")
+    M = np.column_stack([np.ones(3), P[:, 0] - cx, P[:, 1] - cy])
+    if np.linalg.cond(M) > cond_max:
+        raise DegenerateSupport(f"ill-conditioned support matrix (cond {np.linalg.cond(M):.3g})")
+    hh = np.asarray(h, float) - r_f
+    RR = np.asarray(R, float) - r_f
+    Minv = np.linalg.inv(M)
+    u0, v0 = Minv @ hh, Minv @ RR
+    u, v = u0[1:], v0[1:]
+    A = 1.0 - v @ v
+    B = -2.0 * (u @ v)
+    C = -(u @ u)
+    roots = []
+    if abs(A) < 1e-12:
+        if abs(B) > 1e-15:
+            roots = [-C / B]
+    else:
+        disc = B * B - 4 * A * C
+        if disc >= -1e-15:
+            sq = math.sqrt(max(disc, 0.0))
+            roots = [(-B + sq) / (2 * A), (-B - sq) / (2 * A)]
+    roots = [q for q in roots if q >= -1e-12]
+    if not roots:
+        raise DegenerateSupport("no real non-negative slope solution")
+    if prefer_q is not None:
+        roots.sort(key=lambda q: abs(q - prefer_q))
+    else:
+        roots.sort()
+    q = max(roots[0], 0.0)
+    g = u + v * q
+    b = u0[0] + v0[0] * q
+    a = b + (t + r_f) * math.sqrt(1.0 + q * q)
+    return Plane(cx, cy, float(a), float(g[0]), float(g[1]))
+
+
+def effective_tilt_max(cfg: Config, lib: PinLibrary) -> float:
+    """Degrees. Config limit, further limited (single style) by head
+    engagement + hiding at the thinnest sheet (P0.5)."""
+    lim = cfg.tilt_max_deg
+    if lib.single:
+        lim = min(lim, math.degrees(lib.max_tilt_for(cfg.acrylic_t - cfg.tolerances.acrylic_t)))
+    return lim
+
+
 def solve_seats(poly_xy: np.ndarray, desired: Plane, pins_xy: list[np.ndarray], cfg: Config,
-                lib: PinLibrary, k: int = 3):
-    """Return (plane, seats, info). Plane rests exactly on the chosen shoulders."""
+                lib: PinLibrary, k: int = 3, levels=(3, 5, 7)):
+    """Return (plane, seats, info). Plane rests exactly on the chosen shoulders.
+    P1.2 adaptive snap: the k nearest seats per pin are tried for k = 3, then
+    5, 7 while the best combination still violates a limit or the art error
+    keeps improving by > 0.05 mm. info["heads"] has the head length per pin."""
     t = cfg.acrylic_t
-    tmax = math.tan(math.radians(cfg.tilt_max_deg)) + 1e-9
+    t_min = t - cfg.tolerances.acrylic_t
+    tmax = math.tan(math.radians(effective_tilt_max(cfg, lib))) + 1e-9
     V = np.asarray(poly_xy, float)
     zd = desired.z(V[:, 0], V[:, 1])
     cx, cy = desired.cx, desired.cy
 
-    def evaluate(plane: Plane):
+    def heads_for(plane, seats):
+        return [lib.choose_head(s, plane.tilt, t_min) if lib.single else lib.cfg.tip_len for s in seats]
+
+    def evaluate(plane: Plane, seats=None):
         top = plane.z(V[:, 0], V[:, 1])
-        # bottom-face vertices = top vertices - t*n  ->  z = top - t*cos(tilt)
         bot3 = top - t * plane.normal[2]
         viol = 0.0
         viol += max(0.0, plane.slope - tmax) * 100
         viol += max(0.0, cfg.h_min - float(bot3.min()))
         viol += max(0.0, float(top.max()) - cfg.h_max)
+        if seats is not None and lib.single:
+            viol += sum(1.0 for h in heads_for(plane, seats) if h is None)
         cost = float(np.sqrt(np.mean((top - zd) ** 2)))
         return viol, cost
 
     if len(pins_xy) == 2:
-        # flat mode: both shoulders equal, plate horizontal
         zt = float(np.mean(zd))
         best = None
         for s in lib.nearest(zt - t, 3):
             pl = Plane(cx, cy, s.z + t, 0.0, 0.0)
-            v, c = evaluate(pl)
+            v, c = evaluate(pl, [s, s])
             if best is None or (v, c) < best[0]:
                 best = ((v, c), pl, [s, s])
         (v, c), pl, seats = best
-        return pl, seats, {"violation": v, "rms_to_art": c}
+        return pl, seats, {"violation": v, "rms_to_art": c, "heads": heads_for(pl, seats), "k_used": 3}
 
-    plane = desired
     best = None
-    for _outer in range(4):
-        opts = []
-        for xy in pins_xy:
-            # candidate seats near the required shoulder height for each tier radius
-            zs = []
-            for s in lib.seats:
-                zn = seat_height_needed(desired, t, xy, lib.radius(s.tier))
-                zs.append((abs(s.z - zn), s))
-            zs.sort(key=lambda a: a[0])
-            opts.append([s for _, s in zs[:k]])
-        for combo in itertools.product(*opts):
-            pl = _contact_plane(pins_xy, list(combo), lib, cx, cy, t, plane)
-            v, c = evaluate(pl)
-            key = (round(v, 9), c)
-            if best is None or key < best[0]:
-                best = (key, pl, list(combo))
-        if best[1] is plane:
-            break
-        plane = best[1]
+    evaluated = 0
+    k_used = levels[0]
+    for kk in levels:
+        plane = desired
+        for _outer in range(3):
+            opts = []
+            for xy in pins_xy:
+                zs = []
+                for s in lib.seats:
+                    zn = seat_height_needed(plane, t, xy, lib.seat_radius(s), lib.r_f)
+                    zs.append((abs(s.z - zn), s.z, s))
+                zs.sort(key=lambda a: (a[0], a[1]))
+                opts.append([s for _, _, s in zs[:kk]])
+            improved = False
+            for combo in itertools.product(*opts):
+                try:
+                    pl = analytic_contact_plane(pins_xy, [s.z for s in combo],
+                                                [lib.seat_radius(s) for s in combo], t, cx, cy, lib.r_f,
+                                                prefer_q=desired.slope)
+                except DegenerateSupport:
+                    continue
+                evaluated += 1
+                v, c = evaluate(pl, list(combo))
+                key = (round(v, 9), round(c, 9))
+                if best is None or key < best[0]:
+                    best = (key, pl, list(combo))
+                    k_used = kk
+                    improved = True
+            if not improved:
+                break
+            plane = best[1]
+    if best is None:
+        raise DegenerateSupport("no valid support combination")
     (v, c), pl, seats = best
-    return pl, seats, {"violation": v, "rms_to_art": c}
+    return pl, seats, {"violation": v, "rms_to_art": c, "heads": heads_for(pl, seats), "k_used": k_used,
+                       "combinations": evaluated}
 
 
 def verify_seating(plane: Plane, pins_xy, seats, lib: PinLibrary, t: float) -> float:
-    """Max |shoulder height - plate bottom at contact| (should be ~0)."""
+    """Max |shoulder height - height needed by the plate| (should be ~0)."""
     err = 0.0
     for xy, s in zip(pins_xy, seats):
-        err = max(err, abs(seat_height_needed(plane, t, xy, lib.radius(s.tier)) - s.z))
+        err = max(err, abs(seat_height_needed(plane, t, xy, lib.seat_radius(s), lib.r_f) - s.z))
     return err

@@ -115,10 +115,16 @@ class Drawing:
 
 
 # ------------------------------------------------------------- pieces
+def effective_kerf(cfg) -> float:
+    """P1.7: compensate ONCE. kerf_mode="machine" means the laser software
+    offsets the path itself, so the CUT layer must be the nominal geometry."""
+    return cfg.kerf if cfg.kerf_mode == "software" else 0.0
+
+
 def piece_cut_geometry(des: Design, p: Piece, kerf: float | None = None):
     """(nominal polygon with holes, kerf-compensated cut polygon) in plate frame."""
     nom = des.cut_polygon_uv(p)
-    k = des.cfg.kerf if kerf is None else kerf
+    k = effective_kerf(des.cfg) if kerf is None else kerf
     cut = nom.buffer(k / 2, join_style="mitre", mitre_limit=4.0, quad_segs=16) if k > 0 else nom
     return nom, cut
 
@@ -211,20 +217,21 @@ def base_drawing(des: Design) -> Drawing:
     b = des.cfg.base
     d = Drawing()
     outline = base_outline(des)
-    d.shapely("CUT", outline.buffer(des.cfg.kerf / 2, join_style="mitre"))
+    kf = effective_kerf(des.cfg)
+    d.shapely("CUT", outline.buffer(kf / 2, join_style="mitre"))
     d.shapely("CUT_NOMINAL", outline)
     rh = pin_hole_d(des) / 2
     for q in des.pins.values():
-        d.circle("CUT", q.x, q.y, rh - des.cfg.kerf / 2)
+        d.circle("CUT", q.x, q.y, rh - kf / 2)
         d.circle("CUT_NOMINAL", q.x, q.y, rh)
     for k in des.keyholes:
         ks = keyhole_shape(des, k)
-        d.shapely("CUT", ks.buffer(-des.cfg.kerf / 2))
+        d.shapely("CUT", ks.buffer(-kf / 2))
         d.shapely("CUT_NOMINAL", ks)
     pos = label_positions(des, b.label_height)
     for q in des.pins.values():
         if q.id in pos:
-            for tp in text_polys(q.seat(des.lib).code, *pos[q.id], b.label_height):
+            for tp in text_polys(q.code(des.lib), *pos[q.id], b.label_height):
                 d.poly("ENGRAVE", tp)
     # flange footprints (reference) and orientation mark
     for q in des.pins.values():
@@ -243,27 +250,22 @@ def export_base(des: Design, folder: str):
 
 # ---------------------------------------------------------------- pins
 def export_pins(des: Design, folder: str):
+    """pins/<code>.stl (finished SKUs used), pins/print_plate.3mf (all
+    instances), and pins/retention_options/ (P0.4 prototypes A-D for kit B)."""
     pdir = os.path.join(folder, "pins")
     os.makedirs(pdir, exist_ok=True)
     bt = des.cfg.base.thickness
     counts = Counter()
-    seats = {}
+    spec = {}
     for q in des.pins.values():
-        s = q.seat(des.lib)
-        counts[s.code] += 1
-        seats[s.code] = s
+        c = q.code(des.lib)
+        counts[c] += 1
+        spec[c] = (q.seat(des.lib), des.pin_head(q))
     meshes = {}
-    for code, s in seats.items():
-        tm = to_trimesh(pin_manifold(des.lib, s, bt, print_features=True))
+    for code, (s, h) in spec.items():
+        tm = to_trimesh(pin_manifold(des.lib, s, bt, print_features=True, head=h))
         tm.export(os.path.join(pdir, f"{code}.stl"))
         meshes[code] = tm
-    # snap-off masters: full ladder per shank family
-    for S in sorted({s.shank for s in des.lib.seats}):
-        top = des.lib.seat_by_code(S, len(des.cfg.pins.tier_diams) - 2)
-        tm = to_trimesh(pin_manifold(des.lib, top, bt, print_features=False))
-        tm.export(os.path.join(pdir, f"MASTER_{top.sku}.stl"))
-    # print plate: all instances, standing on the flange is impossible (plug
-    # below) -> stand on plug end; grid layout
     scene = trimesh.Scene()
     pitch = des.cfg.pins.flange_d + 4
     n = sum(counts.values())
@@ -290,11 +292,12 @@ def assembly_scene(des: Design) -> trimesh.Scene:
     base.visual.face_colors = [200, 220, 235, 120]
     scene.add_geometry(base, node_name="base")
     for p in des.pieces.values():
-        m = to_trimesh(piece_manifold(des, p))
+        m = to_trimesh(piece_manifold(des, p, mode="cut"))
         m.visual.face_colors = _hex_rgba(p.color)
         scene.add_geometry(m, node_name=f"piece_{p.label}")
     for q in des.pins.values():
-        m = to_trimesh(pin_manifold(des.lib, q.seat(des.lib), des.cfg.base.thickness, q.xy, segments=24))
+        m = to_trimesh(pin_manifold(des.lib, q.seat(des.lib), des.cfg.base.thickness, q.xy, segments=24,
+                                    head=des.pin_head(q)))
         m.visual.face_colors = [235, 235, 235, 255]
         scene.add_geometry(m, node_name=f"pin_{q.id}")
     return scene
@@ -321,18 +324,18 @@ def export_tables(des: Design, folder: str):
                         round(float(np.ptp(uv[:, 1])), 2), round(des.piece_area(p), 1),
                         round(des.piece_mass_g(p), 2), round(math.degrees(p.plane.tilt), 2),
                         round(float(bot.min()), 2), round(float(top.max()), 2), " ".join(p.pin_ids),
-                        " ".join(des.pins[i].seat(des.lib).code for i in p.pin_ids), len(p.pin_ids),
+                        " ".join(des.pins[i].code(des.lib) for i in p.pin_ids), len(p.pin_ids),
                         len(p.clearance_pin_ids), " ".join(p.source)])
     with open(os.path.join(folder, "pins.csv"), "w", newline="", encoding="utf-8") as fh:
         w = csv.writer(fh)
-        w.writerow(["pin_id", "piece", "code", "sku_master", "x_mm", "y_mm", "seat_z_mm", "seat_tier",
-                    "seat_d_mm", "pass_d_mm", "tip_z_mm"])
+        w.writerow(["pin_id", "piece", "role", "code", "sku_base", "x_mm", "y_mm", "seat_z_mm", "seat_tier",
+                    "seat_d_mm", "head_d_mm", "head_len_mm", "tip_z_mm"])
         for q in sorted(des.pins.values(), key=lambda q: q.id):
             s = q.seat(des.lib)
-            w.writerow([q.id, des.pieces[q.piece_id].label, s.code, s.sku, round(q.x, 3), round(q.y, 3), s.z,
-                        s.tier, des.cfg.pins.tier_diams[s.tier], des.cfg.pins.tier_diams[s.tier + 1],
-                        round(des.pin_top(q), 3)])
-    counts = Counter(q.seat(des.lib).code for q in des.pins.values())
+            w.writerow([q.id, des.pieces[q.piece_id].label, q.role, q.code(des.lib), s.sku, round(q.x, 3),
+                        round(q.y, 3), s.z, s.tier, des.cfg.pins.tier_diams[s.tier],
+                        des.cfg.pins.tier_diams[s.tier + 1], des.pin_head(q), round(des.pin_top(q), 3)])
+    counts = Counter(q.code(des.lib) for q in des.pins.values())
     colors = Counter(p.color for p in des.pieces.values())
     with open(os.path.join(folder, "bom.csv"), "w", newline="", encoding="utf-8") as fh:
         w = csv.writer(fh)
@@ -367,7 +370,7 @@ def export_assembly_map(des: Design, folder: str):
                    f'stroke="#555" stroke-width="0.2" stroke-dasharray="0.6 0.4"/>')
         out.append(f'<circle cx="{q.x:.2f}" cy="{Y(q.y):.2f}" r="1.0" fill="#111"/>')
         out.append(f'<text x="{q.x + 1.3:.2f}" y="{Y(q.y) - 1.3:.2f}" font-size="2.6" fill="#000">'
-                   f'{q.seat(des.lib).code}</text>')
+                   f'{q.code(des.lib)}</text>')
     for p in des.pieces.values():
         c = Polygon(des.top_poly(p)).representative_point()
         out.append(f'<text x="{c.x:.2f}" y="{Y(c.y):.2f}" font-size="5" font-weight="bold" text-anchor="middle" '

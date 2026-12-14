@@ -95,12 +95,14 @@ def cmd_pins(a):
     cfg = Config.load(a.config)
     lib = PinLibrary(cfg.pins)
     os.makedirs(a.out, exist_ok=True)
-    rows = ["code,sku,shank,seat_tier,seat_z,seat_d,pass_d,hole_passage_d"]
+    rows = ["code,sku_base,shank,seat_tier,seat_z,seat_d,head_d,head_len,hole_passage_d"]
     for s in lib.seats:
-        to_trimesh(pin_manifold(lib, s, cfg.base.thickness, print_features=True)).export(
-            os.path.join(a.out, f"{s.code}.stl"))
-        rows.append(f"{s.code},{s.sku},{s.shank},{s.tier},{s.z},{cfg.pins.tier_diams[s.tier]},"
-                    f"{cfg.pins.tier_diams[s.tier + 1]},{2 * lib.rho(s):.3f}")
+        for h in lib.head_options():
+            code = lib.code(s, h)
+            to_trimesh(pin_manifold(lib, s, cfg.base.thickness, print_features=True, head=h)).export(
+                os.path.join(a.out, f"{code}.stl"))
+            rows.append(f"{code},{s.sku},{s.shank},{s.tier},{s.z},{cfg.pins.tier_diams[s.tier]},"
+                        f"{cfg.pins.tier_diams[s.tier + 1]},{h},{2 * lib.rho(s):.3f}")
     with open(os.path.join(a.out, "pin_library.csv"), "w") as fh:
         fh.write("\n".join(rows) + "\n")
     print(f"{len(lib.seats)} pin types -> {a.out}; seat range {lib.z_range}")

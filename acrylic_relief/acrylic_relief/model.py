@@ -20,7 +20,7 @@ from .config import Config
 from .geometry import Plane, ellipse_points, ensure_ccw, offset_polygon_edges
 from .pins import PinLibrary, Seat, ellipse_hole
 
-SCHEMA = "acrylic_relief.design/1"
+SCHEMA = "acrylic_relief.design/2"
 
 
 @dataclass
@@ -31,9 +31,14 @@ class PinInst:
     y: float
     shank: float
     tier: int
+    role: str = "U"            # A (locating) | B (slot along AB) | C (loose) | U (uniform)
+    head: float | None = None  # head length (None = library default tip_len)
 
     def seat(self, lib: PinLibrary) -> Seat:
         return lib.seat_by_code(self.shank, self.tier)
+
+    def code(self, lib: PinLibrary) -> str:
+        return lib.code(self.seat(lib), self.head)
 
     @property
     def xy(self) -> np.ndarray:
@@ -41,7 +46,7 @@ class PinInst:
 
     def to_dict(self):
         return {"id": self.id, "piece_id": self.piece_id, "x": self.x, "y": self.y,
-                "shank": self.shank, "tier": self.tier}
+                "shank": self.shank, "tier": self.tier, "role": self.role, "head": self.head}
 
 
 @dataclass
@@ -57,13 +62,15 @@ class Piece:
     clearance_pin_ids: list[str] = field(default_factory=list)
     source: list[str] = field(default_factory=list)   # input polygon ids (merge/split trace)
     order: int = 0                     # assembly step
+    art_z: list[float] | None = None   # ARTISTIC target height per design vertex (P0.1)
 
     def to_dict(self):
         return {"id": self.id, "label": self.label, "color": self.color,
                 "design_poly": self.design_poly.tolist(),   # full precision: exact regeneration
                 "plane": self.plane.to_dict(), "edge_offsets": [float(o) for o in self.edge_offsets],
                 "edge_neighbors": self.edge_neighbors, "pin_ids": self.pin_ids,
-                "clearance_pin_ids": self.clearance_pin_ids, "source": self.source, "order": self.order}
+                "clearance_pin_ids": self.clearance_pin_ids, "source": self.source, "order": self.order,
+                "art_z": None if self.art_z is None else [float(z) for z in self.art_z]}
 
     @classmethod
     def from_dict(cls, d):
@@ -72,7 +79,8 @@ class Piece:
                    edge_offsets=[float(x) for x in d["edge_offsets"]],
                    edge_neighbors=d["edge_neighbors"], pin_ids=list(d.get("pin_ids", [])),
                    clearance_pin_ids=list(d.get("clearance_pin_ids", [])),
-                   source=list(d.get("source", [])), order=int(d.get("order", 0)))
+                   source=list(d.get("source", [])), order=int(d.get("order", 0)),
+                   art_z=None if d.get("art_z") is None else [float(z) for z in d["art_z"]])
 
 
 @dataclass
@@ -122,31 +130,66 @@ class Design:
     def own_pins(self, p: Piece) -> list[PinInst]:
         return [self.pins[i] for i in p.pin_ids]
 
+    def pin_head(self, pin: PinInst) -> float:
+        return self.cfg.pins.tip_len if pin.head is None else pin.head
+
     def holes_uv(self, p: Piece) -> list[dict]:
-        """All holes of a piece in its local frame: seat holes + clearance holes."""
+        """All holes of a piece in its local frame: seat holes (sized by role
+        and the tolerance budget, P0.7) + clearance holes."""
+        from .pins import hole_from_passage, stadium
+        from .tolerance import hole_allowances
+
         out = []
-        for pin in self.own_pins(p):
-            seat = pin.seat(self.lib)
-            c, A, B, ang = ellipse_hole(p.plane, self.t, pin.xy, self.lib.rho(seat))
-            out.append({"kind": "seat", "pin": pin.id, "center": c, "a": A, "b": B, "angle": ang,
-                        "code": seat.code})
+        pins = self.own_pins(p)
+        if pins:
+            seats = [q.seat(self.lib) for q in pins]
+            allow = hole_allowances(self.cfg, self.lib, [q.xy for q in pins], seats,
+                                    [self.pin_head(q) for q in pins], [q.role for q in pins])
+        for pin, seat, al in zip(pins, seats if pins else [], allow if pins else []):
+            rho = self.lib.rho(seat, al["extra"])
+            h = {"kind": "seat", "pin": pin.id, "role": pin.role, "rho": rho, "code": pin.code(self.lib),
+                 "extra": al["extra"],
+                 "slot_half": al["slot_half"], "slot_dir": al["slot_dir"]}
+            if pin.role in ("A", "B"):
+                # exact minimal hole: passage == the required region, so the
+                # crush ribs see the same radial gap at every azimuth (P0.2/P0.4)
+                D = stadium(pin.xy, rho, al["slot_half"], al["slot_dir"] if al["slot_dir"] is not None else (1, 0))
+                h.update(shape="poly", poly=hole_from_passage(p.plane, self.t, D),
+                         poly_cut=hole_from_passage(p.plane, self.t, D, 1.0 / math.cos(math.pi / 128)))
+                c = h["poly"].mean(axis=0)
+                h.update(center=c, a=0.0, b=0.0, angle=0.0)
+            else:
+                c, A, B, ang = ellipse_hole(p.plane, self.t, pin.xy, rho)
+                h.update(shape="ellipse", center=c, a=A, b=B, angle=ang)
+            out.append(h)
         for pid in p.clearance_pin_ids:
             pin = self.pins[pid]
             seat = pin.seat(self.lib)
             zb = self.piece_min_bottom_near(p, pin.xy, self.lib.cfg.flange_d)
-            r = self.lib.max_radius_above(seat, zb) + 2 * self.cfg.tolerance + self.cfg.pin_piece_clearance
+            r = (self.lib.max_radius_above(seat, zb, self.pin_head(pin)) + 2 * self.cfg.tolerance
+                 + self.cfg.pin_piece_clearance)
             c, A, B, ang = ellipse_hole(p.plane, self.t, pin.xy, r)
-            out.append({"kind": "clearance", "pin": pin.id, "center": c, "a": A, "b": B, "angle": ang,
-                        "code": ""})
+            out.append({"kind": "clearance", "pin": pin.id, "role": "-", "rho": r, "shape": "ellipse",
+                        "center": c, "a": A, "b": B, "angle": ang, "code": "", "slot_half": 0.0,
+                        "slot_dir": None})
         return out
 
     def piece_min_bottom_near(self, p: Piece, xy, radius) -> float:
         pts = np.asarray(xy) + radius * np.array([[1, 0], [-1, 0], [0, 1], [0, -1], [0, 0]])
         return float(np.min(p.plane.bottom_z(pts[:, 0], pts[:, 1], self.t)))
 
-    def hole_polys_uv(self, p: Piece, n: int = 64) -> list[np.ndarray]:
-        return [ellipse_points(h["center"], h["a"], h["b"], h["angle"], n, circumscribed=True)
-                for h in self.holes_uv(p)]
+    def hole_polys_uv(self, p: Piece, n: int = 64, mode: str = "cut") -> list[np.ndarray]:
+        """mode="cut": polygons OUTSIDE the true hole (laser path never makes
+        the hole smaller). mode="solid": polygons INSIDE the true hole (the
+        collision solid has at least the real material - conservative, P0.9)."""
+        out = []
+        for h in self.holes_uv(p):
+            if h["shape"] == "poly":
+                out.append(h["poly_cut"] if mode == "cut" else h["poly"])
+            else:
+                out.append(ellipse_points(h["center"], h["a"], h["b"], h["angle"], n,
+                                          circumscribed=(mode == "cut")))
+        return out
 
     def cut_polygon_uv(self, p: Piece) -> Polygon:
         return Polygon(self.outline_uv(p), [h[::-1] for h in self.hole_polys_uv(p)])
@@ -164,7 +207,35 @@ class Design:
         return p.plane.to_world(c, -self.t / 2)
 
     def pin_top(self, pin: PinInst) -> float:
-        return self.lib.top_z(pin.seat(self.lib))
+        return self.lib.top_z(pin.seat(self.lib), self.pin_head(pin))
+
+    def artistic_deviation(self, p: Piece) -> dict | None:
+        """P0.1: Artistic geometry (per-vertex target heights, may be
+        non-planar) vs Manufacturing geometry (always a plane). Deviation is
+        measured on the top face at the design vertices."""
+        if p.art_z is None:
+            return None
+        za = np.asarray(p.art_z, float)
+        V = p.design_poly
+        zm = p.plane.z(V[:, 0], V[:, 1])
+        d = zm - za
+        A = np.column_stack([np.ones(len(V)), V[:, 0], V[:, 1]])
+        sol, *_ = np.linalg.lstsq(A, za, rcond=None)
+        res = za - A @ sol
+        return {"max_abs_mm": round(float(np.max(np.abs(d))), 4),
+                "rms_mm": round(float(np.sqrt(np.mean(d ** 2))), 4),
+                "art_nonplanarity_max_mm": round(float(np.max(np.abs(res))), 4),
+                "per_vertex_mm": np.round(d, 4).tolist()}
+
+    def _hole_json(self, h):
+        d = {"kind": h["kind"], "pin": h["pin"], "role": h["role"], "shape": h["shape"],
+             "passage_radius": round(h["rho"], 4), "center_uv": np.round(h["center"], 4).tolist()}
+        if h["shape"] == "ellipse":
+            d.update(semi_axis_a=round(h["a"], 4), semi_axis_b=round(h["b"], 4),
+                     angle_deg=round(math.degrees(h["angle"]), 4))
+        else:
+            d.update(slot_half_len=round(h["slot_half"], 4), outline_uv=np.round(h["poly"], 4).tolist())
+        return d
 
     # ============================================================ JSON
     def to_dict(self, include_derived: bool = True) -> dict:
@@ -204,20 +275,20 @@ class Design:
                 "cut_bbox": [round(maxx - minx, 3), round(maxy - miny, 3)],
                 "area_mm2": round(self.piece_area(p), 3),
                 "mass_g": round(self.piece_mass_g(p), 3),
-                "holes": [{"kind": h["kind"], "pin": h["pin"], "center_uv": np.round(h["center"], 4).tolist(),
-                           "semi_axis_a": round(h["a"], 4), "semi_axis_b": round(h["b"], 4),
-                           "angle_deg": round(math.degrees(h["angle"]), 4)} for h in self.holes_uv(p)],
-                "mounting_points": [{"pin": q.id, "axis_xy": [round(q.x, 4), round(q.y, 4)],
-                                     "seat_z": q.seat(self.lib).z, "pin_code": q.seat(self.lib).code}
+                "holes": [self._hole_json(h) for h in self.holes_uv(p)],
+                "mounting_points": [{"pin": q.id, "role": q.role, "axis_xy": [round(q.x, 4), round(q.y, 4)],
+                                     "seat_z": q.seat(self.lib).z, "pin_code": q.code(self.lib)}
                                     for q in self.own_pins(p)],
+                "artistic_deviation": self.artistic_deviation(p),
             })
         pins = []
         for q in sorted(self.pins.values(), key=lambda q: q.id):
             s = q.seat(self.lib)
-            pins.append({"id": q.id, "piece": q.piece_id, "axis_xy": [round(q.x, 4), round(q.y, 4)],
-                         "code": s.code, "sku": s.sku, "seat_z": s.z, "seat_tier": s.tier,
-                         "tip_z": round(self.pin_top(q), 4),
-                         "hole_passage_d": round(2 * self.lib.rho(s), 4),
+            pins.append({"id": q.id, "piece": q.piece_id, "role": q.role,
+                         "axis_xy": [round(q.x, 4), round(q.y, 4)],
+                         "code": q.code(self.lib), "sku": s.sku, "seat_z": s.z, "seat_tier": s.tier,
+                         "head_len": self.pin_head(q), "tip_z": round(self.pin_top(q), 4),
+                         "head_d": 2 * self.lib.head_radius(s),
                          "seat_d": self.cfg.pins.tier_diams[s.tier]})
         return {"pieces": pieces, "pins": pins}
 
@@ -227,7 +298,7 @@ class Design:
 
     @classmethod
     def from_dict(cls, d: dict) -> "Design":
-        if d.get("schema") != SCHEMA:
+        if d.get("schema") not in (SCHEMA, "acrylic_relief.design/1"):
             raise ValueError(f"unsupported schema {d.get('schema')}")
         des = cls(Config.from_dict(d["config"]))
         des.meta = d.get("meta", {})
@@ -237,7 +308,8 @@ class Design:
             des.pieces[p.id] = p
         for qd in d["pins"]:
             q = PinInst(id=qd["id"], piece_id=int(qd["piece_id"]), x=float(qd["x"]), y=float(qd["y"]),
-                        shank=float(qd["shank"]), tier=int(qd["tier"]))
+                        shank=float(qd["shank"]), tier=int(qd["tier"]), role=qd.get("role", "U"),
+                        head=None if qd.get("head") is None else float(qd["head"]))
             des.pins[q.id] = q
         des.keyholes = [Keyhole(**k) for k in d.get("keyholes", [])]
         des.report = d.get("report", {})

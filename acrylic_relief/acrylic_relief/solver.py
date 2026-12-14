@@ -24,7 +24,8 @@ from .geometry import Plane, ensure_ccw, fit_plane, remove_collinear, shared_edg
 from .inputs import InPoly, color_dist, snap_shared_vertices
 from .model import Design, Keyhole, Piece, PinInst
 from .pins import PinLibrary
-from .placement import candidate_points, choose_pins, solve_seats, verify_seating
+from .placement import candidate_points, choose_pins, effective_tilt_max, solve_seats, verify_seating
+from .tolerance import assign_roles
 
 
 # ----------------------------------------------------------------- helpers
@@ -63,7 +64,7 @@ def split_noncoplanar(pts: np.ndarray, vh: dict, split_tol: float, depth: int = 
             + split_noncoplanar(ensure_ccw(best[2]), vh, split_tol, depth + 1))
 
 
-def art_plane(pts, vh, cfg: Config, target: dict | None = None) -> tuple[Plane, float]:
+def art_plane(pts, vh, cfg: Config, target: dict | None = None, tilt_lim: float | None = None) -> tuple[Plane, float]:
     cx, cy = _poly_centroid(pts)
     if target:
         sl = math.tan(math.radians(float(target.get("tilt_deg", 0.0))))
@@ -72,7 +73,7 @@ def art_plane(pts, vh, cfg: Config, target: dict | None = None) -> tuple[Plane, 
     else:
         z = polygon_targets(pts, vh)
         pl, res = fit_plane(pts, z, cx, cy)
-    gx, gy = clamp_tilt(pl.gx, pl.gy, cfg.tilt_max_deg * 0.98)
+    gx, gy = clamp_tilt(pl.gx, pl.gy, (cfg.tilt_max_deg if tilt_lim is None else tilt_lim) * 0.98)
     pl = Plane(cx, cy, pl.zc, gx, gy)
     top = pl.z(pts[:, 0], pts[:, 1])
     bot = top - cfg.acrylic_t * pl.normal[2]
@@ -116,6 +117,8 @@ class Builder:
         if errs:
             raise ValueError("pin library invalid: " + "; ".join(errs))
         self.notes: list[dict] = []
+        self.tilt_lim = effective_tilt_max(cfg, self.lib)
+        self.play_inset = self._play_inset_estimate()  # placement margin only
 
     def note(self, kind, **kw):
         self.notes.append({"type": kind, **kw})
@@ -147,8 +150,12 @@ class Builder:
         keepouts = [keyhole_keepout(self._des_stub, k) for k in keyholes]
 
         # 3-4. art planes + merge too-small ---------------------------
+        if self.tilt_lim < cfg.tilt_max_deg - 1e-6:
+            self.note("tilt_limit_derived", tilt_max_deg=round(self.tilt_lim, 2),
+                      reason="head engagement + hidden head at the thinnest sheet (P0.5)")
         for it in items:
-            it["plane"], it["res"] = art_plane(it["pts"], vh, cfg, it.get("target"))
+            it["plane"], it["res"] = art_plane(it["pts"], vh, cfg, it.get("target"), self.tilt_lim)
+            it["art_z"] = _art_z(it, vh)
         if cfg.merge_small:
             items = self._merge_small(items, vh, keepouts)
 
@@ -163,7 +170,8 @@ class Builder:
             pid = i + 1
             des.pieces[pid] = Piece(id=pid, label=f"{pid:02d}", color=it["color"], design_poly=it["pts"],
                                     plane=it["plane"], edge_offsets=[0.0] * len(it["pts"]),
-                                    edge_neighbors=edge_neighbors(it["pts"], allpts, pid), source=it["source"])
+                                    edge_neighbors=edge_neighbors(it["pts"], allpts, pid), source=it["source"],
+                                    art_z=[float(z) for z in it["art_z"]])
         self._place_and_seat(des, keepouts)
         self._fix_loop(des)
         from .analysis import finalize
@@ -172,7 +180,18 @@ class Builder:
 
     # ----------------------------------------------------------------
     def _inset_est(self, plane: Plane) -> float:
-        return self.cfg.seam / 2 + self.cfg.acrylic_t * math.sin(plane.tilt)
+        return self.cfg.seam / 2 + self.cfg.acrylic_t * math.sin(plane.tilt) + self.play_inset
+
+    def _play_inset_estimate(self) -> float:
+        """Extra edge inset the play-aware clearance (P0.7) will need on
+        top of gap_min, split between the two neighbours."""
+        from .tolerance import pos_error_pin
+        cfg = self.cfg
+        tp = cfg.tolerances
+        e = pos_error_pin(tp, (cfg.h_min + cfg.h_max) / 2) + tp.hole_pos
+        drift = math.hypot(e, math.sqrt(2) * e * 1.4)
+        need = cfg.gap_touch + math.sqrt(2) * drift
+        return max(0.0, need - cfg.gap_min) / 2
 
     def _pin_ok(self, pts, plane, keepouts, occupied, extra=0.0):
         cfg = self.cfg
@@ -220,7 +239,8 @@ class Builder:
                         continue
                     big = jt if Polygon(jt["pts"]).area >= area else it
                     new = {"pts": pts, "color": big["color"], "source": jt["source"] + it["source"]}
-                    new["plane"], new["res"] = art_plane(pts, vh, cfg)
+                    new["plane"], new["res"] = art_plane(pts, vh, cfg, None, self.tilt_lim)
+                    new["art_z"] = _art_z(new, vh)
                     self.note("merged", sources=new["source"], reason="too small for %d pins" % cfg.pins_per_piece
                               if sel is None else "area below min_piece_area",
                               color_changed=it["color"] != jt["color"])
@@ -248,7 +268,7 @@ class Builder:
                 if sel is None:
                     break
                 plane, seats, info = solve_seats(p.design_poly, art, sel, cfg, lib)
-                self._assign(des, p, plane, sel, seats)
+                self._assign(des, p, plane, sel, seats, info["heads"])
                 self._edge_offsets_piece(p)
                 web = _min_web(des, p)
                 if web >= cfg.hole_edge_margin - 1e-6:
@@ -266,14 +286,20 @@ class Builder:
             occupied.extend(np.asarray(xy) for xy in sel)
             p_info = des.meta.setdefault("seat_fit", {})
             p_info[p.label] = {"rms_to_art_mm": round(info["rms_to_art"], 3), "seat_error_mm": err,
+                               "snap_k_used": info.get("k_used"), "snap_combinations": info.get("combinations"),
                                "placement_attempts": attempt + 1}
 
-    def _assign(self, des, p, plane, sel, seats):
+    def _assign(self, des, p, plane, sel, seats, heads=None):
         p.plane = plane
         p.pin_ids = []
+        heads = heads or [None] * len(sel)
+        roles = assign_roles(sel) if self.cfg.pins.locating == "ABC" else ["U"] * len(sel)
         for k, (xy, s) in enumerate(zip(sel, seats)):
+            h = heads[k]
+            if h is None and self.lib.single:
+                h = max(self.lib.head_options())  # infeasible: flagged by solve_seats violation
             q = PinInst(id=f"{p.label}.{k + 1}", piece_id=p.id, x=float(xy[0]), y=float(xy[1]),
-                        shank=s.shank, tier=s.tier)
+                        shank=s.shank, tier=s.tier, role=roles[k], head=h if self.lib.single else None)
             des.pins[q.id] = q
             p.pin_ids.append(q.id)
 
@@ -300,6 +326,25 @@ class Builder:
             offs.append(-spread if p.edge_neighbors[i] is None else -(cfg.seam / 2 + spread))
         p.edge_offsets = offs
 
+    def _play_aware_seams(self, des: Design, checker) -> int:
+        """Widen each shared seam so that the play-aware clearance (P0.7)
+        is met by construction: seam_eff = seam + (limit - gap_min)."""
+        cfg = self.cfg
+        n = 0
+        for p in des.pieces.values():
+            changed = False
+            for i, nb in enumerate(p.edge_neighbors):
+                if nb is None:
+                    continue
+                lim, _ = checker.limit(checker.bodies[f"piece:{p.id}"], checker.bodies[f"piece:{nb}"])
+                extra = max(0.0, lim - cfg.gap_min) / 2
+                if extra > 1e-6 and _safe_inset(des, p, i, extra):
+                    n += 1
+                    changed = True
+            if changed:
+                checker.rebuild([p.id])
+        return n
+
     def _relax(self, des: Design, checker):
         """Shrink seams back toward seam/2 where the exact solid check allows."""
         cfg = self.cfg
@@ -310,7 +355,7 @@ class Builder:
                 if p.edge_offsets[i] >= target - 1e-9:
                     continue
                 old = p.edge_offsets[i]
-                for frac in (1.0, 0.5):
+                for frac in (1.0, 0.5, 0.25):
                     p.edge_offsets[i] = old + (target - old) * frac
                     if not _valid_offsets(des, p):
                         continue
@@ -328,8 +373,9 @@ class Builder:
 
         cfg = self.cfg
         checker = Checker(des)
+        widened = self._play_aware_seams(des, checker)
         relaxed = self._relax(des, checker)
-        self.note("seam_relaxation", edges_relaxed=relaxed)
+        self.note("seam_relaxation", edges_relaxed=relaxed, edges_widened_for_play=widened)
         for it in range(cfg.max_fix_iterations):
             issues = checker.check_pairs()
             if not issues:
@@ -339,8 +385,9 @@ class Builder:
                 a, b = iss["a"], iss["b"]
                 if iss["type"] == "piece-piece":
                     pa, pb = des.pieces[int(a.split(":")[1])], des.pieces[int(b.split(":")[1])]
-                    _inset_towards(des, pa, pb, 0.25)
-                    _inset_towards(des, pb, pa, 0.25)
+                    amt = 0.25 if iss["distance"] < 0 else (iss["limit"] - iss["distance"]) / 2 + 0.03
+                    _inset_towards(des, pa, pb, amt)
+                    _inset_towards(des, pb, pa, amt)
                     touched |= {pa.id, pb.id}
                 elif iss["type"] in ("pin-piece", "keepout"):
                     names = [a, b]
@@ -360,6 +407,16 @@ class Builder:
             checker.rebuild(list(touched))
             self.note("fix_iteration", iteration=it + 1, issues=len(issues), pieces=sorted(touched))
         des._checker = checker
+
+
+def _art_z(it, vh):
+    """Artistic target height per vertex (target polygons: the target plane)."""
+    if it.get("target"):
+        return it["plane"].z(it["pts"][:, 0], it["pts"][:, 1])
+    try:
+        return polygon_targets(it["pts"], vh)
+    except KeyError:
+        return it["plane"].z(it["pts"][:, 0], it["pts"][:, 1])
 
 
 def _circle(c, r, n=16):
@@ -389,13 +446,40 @@ def _holes_ok(des: Design, p: Piece) -> bool:
     return True
 
 
+def _offsets_sane(des: Design, p: Piece) -> bool:
+    """Offset polygon valid, CCW, and no edge flipped direction."""
+    T = des.top_poly(p)
+    P = Polygon(T)
+    if not P.is_valid or P.area < 0.3 * Polygon(p.design_poly).area:
+        return False
+    D = p.design_poly
+    de = np.roll(D, -1, 0) - D
+    te = np.roll(T, -1, 0) - T
+    return bool(np.all(np.einsum("ij,ij->i", de, te) > 0))
+
+
+def _safe_inset(des: Design, p: Piece, i: int, amount: float) -> bool:
+    """Inset one edge unless that makes the outline invalid or eats the
+    acrylic web around a hole (then try half, then give up: the remaining
+    collision stays an ERROR in the report, it is never hidden)."""
+    old = p.edge_offsets[i]
+    for a in (amount, amount / 2):
+        p.edge_offsets[i] = old - a
+        if _offsets_sane(des, p) and _holes_ok(des, p):
+            return True
+    p.edge_offsets[i] = old
+    return False
+
+
 def _inset_towards(des: Design, p: Piece, q: Piece, amount: float):
-    Q = Polygon(des.top_poly(q)).buffer(3.0)
+    """Inset the edges of p that face q (shared edge, or within 1.5 mm of q's
+    footprint) - not every edge near q."""
+    Q = Polygon(des.top_poly(q))
     pts = p.design_poly
     for i in range(len(pts)):
         e = LineString([pts[i], pts[(i + 1) % len(pts)]])
-        if e.intersects(Q):
-            p.edge_offsets[i] -= amount
+        if p.edge_neighbors[i] == q.id or e.distance(Q) < 1.5:
+            _safe_inset(des, p, i, amount)
 
 
 def _inset_near_point(des: Design, p: Piece, xy, amount: float):
@@ -406,7 +490,7 @@ def _inset_near_point(des: Design, p: Piece, xy, amount: float):
         if d < bd:
             best, bd = i, d
     if best is not None:
-        p.edge_offsets[best] -= amount
+        _safe_inset(des, p, best, amount)
 
 
 def build_design(polys, W, H, cfg: Config | None = None, name="design", log=print) -> Design:

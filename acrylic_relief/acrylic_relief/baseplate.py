@@ -35,7 +35,7 @@ def label_positions(des: Design, size: float) -> dict[str, tuple[float, float]]:
     out = {}
     outline = base_outline(des).buffer(-1.0)
     for q in sorted(des.pins.values(), key=lambda q: q.id):
-        w = size * 0.62 * len(q.seat(des.lib).code)
+        w = size * 0.62 * len(q.code(des.lib))
         best = None
         for ang in np.radians([0, 180, 90, 270, 45, 135, 225, 315]):
             for r in (fl + 0.6 + w / 2, fl + 2.5 + w / 2):

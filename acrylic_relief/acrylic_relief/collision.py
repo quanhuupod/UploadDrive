@@ -1,27 +1,40 @@
-"""A4 / B2 - full-volume collision and clearance checks (FCL on exact solids).
+"""A4 / B2 / P0.9 / P0.11 - full-volume collision and clearance checks.
 
-Bodies: every plate (full thickness, with its holes), every pin (circumscribed
-polygons = conservative), keyhole screw-head keep-outs.
-Checks:
-  piece-piece    : intersection, 3D clearance < gap_min
-  pin-piece      : intersection / clearance < pin_piece_clearance (non-own pins)
-  own pin-piece  : pin lowered by eps must NOT intersect (no interference) and
-                   must be within eps+0.05 (it really touches = seated)
-  pin-pin        : intersection / clearance < 0.3
-  keepout-*      : screw head volume must be free
-  piece-base     : lowest point of every plate >= h_min
-  pin tip        : tip must stay below the plate's top face (hidden, no snag)
+Broad phase : AABB, then FCL (BVH on the exact meshes) for distances.
+Narrow phase: manifold3d boolean INTERSECTION VOLUME for every pair whose
+              boxes overlap. FCL alone tests surfaces only and misses one solid
+              fully inside another (cube 2^3 inside cube 10^3: FCL says no
+              collision, distance 4); the boolean volume (8 mm^3) does not.
+Result kinds: penetration (volume > VOL_EPS) | touching (volume ~0 but FCL
+              contact) | clearance too small | ok.
+Conservative tessellation: pins are CIRCUMSCRIBED polygons (bigger), plate
+holes are INSCRIBED polygons (smaller, i.e. more material) - see
+tessellation_bounds(). Every body is checked to be a valid, watertight,
+positively oriented solid.
+
+Clearance limits are play-aware (P0.7): two plates must keep
+gap_touch + u_P + u_Q, where u = play + RSS position drift from the
+tolerance engine, and never less than gap_min.
+
+Seat contact (P0.11) is split into: penetration of the own pin (must be 0),
+rest distance (plate within eps of the pin), and LOCATION of the nearest
+point (must be on the shoulder fillet on the downhill side, not on the head,
+the root fillet or the hole wall).
 """
 from __future__ import annotations
 
 import itertools
+import math
 from dataclasses import dataclass
 
 import fcl
 import numpy as np
+from manifold3d import Manifold
 
 from .meshes import keyhole_keepout_manifold, piece_manifold, pin_manifold, to_trimesh
 from .model import Design
+
+VOL_EPS = 1e-4  # mm^3
 
 
 @dataclass
@@ -32,6 +45,8 @@ class Body:
     obj: fcl.CollisionObject
     lo: np.ndarray
     hi: np.ndarray
+    man: Manifold
+    volume: float
 
 
 def _fcl(mesh):
@@ -42,9 +57,29 @@ def _fcl(mesh):
     return fcl.CollisionObject(bvh, fcl.Transform())
 
 
+def solid_issues(name: str, m: Manifold) -> list[str]:
+    """Validity of a solid: manifold status, watertight, oriented, volume > 0."""
+    out = []
+    from manifold3d import Error
+    if m.status() != Error.NoError:
+        out.append(f"{name}: manifold status {m.status()}")
+    tm = to_trimesh(m)
+    if not tm.is_watertight:
+        out.append(f"{name}: not watertight")
+    if not tm.is_winding_consistent:
+        out.append(f"{name}: inconsistent face orientation")
+    if m.volume() <= 0:
+        out.append(f"{name}: non-positive volume (inverted)")
+    return out
+
+
 def _body(name, kind, ref, manifold):
     tm = to_trimesh(manifold)
-    return Body(name, kind, ref, _fcl(tm), tm.bounds[0], tm.bounds[1])
+    return Body(name, kind, ref, _fcl(tm), tm.bounds[0], tm.bounds[1], manifold, float(manifold.volume()))
+
+
+def intersection_volume(a: Manifold, b: Manifold) -> float:
+    return float((a ^ b).volume())
 
 
 def collide(a: Body, b: Body) -> bool:
@@ -54,12 +89,26 @@ def collide(a: Body, b: Body) -> bool:
     return bool(res.is_collision)
 
 
-def distance(a: Body, b: Body) -> float:
-    if collide(a, b):
-        return -1.0
-    req = fcl.DistanceRequest(enable_nearest_points=False)
+def fcl_distance(a: Body, b: Body, nearest=False):
+    req = fcl.DistanceRequest(enable_nearest_points=nearest)
     res = fcl.DistanceResult()
-    return float(fcl.distance(a.obj, b.obj, req, res))
+    d = float(fcl.distance(a.obj, b.obj, req, res))
+    return (d, res.nearest_points) if nearest else d
+
+
+def classify(a: Body, b: Body) -> tuple[str, float, float]:
+    """(kind, signed distance, intersection volume). Distance < 0 means
+    penetration; 0 means touching."""
+    vol = intersection_volume(a.man, b.man) if _aabb_gap(a, b) <= 0 else 0.0
+    if vol > VOL_EPS:
+        return "penetration", -1.0, vol
+    if collide(a, b):
+        return "touching", 0.0, vol
+    return "separate", fcl_distance(a, b), vol
+
+
+def distance(a: Body, b: Body) -> float:
+    return classify(a, b)[1]
 
 
 def _aabb_gap(a: Body, b: Body) -> float:
@@ -67,50 +116,95 @@ def _aabb_gap(a: Body, b: Body) -> float:
     return float(np.linalg.norm(d))
 
 
+def tessellation_bounds(des: Design) -> dict:
+    """Max chordal error of every tessellated curve and its direction."""
+    n = des.cfg.pins.segments
+    rmax = max(des.cfg.pins.tier_diams + [des.cfg.pins.flange_d]) / 2
+    amax = 0.0
+    for p in des.pieces.values():
+        for h in des.holes_uv(p):
+            amax = max(amax, h.get("a", 0.0), h.get("rho", 0.0) + h.get("slot_half", 0.0))
+    return {"pin_outward_max_mm": round(rmax * (1 / math.cos(math.pi / n) - 1), 5),
+            "hole_inward_max_mm": round(amax * (1 - math.cos(math.pi / 64)), 5),
+            "direction": "pins circumscribed (bigger), holes inscribed (smaller): both conservative"}
+
+
 class Checker:
-    def __init__(self, des: Design):
+    def __init__(self, des: Design, play_aware: bool = True):
         self.des = des
         self.bodies: dict[str, Body] = {}
+        self.play_aware = play_aware
+        self.unc: dict[int, float] = {}
+        self.pin_err: dict[str, float] = {}
+        self.solid_problems: list[str] = []
         self.rebuild()
+
+    def _uncertainty(self, pid):
+        """(play, rss drift) of a piece from the tolerance engine."""
+        if not self.play_aware:
+            return 0.0, 0.0
+        if pid not in self.unc:
+            from .tolerance import piece_tolerance
+            r = piece_tolerance(self.des, self.des.pieces[pid], mc=False)
+            self.unc[pid] = (r.get("play_mm", 0.0), r.get("drift_rss_mm", 0.0)) if r else (0.0, 0.0)
+        return self.unc[pid]
 
     def rebuild(self, piece_ids=None):
         des = self.des
         ids = des.pieces.keys() if piece_ids is None else piece_ids
         for pid in ids:
             p = des.pieces[pid]
-            self.bodies[f"piece:{pid}"] = _body(f"piece:{pid}", "piece", p, piece_manifold(des, p))
+            self.unc.pop(pid, None)
+            m = piece_manifold(des, p, mode="solid")
+            self.bodies[f"piece:{pid}"] = _body(f"piece:{pid}", "piece", p, m)
         if piece_ids is None:
+            from .tolerance import pos_error_pin
             for q in des.pins.values():
-                m = pin_manifold(des.lib, q.seat(des.lib), des.cfg.base.thickness, q.xy, conservative=True)
+                m = pin_manifold(des.lib, q.seat(des.lib), des.cfg.base.thickness, q.xy, conservative=True,
+                                 head=des.pin_head(q))
                 self.bodies[f"pin:{q.id}"] = _body(f"pin:{q.id}", "pin", q, m)
+                self.pin_err[q.id] = pos_error_pin(des.cfg.tolerances, des.pin_top(q)) if self.play_aware else 0
             for i, k in enumerate(des.keyholes):
                 self.bodies[f"keepout:{i}"] = _body(f"keepout:{i}", "keepout", k, keyhole_keepout_manifold(des, k))
 
+    def validate_solids(self) -> list[dict]:
+        out = []
+        for b in self.bodies.values():
+            for msg in solid_issues(b.name, b.man):
+                out.append({"type": "solid-invalid", "a": b.name, "severity": "error", "what": msg})
+        return out
+
     # --------------------------------------------------------------- pairs
-    def pair_issue(self, a: Body, b: Body):
+    def limit(self, a: Body, b: Body):
         cfg = self.des.cfg
         kinds = {a.kind, b.kind}
         if kinds == {"piece"}:
-            lim, typ = cfg.gap_min, "piece-piece"
-        elif kinds == {"pin", "piece"}:
+            (pa, da), (pb, db) = self._uncertainty(a.ref.id), self._uncertainty(b.ref.id)
+            u = pa + pb + math.hypot(da, db)
+            return max(cfg.gap_min, cfg.gap_touch + u), "piece-piece"
+        if kinds == {"pin", "piece"}:
             pin, piece = (a, b) if a.kind == "pin" else (b, a)
             if pin.ref.piece_id == piece.ref.id:
-                return None  # own pin: checked separately
-            lim, typ = cfg.pin_piece_clearance, "pin-piece"
-        elif kinds == {"pin"}:
-            lim, typ = 0.3, "pin-pin"
-        elif "keepout" in kinds:
-            if kinds == {"keepout"}:
-                return None
-            lim, typ = 0.2, "keepout"
-        else:
+                return None, None  # own pin: checked separately
+            pp, dp = self._uncertainty(piece.ref.id)
+            u = pp + math.hypot(dp, self.pin_err.get(pin.ref.id, 0.0))
+            return max(cfg.pin_piece_clearance, cfg.gap_touch + u), "pin-piece"
+        if kinds == {"pin"}:
+            return 0.3, "pin-pin"
+        if "keepout" in kinds and kinds != {"keepout"}:
+            return 0.2, "keepout"
+        return None, None
+
+    def pair_issue(self, a: Body, b: Body):
+        lim, typ = self.limit(a, b)
+        if lim is None or _aabb_gap(a, b) >= lim:
             return None
-        if _aabb_gap(a, b) >= lim:
-            return None
-        d = distance(a, b)
+        kind, d, vol = classify(a, b)
         if d < lim:
-            return {"type": typ, "a": a.name, "b": b.name, "distance": round(d, 4), "limit": lim,
-                    "severity": "error", "what": "intersection" if d < 0 else "clearance too small"}
+            return {"type": typ, "a": a.name, "b": b.name, "distance": round(d, 4), "limit": round(lim, 4),
+                    "volume_mm3": round(vol, 5), "severity": "error",
+                    "what": {"penetration": "solid intersection", "touching": "touching (zero clearance)"}.get(
+                        kind, "clearance too small (play-aware)")}
         return None
 
     def check_pairs(self, names=None):
@@ -128,21 +222,47 @@ class Checker:
         return issues
 
     def check_own_pins(self, eps: float = 0.01):
-        des = self.des
+        """P0.11: penetration / rest distance / contact location."""
+        des, lib = self.des, self.des.lib
         issues, worst = [], 0.0
         for p in des.pieces.values():
             pb = self.bodies[f"piece:{p.id}"]
+            dh = p.plane.downhill()
             for q in des.own_pins(p):
-                m = pin_manifold(des.lib, q.seat(des.lib), des.cfg.base.thickness, q.xy, conservative=True)
+                seat = q.seat(lib)
+                m = pin_manifold(lib, seat, des.cfg.base.thickness, q.xy, conservative=True,
+                                 head=des.pin_head(q))
                 low = _body("tmp", "pin", q, m.translate((0, 0, -eps)))
-                d = distance(pb, low)
+                vol = intersection_volume(pb.man, low.man)
+                if vol > VOL_EPS:
+                    issues.append({"type": "own-pin", "a": pb.name, "b": f"pin:{q.id}", "distance": -1.0,
+                                   "volume_mm3": round(vol, 5), "severity": "error",
+                                   "what": "pin interferes with its own plate (hole too small?)"})
+                    continue
+                d, (pa, pp) = fcl_distance(pb, low, nearest=True)
                 worst = max(worst, d)
-                if d < 0:
-                    issues.append({"type": "own-pin", "a": pb.name, "b": f"pin:{q.id}", "distance": d,
-                                   "severity": "error", "what": "pin interferes with its own plate (hole too small?)"})
-                elif d > eps + 0.05:
+                if d > eps + 0.05:
                     issues.append({"type": "own-pin", "a": pb.name, "b": f"pin:{q.id}", "distance": round(d, 4),
                                    "severity": "error", "what": "plate does not rest on the pin shoulder"})
+                    continue
+                # contact location on the pin (undo the eps shift)
+                c = np.asarray(pp, float) + np.array([0, 0, eps])
+                rad = c[:2] - q.xy
+                r = float(np.linalg.norm(rad))
+                R, rf = lib.seat_radius(seat), lib.r_f
+                ok_z = seat.z - rf - 0.06 <= c[2] <= seat.z + 0.06
+                rmax = R / math.cos(math.pi / des.cfg.pins.segments) + 0.03
+                if p.plane.tilt < math.radians(1.0):
+                    # (near-)flat plate: bears on the whole shoulder annulus
+                    ok_r = lib.head_radius(seat) + des.cfg.pins.root_fillet <= r <= rmax
+                    ok_dir = True
+                else:
+                    ok_r = R - rf - 0.12 <= r <= rmax
+                    ok_dir = float(np.dot(rad / max(r, 1e-9), dh)) > 0.8
+                if not (ok_z and ok_r and ok_dir):
+                    issues.append({"type": "seat-contact-location", "a": pb.name, "b": f"pin:{q.id}",
+                                   "severity": "error", "contact": np.round(c, 3).tolist(),
+                                   "what": "nearest point is not on the downhill shoulder edge"})
         return issues, worst
 
     def check_analytic(self):
@@ -162,18 +282,25 @@ class Checker:
                                "limit": cfg.tilt_max_deg, "severity": "error", "what": "tilt above max"})
             for q in des.own_pins(p):
                 s = q.seat(des.lib)
-                r = des.lib.radius(s.tier + 1)
-                ring = q.xy + r * np.array([[1, 0], [-1, 0], [0, 1], [0, -1], [.7071, .7071], [-.7071, -.7071],
-                                            [.7071, -.7071], [-.7071, .7071]])
-                topmin = float(np.min(p.plane.z(ring[:, 0], ring[:, 1])))
-                tip = des.pin_top(q)
-                if tip > topmin - 0.05:
-                    issues.append({"type": "pin-tip", "a": f"pin:{q.id}", "value": round(tip - topmin, 3),
-                                   "severity": "warning", "what": "pin tip reaches the visible face"})
+                head = des.pin_head(q)
+                e = des.lib.engagement(s, head, p.plane.tilt)
+                hm = des.lib.hidden_margin(s, head, p.plane.tilt, des.t)
+                if e < cfg.pins.engage_min - 1e-6:
+                    issues.append({"type": "head-engagement", "a": f"pin:{q.id}", "value": round(e, 3),
+                                   "limit": cfg.pins.engage_min,
+                                   "severity": "error" if des.lib.single else "warning",
+                                   "what": "head does not reach the uphill hole wall: plate can slide downhill off the pin"})
+                if hm < cfg.pins.hide_margin - 1e-6:
+                    sev = "warning" if cfg.pins.retention in ("cap", "snap") else "error"
+                    if not des.lib.single:
+                        sev = "warning"
+                    issues.append({"type": "pin-tip", "a": f"pin:{q.id}", "value": round(hm, 3),
+                                   "severity": sev, "what": "pin tip reaches/near the visible face"})
         return issues
 
     def run_all(self):
-        issues = self.check_pairs()
+        issues = self.validate_solids()
+        issues += self.check_pairs()
         own, worst = self.check_own_pins()
         issues += own + self.check_analytic()
         return issues, {"own_pin_contact_max_distance": round(worst, 4)}

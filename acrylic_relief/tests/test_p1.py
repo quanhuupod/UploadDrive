@@ -9,7 +9,7 @@ from shapely.geometry import LineString, Point, Polygon
 from acrylic_relief.config import Config
 from acrylic_relief.geometry import Plane, ellipse_points, offset_polygon_edges
 from acrylic_relief.pins import PinLibrary
-from acrylic_relief.placement import (DegenerateSupport, _contact_plane, analytic_contact_plane,
+from acrylic_relief.placement import (choose_head_worst, DegenerateSupport, _contact_plane, analytic_contact_plane,
                                       effective_tilt_max, solve_seats)
 
 from conftest import build
@@ -63,7 +63,10 @@ def test_g19_snap_expansion_matches_exhaustive_search():
     art = Plane(5, 3, 17.2, 0.8, 0.0)  # 38.7 deg asked, limit 25
     p1, s1, i1 = solve_seats(poly, art, pins, cfg, lib, levels=(1,))
     pa, sa, ia = solve_seats(poly, art, pins, cfg, lib)
-    assert ia["rms_to_art"] < i1["rms_to_art"] - 0.3
+    # R2: heads are chosen by the WORST-CASE usable engagement; nearest-seat
+    # snapping (k=1) now gives an infeasible plane (violation > 0), so the
+    # comparison is on the (violation, rms) ranking key the solver uses
+    assert (ia["violation"], ia["rms_to_art"]) < (i1["violation"], i1["rms_to_art"])
     assert ia["violation"] == 0 and math.degrees(pa.tilt) <= cfg.tilt_max_deg
     # exhaustive oracle
     V = poly
@@ -75,7 +78,7 @@ def test_g19_snap_expansion_matches_exhaustive_search():
         top = pl.z(V[:, 0], V[:, 1])
         if pl.slope > tmax + 1e-9 or (top - 3 * pl.normal[2]).min() < cfg.h_min or top.max() > cfg.h_max:
             continue
-        if any(lib.choose_head(s, pl.tilt, 2.8) is None for s in combo):
+        if any(h is None for h in choose_head_worst(cfg, lib, pl, pins, list(combo), 3.0)):
             continue
         c = float(np.sqrt(np.mean((top - zd) ** 2)))
         if best is None or c < best:
@@ -85,23 +88,28 @@ def test_g19_snap_expansion_matches_exhaustive_search():
 
 # ------------------------------------------------- P0.5 derived tilt limit
 def test_tilt_limit_derived_per_thickness():
+    """R2 #5/#6: the limit is derived from the WORST-CASE usable engagement
+    (e - chamfer) and hiding, over the tolerance box (incl. a tilt error)."""
+    from acrylic_relief.placement import worst_tilt_max
+    from acrylic_relief.worstcase import worst_head
     c3 = Config()
     lib3 = PinLibrary(c3.pins)
     c2 = Config.load("configs/prototype_150_t2.json")
     lib2 = PinLibrary(c2.pins)
     t3 = effective_tilt_max(c3, lib3)
     t2 = effective_tilt_max(c2, lib2)
-    assert t3 == pytest.approx(25.0)          # config limit binds for 3 mm
-    assert 10.0 < t2 < 20.0                   # head geometry binds for 2 mm
-    # independent check at the derived limit: some head engages and hides
-    s = lib2.seats[10]
-    th = math.radians(t2 - 0.1)
-    ok = [h for h in lib2.head_options()
-          if lib2.engagement(s, h, th) >= 0.3 - 1e-9 and lib2.hidden_margin(s, h, th, 1.8) >= 0.3 - 1e-9]
-    assert ok
-    th = math.radians(t2 + 0.5)
-    assert not [h for h in lib2.head_options()
-                if lib2.engagement(s, h, th) >= 0.3 and lib2.hidden_margin(s, h, th, 1.8) >= 0.3]
+    assert t3 == pytest.approx(25.0)          # config limit binds for 3 mm (heads 2.4/3.2/4.0)
+    assert t2 < t3                            # head geometry binds for 2 mm
+    assert t2 == pytest.approx(min(c2.tilt_max_deg, worst_tilt_max(c2, lib2)), abs=1e-9)
+    # independent check at the derived limit with the corner enumeration
+    s = lib2.seats[len(lib2.seats) // 2]
+
+    def ok(deg):
+        return [h for h in lib2.head_options()
+                if all(worst_head(c2, lib2, s, h, math.radians(deg), 0.7, c2.acrylic_t)[k]
+                       for k in ("engaged_ok", "hidden_ok"))]
+    assert ok(t2 - 0.05)
+    assert not ok(t2 + 0.5)
 
 
 # ------------------------------------------------------ G23 ellipse kerf

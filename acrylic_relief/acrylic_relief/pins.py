@@ -171,30 +171,36 @@ class PinLibrary:
         """Contact height relative to z_seat (<= 0 with a fillet)."""
         return -self.r_f * (1.0 - math.cos(tilt))
 
+    def chamfer_len(self, head: float) -> float:
+        """Axial length of the tip chamfer actually modelled (profile_rz)."""
+        c = self.cfg
+        return min(c.head_chamfer, 0.45 * head, 0.9 * self.cfg.tier_diams[-1] / 2)
+
     def engagement(self, seat: Seat, head: float, tilt: float) -> float:
-        """Height of the head top above the plate bottom at the head's UPHILL
-        edge. While resting on the shoulders the plate can only slide
-        downhill in its own plane (gravity during assembly). If this is
-        >= 0 the uphill hole wall meets the head at once (slide limited to the
-        clearance). If it is < 0 the rim rides over the uphill edge and,
-        descending as it goes, only stops on the head's downhill half after
-        a long slide (tests/test_p0.py G9) - long enough to leave the seat.
-        Required >= engage_min (P0.5)."""
-        Rc, rh = self.contact_radius(seat, tilt), self.head_radius(seat)
-        return head - self.contact_dz(tilt) - (Rc + rh) * math.tan(tilt)
+        """GEOMETRIC overlap e = h - dz - (Rc + rh) tan(theta): height of the
+        head top above the plate bottom at the head's UPHILL edge (reviewer
+        formula). While resting on the shoulders the plate can only slide
+        downhill in its own plane. If e > 0 the slab meets the head's uphill
+        side within the clearance; if e < 0 the rim rides over the head and
+        only stops on its downhill half after a long slide (test G9)."""
+        return engagement_raw(head, self.seat_radius(seat), self.head_radius(seat), self.r_f, tilt)
+
+    def engagement_usable(self, seat: Seat, head: float, tilt: float) -> float:
+        """R2 #5: only the CYLINDRICAL part of the head retains; the tip
+        chamfer is a cam the rim can ride over. usable = e - chamfer."""
+        return self.engagement(seat, head, tilt) - self.chamfer_len(head)
 
     def hidden_margin(self, seat: Seat, head: float, tilt: float, t: float) -> float:
         """Distance from head top to the top face above the head's downhill
         edge (lowest point of the top face over the head). >= hide_margin."""
-        Rc, rh = self.contact_radius(seat, tilt), self.head_radius(seat)
-        top = self.contact_dz(tilt) + (Rc - rh) * math.tan(tilt) + t / math.cos(tilt)
-        return top - head
+        return hidden_raw(head, self.seat_radius(seat), self.head_radius(seat), self.r_f, tilt, t)
 
     def choose_head(self, seat: Seat, tilt: float, t_min: float) -> float | None:
-        """Shortest head that engages and stays hidden; None if impossible."""
+        """Shortest head whose USABLE engagement and hiding both hold; None
+        if impossible. (Worst-case versions: tolerance.worst_engagement.)"""
         c = self.cfg
         for h in self.head_options():
-            if (self.engagement(seat, h, tilt) >= c.engage_min - 1e-9
+            if (self.engagement_usable(seat, h, tilt) >= c.engage_min - 1e-9
                     and self.hidden_margin(seat, h, tilt, t_min) >= c.hide_margin - 1e-9):
                 return h
         return None
@@ -292,6 +298,56 @@ class PinLibrary:
         return r
 
 
+def contact_geom(R: float, rf: float, tilt: float) -> tuple[float, float]:
+    """(Rc, dz): radial position of the fillet contact from the pin axis and
+    its height relative to the nominal shoulder plane (offset-plane model)."""
+    return R - rf + rf * math.sin(tilt), -rf * (1.0 - math.cos(tilt))
+
+
+def engagement_raw(h: float, R: float, rh: float, rf: float, tilt: float) -> float:
+    Rc, dz = contact_geom(R, rf, tilt)
+    return h - dz - (Rc + rh) * math.tan(tilt)
+
+
+def hidden_raw(h: float, R: float, rh: float, rf: float, tilt: float, t: float) -> float:
+    Rc, dz = contact_geom(R, rf, tilt)
+    return dz + (Rc - rh) * math.tan(tilt) + t / math.cos(tilt) - h
+
+
+def key_class(lib_cfg, seat_z: float) -> int | None:
+    """Poka-yoke class of a seat height (R2 #32)."""
+    if not lib_cfg.key_angles:
+        return None
+    return int(round(seat_z / lib_cfg.tier_pitch)) % len(lib_cfg.key_angles)
+
+
+def key_peg_angles(lib_cfg, cls: int | None, rot: float = 0.0) -> list[float]:
+    """Angles (deg) of the two flange pegs of a key class: rot and rot + alpha."""
+    if cls is None:
+        return []
+    return [rot, rot + float(lib_cfg.key_angles[cls])]
+
+
+def key_peg_xy(lib_cfg, cls, rot: float = 0.0, center=(0.0, 0.0)) -> np.ndarray:
+    a = np.radians(key_peg_angles(lib_cfg, cls, rot))
+    return np.asarray(center, float) + lib_cfg.key_r * np.column_stack([np.cos(a), np.sin(a)]) if len(a) \
+        else np.zeros((0, 2))
+
+
+def peg_fits(lib_cfg, peg_cls, hole_cls, step_deg: float = 0.25) -> bool:
+    """Geometric oracle (independent of the base export): can a pin of class
+    peg_cls seat its flange on base peg holes of class hole_cls at SOME
+    rotation? (both pegs fully inside the two holes)."""
+    r_peg = lib_cfg.key_peg_d / 2
+    r_hole = r_peg + lib_cfg.key_clear
+    H = key_peg_xy(lib_cfg, hole_cls)
+    for a in np.arange(0.0, 360.0, step_deg):
+        P = key_peg_xy(lib_cfg, peg_cls, a)
+        if all(min(np.linalg.norm(H - p, axis=1)) + r_peg <= r_hole + 1e-9 for p in P):
+            return True
+    return False
+
+
 # -------------------------------------------------------------- hole sizing
 def ellipse_hole(plane: Plane, t: float, axis_xy, rho: float):
     """Hole (in the plate's local frame) whose vertical passage contains the
@@ -329,18 +385,46 @@ def stadium(axis_xy, rho: float, half_len: float, direction, quad_segs: int = 32
     return LineString([a - half_len * d, a + half_len * d]).buffer(rho, quad_segs)
 
 
+def minkowski_segment(D: Polygon, v) -> Polygon:
+    """Exact D (+) [0, v] for a polygon D (convex or not, no holes):
+    D u (D + v) u hull(e, e + v) over the edges e of D."""
+    from shapely.ops import unary_union
+    v = np.asarray(v, float)
+    if np.linalg.norm(v) < 1e-12:
+        return D
+    D2 = affinity.translate(D, v[0], v[1])
+    C = np.asarray(D.exterior.coords)
+    parts = [D, D2]
+    for a, b in zip(C[:-1], C[1:]):
+        parts.append(MultiPoint([tuple(a), tuple(b), tuple(a + v), tuple(b + v)]).convex_hull)
+    return unary_union(parts).buffer(0)
+
+
 def hole_from_passage(plane: Plane, t: float, passage_xy: Polygon, circumscribe: float = 1.0) -> np.ndarray:
     """Exact minimal perpendicular hole (top-face outline, plate UV) whose
-    vertical passage contains the convex region `passage_xy`:
-    T_xy = hull(D, D + t n_xy). circumscribe > 1 scales about the centroid
-    (to make a polygonal arc approximation conservative)."""
+    vertical passage contains the region `passage_xy` (given in WORLD XY):
+
+        T_xy = D (+) [0, t n_xy]           (Minkowski sum with a segment)
+
+    A vertical line at x misses the slanted prism iff x + f t n_xy lies in
+    T for every f in [0, 1]; hence T must contain the whole segment sum.
+    For CONVEX D this equals hull(D, D + t n_xy) (used); for non-convex D
+    the exact sum is used (the hull would NOT be minimal). The XY outline is
+    then lifted onto the top plane and only then mapped to UV.
+    circumscribe > 1 scales about the centroid (conservative polygonal arc)."""
     nxy = plane.normal[:2]
     D = passage_xy
     if circumscribe != 1.0:
         D = affinity.scale(D, circumscribe, circumscribe, origin="centroid")
-    D2 = affinity.translate(D, t * nxy[0], t * nxy[1])
-    T = orient(MultiPoint(list(D.exterior.coords) + list(D2.exterior.coords)).convex_hull, 1.0)
-    xy = np.array(T.exterior.coords)[:-1]  # CCW
+    v = t * nxy
+    convex = abs(D.convex_hull.area - D.area) <= 1e-9 * max(D.area, 1.0)
+    if convex:
+        D2 = affinity.translate(D, v[0], v[1])
+        T = MultiPoint(list(D.exterior.coords) + list(D2.exterior.coords)).convex_hull
+    else:
+        T = minkowski_segment(D, v)
+    T = orient(T, 1.0)
+    xy = np.array(T.exterior.coords)[:-1]  # CCW, world XY
     return plane.to_local(plane.lift(xy))
 
 

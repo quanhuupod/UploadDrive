@@ -18,6 +18,56 @@ def pin_hole_d(des: Design) -> float:
     return des.cfg.pins.plug_d + des.cfg.base.hole_fit
 
 
+def key_rotations(des: Design) -> dict[str, float]:
+    """Rotation (deg) of each pin's peg pattern, chosen deterministically
+    (pins sorted by id, 5 deg steps) to keep the peg holes as far as
+    possible from every other base hole. Regenerable from design.json."""
+    cache = getattr(des, "_key_rot", None)
+    if cache is not None and set(cache) == set(des.pins):
+        return cache
+    from .pins import key_class, key_peg_xy
+    c = des.cfg.pins
+    out: dict[str, float] = {}
+    if not c.key_angles:
+        des._key_rot = out
+        return out
+    fixed = [Point(q.x, q.y).buffer(pin_hole_d(des) / 2, 32) for q in des.pins.values()]
+    fixed += [keyhole_shape(des, k) for k in des.keyholes]
+    r = c.key_peg_d / 2 + c.key_clear
+    for q in sorted(des.pins.values(), key=lambda q: q.id):
+        cls = key_class(c, q.seat(des.lib).z)
+        others = [f for f in fixed if f.distance(Point(q.x, q.y)) > pin_hole_d(des) / 2 + 1e-6]
+        best, bd = 0.0, -1e9
+        for rot in np.arange(0.0, 360.0, 5.0):
+            pts = key_peg_xy(c, cls, rot, (q.x, q.y))
+            d = min((Point(*p).buffer(r, 16).distance(o) for p in pts for o in others), default=1e9)
+            d = min(d, min(base_outline(des).exterior.distance(Point(*p)) - r for p in pts))
+            if d > bd + 1e-9:
+                best, bd = float(rot), d
+        out[q.id] = best
+        fixed += [Point(*p).buffer(r, 16) for p in key_peg_xy(c, cls, best, (q.x, q.y))]
+    des._key_rot = out
+    return out
+
+
+def peg_holes(des: Design, q) -> list[tuple[tuple[float, float], float]]:
+    from .pins import key_class, key_peg_xy
+    c = des.cfg.pins
+    if not c.key_angles:
+        return []
+    rot = key_rotations(des).get(q.id, 0.0)
+    r = c.key_peg_d / 2 + c.key_clear
+    return [((float(x), float(y)), r) for x, y in key_peg_xy(c, key_class(c, q.seat(des.lib).z), rot, (q.x, q.y))]
+
+
+def base_hole_poly(des: Design, q) -> Polygon:
+    """Plug hole + its peg holes (one region per pin, for ligament checks)."""
+    from shapely.ops import unary_union
+    parts = [Point(q.x, q.y).buffer(pin_hole_d(des) / 2, 32)]
+    parts += [Point(*xy).buffer(r, 16) for xy, r in peg_holes(des, q)]
+    return unary_union(parts)
+
+
 def keyhole_shape(des: Design, k) -> Polygon:
     b = des.cfg.base
     circ = Point(k.x, k.y).buffer(b.keyhole_head_d / 2, 32)
@@ -60,7 +110,15 @@ def check_base(des: Design) -> list[dict]:
     d = pin_hole_d(des)
     issues = []
     outline = base_outline(des)
-    holes = {q.id: Point(q.x, q.y).buffer(d / 2, 32) for q in des.pins.values()}
+    holes = {q.id: base_hole_poly(des, q) for q in des.pins.values()}
+    c = des.cfg.pins
+    for q in des.pins.values():
+        ph = Point(q.x, q.y).buffer(d / 2, 32)
+        for xy, r in peg_holes(des, q):
+            w = ph.distance(Point(*xy).buffer(r, 16))
+            if w < c.key_web_min:
+                issues.append({"type": "base-key-web", "a": q.id, "value": round(w, 3), "limit": c.key_web_min,
+                               "severity": "error"})
     for (ia, ha), (ib, hb) in itertools.combinations(holes.items(), 2):
         if ha.distance(hb) < b.min_web:
             issues.append({"type": "base-web", "a": ia, "b": ib, "value": round(ha.distance(hb), 3),

@@ -155,18 +155,53 @@ class DegenerateSupport(ValueError):
     pass
 
 
+def slope_roots(A: float, B: float, C: float, tol: float = 1e-12) -> tuple[str, list[float]]:
+    """All real roots q >= 0 of A q^2 + B q + C = 0 (R2 #4).
+    Returns (status, roots): status in {"two", "double", "one", "linear",
+    "none", "infinite"}. Degenerate leading coefficient -> linear case;
+    A = B = C = 0 -> every q is a root (infinite)."""
+    sc = max(abs(A), abs(B), abs(C), 1.0)
+    a, b, c = A / sc, B / sc, C / sc
+    if abs(a) < tol:
+        if abs(b) < tol:
+            return ("infinite", []) if abs(c) < tol else ("none", [])
+        q = -c / b
+        return ("linear", [q]) if q >= -tol else ("none", [])
+    disc = b * b - 4 * a * c
+    if disc < -tol:
+        return "none", []
+    if abs(disc) <= tol:
+        q = -b / (2 * a)
+        return ("double", [max(q, 0.0)]) if q >= -tol else ("none", [])
+    sq = math.sqrt(disc)
+    # numerically stable pair
+    qa = (-b - math.copysign(sq, b)) / (2 * a)
+    qb = c / (a * qa) if abs(qa) > 1e-300 else (-b + sq) / (2 * a)
+    rs = sorted(q for q in (qa, qb) if q >= -tol)
+    rs = [max(q, 0.0) for q in rs]
+    return ("two" if len(rs) == 2 else ("one" if rs else "none")), rs
+
+
 def analytic_contact_plane(pins_xy, h, R, t, cx, cy, r_f: float = 0.0, cond_max: float = 1e6,
-                           min_height: float = 2.0, prefer_q: float | None = None) -> Plane:
+                           min_height: float = 2.0, prefer_q: float | None = None,
+                           return_all: bool = False):
     """P1.1 - closed-form three-support solution.
 
-    Bottom plane z = b + g.x, q = |g|. Contact of seat i (radius R_i, height
-    h_i, sharp edge) on the downhill side:  b + g.x_i = h_i + R_i q.
-    With M = [1, x_i - cx, y_i - cy]:  [b, g] = M^-1 (h + R q) = u0 + v0 q,
-    g = u + v q, and q = |g| gives (1 - |v|^2) q^2 - 2 (u.v) q - |u|^2 = 0.
-    A fillet r_f is handled exactly by solving for the plane offset r_f below
-    the plate bottom, which passes through the torus core circles
-    (R - r_f, h - r_f); the plate is then t + r_f above that offset plane.
-    Raises DegenerateSupport for near-collinear supports."""
+    Offset plane (r_f below the plate bottom) z = b' + g.x, q = |g|. Every
+    contact lies on the torus core circle (R_eff = R - r_f, h_eff = h - r_f)
+    on the downhill side:  b' + g.x_i - R_eff q = h_eff, i.e.
+        M [b', gx, gy] = h_eff + R_eff q,     M = [1, x_i - cx, y_i - cy]
+    -> [b', g] = u0 + v0 q, g = u + v q, and q = |g| (with q >= 0) gives
+        (1 - |v|^2) q^2 - 2 (u.v) q - |u|^2 = 0.
+    The plate top is a = b' + t_eff sqrt(1 + q^2) with t_eff = t + r_f.
+    ONLY effective parameters are used (mixing raw h/R with t_eff shifts
+    the plate by r_f (1 + q): 0.2933 mm at r_f = 0.2, 25 deg, test R2-G2).
+
+    Every non-negative root is checked in the UNSQUARED equation
+    q = |u + v q|; with return_all=True all valid planes are returned.
+    Raises DegenerateSupport for near-collinear supports (numerical guard,
+    on the scale-normalised matrix, R2 #28), for no valid root, and for the
+    infinite case (|v| = 1, u = 0: the slope is undetermined)."""
     P = np.asarray(pins_xy, float)
     if len(P) != 3:
         raise DegenerateSupport("needs exactly 3 supports")
@@ -174,38 +209,37 @@ def analytic_contact_plane(pins_xy, h, R, t, cx, cy, r_f: float = 0.0, cond_max:
     area2 = abs((P[1, 0] - P[0, 0]) * (P[2, 1] - P[0, 1]) - (P[1, 1] - P[0, 1]) * (P[2, 0] - P[0, 0]))
     if area2 / max(d) < min_height:
         raise DegenerateSupport(f"near-collinear supports (min triangle height {area2 / max(d):.3f} mm)")
+    # R2 #28: condition number of the scale-normalised system (centroid, unit size)
+    c0 = P.mean(axis=0)
+    L = max(float(np.max(np.linalg.norm(P - c0, axis=1))), 1e-9)
+    Mn = np.column_stack([np.ones(3), (P[:, 0] - c0[0]) / L, (P[:, 1] - c0[1]) / L])
+    cond = float(np.linalg.cond(Mn))
+    if cond > cond_max:
+        raise DegenerateSupport(f"ill-conditioned support matrix (normalised cond {cond:.3g})")
     M = np.column_stack([np.ones(3), P[:, 0] - cx, P[:, 1] - cy])
-    if np.linalg.cond(M) > cond_max:
-        raise DegenerateSupport(f"ill-conditioned support matrix (cond {np.linalg.cond(M):.3g})")
     hh = np.asarray(h, float) - r_f
     RR = np.asarray(R, float) - r_f
     Minv = np.linalg.inv(M)
     u0, v0 = Minv @ hh, Minv @ RR
     u, v = u0[1:], v0[1:]
-    A = 1.0 - v @ v
-    B = -2.0 * (u @ v)
-    C = -(u @ u)
-    roots = []
-    if abs(A) < 1e-12:
-        if abs(B) > 1e-15:
-            roots = [-C / B]
-    else:
-        disc = B * B - 4 * A * C
-        if disc >= -1e-15:
-            sq = math.sqrt(max(disc, 0.0))
-            roots = [(-B + sq) / (2 * A), (-B - sq) / (2 * A)]
-    roots = [q for q in roots if q >= -1e-12]
-    if not roots:
+    status, roots = slope_roots(1.0 - v @ v, -2.0 * (u @ v), -(u @ u))
+    if status == "infinite":
+        raise DegenerateSupport("slope undetermined (|v| = 1, u = 0)")
+    sols = []
+    for q in roots:
+        g = u + v * q
+        if abs(np.linalg.norm(g) - q) > 1e-7 * max(1.0, q):  # unsquared check
+            continue
+        b = u0[0] + v0[0] * q
+        a = b + (t + r_f) * math.sqrt(1.0 + q * q)
+        sols.append((q, Plane(cx, cy, float(a), float(g[0]), float(g[1]))))
+    if not sols:
         raise DegenerateSupport("no real non-negative slope solution")
+    if return_all:
+        return [pl for _, pl in sols], status
     if prefer_q is not None:
-        roots.sort(key=lambda q: abs(q - prefer_q))
-    else:
-        roots.sort()
-    q = max(roots[0], 0.0)
-    g = u + v * q
-    b = u0[0] + v0[0] * q
-    a = b + (t + r_f) * math.sqrt(1.0 + q * q)
-    return Plane(cx, cy, float(a), float(g[0]), float(g[1]))
+        sols.sort(key=lambda s: abs(s[0] - prefer_q))
+    return sols[0][1]
 
 
 def effective_tilt_max(cfg: Config, lib: PinLibrary) -> float:
@@ -214,7 +248,47 @@ def effective_tilt_max(cfg: Config, lib: PinLibrary) -> float:
     lim = cfg.tilt_max_deg
     if lib.single:
         lim = min(lim, math.degrees(lib.max_tilt_for(cfg.acrylic_t - cfg.tolerances.acrylic_t)))
+        lim = min(lim, worst_tilt_max(cfg, lib))
     return lim
+
+
+def worst_tilt_max(cfg, lib: PinLibrary, tilt_err_deg: float = 0.7) -> float:
+    """Largest tilt (deg) for which some head passes the WORST-CASE usable
+    engagement and hiding (R2 #6), with a tilt uncertainty tilt_err_deg."""
+    from .worstcase import worst_head
+    seat = lib.seats[len(lib.seats) // 2]
+    best = 0.0
+    for d in np.arange(0.0, cfg.tilt_max_deg + 1e-9, 0.1):
+        for h in lib.head_options():
+            w = worst_head(cfg, lib, seat, h, math.radians(d), tilt_err_deg, cfg.acrylic_t)
+            if w["engaged_ok"] and w["hidden_ok"]:
+                best = d
+                break
+    return best
+
+
+def choose_head_worst(cfg, lib: PinLibrary, plane: Plane, pins_xy, seats, t: float) -> list[float | None]:
+    """R2 #5/#6: per pin, the shortest head whose usable engagement and
+    hiding hold in the WORST case, including this plane's predicted worst
+    tilt error (from the seat-height tolerances)."""
+    from .worstcase import seat_dz_worst, tilt_height_error, worst_head
+
+    class _Q:  # minimal pin stand-in for seat_dz_worst
+        pass
+    P = np.asarray(pins_xy, float)
+    span = max(np.linalg.norm(P[i] - P[j]) for i in range(len(P)) for j in range(i + 1, len(P)))
+    dz = [seat_dz_worst(cfg, lib, plane, _Q(), span) for _ in seats]
+    terr, _ = tilt_height_error(plane, pins_xy, dz, np.asarray(pins_xy, float))
+    out = []
+    for s in seats:
+        pick = None
+        for h in lib.head_options():
+            w = worst_head(cfg, lib, s, h, plane.tilt, terr, t)
+            if w["engaged_ok"] and w["hidden_ok"]:
+                pick = h
+                break
+        out.append(pick)
+    return out
 
 
 def solve_seats(poly_xy: np.ndarray, desired: Plane, pins_xy: list[np.ndarray], cfg: Config,
@@ -231,7 +305,11 @@ def solve_seats(poly_xy: np.ndarray, desired: Plane, pins_xy: list[np.ndarray], 
     cx, cy = desired.cx, desired.cy
 
     def heads_for(plane, seats):
-        return [lib.choose_head(s, plane.tilt, t_min) if lib.single else lib.cfg.tip_len for s in seats]
+        if not lib.single:
+            return [lib.cfg.tip_len for _ in seats]
+        if len(pins_xy) != 3:
+            return [lib.choose_head(s, plane.tilt, t_min) for s in seats]
+        return choose_head_worst(cfg, lib, plane, pins_xy, seats, t)
 
     def evaluate(plane: Plane, seats=None):
         top = plane.z(V[:, 0], V[:, 1])
@@ -240,9 +318,9 @@ def solve_seats(poly_xy: np.ndarray, desired: Plane, pins_xy: list[np.ndarray], 
         viol += max(0.0, plane.slope - tmax) * 100
         viol += max(0.0, cfg.h_min - float(bot3.min()))
         viol += max(0.0, float(top.max()) - cfg.h_max)
-        if seats is not None and lib.single:
-            viol += sum(1.0 for h in heads_for(plane, seats) if h is None)
         cost = float(np.sqrt(np.mean((top - zd) ** 2)))
+        if seats is not None and lib.single and (best is None or (round(viol, 9), round(cost, 9)) < best[0]):
+            viol += sum(1.0 for h in heads_for(plane, seats) if h is None)
         return viol, cost
 
     if len(pins_xy) == 2:

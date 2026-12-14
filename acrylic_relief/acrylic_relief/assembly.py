@@ -4,12 +4,15 @@ All pins are pressed into the bare base first (nothing can obstruct that).
 Each piece is then lowered along -Z from above everything onto its pins.
 The space it passes through is the exact sweep of its solid along +Z:
 
-    sweep(P) = union over convex parts K of P of hull(K, K + H z)
+    sweep(P) = P u (P + H z) u  union_f hull(f, f + H z)
 
-(the Minkowski sum distributes over unions, and for a convex K the sum with
-a segment is the hull of the two end copies). P is decomposed into the
-triangular prisms of its own extrusion (the plate is a tilted prism with
-holes). Obstructions are measured as boolean intersection VOLUMES:
+over the down-facing triangles f of P's boundary mesh (proof in
+sweep_manifold). It holds for ANY closed solid: concave outlines and plates
+with holes included (R2 #22, tested against a point-sampling oracle).
+PROVEN MOTION MODE (R2 #23): fixed orientation, pure vertical translation.
+A process that tilts a plate or hooks one edge in first is NOT covered and
+would need a swept volume with rotation. Obstructions are measured as
+boolean intersection VOLUMES:
 
   * sweep(P) vs any pin that is not P's own  -> fixed obstacle: no order can
     fix it (pins are already installed) -> error.
@@ -17,9 +20,12 @@ holes). Obstructions are measured as boolean intersection VOLUMES:
     the hole passage over the whole drop -> error if not.
   * sweep(P) vs final volume of Q -> P must be installed BEFORE Q (edge P->Q).
 A cycle in that graph means no drop order exists -> error. The press tool
-(a tube of diameter tool_d over each head) must reach the plate top without
-hitting pieces installed earlier (warning). Disassembly is the reverse
-order (same sweeps).
+(R2 #25) is modelled with its real geometry: a cylinder (outer tool_d,
+inner tool_id, length tool_len) placed ALONG THE PLATE NORMAL over each own
+pin, its face on the top face. Its contact footprint must lie on the plate
+(not over a hole or the edge) and the tool must not hit pieces installed
+earlier (warning); the contact pressure is reported.
+Disassembly is the reverse order (same sweeps).
 """
 from __future__ import annotations
 
@@ -105,25 +111,77 @@ def assembly_path(des, order_hint=None) -> tuple[list[int], list[dict], dict]:
                        "what": "pieces block each other's drop path (cycle) - no vertical order exists",
                        "cycle": cycle})
         order = sorted(des.pieces)
-    # press-tool access: tube over each own head, from the plate top up
-    tool_r = cfg.tool_d / 2
-    placed: list[int] = []
-    tool_warn = 0
-    for pid in order:
-        p = des.pieces[pid]
-        for q in des.own_pins(p):
-            ztop = float(p.plane.z(q.x, q.y)) + tool_r * p.plane.slope + 0.05
-            col = Manifold.cylinder(H - ztop, tool_r, tool_r, 32).translate((q.x, q.y, ztop))
-            for o in placed:
-                if _box_overlap(col, pieces[o]) and intersection_volume(col, pieces[o]) > VOL_EPS:
-                    issues.append({"type": "assembly-tool-access", "a": f"piece:{pid}", "b": f"piece:{o}",
-                                   "pin": q.id, "severity": "warning",
-                                   "what": "press tool over this pin hits an earlier piece; press by hand/finger"})
-                    tool_warn += 1
-        placed.append(pid)
+    # press tool (R2 #25): real tool geometry along the plate normal
+    tool = press_tool_checks(des, order, pieces)
+    issues += tool["issues"]
+    tool_warn = len(tool["issues"])
     info = {"method": "exact swept volumes (manifold3d boolean), vertical drop",
+            "motion_mode_proven": "fixed orientation, vertical translation only (R2 #23)",
+            "press_tool": tool["summary"],
             "constraint_edges": G.number_of_edges(), "fixed_pin_blocks": len(blocked),
             "cycle": cycle, "tool_access_warnings": tool_warn,
             "disassembly_order": [des.pieces[i].label for i in reversed(order)],
             "sweep_volumes_mm3": {des.pieces[k].label: round(float(v.volume()), 1) for k, v in sweeps.items()}}
     return order, issues, info
+
+
+def tool_manifold(des, p, q) -> tuple[Manifold, np.ndarray, np.ndarray]:
+    """Press tool solid on the top face of plate p over pin q, axis along
+    the plate normal. Returns (solid, contact centre 3D, normal)."""
+    cfg = des.cfg
+    N = p.plane.normal
+    c = p.plane.lift(np.array([q.xy]))[0]
+    ro, ri = cfg.tool_d / 2, cfg.tool_id / 2
+    m = Manifold.cylinder(cfg.tool_len, ro, ro, 48)
+    if ri > 0:
+        m = m - Manifold.cylinder(cfg.tool_len + 2, ri, ri, 48).translate((0, 0, -1))
+    z = np.array([0.0, 0.0, 1.0])
+    v = np.cross(z, N)
+    s, cth = np.linalg.norm(v), float(z @ N)
+    if s < 1e-12:
+        Rm = np.eye(3)
+    else:
+        k = v / s
+        Kx = np.array([[0, -k[2], k[1]], [k[2], 0, -k[0]], [-k[1], k[0], 0]])
+        Rm = np.eye(3) + s * Kx + (1 - cth) * Kx @ Kx
+    T = np.column_stack([Rm, c + 0.01 * N])
+    return m.transform(T), c, N
+
+
+def press_tool_checks(des, order, pieces) -> dict:
+    from shapely.geometry import Point, Polygon
+    cfg = des.cfg
+    issues, worst_p, worst_frac = [], 0.0, 1.0
+    placed = []
+    ro, ri = cfg.tool_d / 2, cfg.tool_id / 2
+    area = np.pi * (ro * ro - ri * ri)
+    for pid in order:
+        p = des.pieces[pid]
+        P0, U, V, N = p.plane.frame()
+        mat = Polygon(des.outline_uv(p), [h[::-1] for h in des.hole_polys_uv(p)]).buffer(0)
+        pins = des.own_pins(p)
+        for q in pins:
+            m, c, _ = tool_manifold(des, p, q)
+            uv = p.plane.to_local(c[None])[0]
+            foot = Point(uv).buffer(ro, 48).difference(Point(uv).buffer(ri, 48)) if ri > 0 else \
+                Point(uv).buffer(ro, 48)
+            frac = mat.intersection(foot).area / foot.area
+            worst_frac = min(worst_frac, frac)
+            if frac < 0.4:
+                issues.append({"type": "assembly-tool-footprint", "a": f"piece:{pid}", "pin": q.id,
+                               "value": round(frac, 3), "severity": "warning", "gate": "assembly_feasibility",
+                               "what": "press tool face lies mostly over a hole or off the plate edge"})
+            for o in placed:
+                if _box_overlap(m, pieces[o]) and intersection_volume(m, pieces[o]) > VOL_EPS:
+                    issues.append({"type": "assembly-tool-access", "a": f"piece:{pid}", "b": f"piece:{o}",
+                                   "pin": q.id, "severity": "warning", "gate": "assembly_feasibility",
+                                   "what": "press tool (real geometry, along the plate normal) hits an "
+                                           "earlier piece; press by hand/finger or reorder"})
+            pr = cfg.mechanics.press_force_n / max(len(pins), 1) / max(area * frac, 1e-6)
+            worst_p = max(worst_p, pr)
+        placed.append(pid)
+    return {"issues": issues,
+            "summary": {"tool_od_mm": cfg.tool_d, "tool_id_mm": cfg.tool_id, "tool_len_mm": cfg.tool_len,
+                        "orientation": "along the plate normal, centred over each own pin",
+                        "pad_t_mm": cfg.tool_pad_t, "min_footprint_on_material": round(worst_frac, 3),
+                        "max_face_pressure_mpa": round(worst_p, 4)}}

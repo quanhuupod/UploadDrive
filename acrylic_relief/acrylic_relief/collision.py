@@ -12,9 +12,12 @@ holes are INSCRIBED polygons (smaller, i.e. more material) - see
 tessellation_bounds(). Every body is checked to be a valid, watertight,
 positively oriented solid.
 
-Clearance limits are play-aware (P0.7): two plates must keep
-gap_touch + u_P + u_Q, where u = play + RSS position drift from the
-tolerance engine, and never less than gap_min.
+Clearance limits are WORST-CASE (R2 #11/#12, worstcase.py): two plates
+must keep   nominal_gap >= residual_gap + closure_P(n) + closure_Q(-n)
+(closure = M |n_par| + H |n_z| + D |n.N| along the separating direction
+n for convex outlines, see worstcase.closure; direction-free bound on the
+displacement magnitude |d| for non-convex outlines, worstcase.closure_any) and never less than gap_min (laser web). residual_gap =
+gap_touch. Penetration is also judged by DEPTH, not only by VOL_EPS (R2 #26).
 
 Seat contact (P0.11) is split into: penetration of the own pin (must be 0),
 rest distance (plate within eps of the pin), and LOCATION of the nearest
@@ -35,6 +38,7 @@ from .meshes import keyhole_keepout_manifold, piece_manifold, pin_manifold, to_t
 from .model import Design
 
 VOL_EPS = 1e-4  # mm^3
+DEPTH_EPS = 2e-3  # mm: penetration depth below the tessellation error is numerical noise
 
 
 @dataclass
@@ -96,12 +100,35 @@ def fcl_distance(a: Body, b: Body, nearest=False):
     return (d, res.nearest_points) if nearest else d
 
 
+def penetration_depth(m: Manifold) -> float:
+    """Upper estimate of the penetration depth of an intersection solid: its
+    smallest extent along its principal axes (R2 #26). A thin sliver of
+    large area has a tiny volume but this depth is what matters."""
+    if m.is_empty():
+        return 0.0
+    V = np.asarray(m.to_mesh().vert_properties)[:, :3]
+    if len(V) < 4:
+        return 0.0
+    C = V - V.mean(axis=0)
+    _, _, Wt = np.linalg.svd(C, full_matrices=False)
+    ext = (C @ Wt.T).max(axis=0) - (C @ Wt.T).min(axis=0)
+    return float(ext.min())
+
+
 def classify(a: Body, b: Body) -> tuple[str, float, float]:
     """(kind, signed distance, intersection volume). Distance < 0 means
-    penetration; 0 means touching."""
-    vol = intersection_volume(a.man, b.man) if _aabb_gap(a, b) <= 0 else 0.0
+    penetration (value = -depth); 0 means touching."""
+    if _aabb_gap(a, b) <= 0:
+        inter = a.man ^ b.man
+        vol = float(inter.volume())
+    else:
+        inter, vol = None, 0.0
     if vol > VOL_EPS:
-        return "penetration", -1.0, vol
+        return "penetration", -max(penetration_depth(inter), 1e-6), vol
+    if inter is not None and vol > 1e-12:
+        dep = penetration_depth(inter)
+        if dep > DEPTH_EPS:
+            return "penetration", -dep, vol
     if collide(a, b):
         return "touching", 0.0, vol
     return "separate", fcl_distance(a, b), vol
@@ -137,17 +164,36 @@ class Checker:
         self.unc: dict[int, float] = {}
         self.pin_err: dict[str, float] = {}
         self.solid_problems: list[str] = []
+        self.rib_overlap: dict[str, float] = {}
         self.rebuild()
 
-    def _uncertainty(self, pid):
-        """(play, rss drift) of a piece from the tolerance engine."""
+    def _env(self, pid) -> dict:
+        """Worst-case motion envelope of a piece (worstcase.piece_envelope)."""
         if not self.play_aware:
-            return 0.0, 0.0
+            return {"M_inplane_mm": 0.0, "Z_normal_mm": 0.0}
         if pid not in self.unc:
-            from .tolerance import piece_tolerance
-            r = piece_tolerance(self.des, self.des.pieces[pid], mc=False)
-            self.unc[pid] = (r.get("play_mm", 0.0), r.get("drift_rss_mm", 0.0)) if r else (0.0, 0.0)
+            from .tolerance import _load_deflection
+            from .worstcase import piece_envelope
+            p = self.des.pieces[pid]
+            env = piece_envelope(self.des, p, load_deflection=_load_deflection(self.des, p)) or \
+                {"M_inplane_mm": 0.0, "Z_normal_mm": 0.0}
+            from shapely.geometry import Polygon
+            P = Polygon(self.des.top_poly(p))
+            env["convex"] = bool(P.is_valid and P.convex_hull.area - P.area <= 1e-6 * P.area)
+            self.unc[pid] = env
         return self.unc[pid]
+
+    def _uncertainty(self, pid):
+        """(direction-free closure, 0) kept for callers of the old API."""
+        from .worstcase import closure_any
+        return closure_any(self._env(pid)), 0.0
+
+    def _closure(self, pid, n):
+        from .worstcase import closure, closure_any
+        env = self._env(pid)
+        if n is None or not env.get("convex", False):
+            return closure_any(env)
+        return closure(env, self.des.pieces[pid].plane.normal, n)
 
     def rebuild(self, piece_ids=None):
         des = self.des
@@ -175,22 +221,24 @@ class Checker:
         return out
 
     # --------------------------------------------------------------- pairs
-    def limit(self, a: Body, b: Body):
+    def limit(self, a: Body, b: Body, n=None):
+        """Required nominal clearance. n: unit separating direction a -> b
+        (from the nearest points); None -> direction-free (conservative)."""
         cfg = self.des.cfg
         kinds = {a.kind, b.kind}
         if kinds == {"piece"}:
-            (pa, da), (pb, db) = self._uncertainty(a.ref.id), self._uncertainty(b.ref.id)
-            u = pa + pb + math.hypot(da, db)
-            return max(cfg.gap_min, cfg.gap_touch + u), "piece-piece"
+            ca = self._closure(a.ref.id, None if n is None else n)
+            cb = self._closure(b.ref.id, None if n is None else -np.asarray(n))
+            return max(cfg.gap_min, cfg.gap_touch + ca + cb), "piece-piece"
         if kinds == {"pin", "piece"}:
             pin, piece = (a, b) if a.kind == "pin" else (b, a)
             if pin.ref.piece_id == piece.ref.id:
                 return None, None  # own pin: checked separately
-            pp, dp = self._uncertainty(piece.ref.id)
-            u = pp + math.hypot(dp, self.pin_err.get(pin.ref.id, 0.0))
-            return max(cfg.pin_piece_clearance, cfg.gap_touch + u), "pin-piece"
+            npc = None if n is None else (np.asarray(n) if a is piece else -np.asarray(n))
+            cp = self._closure(piece.ref.id, npc)
+            return max(cfg.pin_piece_clearance, cfg.gap_touch + cp + self.pin_err.get(pin.ref.id, 0.0)), "pin-piece"
         if kinds == {"pin"}:
-            return 0.3, "pin-pin"
+            return 0.3 + sum(self.pin_err.get(x.ref.id, 0.0) for x in (a, b)), "pin-pin"
         if "keepout" in kinds and kinds != {"keepout"}:
             return 0.2, "keepout"
         return None, None
@@ -200,11 +248,17 @@ class Checker:
         if lim is None or _aabb_gap(a, b) >= lim:
             return None
         kind, d, vol = classify(a, b)
+        if kind == "separate":
+            d, (pa, pb) = fcl_distance(a, b, nearest=True)
+            n = (np.asarray(pb) - np.asarray(pa)) / max(d, 1e-12)
+            lim, typ = self.limit(a, b, n)
         if d < lim:
             return {"type": typ, "a": a.name, "b": b.name, "distance": round(d, 4), "limit": round(lim, 4),
-                    "volume_mm3": round(vol, 5), "severity": "error",
+                    "residual_required": self.des.cfg.gap_touch,
+                    "volume_mm3": round(vol, 5), "severity": "error", "gate": "nominal_collision"
+                    if kind != "separate" else "worst_case_tolerance",
                     "what": {"penetration": "solid intersection", "touching": "touching (zero clearance)"}.get(
-                        kind, "clearance too small (play-aware)")}
+                        kind, "nominal gap < residual gap + worst-case closure")}
         return None
 
     def check_pairs(self, names=None):
@@ -239,6 +293,22 @@ class Checker:
                                    "volume_mm3": round(vol, 5), "severity": "error",
                                    "what": "pin interferes with its own plate (hole too small?)"})
                     continue
+                # R2 #24: compliant ribs are a separate body: their overlap with the
+                # plate is the intended interference and must stay within its bound
+                if des.cfg.pins.retention == "ribs" and q.role in ("A", "B", "U"):
+                    from .meshes import rib_manifold
+                    from .worstcase import rib_worst_interference
+                    rib = rib_manifold(lib, seat, des.pin_head(q), q.xy)
+                    rv = intersection_volume(pb.man, rib)
+                    rb = rib_worst_interference(des.cfg, lib, seat)
+                    hz = max(des.pin_head(q) - des.cfg.pins.head_chamfer - 0.3, 0.3)
+                    bound = des.cfg.pins.rib_count * des.cfg.pins.rib_width * hz * max(rb["interference_max"], 0) * 1.5
+                    self.rib_overlap[q.id] = round(rv, 5)
+                    if rv > bound + 1e-6:
+                        issues.append({"type": "rib-overlap", "a": pb.name, "b": f"pin:{q.id}",
+                                       "volume_mm3": round(rv, 5), "limit": round(bound, 5), "severity": "error",
+                                       "gate": "nominal_collision",
+                                       "what": "rib/plate overlap larger than the rib interference allows"})
                 d, (pa, pp) = fcl_distance(pb, low, nearest=True)
                 worst = max(worst, d)
                 if d > eps + 0.05:

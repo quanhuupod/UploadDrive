@@ -33,10 +33,10 @@ class PinLibraryConfig:
 
     style: str = "single"
     tier_pitch: float = 1.0
-    tier_diams: list[float] = field(default_factory=lambda: [8.0, 3.6])
+    tier_diams: list[float] = field(default_factory=lambda: [9.0, 3.6])  # R2: 9 mm post (worst-case C bearing)
     shank_lengths: list[float] = field(default_factory=lambda: [float(x) for x in range(0, 31)])
     tip_len: float = 2.4          # default head length (stepped: kept tip above the seat)
-    head_lengths: list[float] = field(default_factory=lambda: [2.4, 3.2])  # single: per-pin choice
+    head_lengths: list[float] = field(default_factory=lambda: [2.4, 3.2, 4.0])  # single: per-pin choice (R2: worst-case engagement)
     flange_d: float = 9.0         # flange face seats flat on the base -> defines perpendicularity
     flange_t: float = 1.0
     plug_d: float = 3.6           # plug that goes through the base plate
@@ -53,8 +53,19 @@ class PinLibraryConfig:
     rib_interference: float = 0.16  # radial interference of crush ribs vs the NOMINAL A-hole passage:
     #   rib outer radius = r_head + hole_clearance + rib_interference (= 2.18 mm for the defaults).
     #   Chosen so the ribs still touch at LMC (pin -0.075, hole +0.05, taper +0.03 radial).
+    #   => rib PROTRUSION above the head surface = hole_clearance + rib_interference (0.38 mm).
     rib_count: int = 3
     rib_width: float = 0.5
+    # poka-yoke (R2 #32): two pegs under the flange whose angular SEPARATION encodes
+    # round(seat_z) mod len(key_angles); the base has two matching peg holes next to the
+    # (unchanged, round) plug hole. A pin of another class cannot seat its flange at any
+    # rotation. Classes repeat every len(key_angles) mm. [] disables keying.
+    key_angles: list[float] = field(default_factory=lambda: [60.0, 90.0, 120.0, 150.0, 180.0])
+    key_r: float = 3.6            # peg axis radius from the pin axis
+    key_peg_d: float = 1.2
+    key_peg_len: float = 1.5
+    key_clear: float = 0.15       # radial clearance peg <-> peg hole
+    key_web_min: float = 0.8      # min acrylic between a peg hole and its own plug hole
     locating: str = "ABC"         # ABC (A tight, B slot along AB, C loose) | uniform (P0.7)
     segments: int = 64            # facets of printed/simulated cylinders
 
@@ -79,7 +90,25 @@ class ToleranceProfile:
     rib_crush_max: float = 0.35   # REQUIREMENT on the rib design (to verify with kit A): max radial
     #                               interference a rib crushes without cracking / crazing the acrylic
     kerf: float = 0.03            # +- on kerf after calibration
-    stack: str = "rss"            # rss (statistical, used for hole allowances) | worst (100% worst case)
+    # R2 #14: per-feature tolerances of the printed pin (None -> pin_d for diameters)
+    head_d: float | None = None   # +- head diameter
+    seat_d: float | None = None   # +- shoulder (post) diameter
+    plug_dia: float | None = None  # +- plug diameter
+    head_len: float = 0.10        # +- head length above the shoulder
+    rib_h: float = 0.075          # +- on the rib TIP radius (absolute, not added to head_d)
+    fillet_r: float = 0.10        # +- shoulder fillet radius
+    chamfer: float = 0.10         # +- head chamfer length
+    plug_slit_w: float = 0.10     # +- plug slit width
+    # R2 #8: guaranteed fit / bearing / non-penetration / assembly use WORST case.
+    # "rss" is only allowed for statistical PREDICTIONS (Monte Carlo, reports).
+    stack: str = "worst"
+    # A/B crush ribs are assumed to CENTRE the pin when their worst-case
+    # interference is >= 0. Rib stiffness / creep is UNVALIDATED (kit A6, B2).
+    assume_rib_centering: bool = True
+
+    def tol(self, name: str) -> float:
+        v = getattr(self, name)
+        return self.pin_d if v is None else v
 
 
 @dataclass
@@ -172,7 +201,15 @@ class Config:
 
     gap_touch: float = 0.05       # min clearance left at the worst play/position extreme (P0.7)
     kerf_mode: str = "software"   # software (CUT layer offset by kerf/2) | machine (nominal only; laser compensates)
-    tool_d: float = 8.0           # press tool (tube) outer diameter used for the access check (P0.10)
+    tool_d: float = 10.0          # press tool outer diameter (R2 #25)
+    tool_id: float = 0.0          # press tool inner diameter (0 = solid punch)
+    tool_len: float = 40.0        # press tool length above the plate top
+    tool_pad_t: float = 1.0       # soft pad on the tool face (contact on the acrylic)
+    tilt_target_deg: float = 1.0      # dimensional-accuracy gate (R2 #27, E)
+    height_target_mm: float = 0.3
+    drift_target_mm: float = 0.2
+    mc_samples: int = 2000        # Monte Carlo per piece (statistical prediction only)
+    mc_seed: int = 1
 
     pins: PinLibraryConfig = field(default_factory=PinLibraryConfig)
     tolerances: ToleranceProfile = field(default_factory=ToleranceProfile)

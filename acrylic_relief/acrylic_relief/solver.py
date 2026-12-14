@@ -189,8 +189,9 @@ class Builder:
         cfg = self.cfg
         tp = cfg.tolerances
         e = pos_error_pin(tp, (cfg.h_min + cfg.h_max) / 2) + tp.hole_pos
-        drift = math.hypot(e, math.sqrt(2) * e * 1.4)
-        need = cfg.gap_touch + math.sqrt(2) * drift
+        M = e * 3.0  # translation at A + rotation lever (worst case, typical piece)
+        Z = 2 * tp.shoulder_z + tp.acrylic_t
+        need = cfg.gap_touch + 2 * (0.95 * M + 0.3 * Z)  # sum of both closures (R2 #11)
         return max(0.0, need - cfg.gap_min) / 2
 
     def _pin_ok(self, pts, plane, keepouts, occupied, extra=0.0):
@@ -346,23 +347,29 @@ class Builder:
         p.edge_offsets = offs
 
     def _play_aware_seams(self, des: Design, checker) -> int:
-        """Widen each shared seam so that the play-aware clearance (P0.7)
-        is met by construction: seam_eff = seam + (limit - gap_min)."""
-        cfg = self.cfg
-        n = 0
+        """Widen each shared seam so that the WORST-CASE gap rule (R2 #11)
+        holds: nominal gap >= residual + closure_P(n) + closure_Q(-n)."""
+        from .collision import fcl_distance
+        n_changed = 0
         for p in des.pieces.values():
             changed = False
             for i, nb in enumerate(p.edge_neighbors):
                 if nb is None:
                     continue
-                lim, _ = checker.limit(checker.bodies[f"piece:{p.id}"], checker.bodies[f"piece:{nb}"])
-                extra = max(0.0, lim - cfg.gap_min) / 2
+                a, b = checker.bodies[f"piece:{p.id}"], checker.bodies[f"piece:{nb}"]
+                d, (pa, pb) = fcl_distance(a, b, nearest=True)
+                if d <= 1e-9:
+                    lim, _ = checker.limit(a, b)
+                else:
+                    n = (np.asarray(pb) - np.asarray(pa)) / d
+                    lim, _ = checker.limit(a, b, n)
+                extra = max(0.0, lim - d) / 2 + (0.01 if lim > d else 0.0)
                 if extra > 1e-6 and _safe_inset(des, p, i, extra):
-                    n += 1
+                    n_changed += 1
                     changed = True
             if changed:
                 checker.rebuild([p.id])
-        return n
+        return n_changed
 
     def _relax(self, des: Design, checker):
         """Shrink seams back toward seam/2 where the exact solid check allows."""
@@ -404,7 +411,8 @@ class Builder:
                 a, b = iss["a"], iss["b"]
                 if iss["type"] == "piece-piece":
                     pa, pb = des.pieces[int(a.split(":")[1])], des.pieces[int(b.split(":")[1])]
-                    amt = 0.25 if iss["distance"] < 0 else (iss["limit"] - iss["distance"]) / 2 + 0.03
+                    amt = (iss["limit"] - iss["distance"]) / 2 + 0.03 if iss["distance"] >= 0 else \
+                        max(0.25, (iss["limit"] - iss["distance"]) / 2 + 0.03)
                     _inset_towards(des, pa, pb, amt)
                     _inset_towards(des, pb, pa, amt)
                     touched |= {pa.id, pb.id}

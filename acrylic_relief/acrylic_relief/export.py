@@ -220,10 +220,14 @@ def base_drawing(des: Design) -> Drawing:
     kf = effective_kerf(des.cfg)
     d.shapely("CUT", outline.buffer(kf / 2, join_style="mitre"))
     d.shapely("CUT_NOMINAL", outline)
+    from .baseplate import peg_holes
     rh = pin_hole_d(des) / 2
     for q in des.pins.values():
         d.circle("CUT", q.x, q.y, rh - kf / 2)
         d.circle("CUT_NOMINAL", q.x, q.y, rh)
+        for (x, y), r in peg_holes(des, q):  # poka-yoke peg holes (R2 #32)
+            d.circle("CUT", x, y, r - kf / 2)
+            d.circle("KEY_NOMINAL", x, y, r)
     for k in des.keyholes:
         ks = keyhole_shape(des, k)
         d.shapely("CUT", ks.buffer(-kf / 2))
@@ -389,8 +393,15 @@ def export_report(des: Design, folder: str, extras: dict | None = None):
     r = des.report
     s = r["summary"]
     L = [f"# Verification report - {des.meta.get('name')}", "",
-         f"Software verdict: **{s['software_verdict']}** ({s['errors']} errors, {s['warnings']} warnings)", "",
-         "| metric | value |", "|---|---|"]
+         f"Overall status: **{s.get('overall_status', '-')}**", "",
+         f"Software verdict: **{s['software_verdict']}** ({s['errors']} errors, {s['warnings']} warnings; "
+         f"{s.get('software_verdict_scope', '')})", ""]
+    if r.get("gates"):
+        L += ["## Gates", "", "| gate | status | errors | warnings |", "|---|---|---|---|"]
+        L += [f"| {k} | {v.get('status')} | {v.get('errors', '')} | {v.get('warnings', '')} |"
+              for k, v in r["gates"].items() if isinstance(v, dict)]
+        L += [""]
+    L += ["| metric | value |", "|---|---|"]
     for k, v in s.items():
         L.append(f"| {k} | {v} |")
     L += ["", "## Pin types used", "", "| code | qty |", "|---|---|"]

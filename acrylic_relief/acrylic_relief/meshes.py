@@ -54,23 +54,40 @@ def pin_manifold(lib: PinLibrary, seat: Seat, base_t: float, xy=(0.0, 0.0), cons
         z_seat = seat.z
         rh = lib.head_radius(seat)
         if retention == "ribs":
-            # crush ribs: triangular-ish narrow ribs, outer radius = rho_A + interference
-            rib_r = lib.rho(seat) + c.rib_interference
-            L = math.sqrt(rib_r ** 2 - (c.rib_width / 2) ** 2) - (rh - 0.2)  # corners on r = rib_r
-            hz = max(h - c.head_chamfer - 0.3, 0.3)
-            for i in range(c.rib_count):
-                rib = Manifold.cube((L, c.rib_width, hz)).translate((rh - 0.2, -c.rib_width / 2, z_seat + 0.3))
-                m = m + rib.rotate((0, 0, 360.0 * i / c.rib_count))
+            m = m + rib_manifold(lib, seat, h)
         elif retention == "snap":
             # split head with a barb that catches the top face (visible lip)
             slit = Manifold.cube((2 * rh + 1, 0.8, h - 0.5)).translate((-(rh + 0.5), -0.4, z_seat + 0.5 + 0.01))
             barb = Manifold.cylinder(0.6, rh + 0.35, rh, n).translate((0, 0, z_seat + h - 0.6))
             m = (m + barb) - slit
         plug_len = base_t + c.plug_extra
+        from .pins import key_class, key_peg_xy
+        for px, py in key_peg_xy(c, key_class(c, seat.z)):  # poka-yoke pegs (R2 #32), pin frame
+            m = m + Manifold.cylinder(c.key_peg_len, c.key_peg_d / 2, c.key_peg_d / 2, 24).translate(
+                (px, py, -c.key_peg_len))
         if c.plug_slit and c.plug_d >= 3.0:
             slit = Manifold.cube((c.plug_d + 1, 0.8, plug_len * 0.8)).translate(
                 (-(c.plug_d + 1) / 2, -0.4, -plug_len - 0.01))
             m = m - slit
+    return m.translate((float(xy[0]), float(xy[1]), 0.0))
+
+
+def rib_manifold(lib: PinLibrary, seat: Seat, head: float, xy=(0.0, 0.0)) -> Manifold:
+    """Compliant crush ribs only (R2 #24: rigid core / compliant rib /
+    bearing surface are separate bodies). Outer radius = rho_A + interference
+    (protrusion above the head = hole_clearance + rib_interference)."""
+    c = lib.cfg
+    rh = lib.head_radius(seat)
+    rib_r = lib.rho(seat) + c.rib_interference
+    L = math.sqrt(rib_r ** 2 - (c.rib_width / 2) ** 2) - (rh - 0.2)  # corners on r = rib_r
+    hz = max(head - c.head_chamfer - 0.3, 0.3)
+    parts = []
+    for i in range(c.rib_count):
+        rib = Manifold.cube((L, c.rib_width, hz)).translate((rh - 0.2, -c.rib_width / 2, seat.z + 0.3))
+        parts.append(rib.rotate((0, 0, 360.0 * i / c.rib_count)))
+    from manifold3d import OpType
+    core = Manifold.cylinder(hz + 1, rh, rh, c.segments).translate((0, 0, seat.z))
+    m = Manifold.batch_boolean(parts, OpType.Add) - core
     return m.translate((float(xy[0]), float(xy[1]), 0.0))
 
 
@@ -110,9 +127,12 @@ def base_manifold(des: Design) -> Manifold:
     W, H, m = des.cfg.canvas_w, des.cfg.canvas_h, b.margin
     plate = Manifold.cube((W + 2 * m, H + 2 * m, b.thickness)).translate((-m, -m, -b.thickness))
     holes = []
+    from .baseplate import peg_holes
     for q in des.pins.values():
         d = des.cfg.pins.plug_d + b.hole_fit
         holes.append(Manifold.cylinder(b.thickness + 2, d / 2, d / 2, 32).translate((q.x, q.y, -b.thickness - 1)))
+        for (x, y), r in peg_holes(des, q):
+            holes.append(Manifold.cylinder(b.thickness + 2, r, r, 24).translate((x, y, -b.thickness - 1)))
     for k in des.keyholes:
         holes.append(Manifold.cylinder(b.thickness + 2, b.keyhole_head_d / 2, b.keyhole_head_d / 2, 32)
                      .translate((k.x, k.y, -b.thickness - 1)))

@@ -27,12 +27,20 @@
   "pin_safety_factor": 4.0,
   "gap_touch": 0.05,
   "kerf_mode": "software",
-  "tool_d": 8.0,
+  "tool_d": 10.0,
+  "tool_id": 0.0,
+  "tool_len": 40.0,
+  "tool_pad_t": 1.0,
+  "tilt_target_deg": 1.0,
+  "height_target_mm": 0.3,
+  "drift_target_mm": 0.2,
+  "mc_samples": 2000,
+  "mc_seed": 1,
   "pins": {
     "style": "single",
     "tier_pitch": 1.0,
     "tier_diams": [
-      8.0,
+      9.0,
       3.6
     ],
     "shank_lengths": [
@@ -71,7 +79,8 @@
     "tip_len": 2.4,
     "head_lengths": [
       2.4,
-      3.2
+      3.2,
+      4.0
     ],
     "flange_d": 9.0,
     "flange_t": 1.0,
@@ -89,6 +98,18 @@
     "rib_interference": 0.16,
     "rib_count": 3,
     "rib_width": 0.5,
+    "key_angles": [
+      60.0,
+      90.0,
+      120.0,
+      150.0,
+      180.0
+    ],
+    "key_r": 3.6,
+    "key_peg_d": 1.2,
+    "key_peg_len": 1.5,
+    "key_clear": 0.15,
+    "key_web_min": 0.8,
     "locating": "ABC",
     "segments": 64
   },
@@ -106,7 +127,16 @@
     "base_flatness": 0.2,
     "rib_crush_max": 0.35,
     "kerf": 0.03,
-    "stack": "rss"
+    "head_d": null,
+    "seat_d": null,
+    "plug_dia": null,
+    "head_len": 0.1,
+    "rib_h": 0.075,
+    "fillet_r": 0.1,
+    "chamfer": 0.1,
+    "plug_slit_w": 0.1,
+    "stack": "worst",
+    "assume_rib_centering": true
   },
   "mechanics": {
     "pin_material": "PETG (FDM)",

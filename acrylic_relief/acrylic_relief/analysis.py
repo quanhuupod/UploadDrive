@@ -179,6 +179,9 @@ def finalize(des: Design, notes: list[dict], log=print):
         des.pieces[pid].order = k + 1
     hw, worst_web = hole_webs(des)
     ld, liss = design_mechanics(des)
+    from .mechanics import base_mechanics
+    bm, bmiss = base_mechanics(des)
+    ld["base"] = bm
     stab, siss = flat_stability(des)
     tol, tiss = design_tolerance(des)
     biss = check_base(des)
@@ -195,7 +198,7 @@ def finalize(des: Design, notes: list[dict], log=print):
         elif min(v.values()) < 0.15:
             occ_issues.append({"type": "occluded-oblique", "a": lbl, "value": min(v.values()),
                                "severity": "warning"})
-    all_issues = issues + aiss + hw + liss + siss + tiss + biss + gap_issues + occ_issues
+    all_issues = issues + aiss + hw + liss + siss + tiss + biss + gap_issues + occ_issues + bmiss
     errors = [i for i in all_issues if i.get("severity") == "error"]
     warns = [i for i in all_issues if i.get("severity") == "warning"]
     tilts = [math.degrees(p.plane.tilt) for p in des.pieces.values()]
@@ -203,12 +206,18 @@ def finalize(des: Design, notes: list[dict], log=print):
     for q in des.pins.values():
         c = q.code(des.lib)
         codes[c] = codes.get(c, 0) + 1
+    gates = release_gates(des, all_issues, tol, ld)
+    sw_gates = ("nominal_geometry", "nominal_collision", "worst_case_tolerance", "assembly_feasibility")
+    sw_fail = any(gates[g]["status"] == "FAIL" for g in sw_gates)
     des.report = {
         "summary": {"pieces": len(des.pieces), "pins": len(des.pins), "pin_types_used": len(codes),
                     "errors": len(errors), "warnings": len(warns),
                     "tilt_deg_max": round(max(tilts), 2), "tilt_deg_mean": round(float(np.mean(tilts)), 2),
                     "min_hole_web_mm": round(worst_web, 3), **gaps, **extra,
-                    "software_verdict": "PASS" if not errors else "FAIL"},
+                    "software_verdict": "FAIL" if (errors or sw_fail) else "PASS",
+                    "software_verdict_scope": "software gates only: " + ", ".join(sw_gates),
+                    "overall_status": gates["overall"]},
+        "gates": gates,
         "pin_type_counts": dict(sorted(codes.items())),
         "assembly_order": [des.pieces[i].label for i in order],
         "assembly_order_heuristic_v01": [des.pieces[i].label for i in heuristic_order],
@@ -221,13 +230,83 @@ def finalize(des: Design, notes: list[dict], log=print):
         "tessellation": _tess(des),
         "issues": all_issues,
         "build_notes": notes,
-        "verification_status": verification_status(not errors),
+        "verification_status": verification_status(not errors, errors),
     }
     s = des.report["summary"]
     log(f"[{des.meta.get('name')}] pieces={s['pieces']} pins={s['pins']} types={s['pin_types_used']} "
         f"errors={s['errors']} warnings={s['warnings']} tilt_max={s['tilt_deg_max']} "
-        f"gap_max={s['widest_gap_mm']} -> {s['software_verdict']}")
+        f"gap_max={s['widest_gap_mm']} -> software {s['software_verdict']} | overall {s['overall_status']}")
     return des.report
+
+
+GATE_OF = {
+    "nominal_geometry": {"piece-base", "height", "tilt", "hole-edge", "hole-hole", "pins-missing", "solid-invalid",
+                         "own-pin", "seat-contact-location", "head-engagement", "pin-tip", "piece-small",
+                         "gap-too-large", "occluded", "occluded-oblique", "base-web", "base-edge", "base-keyhole",
+                         "base-keyhole-edge", "flat-stability"},
+    "nominal_collision": {"rib-overlap"},
+    "assembly_feasibility": {"assembly-path-pin", "assembly-cycle", "assembly-tool-access", "assembly-tool-footprint",
+                             "tolerance-assembly-mc"},
+    "mechanical_screening": {"pin-stress", "base-ligament", "base-hanging"},
+    "contact_mechanics": {"seat-contact-stress"},
+}
+
+
+def _gate_of(i: dict) -> str:
+    if i.get("gate"):
+        return i["gate"]
+    t = i.get("type", "")
+    if t.startswith("tolerance-"):
+        return "worst_case_tolerance"
+    for g, ts in GATE_OF.items():
+        if t in ts:
+            return g
+    if t in ("piece-piece", "pin-piece", "pin-pin", "keepout"):
+        return "nominal_collision"
+    return "nominal_geometry"
+
+
+def release_gates(des, issues, tol, loads) -> dict:
+    """R2 E: separate statuses. The overall status can only be FAIL or
+    NOT RELEASED: physical validation has not been done."""
+    g = {k: {"status": "PASS", "errors": 0, "warnings": 0} for k in
+         ("nominal_geometry", "nominal_collision", "worst_case_tolerance", "assembly_feasibility",
+          "dimensional_accuracy", "mechanical_screening", "contact_mechanics", "retention")}
+    for i in issues:
+        k = _gate_of(i)
+        g.setdefault(k, {"status": "PASS", "errors": 0, "warnings": 0})
+        if i.get("severity") == "error":
+            g[k]["errors"] += 1
+            g[k]["status"] = "FAIL"
+        elif i.get("severity") == "warning":
+            g[k]["warnings"] += 1
+    ts = (tol or {}).get("summary", {})
+    mt = ts.get("meets_targets_worst_case", {})
+    if mt and not all(mt.values()):
+        g["dimensional_accuracy"]["status"] = "FAIL"
+        g["dimensional_accuracy"]["detail"] = {k: v for k, v in mt.items()}
+    g["dimensional_accuracy"]["basis"] = "worst case of ASSUMED tolerances vs targets " + str(ts.get("physical_targets"))
+    if g["mechanical_screening"]["status"] == "PASS":
+        g["mechanical_screening"]["status"] = "PASS (screening, assumed data)"
+    cm = g["contact_mechanics"]
+    cm["status"] = "FAIL (analytical screening)" if cm["warnings"] else "UNVALIDATED"
+    cm["note"] = "unresolved mechanical blocker until measured (Hertz p0 is compressive; tensile edge is estimated)"
+    rib_ok = True
+    for pv in (tol or {}).get("pieces", {}).values():
+        for pin in pv.get("pins", {}).values():
+            rw = pin.get("rib_worst")
+            if rw and rw["interference_min"] < 0:
+                rib_ok = False
+    g["retention"]["status"] = "UNVALIDATED" if rib_ok else "FAIL (rib may not touch at LMC)"
+    g["retention"]["note"] = "pull-out force available is not measured (kit A6/B2)"
+    if g["worst_case_tolerance"]["status"] == "PASS":
+        g["worst_case_tolerance"]["note"] = ("conditional on rib centring (UNVALIDATED)"
+                                             if des.cfg.tolerances.assume_rib_centering else "")
+    g["physical_validation"] = {"status": "NOT DONE", "note": "no measured data in this repository"}
+    g["production_release"] = {"status": "NOT RELEASED"}
+    fails = [k for k, v in g.items() if str(v["status"]).startswith("FAIL")]
+    g["overall"] = ("FAIL: " + ", ".join(fails)) if fails else "NOT RELEASED (physical validation pending)"
+    return g
 
 
 def _tess(des):
@@ -246,23 +325,38 @@ def art_deviation_summary(des: Design) -> dict:
             "pieces": {k: {kk: vv for kk, vv in v.items() if kk != "per_vertex_mm"} for k, v in per.items()}}
 
 
-def verification_status(sw_ok: bool) -> list[dict]:
-    S = "software-verified" if sw_ok else "software-FAILED"
+def verification_status(sw_ok: bool, errors=None) -> list[dict]:  # noqa: C901
+    """Status per claim. With errors given, each software claim is FAILED
+    only by the error types that belong to it (the error types are listed),
+    so a gap failure does not mark e.g. the cut files as failed."""
+    errs = list(errors or [])
+
+    def S(*types, gates=()):
+        if errors is None:
+            return "software-verified" if sw_ok else "software-FAILED"
+        bad = sorted({str(i.get("type")) for i in errs
+                      if str(i.get("type")) in types or _gate_of(i) in gates})
+        return "software-verified" if not bad else "software-FAILED (" + ", ".join(bad) + ")"
+
+    geo = ("solid-invalid", "piece-small", "hole-hole", "hole-edge")
     P = "NOT verified - needs physical prototype"
     return [
-        {"criterion": "All plates are flat and laser-cuttable (2D outline, perpendicular cut)", "status": S},
-        {"criterion": "Cut-file dimensions equal 3D model (isometric unfold, kerf compensated)", "status": S},
+        {"criterion": "All plates are flat and laser-cuttable (2D outline, perpendicular cut)", "status": S(*geo)},
+        {"criterion": "Cut-file dimensions equal 3D model (isometric unfold, kerf compensated)", "status": S(*geo)},
         {"criterion": "No collisions plate/plate, pin/plate, pin/pin, keepouts (boolean volume + FCL, "
-                      "conservative tessellation, play-aware limits)", "status": S},
+                      "conservative tessellation, play-aware limits)", "status": S(gates=("nominal_collision",))},
         {"criterion": "Each plate rests on its 3 shoulders (analytic solver, fillet contact; contact location "
-                      "mesh-checked)", "status": S},
-        {"criterion": "Base holes coincide with pin axes (same source data)", "status": S},
+                      "mesh-checked)", "status": S("own-pin", "seat-contact-location", "tilt", "height", "pins-missing", "pin-tip")},
+        {"criterion": "Base holes coincide with pin axes (same source data)", "status": S("base-web", "base-edge", "base-key-web", "piece-base")},
         {"criterion": "Assembly path exists (exact swept volumes of the vertical drop, no cycle, no fixed-pin block)",
-         "status": S},
-        {"criterion": "Fits / bearing / head engagement under the tolerance profile", "status":
-            S + " against ASSUMED tolerances - " + P},
+         "status": S(gates=("assembly_feasibility",))},
+        {"criterion": "Fits / bearing (on the real hole contour) / usable head engagement / gaps in the WORST "
+                      "case of the tolerance profile",
+         "status": S("gap-too-large", gates=("worst_case_tolerance",)) + " against ASSUMED tolerances - " + P},
+        {"criterion": "Contact mechanics at the shoulder (Hertz, elliptical)", "status":
+            "UNRESOLVED blocker - analytical only - " + P},
         {"criterion": "Pin stresses (analytical, knocked-down allowable)", "status": "analytical only - " + P},
-        {"criterion": "Regenerable from design.json", "status": S},
+        {"criterion": "Regenerable from design.json", "status": S("solid-invalid")},
         {"criterion": "Pin press-fit retention force / creep when wall-hung", "status": P},
         {"criterion": "Real laser kerf and FDM pin diameter accuracy within tolerance", "status": P},
         {"criterion": "Seat height accuracy after printing (shoulder flatness, elephant foot)", "status": P},

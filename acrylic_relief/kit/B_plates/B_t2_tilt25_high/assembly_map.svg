@@ -3,10 +3,10 @@
 <polygon points="3.00,47.00 47.00,47.00 47.00,3.00 3.00,3.00" fill="#c8c8c8" fill-opacity="0.55" stroke="#222" stroke-width="0.25"/>
 <circle cx="39.50" cy="39.50" r="4.5" fill="none" stroke="#555" stroke-width="0.2" stroke-dasharray="0.6 0.4"/>
 <circle cx="39.50" cy="39.50" r="1.0" fill="#111"/>
-<text x="40.80" y="38.20" font-size="2.6" fill="#000">H22C</text>
+<text x="40.80" y="38.20" font-size="2.6" fill="#000">H24C</text>
 <circle cx="39.50" cy="10.50" r="4.5" fill="none" stroke="#555" stroke-width="0.2" stroke-dasharray="0.6 0.4"/>
 <circle cx="39.50" cy="10.50" r="1.0" fill="#111"/>
-<text x="40.80" y="9.20" font-size="2.6" fill="#000">H29C</text>
+<text x="40.80" y="9.20" font-size="2.6" fill="#000">H27C</text>
 <circle cx="10.50" cy="26.50" r="4.5" fill="none" stroke="#555" stroke-width="0.2" stroke-dasharray="0.6 0.4"/>
 <circle cx="10.50" cy="26.50" r="1.0" fill="#111"/>
 <text x="11.80" y="25.20" font-size="2.6" fill="#000">H25C</text>

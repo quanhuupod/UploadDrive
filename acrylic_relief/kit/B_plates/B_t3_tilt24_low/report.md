@@ -1,6 +1,23 @@
 # Verification report - B_t3_tilt24_low
 
-Software verdict: **PASS** (0 errors, 1 warnings)
+Overall status: **FAIL: dimensional_accuracy, contact_mechanics**
+
+Software verdict: **PASS** (0 errors, 3 warnings; software gates only: nominal_geometry, nominal_collision, worst_case_tolerance, assembly_feasibility)
+
+## Gates
+
+| gate | status | errors | warnings |
+|---|---|---|---|
+| nominal_geometry | PASS | 0 | 1 |
+| nominal_collision | PASS | 0 | 0 |
+| worst_case_tolerance | PASS | 0 | 0 |
+| assembly_feasibility | PASS | 0 | 0 |
+| dimensional_accuracy | FAIL | 0 | 0 |
+| mechanical_screening | PASS (screening, assumed data) | 0 | 1 |
+| contact_mechanics | FAIL (analytical screening) | 0 | 1 |
+| retention | UNVALIDATED | 0 | 0 |
+| physical_validation | NOT DONE |  |  |
+| production_release | NOT RELEASED |  |  |
 
 | metric | value |
 |---|---|
@@ -8,23 +25,25 @@ Software verdict: **PASS** (0 errors, 1 warnings)
 | pins | 3 |
 | pin_types_used | 3 |
 | errors | 0 |
-| warnings | 1 |
-| tilt_deg_max | 23.98 |
-| tilt_deg_mean | 23.98 |
-| min_hole_web_mm | 5.757 |
+| warnings | 3 |
+| tilt_deg_max | 17.75 |
+| tilt_deg_mean | 17.75 |
+| min_hole_web_mm | 6.093 |
 | uncovered_area_mm2 | 564.0 |
 | uncovered_fraction | 0.2256 |
 | widest_gap_mm | 3.513 |
-| own_pin_contact_max_distance | 0.0074 |
+| own_pin_contact_max_distance | 0.0078 |
 | software_verdict | PASS |
+| software_verdict_scope | software gates only: nominal_geometry, nominal_collision, worst_case_tolerance, assembly_feasibility |
+| overall_status | FAIL: dimensional_accuracy, contact_mechanics |
 
 ## Pin types used
 
 | code | qty |
 |---|---|
-| H14B | 1 |
-| H18B | 1 |
-| H6B | 1 |
+| H12B | 1 |
+| H17B | 1 |
+| H9B | 1 |
 
 ## Assembly order
 
@@ -40,7 +59,8 @@ Software verdict: **PASS** (0 errors, 1 warnings)
 | Each plate rests on its 3 shoulders (analytic solver, fillet contact; contact location mesh-checked) | software-verified |
 | Base holes coincide with pin axes (same source data) | software-verified |
 | Assembly path exists (exact swept volumes of the vertical drop, no cycle, no fixed-pin block) | software-verified |
-| Fits / bearing / head engagement under the tolerance profile | software-verified against ASSUMED tolerances - NOT verified - needs physical prototype |
+| Fits / bearing (on the real hole contour) / usable head engagement / gaps in the WORST case of the tolerance profile | software-verified against ASSUMED tolerances - NOT verified - needs physical prototype |
+| Contact mechanics at the shoulder (Hertz, elliptical) | UNRESOLVED blocker - analytical only - NOT verified - needs physical prototype |
 | Pin stresses (analytical, knocked-down allowable) | analytical only - NOT verified - needs physical prototype |
 | Regenerable from design.json | software-verified |
 | Pin press-fit retention force / creep when wall-hung | NOT verified - needs physical prototype |
@@ -51,7 +71,9 @@ Software verdict: **PASS** (0 errors, 1 warnings)
 
 ## Issues
 
-- [warning] seat-contact-stress: piece:1  sustained Hertz pressure on the fillet above the assumed acrylic crazing stress (analytical; contact will yield/flatten) 24.58
+- [warning] seat-contact-stress: piece:1  press: Hertz p0 above the assumed PETG yield or tensile edge estimate above the assumed crazing stress (analytical; UNVALIDATED) 139.1
+- [warning] flat-stability: piece:1  COM outside support triangle; relies on retention while assembling 
+- [warning] base-hanging:   no keyholes: the hanging method is not modelled 
 
 ## Build notes
 
@@ -60,5 +82,5 @@ Software verdict: **PASS** (0 errors, 1 warnings)
 ## Export summary
 
 ```
-{'sheets': {'#c8c8c8': {'pieces': 1, 'sheets': 1}}, 'pins': {'H6B': 1, 'H18B': 1, 'H14B': 1}}
+{'sheets': {'#c8c8c8': {'pieces': 1, 'sheets': 1}}, 'pins': {'H9B': 1, 'H17B': 1, 'H12B': 1}}
 ```

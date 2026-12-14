@@ -1,0 +1,14 @@
+{
+ "compliant_pad": {
+  "od_mm": 9.0,
+  "id_mm": 4.2,
+  "t_mm": 0.6,
+  "material": "TPU 95A"
+ },
+ "rigid_shoulder": {
+  "washer": "stainless flat washer, ID >= 4.2 mm, OD <= 9.0 mm, seated on the shoulder (removes the polymer fillet compliance)"
+ },
+ "cap": {
+  "file": "A_pins/cap_retB_cap.stl"
+ }
+}

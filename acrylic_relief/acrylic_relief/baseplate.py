@@ -20,8 +20,10 @@ def pin_hole_d(des: Design) -> float:
 
 def key_rotations(des: Design) -> dict[str, float]:
     """Rotation (deg) of each pin's peg pattern, chosen deterministically
-    (pins sorted by id, 5 deg steps) to keep the peg holes as far as
-    possible from every other base hole. Regenerable from design.json."""
+    (pins sorted by id, 5 deg steps) maximising the smallest MARGIN of
+    the peg holes over their limits: other base holes (min_web) and the
+    plate edge (min_edge). Margins, not raw distances, because the two
+    limits differ. Regenerable from design.json."""
     cache = getattr(des, "_key_rot", None)
     if cache is not None and set(cache) == set(des.pins):
         return cache
@@ -40,8 +42,9 @@ def key_rotations(des: Design) -> dict[str, float]:
         best, bd = 0.0, -1e9
         for rot in np.arange(0.0, 360.0, 5.0):
             pts = key_peg_xy(c, cls, rot, (q.x, q.y))
-            d = min((Point(*p).buffer(r, 16).distance(o) for p in pts for o in others), default=1e9)
-            d = min(d, min(base_outline(des).exterior.distance(Point(*p)) - r for p in pts))
+            bc = des.cfg.base
+            d = min((Point(*p).buffer(r, 16).distance(o) for p in pts for o in others), default=1e9) - bc.min_web
+            d = min(d, min(base_outline(des).exterior.distance(Point(*p)) - r for p in pts) - bc.min_edge)
             if d > bd + 1e-9:
                 best, bd = float(rot), d
         out[q.id] = best

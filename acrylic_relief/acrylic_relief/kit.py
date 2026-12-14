@@ -53,7 +53,40 @@ SHEETS = {
     "B3_wall_hang.csv": ["sample", "hours", "drift_mm", "tilt_change_deg", "pin_broken(y/n)", "pin_loose(y/n)",
                          "crack(y/n)", "notes"],
     "C1_assembly.csv": ["step", "piece", "time_s", "problem", "manual_fix_needed(y/n)", "notes"],
+    # ---- round 2 (R2 F) ------------------------------------------------
+    "A4b_pin_variation.csv": ["print_job", "printer", "bed_position", "pin_id", "feature(head_d|seat_d|rib_tip_r|"
+                              "fillet_r|chamfer_len|head_len|seat_z|plug_d)", "nominal_mm", "measured_mm",
+                              "instrument", "notes"],
+    "A7_force_displacement.csv": ["sample", "variant", "thickness_mm", "displacement_mm", "force_N",
+                                  "event(contact|rib_start|seated|crack|craze)", "rate_mm_min", "notes"],
+    "A8_pullout_split.csv": ["sample", "target(piece_off_pin|plug_out_of_base)", "peak_force_N", "failure_mode",
+                             "aged(none|72h|7d|30d)", "notes"],
+    "B4_play.csv": ["sample", "dx_mm", "dy_mm", "rot_deg", "dz_mm", "tilt_change_deg", "push_force_N", "notes"],
+    "B5_contact_damage.csv": ["sample", "load_N", "hold_h", "contact_mark(none|visible|deep)",
+                              "permanent_set_um", "craze(y/n)", "crack(y/n)", "photo_file", "notes"],
+    "B6_controls.csv": ["sample", "control(polymer_fillet|rigid_shoulder|compliant_pad|cap)", "thickness_mm",
+                        "tilt_deg", "load_N", "hold_h", "permanent_set_um", "craze(y/n)", "tilt_change_deg",
+                        "notes"],
+    "B7_expected_fail.csv": ["sample", "engine_expectation", "observed(fail|pass)", "failure_mode",
+                             "engine_prediction_correct(y/n)", "notes"],
+    "B8_gravity_direction.csv": ["sample", "slope_dir_vs_gravity_deg(0|90|180|270)", "hours", "drift_mm",
+                                 "tilt_change_deg", "notes"],
+    "B9_wrong_pin.csv": ["pin_class", "hole_class", "inserted(y/n)", "force_needed_N", "tilt_if_inserted_deg",
+                         "notes"],
+    "B10_hang_long.csv": ["sample", "checkpoint(0h|72h|7d|30d|>30d)", "drift_mm", "tilt_change_deg",
+                          "pin_loose(y/n)", "craze(y/n)", "retention_force_after_N", "temp_C", "rh_pct",
+                          "notes"],
+    "C2_cycles.csv": ["sample", "cycle(1..20)", "insert_force_N", "pullout_force_N", "play_mm", "damage",
+                      "notes"],
+    "C3_artwork_hang.csv": ["artwork", "checkpoint(0h|72h|7d|30d|>30d)", "max_drift_mm", "max_tilt_change_deg",
+                            "pieces_loose", "pins_broken", "base_deflection_mm", "notes"],
 }
+
+# physical acceptance thresholds, fixed BEFORE measuring (R2 F) - never
+# loosened after the fact
+ACCEPTANCE = {"tilt_error_deg": 1.0, "height_error_mm": 0.3, "drift_mm": 0.2, "craze": "none",
+              "pin_broken_or_loose": "none", "manual_fix": "none", "retention_after_aging_ratio": 0.8,
+              "permanent_set_um": "<= 20 (provisional, to be justified by B6 controls)"}
 
 
 def _drawing():
@@ -173,13 +206,82 @@ def kit_a_pins(cfg: Config, out: str):
         w.writerows(rows)
 
 
+def kit_a_keys(cfg: Config, out: str):
+    """R2 #32: poka-yoke coupon - one plug hole + peg holes per key class
+    (base thickness) and one printed pin per class (wrong-pin test B9)."""
+    from .export import text_polys
+    from .pins import key_class, key_peg_xy
+    from manifold3d import Manifold
+    c = cfg.pins
+    if not c.key_angles:
+        return []
+    os.makedirs(out, exist_ok=True)
+    lib = PinLibrary(c)
+    n = len(c.key_angles)
+    W = 16 * n + 4
+    pl = box(0, 0, W, 20)
+    r = c.key_peg_d / 2 + c.key_clear
+    for k in range(n):
+        x = 10 + 16 * k
+        pl = pl.difference(Point(x, 11).buffer(c.plug_d / 2, 128))
+        for px, py in key_peg_xy(c, k, 0.0, (x, 11)):
+            pl = pl.difference(Point(px, py).buffer(r, 64))
+    d = _drawing()
+    d.shapely("CUT", pl.buffer(cfg.kerf / 2, join_style="mitre"))
+    d.shapely("CUT_NOMINAL", pl)
+    for k in range(n):
+        for tp in text_polys(f"K{k}", 10 + 16 * k, 2.0, 1.8):
+            d.poly("ENGRAVE", tp)
+    _save(d, out, f"A9_key_coupon_t{cfg.base.thickness:g}")
+    done, rows = set(), []
+    for s in lib.seats:
+        k = key_class(c, s.z)
+        if k in done:
+            continue
+        done.add(k)
+        h = lib.head_options()[0]
+        fn = f"pin_key{k}_{lib.code(s, h)}.stl"
+        to_trimesh(pin_manifold(lib, s, cfg.base.thickness, print_features=True, head=h)).export(
+            os.path.join(out, fn))
+        rows.append({"file": fn, "key_class": k, "seat_z": s.z})
+        if len(done) == n:
+            break
+    return rows
+
+
+def kit_controls(cfg: Config, out: str):
+    """R2 #20 control samples: compliant pad (print in TPU) between the
+    plate and the shoulder. The rigid-shoulder control uses a stainless
+    washer (see GUIDE); the cap control uses cap_retB_cap.stl."""
+    from manifold3d import Manifold
+    os.makedirs(out, exist_ok=True)
+    lib = PinLibrary(cfg.pins)
+    s = lib.seats[len(lib.seats) // 2]
+    ro = lib.seat_radius(s)
+    ri = lib.head_radius(s) + 0.3
+    m = Manifold.cylinder(0.6, ro, ro, 96) - Manifold.cylinder(2.0, ri, ri, 96).translate((0, 0, -0.5))
+    to_trimesh(m).export(os.path.join(out, "control_compliant_pad_TPU_0.6.stl"))
+    info = {"compliant_pad": {"od_mm": round(2 * ro, 3), "id_mm": round(2 * ri, 3), "t_mm": 0.6,
+                              "material": "TPU 95A"},
+            "rigid_shoulder": {"washer": f"stainless flat washer, ID >= {2 * ri:.1f} mm, OD <= {2 * ro:.1f} mm, "
+                                         "seated on the shoulder (removes the polymer fillet compliance)"},
+            "cap": {"file": "A_pins/cap_retB_cap.stl"}}
+    with open(os.path.join(out, "controls.json"), "w") as fh:
+        json.dump(info, fh, indent=1)
+    return info
+
+
 def kit_b(cfg: Config, out: str, t: float):
     """Single plates built by the engine (tilt x seat extremes x heads)."""
     from .export import export_all
     from .inputs import InPoly
+    from .placement import effective_tilt_max
     from .solver import build_design
     os.makedirs(out, exist_ok=True)
     lst = []
+    c0 = Config.from_dict(cfg.to_dict())
+    c0.acrylic_t = t
+    lim = effective_tilt_max(c0, PinLibrary(c0.pins))
     for tilt in (0, 12, 24, 25):
         for zlev, z in (("low", 9.0), ("high", 28.0)):
             c = Config.from_dict(cfg.to_dict())
@@ -195,7 +297,10 @@ def kit_b(cfg: Config, out: str, t: float):
             export_all(des, folder, with_3d=False, with_render=False)
             s = des.report["summary"]
             lst.append({"sample": name, "replicates": REPLICATES, "tilt_target": tilt, "tilt_built": s["tilt_deg_max"],
-                        "verdict": s["software_verdict"],
+                        "verdict": s["software_verdict"], "overall": s.get("overall_status"),
+                        "derived_tilt_limit_deg": round(lim, 2),
+                        "expected": ("candidate" if tilt <= lim + 1e-9 else
+                                     f"EXPECTED-FAIL (target {tilt} deg > derived limit {lim:.1f} deg)"),
                         "pins": [q.code(des.lib) for q in des.pins.values()]})
     with open(os.path.join(out, f"kit_B_index_t{t:g}.json"), "w") as fh:
         json.dump(lst, fh, indent=1)
@@ -217,6 +322,11 @@ def build_kit(cfg: Config, out: str, with_b: bool = True):
         kit_a(cfg, os.path.join(out, "A_coupons"), t)
     kit_a_base(cfg, os.path.join(out, "A_coupons"))
     kit_a_pins(cfg, os.path.join(out, "A_pins"))
+    kit_a_keys(cfg, os.path.join(out, "A_keys"))
+    kit_controls(cfg, os.path.join(out, "A_controls"))
+    os.makedirs(out, exist_ok=True)
+    with open(os.path.join(out, "acceptance.json"), "w") as fh:
+        json.dump(ACCEPTANCE, fh, indent=1)
     if with_b:
         for t in (3.0, 2.0):
             c = Config.load("configs/prototype_150_t2.json") if t == 2.0 and os.path.exists(

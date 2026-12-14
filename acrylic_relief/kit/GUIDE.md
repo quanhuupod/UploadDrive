@@ -25,7 +25,8 @@ Sinh lại kit: `python -m acrylic_relief kit --out kit` (thêm `--config` nếu
 
 ## Kit B – tấm đơn 3 chốt do engine dựng (mỗi mẫu **3 bản lặp**)
 - Các thư mục `B_plates/B_t{2,3}_tilt{0,12,24,25}_{low,high}/`: file cắt, STL chốt, `design.json`, `report.md`.
-- Với mica 2 mm, engine tự giới hạn độ nghiêng khoảng 13,6° (đầu chốt vừa phải chặn được tấm vừa phải giấu dưới mặt trên). Đây là kết luận **dự đoán**, cần kiểm chứng.
+- Giới hạn nghiêng được suy ra từ **worst case** (đầu chốt phải vừa chặn được tấm vừa giấu dưới mặt trên, xét đủ dung sai): mica 3 mm → 25°, mica 2 mm → 8,2°. Đây là kết luận **dự đoán**, cần kiểm chứng.
+- `kit_B_index_t*.json` ghi `expected`: các mẫu có góc mục tiêu vượt giới hạn được đánh dấu `EXPECTED-FAIL`. Engine sẽ kẹp góc lại (ví dụ 2 mm: mục tiêu 12/24/25° → dựng 5,94°). Ghi kết quả thật vào `B7_expected_fail.csv`.
 - Cần đo:
   - Góc nghiêng và cao độ mặt trên thật so với `report.md`.
   - Tấm có tựa đủ 3 vai không (dùng căn lá 0,05).
@@ -37,6 +38,27 @@ Sinh lại kit: `python -m acrylic_relief kit --out kit` (thêm `--config` nếu
   - Ghi vào `B2_retention_options.csv`.
 - Treo tường 1 tuần (ghi tại 1 h, 24 h, 168 h): độ trôi, thay đổi góc, chốt gãy hay lỏng, nứt. Ghi vào `B3_wall_hang.csv`.
 - Phương án 1 và 2 chốt: **chưa có trong engine** (xem báo cáo, mục còn mở). Kit B chỉ có 3 chốt.
+
+## Bổ sung vòng 2 (R2)
+
+Mọi bảng mới cũng **để trống**. Không điền số ước lượng.
+
+| Thí nghiệm | File / mẫu | Ghi vào |
+|---|---|---|
+| Biến thiên chốt–chốt và giữa các lần in: in ≥ 3 job, mỗi job ≥ 10 chốt, ghi vị trí trên bàn in. Đo đường kính đầu, đường kính vai, bán kính đỉnh gân, bán kính bo, chiều dài vát, chiều dài đầu, cao vai, đường kính chốt cắm | `A_pins/*.stl` | `A4b_pin_variation.csv` |
+| Đường cong lực–dịch chuyển khi ép tấm vào chốt (mica 2 và 3 mm). Ghi sự kiện: chạm, bắt đầu ép gân, vào hẳn, rạn, nứt | `A_pins/pin_rib*.stl` | `A7_force_displacement.csv` |
+| Lực kéo tuột **tách riêng**: kéo tấm khỏi chốt, và kéo chốt khỏi tấm nền. Lặp lại sau 72 h, 7 ngày, 30 ngày | kit B | `A8_pullout_split.csv` |
+| Độ rơ tịnh tiến (dx, dy, dz) và xoay (rot, tilt) khi đẩy nhẹ với lực đã biết | kit B | `B4_play.csv` |
+| Vết tiếp xúc, biến dạng dư (µm), rạn hoặc nứt dưới tải giữ lâu | kit B | `B5_contact_damage.csv` |
+| Mẫu đối chứng: vai polymer (chuẩn) / vai cứng (long đền inox) / đệm mềm TPU / nắp chụp. Mô hình Hertz là blocker chưa giải: chỉ có đo so sánh mới phân xử được | `A_controls/` | `B6_controls.csv` |
+| Cấu hình dự kiến FAIL (góc vượt giới hạn, mica 2 mm ở 12–25°). Kiểm xem engine dự đoán đúng không | kit B, `expected` | `B7_expected_fail.csv` |
+| Hướng dốc so với trọng lực: treo cùng một tấm, xoay nền 0/90/180/270° | kit B | `B8_gravity_direction.csv` |
+| Lắp sai chốt (poka-yoke): thử từng chốt `pin_key{k}` vào từng lỗ `K{j}`. Chỉ đường chéo (k = j) được phép vào. Nếu lắp sai được, 1 mm sai cao độ trên nhịp 15 mm cho ra 3,81° | `A_keys/` | `B9_wrong_pin.csv` |
+| Lắp/tháo 10–20 chu kỳ: lực ép, lực kéo, độ rơ, hư hại | kit B | `C2_cycles.csv` |
+| Treo dài hạn 72 h / 7 ngày / ≥ 30 ngày, có nhiệt độ và độ ẩm; đo lực giữ sau lão hoá | kit B | `B10_hang_long.csv` |
+| Treo nguyên một bức tranh (ví dụ `examples/calibration`, sau đó một dataset đầy đủ) | kit C | `C3_artwork_hang.csv` |
+
+Ngưỡng chấp nhận được ghi sẵn trong `acceptance.json`, chốt **trước** khi đo và không nới ra sau.
 
 ## Kit C – bộ lắp nhỏ
 - Dùng `examples/calibration/` (3 tấm, 9 chốt).

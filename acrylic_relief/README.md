@@ -22,6 +22,7 @@ verification status and the physical test plan.
 > Not physically validated. Not production‑ready. Start with `examples/calibration`
 > and the physical validation kit in `kit/` (`kit/GUIDE.md`).
 > P0/P1 fix report with before/after metrics: [`docs/P0_FIX_REPORT.md`](docs/P0_FIX_REPORT.md).
+> Round-2 review (worst-case tolerance, release gates, contact mechanics): [`docs/R2_FIX_REPORT.md`](docs/R2_FIX_REPORT.md) - supersedes the earlier report where they differ. Overall status: **not released** (gates FAIL with the assumed tolerances; no physical data yet).
 
 ## Install & run
 

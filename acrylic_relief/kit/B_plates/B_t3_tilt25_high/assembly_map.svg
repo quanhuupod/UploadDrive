@@ -1,15 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="240.0" height="240.0" viewBox="-5 -5 60.0 60.0" font-family="Arial">
 <rect x="0" y="0" width="50.0" height="50.0" fill="#f4f8fb" stroke="#333" stroke-width="0.3"/>
 <polygon points="3.00,47.00 47.00,47.00 47.00,3.00 3.00,3.00" fill="#c8c8c8" fill-opacity="0.55" stroke="#222" stroke-width="0.25"/>
-<circle cx="38.50" cy="38.50" r="4.5" fill="none" stroke="#555" stroke-width="0.2" stroke-dasharray="0.6 0.4"/>
-<circle cx="38.50" cy="38.50" r="1.0" fill="#111"/>
-<text x="39.80" y="37.20" font-size="2.6" fill="#000">H14B</text>
-<circle cx="38.50" cy="11.50" r="4.5" fill="none" stroke="#555" stroke-width="0.2" stroke-dasharray="0.6 0.4"/>
-<circle cx="38.50" cy="11.50" r="1.0" fill="#111"/>
-<text x="39.80" y="10.20" font-size="2.6" fill="#000">H26B</text>
-<circle cx="11.50" cy="21.50" r="4.5" fill="none" stroke="#555" stroke-width="0.2" stroke-dasharray="0.6 0.4"/>
-<circle cx="11.50" cy="21.50" r="1.0" fill="#111"/>
-<text x="12.80" y="20.20" font-size="2.6" fill="#000">H22B</text>
+<circle cx="37.50" cy="37.50" r="4.5" fill="none" stroke="#555" stroke-width="0.2" stroke-dasharray="0.6 0.4"/>
+<circle cx="37.50" cy="37.50" r="1.0" fill="#111"/>
+<text x="38.80" y="36.20" font-size="2.6" fill="#000">H16B</text>
+<circle cx="37.50" cy="12.50" r="4.5" fill="none" stroke="#555" stroke-width="0.2" stroke-dasharray="0.6 0.4"/>
+<circle cx="37.50" cy="12.50" r="1.0" fill="#111"/>
+<text x="38.80" y="11.20" font-size="2.6" fill="#000">H24B</text>
+<circle cx="12.50" cy="28.50" r="4.5" fill="none" stroke="#555" stroke-width="0.2" stroke-dasharray="0.6 0.4"/>
+<circle cx="12.50" cy="28.50" r="1.0" fill="#111"/>
+<text x="13.80" y="27.20" font-size="2.6" fill="#000">H19B</text>
 <text x="25.00" y="25.00" font-size="5" font-weight="bold" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="0.3" paint-order="stroke">01</text>
 <text x="25.00" y="29.00" font-size="3" text-anchor="middle" fill="#333">step 1</text>
 <text x="0" y="54.0" font-size="3">Front view. Pin code Hxx = seat height xx mm above base. Insert all pins, then place plates in step order.</text>

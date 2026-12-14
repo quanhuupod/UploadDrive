@@ -1,30 +1,49 @@
 # Verification report - B_t2_tilt24_high
 
-Software verdict: **PASS** (0 errors, 1 warnings)
+Overall status: **FAIL: worst_case_tolerance, dimensional_accuracy, contact_mechanics**
+
+Software verdict: **FAIL** (1 errors, 2 warnings; software gates only: nominal_geometry, nominal_collision, worst_case_tolerance, assembly_feasibility)
+
+## Gates
+
+| gate | status | errors | warnings |
+|---|---|---|---|
+| nominal_geometry | PASS | 0 | 0 |
+| nominal_collision | PASS | 0 | 0 |
+| worst_case_tolerance | FAIL | 1 | 0 |
+| assembly_feasibility | PASS | 0 | 0 |
+| dimensional_accuracy | FAIL | 0 | 0 |
+| mechanical_screening | PASS (screening, assumed data) | 0 | 1 |
+| contact_mechanics | FAIL (analytical screening) | 0 | 1 |
+| retention | UNVALIDATED | 0 | 0 |
+| physical_validation | NOT DONE |  |  |
+| production_release | NOT RELEASED |  |  |
 
 | metric | value |
 |---|---|
 | pieces | 1 |
 | pins | 3 |
 | pin_types_used | 3 |
-| errors | 0 |
-| warnings | 1 |
-| tilt_deg_max | 13.57 |
-| tilt_deg_mean | 13.57 |
-| min_hole_web_mm | 4.711 |
+| errors | 1 |
+| warnings | 2 |
+| tilt_deg_max | 5.94 |
+| tilt_deg_mean | 5.94 |
+| min_hole_web_mm | 4.328 |
 | uncovered_area_mm2 | 564.0 |
 | uncovered_fraction | 0.2256 |
 | widest_gap_mm | 3.513 |
-| own_pin_contact_max_distance | 0.008 |
-| software_verdict | PASS |
+| own_pin_contact_max_distance | 0.0094 |
+| software_verdict | FAIL |
+| software_verdict_scope | software gates only: nominal_geometry, nominal_collision, worst_case_tolerance, assembly_feasibility |
+| overall_status | FAIL: worst_case_tolerance, dimensional_accuracy, contact_mechanics |
 
 ## Pin types used
 
 | code | qty |
 |---|---|
-| H22C | 1 |
+| H24C | 1 |
 | H25C | 1 |
-| H29C | 1 |
+| H27C | 1 |
 
 ## Assembly order
 
@@ -40,7 +59,8 @@ Software verdict: **PASS** (0 errors, 1 warnings)
 | Each plate rests on its 3 shoulders (analytic solver, fillet contact; contact location mesh-checked) | software-verified |
 | Base holes coincide with pin axes (same source data) | software-verified |
 | Assembly path exists (exact swept volumes of the vertical drop, no cycle, no fixed-pin block) | software-verified |
-| Fits / bearing / head engagement under the tolerance profile | software-verified against ASSUMED tolerances - NOT verified - needs physical prototype |
+| Fits / bearing (on the real hole contour) / usable head engagement / gaps in the WORST case of the tolerance profile | software-FAILED (tolerance-bearing_contour_ok) against ASSUMED tolerances - NOT verified - needs physical prototype |
+| Contact mechanics at the shoulder (Hertz, elliptical) | UNRESOLVED blocker - analytical only - NOT verified - needs physical prototype |
 | Pin stresses (analytical, knocked-down allowable) | analytical only - NOT verified - needs physical prototype |
 | Regenerable from design.json | software-verified |
 | Pin press-fit retention force / creep when wall-hung | NOT verified - needs physical prototype |
@@ -51,15 +71,17 @@ Software verdict: **PASS** (0 errors, 1 warnings)
 
 ## Issues
 
-- [warning] seat-contact-stress: piece:1  sustained Hertz pressure on the fillet above the assumed acrylic crazing stress (analytical; contact will yield/flatten) 17.54
+- [warning] seat-contact-stress: piece:1  press: Hertz p0 above the assumed PETG yield or tensile edge estimate above the assumed crazing stress (analytical; UNVALIDATED) 112.69
+- [error] tolerance-bearing_contour_ok: pin:01.1  bearing_contour_ok fails in the worst case of the tolerance profile (assumed (not measured)) 
+- [warning] base-hanging:   no keyholes: the hanging method is not modelled 
 
 ## Build notes
 
-- {'type': 'tilt_limit_derived', 'tilt_max_deg': 14.9, 'reason': 'head engagement + hidden head at the thinnest sheet (P0.5)'}
+- {'type': 'tilt_limit_derived', 'tilt_max_deg': np.float64(8.2), 'reason': 'head engagement + hidden head at the thinnest sheet (P0.5)'}
 - {'type': 'seam_relaxation', 'edges_relaxed': 2, 'edges_widened_for_play': 0}
 
 ## Export summary
 
 ```
-{'sheets': {'#c8c8c8': {'pieces': 1, 'sheets': 1}}, 'pins': {'H22C': 1, 'H29C': 1, 'H25C': 1}}
+{'sheets': {'#c8c8c8': {'pieces': 1, 'sheets': 1}}, 'pins': {'H24C': 1, 'H27C': 1, 'H25C': 1}}
 ```

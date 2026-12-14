@@ -1,0 +1,10 @@
+{
+ "tilt_error_deg": 1.0,
+ "height_error_mm": 0.3,
+ "drift_mm": 0.2,
+ "craze": "none",
+ "pin_broken_or_loose": "none",
+ "manual_fix": "none",
+ "retention_after_aging_ratio": 0.8,
+ "permanent_set_um": "<= 20 (provisional, to be justified by B6 controls)"
+}

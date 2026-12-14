@@ -5,6 +5,9 @@
   "tilt_target": 0,
   "tilt_built": 0.0,
   "verdict": "PASS",
+  "overall": "FAIL: dimensional_accuracy",
+  "derived_tilt_limit_deg": 25.0,
+  "expected": "candidate",
   "pins": [
    "H6A",
    "H6A",
@@ -17,6 +20,9 @@
   "tilt_target": 0,
   "tilt_built": 0.0,
   "verdict": "PASS",
+  "overall": "FAIL: dimensional_accuracy",
+  "derived_tilt_limit_deg": 25.0,
+  "expected": "candidate",
   "pins": [
    "H25A",
    "H25A",
@@ -27,11 +33,14 @@
   "sample": "B_t3_tilt12_low",
   "replicates": 3,
   "tilt_target": 12,
-  "tilt_built": 11.7,
+  "tilt_built": 10.5,
   "verdict": "PASS",
+  "overall": "FAIL: dimensional_accuracy, contact_mechanics",
+  "derived_tilt_limit_deg": 25.0,
+  "expected": "candidate",
   "pins": [
    "H6A",
-   "H12A",
+   "H11A",
    "H9A"
   ]
  },
@@ -39,60 +48,75 @@
   "sample": "B_t3_tilt12_high",
   "replicates": 3,
   "tilt_target": 12,
-  "tilt_built": 11.7,
-  "verdict": "PASS",
+  "tilt_built": 10.5,
+  "verdict": "FAIL",
+  "overall": "FAIL: worst_case_tolerance, dimensional_accuracy, contact_mechanics",
+  "derived_tilt_limit_deg": 25.0,
+  "expected": "candidate",
   "pins": [
-   "H21A",
+   "H22A",
    "H27A",
-   "H24A"
+   "H25A"
   ]
  },
  {
   "sample": "B_t3_tilt24_low",
   "replicates": 3,
   "tilt_target": 24,
-  "tilt_built": 23.98,
+  "tilt_built": 17.75,
   "verdict": "PASS",
+  "overall": "FAIL: dimensional_accuracy, contact_mechanics",
+  "derived_tilt_limit_deg": 25.0,
+  "expected": "candidate",
   "pins": [
-   "H6B",
-   "H18B",
-   "H14B"
+   "H9B",
+   "H17B",
+   "H12B"
   ]
  },
  {
   "sample": "B_t3_tilt24_high",
   "replicates": 3,
   "tilt_target": 24,
-  "tilt_built": 23.98,
-  "verdict": "PASS",
+  "tilt_built": 17.75,
+  "verdict": "FAIL",
+  "overall": "FAIL: worst_case_tolerance, dimensional_accuracy, contact_mechanics",
+  "derived_tilt_limit_deg": 25.0,
+  "expected": "candidate",
   "pins": [
-   "H14B",
-   "H26B",
-   "H22B"
+   "H17B",
+   "H25B",
+   "H20B"
   ]
  },
  {
   "sample": "B_t3_tilt25_low",
   "replicates": 3,
   "tilt_target": 25,
-  "tilt_built": 23.99,
+  "tilt_built": 17.75,
   "verdict": "PASS",
+  "overall": "FAIL: dimensional_accuracy, contact_mechanics",
+  "derived_tilt_limit_deg": 25.0,
+  "expected": "candidate",
   "pins": [
-   "H7B",
-   "H19B",
-   "H14B"
+   "H9B",
+   "H17B",
+   "H12B"
   ]
  },
  {
   "sample": "B_t3_tilt25_high",
   "replicates": 3,
   "tilt_target": 25,
-  "tilt_built": 23.98,
+  "tilt_built": 17.75,
   "verdict": "PASS",
+  "overall": "FAIL: dimensional_accuracy, contact_mechanics",
+  "derived_tilt_limit_deg": 25.0,
+  "expected": "candidate",
   "pins": [
-   "H14B",
-   "H26B",
-   "H22B"
+   "H16B",
+   "H24B",
+   "H19B"
   ]
  }
 ]

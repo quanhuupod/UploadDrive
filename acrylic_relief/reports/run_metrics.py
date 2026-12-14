@@ -32,13 +32,18 @@ def metrics(des, runtime):
     s["pin_skus_finished"] = len(r["pin_type_counts"])
     s["pin_skus_base"] = len({q.seat(des.lib).sku for q in des.pins.values()})
     tol = (r.get("tolerance") or {}).get("summary", {})
-    for k in ("max_tilt_error_deg", "max_height_error_mm", "max_drift_rss_mm", "max_drift_worst_mm", "max_play_mm"):
+    for k in ("max_tilt_error_deg", "max_height_error_mm", "max_drift_rss_mm", "max_drift_worst_mm", "max_play_mm",
+              "max_normal_motion_mm", "min_support_height_mm", "support_height_required_mm", "stack",
+              "meets_targets_worst_case", "monte_carlo"):
         s["tol_" + k] = tol.get(k)
+    s["gates"] = {k: (v.get("status") if isinstance(v, dict) else v) for k, v in (r.get("gates") or {}).items()}
     s["tol_assembly_mc_min"] = min((v.get("assembly_success_mc", 1.0) for v in
                                     (r.get("tolerance") or {}).get("pieces", {}).values()), default=None)
     ld = (r.get("loads") or {}).get("summary", {})
     s["sigma_peak_single_pin_mpa"] = ld.get("max_sigma_peak_single_pin_mpa")
     s["pullout_needed_max_n"] = ld.get("max_pullout_needed_n")
+    s["hertz_p0_press_max_mpa"] = ld.get("max_hertz_press_mpa")
+    s["tensile_edge_press_est_max_mpa"] = ld.get("max_tensile_edge_press_est_mpa")
     ap = r.get("assembly_path") or {}
     s["assembly_feasible"] = not any(i["type"].startswith("assembly-") and i["severity"] == "error"
                                      for i in r["issues"])

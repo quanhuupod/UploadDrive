@@ -1,0 +1,5 @@
+[portrait_voronoi] pieces=23 pins=69 types=11 errors=0 warnings=5 tilt_max=13.08 gap_max=1.742 -> PASS
+[cat_triangles] pieces=21 pins=63 types=11 errors=0 warnings=6 tilt_max=15.79 gap_max=2.241 -> PASS
+[geometric_quads] pieces=23 pins=69 types=10 errors=0 warnings=14 tilt_max=14.56 gap_max=2.005 -> PASS
+[slivers] pieces=24 pins=72 types=12 errors=0 warnings=8 tilt_max=14.74 gap_max=2.245 -> PASS
+[calibration] pieces=3 pins=9 types=7 errors=0 warnings=2 tilt_max=23.98 gap_max=8.776 -> PASS

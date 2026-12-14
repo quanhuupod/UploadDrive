@@ -9,6 +9,10 @@ Hệ trục: X sang phải, Y lên trên (theo ảnh), Z hướng về người 
 
 ---
 
+> **Cập nhật P0/P1:** các mục §4.3–4.5, §5, §7, §9, §10 dưới đây mô tả v0.1 (tag `baseline-v0.1`).
+> Thiết kế hiện hành (chốt single-tier, lỗ A/B/C, engine dung sai, ứng suất, đường lắp, kit thử vật lý)
+> và số liệu trước/sau nằm trong [`P0_FIX_REPORT.md`](P0_FIX_REPORT.md); tài liệu đó có hiệu lực khi hai bên khác nhau.
+
 ## 1. Phân tích video (bằng chứng → suy luận)
 
 Video dài 48,6 s, 1080×1920. Tôi trích khung hình 1 fps và các khung cận cảnh ở giây 7,5 · 9,5 · 11 · 12,5 · 19,5 · 20,5 · 21,5.

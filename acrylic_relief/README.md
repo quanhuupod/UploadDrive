@@ -4,9 +4,12 @@ Prototype of the two core modules:
 
 * **Module A – 3D Geometry Engine**: low‑poly polygons → flat rigid acrylic plates placed in 3D,
   exact laser cut paths (isometric unfold + kerf), full‑volume collision checks, auto‑fixes.
-* **Module B – Mounting System Generator**: a *standard* stepped, axisymmetric pin family
-  (30 types, 1 mm height resolution, no anti‑rotation needed), 3‑point support per plate,
-  tilt‑compensated elliptical holes, base plate with holes / keyholes / engraved codes.
+* **Module B – Mounting System Generator**: a *standard* single‑tier, axisymmetric pin family
+  (seat heights 2–32 mm at 1 mm, head lengths chosen per plate, code `H{seat}{head}`),
+  3 pins per plate with A (locating) / B (slot) / C (loose) holes, retention options
+  ribs / cap / snap / adhesive, base plate with holes / keyholes / engraved codes.
+* **Tolerance, mechanics, assembly path**: MMC/LMC fits + Monte Carlo, analytical stresses,
+  swept‑volume obstruction graph. All tolerances/materials are *assumed* until calibrated.
 
 The two modules are co‑designed: **the pins define each plate's plane** (exact contact on
 standard shoulders), so geometry that cannot be mounted is never produced.
@@ -15,8 +18,10 @@ Full technical write‑up (Vietnamese): [`docs/TECHNICAL.md`](docs/TECHNICAL.md)
 wrong assumptions found, architecture & pin comparisons, derivations, licences, results,
 verification status and the physical test plan.
 
-> Status: **software‑verified only** (107 automated tests, exact‑solid collision checks).
-> Not physically validated. Not production‑ready. Start with `examples/calibration`.
+> Status: **software‑verified only** (181 automated tests, exact‑solid collision checks).
+> Not physically validated. Not production‑ready. Start with `examples/calibration`
+> and the physical validation kit in `kit/` (`kit/GUIDE.md`).
+> P0/P1 fix report with before/after metrics: [`docs/P0_FIX_REPORT.md`](docs/P0_FIX_REPORT.md).
 
 ## Install & run
 
@@ -30,7 +35,9 @@ python -m acrylic_relief build data/portrait_voronoi.json --out out/p2 \
 python -m acrylic_relief validate out/portrait/design.json      # re-run every check
 python -m acrylic_relief export out/portrait/design.json --out out/regen   # regenerate from JSON
 python -m acrylic_relief pins --out out/pin_library             # whole standard pin library
-python -m pytest -q                                             # geometry test suite
+python -m acrylic_relief kit --out kit                         # physical validation kit + blank sheets
+python -m acrylic_relief calibrate kit/measurements --out configs/calibrated.json  # from REAL measurements only
+python -m pytest -q                                             # test suite
 ```
 Debug viewer: `cd out/portrait && python -m http.server` → open `viewer.html` (GLB, orbit).
 `preview.png` gives input art / front view / oblique 3D at a glance.
@@ -64,6 +71,10 @@ omitted to save space), and `pin_library/`.
 | `placement.py` | pin placement, seat snapping (A↔B) |
 | `solver.py` | pipeline: split/merge, seat, seams, fix loop |
 | `meshes.py` | exact solids (manifold3d) for checks, preview and print |
-| `collision.py` | FCL collision / clearance / seating checks |
+| `collision.py` | boolean‑volume containment + FCL distance, play‑aware clearance, seat checks |
+| `tolerance.py` | tolerance profile, MMC/LMC fits, A/B/C hole allowances, Monte Carlo |
+| `mechanics.py` | analytical section stresses, Hertz shoulder contact, pull‑out |
+| `assembly.py` | swept volumes, obstruction graph, assembly order, tool access |
+| `kit.py` | physical validation kit, measurement sheets, calibration |
 | `analysis.py` | assembly DAG, occlusion, gaps, loads, report |
 | `baseplate.py`, `export.py`, `render.py`, `cli.py` | base, files, previews, CLI |

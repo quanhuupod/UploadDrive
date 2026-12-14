@@ -1,43 +1,52 @@
-# Verification report - portrait_voronoi_t2
+# Verification report - portrait_voronoi
 
-Software verdict: **PASS** (0 errors, 0 warnings)
+Software verdict: **PASS** (0 errors, 4 warnings)
 
 | metric | value |
 |---|---|
 | pieces | 23 |
 | pins | 69 |
-| pin_types_used | 12 |
+| pin_types_used | 21 |
 | errors | 0 |
-| warnings | 0 |
-| tilt_deg_max | 13.38 |
-| tilt_deg_mean | 6.94 |
-| min_hole_web_mm | 2.782 |
-| uncovered_area_mm2 | 660.89 |
-| uncovered_fraction | 0.0294 |
-| widest_gap_mm | 1.076 |
-| own_pin_contact_max_distance | 0.01 |
+| warnings | 4 |
+| tilt_deg_max | 12.71 |
+| tilt_deg_mean | 6.88 |
+| min_hole_web_mm | 3.109 |
+| uncovered_area_mm2 | 956.41 |
+| uncovered_fraction | 0.0425 |
+| widest_gap_mm | 1.441 |
+| own_pin_contact_max_distance | 0.0104 |
 | software_verdict | PASS |
 
 ## Pin types used
 
 | code | qty |
 |---|---|
-| H10 | 1 |
-| H11 | 3 |
-| H12 | 4 |
-| H13 | 10 |
-| H14 | 6 |
-| H15 | 12 |
-| H16 | 8 |
-| H17 | 7 |
-| H18 | 6 |
-| H19 | 5 |
-| H20 | 5 |
-| H21 | 2 |
+| H10A | 2 |
+| H11A | 1 |
+| H11B | 1 |
+| H12A | 3 |
+| H12B | 2 |
+| H13A | 7 |
+| H13B | 2 |
+| H14A | 6 |
+| H14C | 2 |
+| H15A | 8 |
+| H15B | 2 |
+| H16A | 8 |
+| H16B | 3 |
+| H17A | 5 |
+| H17B | 1 |
+| H18A | 4 |
+| H18C | 1 |
+| H19A | 4 |
+| H19B | 1 |
+| H20A | 5 |
+| H21A | 1 |
 
 ## Assembly order
 
-02 -> 23 -> 19 -> 06 -> 01 -> 03 -> 07 -> 09 -> 22 -> 20 -> 14 -> 05 -> 15 -> 18 -> 16 -> 21 -> 17 -> 10 -> 08 -> 13 -> 04 -> 11 -> 12
+02 -> 19 -> 23 -> 06 -> 01 -> 14 -> 07 -> 09 -> 22 -> 20 -> 03 -> 05 -> 16 -> 15 -> 18 -> 21 -> 10 -> 17 -> 08 -> 13 -> 11 -> 04 -> 12
 
 ## Verification status
 
@@ -45,10 +54,12 @@ Software verdict: **PASS** (0 errors, 0 warnings)
 |---|---|
 | All plates are flat and laser-cuttable (2D outline, perpendicular cut) | software-verified |
 | Cut-file dimensions equal 3D model (isometric unfold, kerf compensated) | software-verified |
-| No collisions plate/plate, pin/plate, pin/pin, keepouts (exact solids, FCL) | software-verified |
-| Each plate rests on its 3 shoulders (contact solved and mesh-checked) | software-verified |
+| No collisions plate/plate, pin/plate, pin/pin, keepouts (boolean volume + FCL, conservative tessellation, play-aware limits) | software-verified |
+| Each plate rests on its 3 shoulders (analytic solver, fillet contact; contact location mesh-checked) | software-verified |
 | Base holes coincide with pin axes (same source data) | software-verified |
-| Assembly sequence exists (vertical drop, DAG without cycles) | software-verified |
+| Assembly path exists (exact swept volumes of the vertical drop, no cycle, no fixed-pin block) | software-verified |
+| Fits / bearing / head engagement under the tolerance profile | software-verified against ASSUMED tolerances - NOT verified - needs physical prototype |
+| Pin stresses (analytical, knocked-down allowable) | analytical only - NOT verified - needs physical prototype |
 | Regenerable from design.json | software-verified |
 | Pin press-fit retention force / creep when wall-hung | NOT verified - needs physical prototype |
 | Real laser kerf and FDM pin diameter accuracy within tolerance | NOT verified - needs physical prototype |
@@ -58,7 +69,10 @@ Software verdict: **PASS** (0 errors, 0 warnings)
 
 ## Issues
 
-- none
+- [warning] flat-stability: piece:3  COM outside support triangle; relies on retention while assembling 
+- [warning] flat-stability: piece:4  COM outside support triangle; relies on retention while assembling 
+- [warning] flat-stability: piece:10  COM outside support triangle; relies on retention while assembling 
+- [warning] flat-stability: piece:13  COM outside support triangle; relies on retention while assembling 
 
 ## Build notes
 
@@ -84,12 +98,13 @@ Software verdict: **PASS** (0 errors, 0 warnings)
 - {'type': 'non_coplanar', 'polygon': 'v21', 'residual': 1.598, 'action': 'best-fit plane (geometry adjusted)'}
 - {'type': 'non_coplanar', 'polygon': 'v22', 'residual': 1.695, 'action': 'best-fit plane (geometry adjusted)'}
 - {'type': 'non_coplanar', 'polygon': 'v23', 'residual': 1.999, 'action': 'best-fit plane (geometry adjusted)'}
-- {'type': 'merged', 'sources': ['v17/1', 'v17/0'], 'reason': 'too small for 3 pins', 'color_changed': False}
-- {'type': 'merged', 'sources': ['v10', 'v18'], 'reason': 'too small for 3 pins', 'color_changed': False}
-- {'type': 'seam_relaxation', 'edges_relaxed': 51}
+- {'type': 'tilt_limit_derived', 'tilt_max_deg': 14.9, 'reason': 'head engagement + hidden head at the thinnest sheet (P0.5)'}
+- {'type': 'merged', 'sources': ['v17/1', 'v17/0'], 'reason': 'too small for 3 pins', 'color_changed': False, 'color_distance': 0.0, 'colors': ['#462d1e', '#462d1e'], 'kept_color': '#462d1e', 'area_mm2': [422.1, 436.9], 'art_residual_before_mm': [0.141, 0.0], 'art_residual_after_mm': 2.516, 'alternatives_tried': [], 'candidates': 4}
+- {'type': 'merged', 'sources': ['v10', 'v18'], 'reason': 'too small for 3 pins', 'color_changed': False, 'color_distance': 0.0, 'colors': ['#783cbe', '#783cbe'], 'kept_color': '#783cbe', 'area_mm2': [863.5, 796.8], 'art_residual_before_mm': [1.71, 0.505], 'art_residual_after_mm': 2.366, 'alternatives_tried': [], 'candidates': 4}
+- {'type': 'seam_relaxation', 'edges_relaxed': 76, 'edges_widened_for_play': 110}
 
 ## Export summary
 
 ```
-{'sheets': {'#462d1e': {'pieces': 5, 'sheets': 1}, '#783cbe': {'pieces': 4, 'sheets': 1}, '#ebbea0': {'pieces': 3, 'sheets': 1}, '#c83c96': {'pieces': 4, 'sheets': 1}, '#c89b82': {'pieces': 2, 'sheets': 1}, '#283c78': {'pieces': 2, 'sheets': 1}, '#374b8c': {'pieces': 3, 'sheets': 1}}, 'pins': {'H13': 10, 'H15': 12, 'H12': 4, 'H11': 3, 'H17': 7, 'H18': 6, 'H21': 2, 'H19': 5, 'H14': 6, 'H16': 8, 'H20': 5, 'H10': 1}}
+{'sheets': {'#462d1e': {'pieces': 5, 'sheets': 1}, '#783cbe': {'pieces': 4, 'sheets': 1}, '#ebbea0': {'pieces': 3, 'sheets': 1}, '#c83c96': {'pieces': 4, 'sheets': 1}, '#c89b82': {'pieces': 2, 'sheets': 1}, '#283c78': {'pieces': 2, 'sheets': 1}, '#374b8c': {'pieces': 3, 'sheets': 1}}, 'pins': {'H13B': 2, 'H15B': 2, 'H12B': 2, 'H11B': 1, 'H16B': 3, 'H18C': 1, 'H14C': 2, 'H21A': 1, 'H19A': 4, 'H17A': 5, 'H14A': 6, 'H16A': 8, 'H12A': 3, 'H11A': 1, 'H13A': 7, 'H15A': 8, 'H20A': 5, 'H18A': 4, 'H17B': 1, 'H19B': 1, 'H10A': 2}}
 ```

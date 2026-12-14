@@ -1,0 +1,98 @@
+[
+ {
+  "sample": "B_t2_tilt0_low",
+  "replicates": 3,
+  "tilt_target": 0,
+  "tilt_built": 0.0,
+  "verdict": "PASS",
+  "pins": [
+   "H7A",
+   "H7A",
+   "H7A"
+  ]
+ },
+ {
+  "sample": "B_t2_tilt0_high",
+  "replicates": 3,
+  "tilt_target": 0,
+  "tilt_built": 0.0,
+  "verdict": "PASS",
+  "pins": [
+   "H26A",
+   "H26A",
+   "H26A"
+  ]
+ },
+ {
+  "sample": "B_t2_tilt12_low",
+  "replicates": 3,
+  "tilt_target": 12,
+  "tilt_built": 11.7,
+  "verdict": "PASS",
+  "pins": [
+   "H6B",
+   "H12B",
+   "H9B"
+  ]
+ },
+ {
+  "sample": "B_t2_tilt12_high",
+  "replicates": 3,
+  "tilt_target": 12,
+  "tilt_built": 11.7,
+  "verdict": "PASS",
+  "pins": [
+   "H22B",
+   "H28B",
+   "H25B"
+  ]
+ },
+ {
+  "sample": "B_t2_tilt24_low",
+  "replicates": 3,
+  "tilt_target": 24,
+  "tilt_built": 13.57,
+  "verdict": "PASS",
+  "pins": [
+   "H6C",
+   "H13C",
+   "H9C"
+  ]
+ },
+ {
+  "sample": "B_t2_tilt24_high",
+  "replicates": 3,
+  "tilt_target": 24,
+  "tilt_built": 13.57,
+  "verdict": "PASS",
+  "pins": [
+   "H22C",
+   "H29C",
+   "H25C"
+  ]
+ },
+ {
+  "sample": "B_t2_tilt25_low",
+  "replicates": 3,
+  "tilt_target": 25,
+  "tilt_built": 13.57,
+  "verdict": "PASS",
+  "pins": [
+   "H6C",
+   "H13C",
+   "H9C"
+  ]
+ },
+ {
+  "sample": "B_t2_tilt25_high",
+  "replicates": 3,
+  "tilt_target": 25,
+  "tilt_built": 13.57,
+  "verdict": "PASS",
+  "pins": [
+   "H22C",
+   "H29C",
+   "H25C"
+  ]
+ }
+]

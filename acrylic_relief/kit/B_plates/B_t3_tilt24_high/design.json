@@ -1,0 +1,2111 @@
+{
+ "schema": "acrylic_relief.design/2",
+ "units": "mm",
+ "frame": "X right, Y up (image up), Z toward viewer; z=0 = top of base plate",
+ "config": {
+  "canvas_w": 50.0,
+  "canvas_h": 50.0,
+  "acrylic_t": 3.0,
+  "acrylic_density": 0.00119,
+  "h_min": 4.0,
+  "h_max": 36.0,
+  "tilt_max_deg": 25.0,
+  "seam": 0.5,
+  "gap_min": 0.4,
+  "gap_max_visible": 1000.0,
+  "pin_piece_clearance": 0.3,
+  "pin_pin_gap": 1.0,
+  "min_piece_area": 120.0,
+  "hole_edge_margin": 2.5,
+  "pins_per_piece": 3,
+  "allow_two_pin_flat": false,
+  "tolerance": 0.1,
+  "kerf": 0.15,
+  "merge_small": false,
+  "max_fix_iterations": 6,
+  "sheet_w": 300.0,
+  "sheet_h": 200.0,
+  "sheet_spacing": 3.0,
+  "pin_material": "PETG",
+  "pin_yield_mpa": 45.0,
+  "pin_safety_factor": 4.0,
+  "gap_touch": 0.05,
+  "kerf_mode": "software",
+  "tool_d": 8.0,
+  "pins": {
+   "style": "single",
+   "tier_pitch": 1.0,
+   "tier_diams": [
+    8.0,
+    3.6
+   ],
+   "shank_lengths": [
+    0.0,
+    1.0,
+    2.0,
+    3.0,
+    4.0,
+    5.0,
+    6.0,
+    7.0,
+    8.0,
+    9.0,
+    10.0,
+    11.0,
+    12.0,
+    13.0,
+    14.0,
+    15.0,
+    16.0,
+    17.0,
+    18.0,
+    19.0,
+    20.0,
+    21.0,
+    22.0,
+    23.0,
+    24.0,
+    25.0,
+    26.0,
+    27.0,
+    28.0,
+    29.0,
+    30.0
+   ],
+   "tip_len": 2.4,
+   "head_lengths": [
+    2.4,
+    3.2
+   ],
+   "flange_d": 9.0,
+   "flange_t": 1.0,
+   "plug_d": 3.6,
+   "plug_extra": 0.0,
+   "plug_slit": true,
+   "hole_clearance": 0.22,
+   "min_bearing": 0.25,
+   "seat_fillet": 0.2,
+   "root_fillet": 0.05,
+   "head_chamfer": 0.3,
+   "engage_min": 0.3,
+   "hide_margin": 0.3,
+   "retention": "ribs",
+   "rib_interference": 0.16,
+   "rib_count": 3,
+   "rib_width": 0.5,
+   "locating": "ABC",
+   "segments": 64
+  },
+  "tolerances": {
+   "source": "assumed (not measured)",
+   "pin_d": 0.15,
+   "hole_d": 0.1,
+   "hole_taper": 0.06,
+   "hole_pos": 0.05,
+   "base_hole_pos": 0.05,
+   "plug_play": 0.03,
+   "shoulder_z": 0.1,
+   "perpendicularity_deg": 0.3,
+   "acrylic_t": 0.2,
+   "base_flatness": 0.2,
+   "rib_crush_max": 0.35,
+   "kerf": 0.03,
+   "stack": "rss"
+  },
+  "mechanics": {
+   "pin_material": "PETG (FDM)",
+   "pin_E_mpa": 2000.0,
+   "pin_nu": 0.4,
+   "pin_yield_mpa": 45.0,
+   "fdm_interlayer_factor": 0.5,
+   "creep_factor": 0.3,
+   "safety_factor": 2.0,
+   "acrylic_E_mpa": 3000.0,
+   "acrylic_nu": 0.37,
+   "acrylic_craze_mpa": 15.0,
+   "press_force_n": 20.0,
+   "stress_concentration": 2.0
+  },
+  "elevation": {
+   "method": "procedural",
+   "depth_map": null,
+   "top_min": 9.0,
+   "top_max": 24.0,
+   "w_dome": 0.55,
+   "w_luminance": 0.25,
+   "w_depth": 1.0,
+   "jitter": 0.2,
+   "dome_center": null,
+   "dome_radius": null,
+   "seed": 7,
+   "coplanar_tol": 0.6,
+   "split_tol": 2.5
+  },
+  "base": {
+   "thickness": 5.0,
+   "margin": 0.0,
+   "hole_fit": 0.05,
+   "min_web": 3.0,
+   "min_edge": 4.0,
+   "keyholes": false,
+   "keyhole_head_d": 8.0,
+   "keyhole_slot_w": 4.2,
+   "keyhole_slot_len": 8.0,
+   "keyhole_from_top": 14.0,
+   "keyhole_keepout_h": 3.5,
+   "label_height": 2.2
+  }
+ },
+ "meta": {
+  "name": "B_t3_tilt24_high",
+  "input_polygons": 1,
+  "seat_fit": {
+   "01": {
+    "rms_to_art_mm": 0.363,
+    "seat_error_mm": 3.552713678800501e-15,
+    "snap_k_used": 3,
+    "snap_combinations": 522,
+    "placement_attempts": 1
+   }
+  }
+ },
+ "pieces": [
+  {
+   "id": 1,
+   "label": "01",
+   "color": "#c8c8c8",
+   "design_poly": [
+    [
+     3.0,
+     3.0
+    ],
+    [
+     47.0,
+     3.0
+    ],
+    [
+     47.0,
+     47.0
+    ],
+    [
+     3.0,
+     47.0
+    ]
+   ],
+   "plane": {
+    "cx": 25.0,
+    "cy": 25.0,
+    "zc": 25.214481331301993,
+    "gx": -0.016460905349794303,
+    "gy": 0.44444444444444436
+   },
+   "edge_offsets": [
+    -0.0,
+    -0.0,
+    0.0,
+    0.0
+   ],
+   "edge_neighbors": [
+    null,
+    null,
+    null,
+    null
+   ],
+   "pin_ids": [
+    "01.1",
+    "01.2",
+    "01.3"
+   ],
+   "clearance_pin_ids": [],
+   "source": [
+    "p"
+   ],
+   "order": 1,
+   "art_z": [
+    15.409937846424409,
+    15.409937846424409,
+    35.0,
+    35.0
+   ]
+  }
+ ],
+ "pins": [
+  {
+   "id": "01.1",
+   "piece_id": 1,
+   "x": 38.5,
+   "y": 11.5,
+   "shank": 12.0,
+   "tier": 0,
+   "role": "A",
+   "head": 3.2
+  },
+  {
+   "id": "01.2",
+   "piece_id": 1,
+   "x": 38.5,
+   "y": 38.5,
+   "shank": 24.0,
+   "tier": 0,
+   "role": "C",
+   "head": 3.2
+  },
+  {
+   "id": "01.3",
+   "piece_id": 1,
+   "x": 11.5,
+   "y": 28.5,
+   "shank": 20.0,
+   "tier": 0,
+   "role": "B",
+   "head": 3.2
+  }
+ ],
+ "keyholes": [],
+ "derived": {
+  "pieces": [
+   {
+    "id": 1,
+    "label": "01",
+    "color": "#c8c8c8",
+    "original_polygon_2d": [
+     [
+      3.0,
+      3.0
+     ],
+     [
+      47.0,
+      3.0
+     ],
+     [
+      47.0,
+      47.0
+     ],
+     [
+      3.0,
+      47.0
+     ]
+    ],
+    "top_polygon_xy": [
+     [
+      3.0,
+      3.0
+     ],
+     [
+      47.0,
+      3.0
+     ],
+     [
+      47.0,
+      47.0
+     ],
+     [
+      3.0,
+      47.0
+     ]
+    ],
+    "vertices_3d_top": [
+     [
+      3.0,
+      3.0,
+      15.7988
+     ],
+     [
+      47.0,
+      3.0,
+      15.0746
+     ],
+     [
+      47.0,
+      47.0,
+      34.6301
+     ],
+     [
+      3.0,
+      47.0,
+      35.3544
+     ]
+    ],
+    "vertices_3d_bottom": [
+     [
+      2.9549,
+      4.2183,
+      13.0577
+     ],
+     [
+      46.9549,
+      4.2183,
+      12.3334
+     ],
+     [
+      46.9549,
+      48.2183,
+      31.889
+     ],
+     [
+      2.9549,
+      48.2183,
+      32.6133
+     ]
+    ],
+    "position_xyz": [
+     24.8148,
+     25.538,
+     23.815
+    ],
+    "rotation_xyz_deg": [
+     23.9596,
+     0.9431,
+     0.0
+    ],
+    "rotation_convention": "R = Rz @ Ry @ Rx (extrinsic), maps world axes to plate (U,V,N)",
+    "surface_normal": [
+     0.01504,
+     -0.406093,
+     0.913708
+    ],
+    "tilt_deg": 23.9771,
+    "thickness": 3.0,
+    "cut_outline_uv": [
+     [
+      -21.8421,
+      -24.0744
+     ],
+     [
+      22.1639,
+      -24.0744
+     ],
+     [
+      21.8421,
+      24.0744
+     ],
+     [
+      -22.1639,
+      24.0744
+     ]
+    ],
+    "cut_bbox": [
+     44.328,
+     48.149
+    ],
+    "area_mm2": 2049.466,
+    "mass_g": 7.317,
+    "holes": [
+     {
+      "kind": "seat",
+      "pin": "01.1",
+      "role": "A",
+      "shape": "poly",
+      "passage_radius": 2.02,
+      "center_uv": [
+       13.6276,
+       -15.4395
+      ],
+      "slot_half_len": 0.0,
+      "outline_uv": [
+       [
+        13.6694,
+        -18.3166
+       ],
+       [
+        13.7685,
+        -18.3139
+       ],
+       [
+        13.8673,
+        -18.3059
+       ],
+       [
+        13.9657,
+        -18.2927
+       ],
+       [
+        14.0632,
+        -18.2741
+       ],
+       [
+        14.1598,
+        -18.2503
+       ],
+       [
+        14.2552,
+        -18.2214
+       ],
+       [
+        14.3491,
+        -18.1874
+       ],
+       [
+        14.4414,
+        -18.1483
+       ],
+       [
+        14.5318,
+        -18.1044
+       ],
+       [
+        14.62,
+        -18.0556
+       ],
+       [
+        14.7059,
+        -18.0021
+       ],
+       [
+        14.7893,
+        -17.944
+       ],
+       [
+        14.87,
+        -17.8816
+       ],
+       [
+        14.9477,
+        -17.8148
+       ],
+       [
+        15.0223,
+        -17.744
+       ],
+       [
+        15.0936,
+        -17.6691
+       ],
+       [
+        15.1615,
+        -17.5906
+       ],
+       [
+        15.2257,
+        -17.5084
+       ],
+       [
+        15.2861,
+        -17.4229
+       ],
+       [
+        15.3426,
+        -17.3342
+       ],
+       [
+        15.3951,
+        -17.2425
+       ],
+       [
+        15.4433,
+        -17.1481
+       ],
+       [
+        15.4872,
+        -17.0512
+       ],
+       [
+        15.5268,
+        -16.952
+       ],
+       [
+        15.5618,
+        -16.8508
+       ],
+       [
+        15.5922,
+        -16.7478
+       ],
+       [
+        15.6179,
+        -16.6432
+       ],
+       [
+        15.639,
+        -16.5374
+       ],
+       [
+        15.6552,
+        -16.4305
+       ],
+       [
+        15.6666,
+        -16.3228
+       ],
+       [
+        15.6732,
+        -16.2146
+       ],
+       [
+        15.6749,
+        -16.1061
+       ],
+       [
+        15.6717,
+        -15.9976
+       ],
+       [
+        15.6177,
+        -14.6645
+       ],
+       [
+        15.6097,
+        -14.5563
+       ],
+       [
+        15.5968,
+        -14.4486
+       ],
+       [
+        15.5792,
+        -14.3417
+       ],
+       [
+        15.5567,
+        -14.2359
+       ],
+       [
+        15.5296,
+        -14.1313
+       ],
+       [
+        15.4978,
+        -14.0283
+       ],
+       [
+        15.4614,
+        -13.927
+       ],
+       [
+        15.4206,
+        -13.8279
+       ],
+       [
+        15.3753,
+        -13.7309
+       ],
+       [
+        15.3258,
+        -13.6365
+       ],
+       [
+        15.2722,
+        -13.5449
+       ],
+       [
+        15.2145,
+        -13.4562
+       ],
+       [
+        15.1529,
+        -13.3706
+       ],
+       [
+        15.0876,
+        -13.2885
+       ],
+       [
+        15.0187,
+        -13.2099
+       ],
+       [
+        14.9464,
+        -13.1351
+       ],
+       [
+        14.8708,
+        -13.0642
+       ],
+       [
+        14.7922,
+        -12.9975
+       ],
+       [
+        14.7107,
+        -12.935
+       ],
+       [
+        14.6265,
+        -12.877
+       ],
+       [
+        14.5399,
+        -12.8235
+       ],
+       [
+        14.451,
+        -12.7747
+       ],
+       [
+        14.3601,
+        -12.7307
+       ],
+       [
+        14.2673,
+        -12.6917
+       ],
+       [
+        14.1729,
+        -12.6577
+       ],
+       [
+        14.0771,
+        -12.6287
+       ],
+       [
+        13.9802,
+        -12.605
+       ],
+       [
+        13.8824,
+        -12.5864
+       ],
+       [
+        13.7839,
+        -12.5731
+       ],
+       [
+        13.685,
+        -12.5651
+       ],
+       [
+        13.5858,
+        -12.5625
+       ],
+       [
+        13.4867,
+        -12.5651
+       ],
+       [
+        13.3879,
+        -12.5731
+       ],
+       [
+        13.2895,
+        -12.5864
+       ],
+       [
+        13.192,
+        -12.605
+       ],
+       [
+        13.0954,
+        -12.6287
+       ],
+       [
+        13.0,
+        -12.6577
+       ],
+       [
+        12.9061,
+        -12.6917
+       ],
+       [
+        12.8138,
+        -12.7307
+       ],
+       [
+        12.7234,
+        -12.7747
+       ],
+       [
+        12.6352,
+        -12.8235
+       ],
+       [
+        12.5493,
+        -12.877
+       ],
+       [
+        12.4659,
+        -12.935
+       ],
+       [
+        12.3852,
+        -12.9975
+       ],
+       [
+        12.3075,
+        -13.0642
+       ],
+       [
+        12.2329,
+        -13.1351
+       ],
+       [
+        12.1616,
+        -13.2099
+       ],
+       [
+        12.0937,
+        -13.2885
+       ],
+       [
+        12.0295,
+        -13.3706
+       ],
+       [
+        11.9691,
+        -13.4562
+       ],
+       [
+        11.9126,
+        -13.5449
+       ],
+       [
+        11.8601,
+        -13.6365
+       ],
+       [
+        11.8119,
+        -13.7309
+       ],
+       [
+        11.768,
+        -13.8279
+       ],
+       [
+        11.7284,
+        -13.927
+       ],
+       [
+        11.6934,
+        -14.0283
+       ],
+       [
+        11.663,
+        -14.1313
+       ],
+       [
+        11.6373,
+        -14.2359
+       ],
+       [
+        11.6162,
+        -14.3417
+       ],
+       [
+        11.6,
+        -14.4486
+       ],
+       [
+        11.5886,
+        -14.5563
+       ],
+       [
+        11.582,
+        -14.6645
+       ],
+       [
+        11.5803,
+        -14.773
+       ],
+       [
+        11.5835,
+        -14.8814
+       ],
+       [
+        11.6375,
+        -16.2146
+       ],
+       [
+        11.6455,
+        -16.3228
+       ],
+       [
+        11.6584,
+        -16.4305
+       ],
+       [
+        11.676,
+        -16.5374
+       ],
+       [
+        11.6985,
+        -16.6432
+       ],
+       [
+        11.7256,
+        -16.7478
+       ],
+       [
+        11.7574,
+        -16.8508
+       ],
+       [
+        11.7938,
+        -16.952
+       ],
+       [
+        11.8346,
+        -17.0512
+       ],
+       [
+        11.8799,
+        -17.1481
+       ],
+       [
+        11.9294,
+        -17.2425
+       ],
+       [
+        11.983,
+        -17.3342
+       ],
+       [
+        12.0407,
+        -17.4229
+       ],
+       [
+        12.1023,
+        -17.5084
+       ],
+       [
+        12.1676,
+        -17.5906
+       ],
+       [
+        12.2365,
+        -17.6691
+       ],
+       [
+        12.3088,
+        -17.744
+       ],
+       [
+        12.3844,
+        -17.8148
+       ],
+       [
+        12.463,
+        -17.8816
+       ],
+       [
+        12.5445,
+        -17.944
+       ],
+       [
+        12.6287,
+        -18.0021
+       ],
+       [
+        12.7153,
+        -18.0556
+       ],
+       [
+        12.8042,
+        -18.1044
+       ],
+       [
+        12.8951,
+        -18.1483
+       ],
+       [
+        12.9879,
+        -18.1874
+       ],
+       [
+        13.0823,
+        -18.2214
+       ],
+       [
+        13.1781,
+        -18.2503
+       ],
+       [
+        13.275,
+        -18.2741
+       ],
+       [
+        13.3728,
+        -18.2927
+       ],
+       [
+        13.4713,
+        -18.3059
+       ],
+       [
+        13.5702,
+        -18.3139
+       ]
+      ]
+     },
+     {
+      "kind": "seat",
+      "pin": "01.2",
+      "role": "C",
+      "shape": "ellipse",
+      "passage_radius": 2.3854,
+      "center_uv": [
+       13.4301,
+       14.1064
+      ],
+      "semi_axis_a": 3.2778,
+      "semi_axis_b": 2.6729,
+      "angle_deg": -87.6788
+     },
+     {
+      "kind": "seat",
+      "pin": "01.3",
+      "role": "B",
+      "shape": "poly",
+      "passage_radius": 2.02,
+      "center_uv": [
+       -13.5004,
+       3.1634
+      ],
+      "slot_half_len": 0.2694,
+      "outline_uv": [
+       [
+        -13.2739,
+        0.1299
+       ],
+       [
+        -13.1748,
+        0.1301
+       ],
+       [
+        -13.0758,
+        0.1357
+       ],
+       [
+        -12.9772,
+        0.1467
+       ],
+       [
+        -12.8792,
+        0.1628
+       ],
+       [
+        -12.7822,
+        0.1843
+       ],
+       [
+        -12.6862,
+        0.2109
+       ],
+       [
+        -12.5916,
+        0.2427
+       ],
+       [
+        -12.4986,
+        0.2795
+       ],
+       [
+        -12.4074,
+        0.3213
+       ],
+       [
+        -12.3181,
+        0.3679
+       ],
+       [
+        -12.2312,
+        0.4193
+       ],
+       [
+        -12.1466,
+        0.4753
+       ],
+       [
+        -12.0647,
+        0.5358
+       ],
+       [
+        -11.9857,
+        0.6007
+       ],
+       [
+        -11.9096,
+        0.6697
+       ],
+       [
+        -11.8368,
+        0.7428
+       ],
+       [
+        -11.7674,
+        0.8197
+       ],
+       [
+        -11.7015,
+        0.9003
+       ],
+       [
+        -11.6394,
+        0.9843
+       ],
+       [
+        -11.5811,
+        1.0717
+       ],
+       [
+        -11.5268,
+        1.162
+       ],
+       [
+        -11.4767,
+        1.2552
+       ],
+       [
+        -11.4308,
+        1.351
+       ],
+       [
+        -11.3893,
+        1.4492
+       ],
+       [
+        -11.3523,
+        1.5496
+       ],
+       [
+        -11.3198,
+        1.6518
+       ],
+       [
+        -11.2919,
+        1.7557
+       ],
+       [
+        -11.2688,
+        1.861
+       ],
+       [
+        -11.2504,
+        1.9675
+       ],
+       [
+        -11.2368,
+        2.0749
+       ],
+       [
+        -11.2281,
+        2.1829
+       ],
+       [
+        -11.2242,
+        2.2913
+       ],
+       [
+        -11.2252,
+        2.3997
+       ],
+       [
+        -11.2792,
+        3.7329
+       ],
+       [
+        -11.2851,
+        3.8413
+       ],
+       [
+        -11.2958,
+        3.9492
+       ],
+       [
+        -11.3113,
+        4.0565
+       ],
+       [
+        -11.3316,
+        4.1628
+       ],
+       [
+        -11.3567,
+        4.268
+       ],
+       [
+        -11.3864,
+        4.3717
+       ],
+       [
+        -11.4207,
+        4.4738
+       ],
+       [
+        -11.4596,
+        4.5739
+       ],
+       [
+        -11.5028,
+        4.6719
+       ],
+       [
+        -11.5504,
+        4.7674
+       ],
+       [
+        -11.6023,
+        4.8604
+       ],
+       [
+        -11.6582,
+        4.9504
+       ],
+       [
+        -11.718,
+        5.0374
+       ],
+       [
+        -11.7817,
+        5.1211
+       ],
+       [
+        -11.849,
+        5.2013
+       ],
+       [
+        -11.9198,
+        5.2778
+       ],
+       [
+        -11.9939,
+        5.3505
+       ],
+       [
+        -12.0712,
+        5.4191
+       ],
+       [
+        -12.1514,
+        5.4835
+       ],
+       [
+        -12.2344,
+        5.5435
+       ],
+       [
+        -12.6926,
+        5.8577
+       ],
+       [
+        -12.7781,
+        5.9132
+       ],
+       [
+        -12.866,
+        5.9641
+       ],
+       [
+        -12.9561,
+        6.0102
+       ],
+       [
+        -13.0481,
+        6.0515
+       ],
+       [
+        -13.1418,
+        6.0878
+       ],
+       [
+        -13.2369,
+        6.119
+       ],
+       [
+        -13.3334,
+        6.1451
+       ],
+       [
+        -13.4308,
+        6.166
+       ],
+       [
+        -13.529,
+        6.1816
+       ],
+       [
+        -13.6278,
+        6.192
+       ],
+       [
+        -13.7269,
+        6.197
+       ],
+       [
+        -13.8261,
+        6.1968
+       ],
+       [
+        -13.9251,
+        6.1912
+       ],
+       [
+        -14.0236,
+        6.1802
+       ],
+       [
+        -14.1216,
+        6.1641
+       ],
+       [
+        -14.2186,
+        6.1426
+       ],
+       [
+        -14.3146,
+        6.116
+       ],
+       [
+        -14.4092,
+        6.0842
+       ],
+       [
+        -14.5022,
+        6.0474
+       ],
+       [
+        -14.5935,
+        6.0056
+       ],
+       [
+        -14.6827,
+        5.959
+       ],
+       [
+        -14.7697,
+        5.9076
+       ],
+       [
+        -14.8542,
+        5.8516
+       ],
+       [
+        -14.9361,
+        5.7911
+       ],
+       [
+        -15.0152,
+        5.7262
+       ],
+       [
+        -15.0912,
+        5.6572
+       ],
+       [
+        -15.164,
+        5.5841
+       ],
+       [
+        -15.2334,
+        5.5072
+       ],
+       [
+        -15.2993,
+        5.4266
+       ],
+       [
+        -15.3614,
+        5.3426
+       ],
+       [
+        -15.4197,
+        5.2552
+       ],
+       [
+        -15.474,
+        5.1649
+       ],
+       [
+        -15.5241,
+        5.0717
+       ],
+       [
+        -15.57,
+        4.9759
+       ],
+       [
+        -15.6115,
+        4.8777
+       ],
+       [
+        -15.6486,
+        4.7773
+       ],
+       [
+        -15.681,
+        4.6751
+       ],
+       [
+        -15.7089,
+        4.5712
+       ],
+       [
+        -15.732,
+        4.4659
+       ],
+       [
+        -15.7504,
+        4.3594
+       ],
+       [
+        -15.764,
+        4.252
+       ],
+       [
+        -15.7727,
+        4.144
+       ],
+       [
+        -15.7766,
+        4.0356
+       ],
+       [
+        -15.7756,
+        3.9272
+       ],
+       [
+        -15.7216,
+        2.594
+       ],
+       [
+        -15.7157,
+        2.4856
+       ],
+       [
+        -15.705,
+        2.3777
+       ],
+       [
+        -15.6895,
+        2.2704
+       ],
+       [
+        -15.6692,
+        2.1641
+       ],
+       [
+        -15.6442,
+        2.0589
+       ],
+       [
+        -15.6144,
+        1.9551
+       ],
+       [
+        -15.5801,
+        1.8531
+       ],
+       [
+        -15.5413,
+        1.753
+       ],
+       [
+        -15.498,
+        1.655
+       ],
+       [
+        -15.4504,
+        1.5595
+       ],
+       [
+        -15.3986,
+        1.4665
+       ],
+       [
+        -15.3427,
+        1.3765
+       ],
+       [
+        -15.2828,
+        1.2895
+       ],
+       [
+        -15.2191,
+        1.2058
+       ],
+       [
+        -15.1518,
+        1.1256
+       ],
+       [
+        -15.081,
+        1.0491
+       ],
+       [
+        -15.0069,
+        0.9764
+       ],
+       [
+        -14.9296,
+        0.9078
+       ],
+       [
+        -14.8494,
+        0.8434
+       ],
+       [
+        -14.7664,
+        0.7834
+       ],
+       [
+        -14.3083,
+        0.4692
+       ],
+       [
+        -14.2227,
+        0.4137
+       ],
+       [
+        -14.1348,
+        0.3628
+       ],
+       [
+        -14.0447,
+        0.3166
+       ],
+       [
+        -13.9527,
+        0.2754
+       ],
+       [
+        -13.859,
+        0.2391
+       ],
+       [
+        -13.7639,
+        0.2079
+       ],
+       [
+        -13.6675,
+        0.1818
+       ],
+       [
+        -13.57,
+        0.1609
+       ],
+       [
+        -13.4718,
+        0.1453
+       ],
+       [
+        -13.373,
+        0.1349
+       ]
+      ]
+     }
+    ],
+    "mounting_points": [
+     {
+      "pin": "01.1",
+      "role": "A",
+      "axis_xy": [
+       38.5,
+       11.5
+      ],
+      "seat_z": 14.0,
+      "pin_code": "H14B"
+     },
+     {
+      "pin": "01.2",
+      "role": "C",
+      "axis_xy": [
+       38.5,
+       38.5
+      ],
+      "seat_z": 26.0,
+      "pin_code": "H26B"
+     },
+     {
+      "pin": "01.3",
+      "role": "B",
+      "axis_xy": [
+       11.5,
+       28.5
+      ],
+      "seat_z": 22.0,
+      "pin_code": "H22B"
+     }
+    ],
+    "artistic_deviation": {
+     "max_abs_mm": 0.3889,
+     "rms_mm": 0.3627,
+     "art_nonplanarity_max_mm": 0.0,
+     "per_vertex_mm": [
+      0.3889,
+      -0.3354,
+      -0.3699,
+      0.3544
+     ]
+    }
+   }
+  ],
+  "pins": [
+   {
+    "id": "01.1",
+    "piece": 1,
+    "role": "A",
+    "axis_xy": [
+     38.5,
+     11.5
+    ],
+    "code": "H14B",
+    "sku": "SP-S12",
+    "seat_z": 14.0,
+    "seat_tier": 0,
+    "head_len": 3.2,
+    "tip_z": 17.2,
+    "head_d": 3.6,
+    "seat_d": 8.0
+   },
+   {
+    "id": "01.2",
+    "piece": 1,
+    "role": "C",
+    "axis_xy": [
+     38.5,
+     38.5
+    ],
+    "code": "H26B",
+    "sku": "SP-S24",
+    "seat_z": 26.0,
+    "seat_tier": 0,
+    "head_len": 3.2,
+    "tip_z": 29.2,
+    "head_d": 3.6,
+    "seat_d": 8.0
+   },
+   {
+    "id": "01.3",
+    "piece": 1,
+    "role": "B",
+    "axis_xy": [
+     11.5,
+     28.5
+    ],
+    "code": "H22B",
+    "sku": "SP-S20",
+    "seat_z": 22.0,
+    "seat_tier": 0,
+    "head_len": 3.2,
+    "tip_z": 25.2,
+    "head_d": 3.6,
+    "seat_d": 8.0
+   }
+  ]
+ },
+ "report": {
+  "summary": {
+   "pieces": 1,
+   "pins": 3,
+   "pin_types_used": 3,
+   "errors": 0,
+   "warnings": 1,
+   "tilt_deg_max": 23.98,
+   "tilt_deg_mean": 23.98,
+   "min_hole_web_mm": 5.757,
+   "uncovered_area_mm2": 564.0,
+   "uncovered_fraction": 0.2256,
+   "widest_gap_mm": 3.513,
+   "own_pin_contact_max_distance": 0.0074,
+   "software_verdict": "PASS"
+  },
+  "pin_type_counts": {
+   "H14B": 1,
+   "H22B": 1,
+   "H26B": 1
+  },
+  "assembly_order": [
+   "01"
+  ],
+  "assembly_order_heuristic_v01": [
+   "01"
+  ],
+  "assembly_path": {
+   "method": "exact swept volumes (manifold3d boolean), vertical drop",
+   "constraint_edges": 0,
+   "fixed_pin_blocks": 0,
+   "cycle": null,
+   "tool_access_warnings": 0,
+   "disassembly_order": [
+    "01"
+   ],
+   "sweep_volumes_mm3": {
+    "01": 95625.3
+   }
+  },
+  "occlusion_visible_fraction": {
+   "01": {
+    "front": 1.0,
+    "left": 1.0,
+    "right": 1.0,
+    "top": 1.0,
+    "bottom": 1.0
+   }
+  },
+  "loads": {
+   "summary": {
+    "max_sigma_peak_single_pin_mpa": 1.45375,
+    "sigma_allowable_sustained_mpa": 3.375,
+    "max_pullout_needed_n": 0.06331,
+    "max_hertz_press_mpa": 111.26,
+    "status": "analytical only - not measured"
+   },
+   "pieces": {
+    "01": {
+     "mass_g": 7.317,
+     "weight_n": 0.071776,
+     "com_z_mm": 23.815,
+     "method": "analytical",
+     "measured": null,
+     "pins": {
+      "01.1": {
+       "z_load_mm": 17.209,
+       "single_pin": {
+        "head_root": {
+         "z": 14.0,
+         "d": 3.6,
+         "slit_w": 0.0,
+         "arm_mm": 3.209,
+         "M_nmm": 0.23032,
+         "Kt": 1.3,
+         "sigma_nominal_mpa": 0.05028,
+         "sigma_peak_mpa": 0.06537,
+         "tau_mpa": 0.0094
+        },
+        "post_root": {
+         "z": 1.0,
+         "d": 8.0,
+         "slit_w": 0.0,
+         "arm_mm": 16.209,
+         "M_nmm": 1.16341,
+         "Kt": 1.5,
+         "sigma_nominal_mpa": 0.02315,
+         "sigma_peak_mpa": 0.03472,
+         "tau_mpa": 0.0019
+        },
+        "plug_at_base": {
+         "z": 0.0,
+         "d": 3.6,
+         "slit_w": 0.8,
+         "arm_mm": 17.209,
+         "M_nmm": 1.23518,
+         "Kt": 2.0,
+         "sigma_nominal_mpa": 0.42825,
+         "sigma_peak_mpa": 0.8565,
+         "tau_mpa": 0.0131
+        },
+        "deflection_at_load_mm": 0.00033
+       },
+       "shared": {
+        "head_root": {
+         "z": 14.0,
+         "d": 3.6,
+         "slit_w": 0.0,
+         "arm_mm": 3.209,
+         "M_nmm": 0.07677,
+         "Kt": 1.3,
+         "sigma_nominal_mpa": 0.01676,
+         "sigma_peak_mpa": 0.02179,
+         "tau_mpa": 0.00313
+        },
+        "post_root": {
+         "z": 1.0,
+         "d": 8.0,
+         "slit_w": 0.0,
+         "arm_mm": 16.209,
+         "M_nmm": 0.3878,
+         "Kt": 1.5,
+         "sigma_nominal_mpa": 0.00772,
+         "sigma_peak_mpa": 0.01157,
+         "tau_mpa": 0.00063
+        },
+        "plug_at_base": {
+         "z": 0.0,
+         "d": 3.6,
+         "slit_w": 0.8,
+         "arm_mm": 17.209,
+         "M_nmm": 0.41173,
+         "Kt": 2.0,
+         "sigma_nominal_mpa": 0.14275,
+         "sigma_peak_mpa": 0.2855,
+         "tau_mpa": 0.00437
+        },
+        "deflection_at_load_mm": 0.00011
+       },
+       "sigma_peak_single_mpa": 0.8565
+      },
+      "01.2": {
+       "z_load_mm": 29.209,
+       "single_pin": {
+        "head_root": {
+         "z": 26.0,
+         "d": 3.6,
+         "slit_w": 0.0,
+         "arm_mm": 3.209,
+         "M_nmm": 0.23032,
+         "Kt": 1.3,
+         "sigma_nominal_mpa": 0.05028,
+         "sigma_peak_mpa": 0.06537,
+         "tau_mpa": 0.0094
+        },
+        "post_root": {
+         "z": 1.0,
+         "d": 8.0,
+         "slit_w": 0.0,
+         "arm_mm": 28.209,
+         "M_nmm": 2.02472,
+         "Kt": 1.5,
+         "sigma_nominal_mpa": 0.04028,
+         "sigma_peak_mpa": 0.06042,
+         "tau_mpa": 0.0019
+        },
+        "plug_at_base": {
+         "z": 0.0,
+         "d": 3.6,
+         "slit_w": 0.8,
+         "arm_mm": 29.209,
+         "M_nmm": 2.09649,
+         "Kt": 2.0,
+         "sigma_nominal_mpa": 0.72687,
+         "sigma_peak_mpa": 1.45375,
+         "tau_mpa": 0.0131
+        },
+        "deflection_at_load_mm": 0.001473
+       },
+       "shared": {
+        "head_root": {
+         "z": 26.0,
+         "d": 3.6,
+         "slit_w": 0.0,
+         "arm_mm": 3.209,
+         "M_nmm": 0.07677,
+         "Kt": 1.3,
+         "sigma_nominal_mpa": 0.01676,
+         "sigma_peak_mpa": 0.02179,
+         "tau_mpa": 0.00313
+        },
+        "post_root": {
+         "z": 1.0,
+         "d": 8.0,
+         "slit_w": 0.0,
+         "arm_mm": 28.209,
+         "M_nmm": 0.67491,
+         "Kt": 1.5,
+         "sigma_nominal_mpa": 0.01343,
+         "sigma_peak_mpa": 0.02014,
+         "tau_mpa": 0.00063
+        },
+        "plug_at_base": {
+         "z": 0.0,
+         "d": 3.6,
+         "slit_w": 0.8,
+         "arm_mm": 29.209,
+         "M_nmm": 0.69883,
+         "Kt": 2.0,
+         "sigma_nominal_mpa": 0.24229,
+         "sigma_peak_mpa": 0.48458,
+         "tau_mpa": 0.00437
+        },
+        "deflection_at_load_mm": 0.000491
+       },
+       "sigma_peak_single_mpa": 1.45375
+      },
+      "01.3": {
+       "z_load_mm": 25.209,
+       "single_pin": {
+        "head_root": {
+         "z": 22.0,
+         "d": 3.6,
+         "slit_w": 0.0,
+         "arm_mm": 3.209,
+         "M_nmm": 0.23032,
+         "Kt": 1.3,
+         "sigma_nominal_mpa": 0.05028,
+         "sigma_peak_mpa": 0.06537,
+         "tau_mpa": 0.0094
+        },
+        "post_root": {
+         "z": 1.0,
+         "d": 8.0,
+         "slit_w": 0.0,
+         "arm_mm": 24.209,
+         "M_nmm": 1.73762,
+         "Kt": 1.5,
+         "sigma_nominal_mpa": 0.03457,
+         "sigma_peak_mpa": 0.05185,
+         "tau_mpa": 0.0019
+        },
+        "plug_at_base": {
+         "z": 0.0,
+         "d": 3.6,
+         "slit_w": 0.8,
+         "arm_mm": 25.209,
+         "M_nmm": 1.80939,
+         "Kt": 2.0,
+         "sigma_nominal_mpa": 0.62733,
+         "sigma_peak_mpa": 1.25466,
+         "tau_mpa": 0.0131
+        },
+        "deflection_at_load_mm": 0.000958
+       },
+       "shared": {
+        "head_root": {
+         "z": 22.0,
+         "d": 3.6,
+         "slit_w": 0.0,
+         "arm_mm": 3.209,
+         "M_nmm": 0.07677,
+         "Kt": 1.3,
+         "sigma_nominal_mpa": 0.01676,
+         "sigma_peak_mpa": 0.02179,
+         "tau_mpa": 0.00313
+        },
+        "post_root": {
+         "z": 1.0,
+         "d": 8.0,
+         "slit_w": 0.0,
+         "arm_mm": 24.209,
+         "M_nmm": 0.57921,
+         "Kt": 1.5,
+         "sigma_nominal_mpa": 0.01152,
+         "sigma_peak_mpa": 0.01728,
+         "tau_mpa": 0.00063
+        },
+        "plug_at_base": {
+         "z": 0.0,
+         "d": 3.6,
+         "slit_w": 0.8,
+         "arm_mm": 25.209,
+         "M_nmm": 0.60313,
+         "Kt": 2.0,
+         "sigma_nominal_mpa": 0.20911,
+         "sigma_peak_mpa": 0.41822,
+         "tau_mpa": 0.00437
+        },
+        "deflection_at_load_mm": 0.000319
+       },
+       "sigma_peak_single_mpa": 1.25466
+      }
+     },
+     "pullout_needed_n": 0.06331,
+     "pullout_available_n": null,
+     "shoulder_contact": {
+      "press_per_pin_n": 6.667,
+      "hertz_p0_press_mpa": 111.26,
+      "hertz_p0_weight_mpa": 24.568,
+      "fillet_r_mm": 0.2,
+      "acrylic_craze_limit_mpa": 15.0,
+      "note": "short-term press contact may exceed PETG/PMMA local yield: the fillet flattens / the acrylic may craze. Needs kit-B test; do not press with more than the assumed force."
+     },
+     "sigma_allowable_sustained_mpa": 3.375,
+     "sigma_peak_single_pin_mpa": 1.45375
+    }
+   }
+  },
+  "flat_stability": {
+   "01": true
+  },
+  "tolerance": {
+   "summary": {
+    "max_tilt_error_deg": 0.989,
+    "max_height_error_mm": 0.967,
+    "max_drift_worst_mm": 0.909,
+    "max_drift_rss_mm": 0.5409,
+    "max_play_mm": 0.0,
+    "physical_targets": {
+     "tilt_deg": 1.0,
+     "height_mm": 0.3,
+     "drift_mm": 0.2
+    },
+    "profile_source": "assumed (not measured)",
+    "status": "analytical prediction from an ASSUMED tolerance profile - not measured",
+    "meets_targets_predicted": {
+     "tilt": true,
+     "height": false,
+     "drift_rss": false
+    }
+   },
+   "pieces": {
+    "01": {
+     "pins": {
+      "01.1": {
+       "role": "A",
+       "nominal": {
+        "clearance": 0.22,
+        "bearing": 1.8613
+       },
+       "MMC": {
+        "clearance": 0.065,
+        "root_fillet_clearance": 0.015
+       },
+       "LMC": {
+        "clearance": 0.375,
+        "bearing": 1.3313
+       },
+       "engagement_min": 0.5905,
+       "hidden_min": 0.6728,
+       "rib": {
+        "r_rib_nominal": 2.18,
+        "interference_max": 0.315,
+        "interference_min_round": 0.005
+       },
+       "checks": {
+        "no_jam_MMC": true,
+        "bearing_LMC_ok": true,
+        "engaged": true,
+        "hidden": true,
+        "rib_not_overcrushed": true
+       }
+      },
+      "01.2": {
+       "role": "C",
+       "nominal": {
+        "clearance": 0.5854,
+        "bearing": 1.4959
+       },
+       "MMC": {
+        "clearance": 0.4304,
+        "root_fillet_clearance": 0.3804
+       },
+       "LMC": {
+        "clearance": 0.7404,
+        "bearing": 0.6005
+       },
+       "engagement_min": 0.5905,
+       "hidden_min": 0.6728,
+       "rib": {
+        "r_rib_nominal": 2.18,
+        "interference_max": -0.0504,
+        "interference_min_round": -0.3604
+       },
+       "checks": {
+        "no_jam_MMC": true,
+        "bearing_LMC_ok": true,
+        "engaged": true,
+        "hidden": true,
+        "rib_not_overcrushed": true
+       }
+      },
+      "01.3": {
+       "role": "B",
+       "nominal": {
+        "clearance": 0.22,
+        "bearing": 1.7094
+       },
+       "MMC": {
+        "clearance": 0.065,
+        "root_fillet_clearance": 0.015
+       },
+       "LMC": {
+        "clearance": 0.375,
+        "bearing": 1.1794
+       },
+       "engagement_min": 0.5905,
+       "hidden_min": 0.6728,
+       "rib": {
+        "r_rib_nominal": 2.18,
+        "interference_max": 0.315,
+        "interference_min_round": 0.005
+       },
+       "checks": {
+        "no_jam_MMC": true,
+        "bearing_LMC_ok": true,
+        "engaged": true,
+        "hidden": true,
+        "rib_not_overcrushed": true
+       }
+      }
+     },
+     "play_mm": 0.0,
+     "rot_play_rad": 0.0,
+     "assembly_success_mc": 1.0,
+     "rib_zero_play": true,
+     "drift_worst_mm": 0.909,
+     "drift_rss_mm": 0.5409,
+     "uncertainty_mm": 0.5409,
+     "tilt_error_deg": 0.989,
+     "height_error_mm": 0.967
+    }
+   }
+  },
+  "artistic_deviation": {
+   "max_abs_mm": 0.3889,
+   "rms_mean_mm": 0.3627,
+   "max_art_nonplanarity_mm": 0.0,
+   "pieces": {
+    "01": {
+     "max_abs_mm": 0.3889,
+     "rms_mm": 0.3627,
+     "art_nonplanarity_max_mm": 0.0
+    }
+   }
+  },
+  "tessellation": {
+   "pin_outward_max_mm": 0.00543,
+   "hole_inward_max_mm": 0.00395,
+   "direction": "pins circumscribed (bigger), holes inscribed (smaller): both conservative"
+  },
+  "issues": [
+   {
+    "type": "seat-contact-stress",
+    "a": "piece:1",
+    "value": 24.57,
+    "severity": "warning",
+    "what": "sustained Hertz pressure on the fillet above the assumed acrylic crazing stress (analytical; contact will yield/flatten)"
+   }
+  ],
+  "build_notes": [
+   {
+    "type": "seam_relaxation",
+    "edges_relaxed": 2,
+    "edges_widened_for_play": 0
+   }
+  ],
+  "verification_status": [
+   {
+    "criterion": "All plates are flat and laser-cuttable (2D outline, perpendicular cut)",
+    "status": "software-verified"
+   },
+   {
+    "criterion": "Cut-file dimensions equal 3D model (isometric unfold, kerf compensated)",
+    "status": "software-verified"
+   },
+   {
+    "criterion": "No collisions plate/plate, pin/plate, pin/pin, keepouts (boolean volume + FCL, conservative tessellation, play-aware limits)",
+    "status": "software-verified"
+   },
+   {
+    "criterion": "Each plate rests on its 3 shoulders (analytic solver, fillet contact; contact location mesh-checked)",
+    "status": "software-verified"
+   },
+   {
+    "criterion": "Base holes coincide with pin axes (same source data)",
+    "status": "software-verified"
+   },
+   {
+    "criterion": "Assembly path exists (exact swept volumes of the vertical drop, no cycle, no fixed-pin block)",
+    "status": "software-verified"
+   },
+   {
+    "criterion": "Fits / bearing / head engagement under the tolerance profile",
+    "status": "software-verified against ASSUMED tolerances - NOT verified - needs physical prototype"
+   },
+   {
+    "criterion": "Pin stresses (analytical, knocked-down allowable)",
+    "status": "analytical only - NOT verified - needs physical prototype"
+   },
+   {
+    "criterion": "Regenerable from design.json",
+    "status": "software-verified"
+   },
+   {
+    "criterion": "Pin press-fit retention force / creep when wall-hung",
+    "status": "NOT verified - needs physical prototype"
+   },
+   {
+    "criterion": "Real laser kerf and FDM pin diameter accuracy within tolerance",
+    "status": "NOT verified - needs physical prototype"
+   },
+   {
+    "criterion": "Seat height accuracy after printing (shoulder flatness, elephant foot)",
+    "status": "NOT verified - needs physical prototype"
+   },
+   {
+    "criterion": "Visual quality / perceived depth",
+    "status": "NOT verified - needs physical prototype"
+   },
+   {
+    "criterion": "Mass-production readiness",
+    "status": "NOT claimed"
+   }
+  ]
+ }
+}

@@ -1,43 +1,42 @@
 # Verification report - portrait_voronoi
 
-Software verdict: **PASS** (0 errors, 0 warnings)
+Software verdict: **PASS** (0 errors, 5 warnings)
 
 | metric | value |
 |---|---|
 | pieces | 23 |
 | pins | 69 |
-| pin_types_used | 12 |
+| pin_types_used | 11 |
 | errors | 0 |
-| warnings | 0 |
-| tilt_deg_max | 12.03 |
-| tilt_deg_mean | 6.86 |
-| min_hole_web_mm | 2.724 |
-| uncovered_area_mm2 | 744.12 |
-| uncovered_fraction | 0.0331 |
-| widest_gap_mm | 1.344 |
-| own_pin_contact_max_distance | 0.0099 |
+| warnings | 5 |
+| tilt_deg_max | 13.08 |
+| tilt_deg_mean | 6.9 |
+| min_hole_web_mm | 3.279 |
+| uncovered_area_mm2 | 1020.03 |
+| uncovered_fraction | 0.0453 |
+| widest_gap_mm | 1.742 |
+| own_pin_contact_max_distance | 0.0103 |
 | software_verdict | PASS |
 
 ## Pin types used
 
 | code | qty |
 |---|---|
-| H10 | 3 |
-| H11 | 3 |
-| H12 | 7 |
-| H13 | 10 |
-| H14 | 9 |
-| H15 | 13 |
-| H16 | 6 |
-| H17 | 6 |
-| H18 | 5 |
-| H19 | 5 |
-| H20 | 1 |
-| H9 | 1 |
+| H10A | 2 |
+| H11A | 5 |
+| H12A | 9 |
+| H13A | 6 |
+| H14A | 12 |
+| H15A | 11 |
+| H16A | 5 |
+| H17A | 7 |
+| H18A | 4 |
+| H19A | 6 |
+| H9A | 2 |
 
 ## Assembly order
 
-02 -> 19 -> 23 -> 06 -> 01 -> 09 -> 22 -> 14 -> 20 -> 03 -> 07 -> 16 -> 15 -> 18 -> 21 -> 05 -> 10 -> 17 -> 08 -> 13 -> 11 -> 04 -> 12
+02 -> 23 -> 19 -> 06 -> 01 -> 07 -> 09 -> 22 -> 20 -> 03 -> 14 -> 16 -> 05 -> 15 -> 18 -> 21 -> 10 -> 17 -> 08 -> 13 -> 04 -> 11 -> 12
 
 ## Verification status
 
@@ -45,10 +44,12 @@ Software verdict: **PASS** (0 errors, 0 warnings)
 |---|---|
 | All plates are flat and laser-cuttable (2D outline, perpendicular cut) | software-verified |
 | Cut-file dimensions equal 3D model (isometric unfold, kerf compensated) | software-verified |
-| No collisions plate/plate, pin/plate, pin/pin, keepouts (exact solids, FCL) | software-verified |
-| Each plate rests on its 3 shoulders (contact solved and mesh-checked) | software-verified |
+| No collisions plate/plate, pin/plate, pin/pin, keepouts (boolean volume + FCL, conservative tessellation, play-aware limits) | software-verified |
+| Each plate rests on its 3 shoulders (analytic solver, fillet contact; contact location mesh-checked) | software-verified |
 | Base holes coincide with pin axes (same source data) | software-verified |
-| Assembly sequence exists (vertical drop, DAG without cycles) | software-verified |
+| Assembly path exists (exact swept volumes of the vertical drop, no cycle, no fixed-pin block) | software-verified |
+| Fits / bearing / head engagement under the tolerance profile | software-verified against ASSUMED tolerances - NOT verified - needs physical prototype |
+| Pin stresses (analytical, knocked-down allowable) | analytical only - NOT verified - needs physical prototype |
 | Regenerable from design.json | software-verified |
 | Pin press-fit retention force / creep when wall-hung | NOT verified - needs physical prototype |
 | Real laser kerf and FDM pin diameter accuracy within tolerance | NOT verified - needs physical prototype |
@@ -58,7 +59,11 @@ Software verdict: **PASS** (0 errors, 0 warnings)
 
 ## Issues
 
-- none
+- [warning] seat-contact-stress: piece:2  sustained Hertz pressure on the fillet above the assumed acrylic crazing stress (analytical; contact will yield/flatten) 17.22
+- [warning] flat-stability: piece:4  COM outside support triangle; relies on retention while assembling 
+- [warning] flat-stability: piece:8  COM outside support triangle; relies on retention while assembling 
+- [warning] flat-stability: piece:10  COM outside support triangle; relies on retention while assembling 
+- [warning] flat-stability: piece:13  COM outside support triangle; relies on retention while assembling 
 
 ## Build notes
 
@@ -84,12 +89,12 @@ Software verdict: **PASS** (0 errors, 0 warnings)
 - {'type': 'non_coplanar', 'polygon': 'v21', 'residual': 1.598, 'action': 'best-fit plane (geometry adjusted)'}
 - {'type': 'non_coplanar', 'polygon': 'v22', 'residual': 1.695, 'action': 'best-fit plane (geometry adjusted)'}
 - {'type': 'non_coplanar', 'polygon': 'v23', 'residual': 1.999, 'action': 'best-fit plane (geometry adjusted)'}
-- {'type': 'merged', 'sources': ['v17/1', 'v17/0'], 'reason': 'too small for 3 pins', 'color_changed': False}
-- {'type': 'merged', 'sources': ['v10', 'v18'], 'reason': 'too small for 3 pins', 'color_changed': False}
-- {'type': 'seam_relaxation', 'edges_relaxed': 50}
+- {'type': 'merged', 'sources': ['v17/1', 'v17/0'], 'reason': 'too small for 3 pins', 'color_changed': False, 'color_distance': 0.0, 'colors': ['#462d1e', '#462d1e'], 'kept_color': '#462d1e', 'area_mm2': [422.1, 436.9], 'art_residual_before_mm': [0.141, 0.0], 'art_residual_after_mm': 2.516, 'alternatives_tried': [], 'candidates': 4}
+- {'type': 'merged', 'sources': ['v10', 'v18'], 'reason': 'too small for 3 pins', 'color_changed': False, 'color_distance': 0.0, 'colors': ['#783cbe', '#783cbe'], 'kept_color': '#783cbe', 'area_mm2': [863.5, 796.8], 'art_residual_before_mm': [1.71, 0.505], 'art_residual_after_mm': 2.366, 'alternatives_tried': [], 'candidates': 4}
+- {'type': 'seam_relaxation', 'edges_relaxed': 78, 'edges_widened_for_play': 110}
 
 ## Export summary
 
 ```
-{'sheets': {'#462d1e': {'pieces': 5, 'sheets': 1}, '#783cbe': {'pieces': 4, 'sheets': 1}, '#ebbea0': {'pieces': 3, 'sheets': 1}, '#c83c96': {'pieces': 4, 'sheets': 1}, '#c89b82': {'pieces': 2, 'sheets': 1}, '#283c78': {'pieces': 2, 'sheets': 1}, '#374b8c': {'pieces': 3, 'sheets': 1}}, 'pins': {'H14': 9, 'H11': 3, 'H12': 7, 'H10': 3, 'H15': 13, 'H13': 10, 'H17': 6, 'H20': 1, 'H18': 5, 'H16': 6, 'H19': 5, 'H9': 1}}
+{'sheets': {'#462d1e': {'pieces': 5, 'sheets': 1}, '#783cbe': {'pieces': 4, 'sheets': 1}, '#ebbea0': {'pieces': 3, 'sheets': 1}, '#c83c96': {'pieces': 4, 'sheets': 1}, '#c89b82': {'pieces': 2, 'sheets': 1}, '#283c78': {'pieces': 2, 'sheets': 1}, '#374b8c': {'pieces': 3, 'sheets': 1}}, 'pins': {'H14A': 12, 'H11A': 5, 'H12A': 9, 'H10A': 2, 'H15A': 11, 'H17A': 7, 'H13A': 6, 'H18A': 4, 'H19A': 6, 'H16A': 5, 'H9A': 2}}
 ```

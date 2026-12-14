@@ -219,31 +219,50 @@ class Builder:
                 if sel is not None and area >= cfg.min_piece_area:
                     continue
                 P = Polygon(it["pts"])
+                # P1.5: before merging, try the alternative of a 2-pin flat
+                # mount (keeps colour and silhouette) when allowed
+                if sel is None and cfg.allow_two_pin_flat:
+                    sel2 = choose_pins(candidate_points(it["pts"], it["plane"], cfg, self.lib, [], keepouts,
+                                                        self._inset_est(it["plane"])),
+                                       np.array(_poly_centroid(it["pts"])), 2, cfg.pins.flange_d + cfg.pin_pin_gap)
+                    if sel2 is not None and area >= cfg.min_piece_area:
+                        continue
                 cands = []
                 for j, jt in enumerate(items):
                     if j == i:
                         continue
                     L = P.boundary.intersection(Polygon(jt["pts"]).boundary).length
-                    if L > 0.5:
-                        cands.append((color_dist(it["color"], jt["color"]), -L, j))
-                cands.sort()
-                for _, _, j in cands:
-                    jt = items[j]
+                    if L <= 0.5:
+                        continue
                     U = P.union(Polygon(jt["pts"]))
                     if U.geom_type != "Polygon" or len(U.interiors):
                         continue
                     pts = ensure_ccw(remove_collinear(np.array(U.exterior.coords)[:-1]))
                     try:
-                        polygon_targets(pts, vh)
+                        zt = polygon_targets(pts, vh)
                     except KeyError:
                         continue
+                    _, res_u = fit_plane(pts, zt, *_poly_centroid(pts))
+                    # ranking: same colour first, then least geometric (art
+                    # plane) deviation, then longest shared edge
+                    cands.append((round(color_dist(it["color"], jt["color"]), 3), round(res_u, 3), -L, j, pts, res_u))
+                cands.sort(key=lambda c: c[:4])
+                for cd, _, negL, j, pts, res_u in cands:
+                    jt = items[j]
                     big = jt if Polygon(jt["pts"]).area >= area else it
                     new = {"pts": pts, "color": big["color"], "source": jt["source"] + it["source"]}
                     new["plane"], new["res"] = art_plane(pts, vh, cfg, None, self.tilt_lim)
                     new["art_z"] = _art_z(new, vh)
                     self.note("merged", sources=new["source"], reason="too small for %d pins" % cfg.pins_per_piece
                               if sel is None else "area below min_piece_area",
-                              color_changed=it["color"] != jt["color"])
+                              color_changed=it["color"] != jt["color"], color_distance=cd,
+                              colors=[it["color"], jt["color"]], kept_color=big["color"],
+                              area_mm2=[round(area, 1), round(Polygon(jt["pts"]).area, 1)],
+                              art_residual_before_mm=[round(float(it.get("res", 0.0)), 3),
+                                                      round(float(jt.get("res", 0.0)), 3)],
+                              art_residual_after_mm=round(float(res_u), 3),
+                              alternatives_tried=["2-pin flat"] if cfg.allow_two_pin_flat else [],
+                              candidates=len(cands))
                     items = [x for k, x in enumerate(items) if k not in (i, j)] + [new]
                     changed = True
                     break

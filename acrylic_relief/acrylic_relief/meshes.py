@@ -56,7 +56,7 @@ def pin_manifold(lib: PinLibrary, seat: Seat, base_t: float, xy=(0.0, 0.0), cons
         if retention == "ribs":
             # crush ribs: triangular-ish narrow ribs, outer radius = rho_A + interference
             rib_r = lib.rho(seat) + c.rib_interference
-            L = rib_r - rh + 0.2
+            L = math.sqrt(rib_r ** 2 - (c.rib_width / 2) ** 2) - (rh - 0.2)  # corners on r = rib_r
             hz = max(h - c.head_chamfer - 0.3, 0.3)
             for i in range(c.rib_count):
                 rib = Manifold.cube((L, c.rib_width, hz)).translate((rh - 0.2, -c.rib_width / 2, z_seat + 0.3))

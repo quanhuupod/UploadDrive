@@ -172,10 +172,14 @@ class PinLibrary:
         return -self.r_f * (1.0 - math.cos(tilt))
 
     def engagement(self, seat: Seat, head: float, tilt: float) -> float:
-        """How far the head top reaches above the plate bottom at the point
-        where the uphill hole wall meets the head when the plate slides
-        downhill (the only direction in which gravity can move it while it
-        rests on the shoulders). Must be >= engage_min (P0.5)."""
+        """Height of the head top above the plate bottom at the head's UPHILL
+        edge. While resting on the shoulders the plate can only slide
+        downhill in its own plane (gravity during assembly). If this is
+        >= 0 the uphill hole wall meets the head at once (slide limited to the
+        clearance). If it is < 0 the rim rides over the uphill edge and,
+        descending as it goes, only stops on the head's downhill half after
+        a long slide (tests/test_p0.py G9) - long enough to leave the seat.
+        Required >= engage_min (P0.5)."""
         Rc, rh = self.contact_radius(seat, tilt), self.head_radius(seat)
         return head - self.contact_dz(tilt) - (Rc + rh) * math.tan(tilt)
 

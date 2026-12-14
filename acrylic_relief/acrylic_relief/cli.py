@@ -109,6 +109,33 @@ def cmd_pins(a):
     return 0
 
 
+def cmd_kit(a):
+    """Physical validation kit A/B/C + blank measurement sheets."""
+    from .kit import build_kit
+    cfg = Config.load(a.config)
+    build_kit(cfg, a.out, with_b=not a.no_b)
+    print(f"kit -> {a.out} (measurement sheets are BLANK: fill them with real measurements)")
+    return 0
+
+
+def cmd_calibrate(a):
+    """Tolerance profile from filled measurement sheets (never from blanks)."""
+    from .kit import calibrate
+    cfg = Config.load(a.config)
+    try:
+        prof, notes = calibrate(a.sheets, cfg.tolerances)
+    except ValueError as e:
+        print(f"calibrate: {e}")
+        return 2
+    d = cfg.to_dict()
+    d["tolerances"] = prof
+    with open(a.out, "w") as fh:
+        json.dump(d, fh, indent=2)
+    print("\n".join(notes))
+    print(f"calibrated config -> {a.out}")
+    return 0
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="acrylic_relief", description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -141,6 +168,16 @@ def main(argv=None):
     p.add_argument("--config")
     p.add_argument("--out", required=True)
     p.set_defaults(fn=cmd_pins)
+    k = sub.add_parser("kit", help="physical validation kit A/B/C + blank measurement sheets")
+    k.add_argument("--config")
+    k.add_argument("--out", required=True)
+    k.add_argument("--no-b", action="store_true", help="skip kit B plates")
+    k.set_defaults(fn=cmd_kit)
+    cb = sub.add_parser("calibrate", help="tolerance profile from FILLED measurement sheets")
+    cb.add_argument("sheets")
+    cb.add_argument("--config")
+    cb.add_argument("--out", required=True)
+    cb.set_defaults(fn=cmd_calibrate)
     a = ap.parse_args(argv)
     return a.fn(a)
 

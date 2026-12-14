@@ -87,15 +87,41 @@ def wall_distance(plane: Plane, t: float, hole: dict, axis_xy, phi: float, z: fl
     return 0.5 * (lo + hi)
 
 
-def cylinder_margin(plane: Plane, t: float, hole: dict, axis_xy, r: float, z0: float, z1: float,
-                    n_phi: int = 72, n_z: int = 25) -> tuple[float, np.ndarray]:
-    """Min over the pin surface (radius r, z in [z0, z1]) of the horizontal
-    distance to plate material minus r: >= 0 means the cylinder is free.
-    Returns (min margin, per-azimuth min margin array)."""
-    per = np.full(n_phi, math.inf)
-    for k, phi in enumerate(np.linspace(0, 2 * math.pi, n_phi, endpoint=False)):
-        for z in np.linspace(z0, z1, n_z):
-            per[k] = min(per[k], wall_distance(plane, t, hole, axis_xy, phi, z) - r)
+def vertical_line_free(plane: Plane, t: float, hole: dict, xy: np.ndarray, n: int = 9) -> np.ndarray:
+    """True where the vertical line through each xy (m,2) crosses the slab
+    without meeting material (n samples from bottom to top face)."""
+    xy = np.atleast_2d(np.asarray(xy, float))
+    zb = plane.bottom_z(xy[:, 0], xy[:, 1], t)
+    zt = plane.z(xy[:, 0], xy[:, 1])
+    ok = np.ones(len(xy), bool)
+    for f in np.linspace(1e-9, 1 - 1e-9, n):
+        z = zb + f * (zt - zb)
+        ok &= point_in_hole(plane, t, hole, np.column_stack([xy, z]))
+    return ok
+
+
+def passage_radius(plane: Plane, t: float, hole: dict, axis_xy, phis, rmax: float = 15.0) -> np.ndarray:
+    """Per-azimuth radius of the see-through passage around the pin axis
+    (bisection on the free-vertical-line test)."""
+    a = np.asarray(axis_xy, float)
+    phis = np.asarray(phis, float)
+    d = np.column_stack([np.cos(phis), np.sin(phis)])
+    lo, hi = np.zeros(len(phis)), np.full(len(phis), rmax)
+    for _ in range(50):
+        m = 0.5 * (lo + hi)
+        free = vertical_line_free(plane, t, hole, a + m[:, None] * d)
+        lo = np.where(free, m, lo)
+        hi = np.where(free, hi, m)
+    return lo
+
+
+def cylinder_margin(plane: Plane, t: float, hole: dict, axis_xy, r: float, n_phi: int = 720,
+                    **_ignored) -> tuple[float, np.ndarray]:
+    """Min over azimuth of (passage radius - r): >= 0 means a vertical pin of
+    radius r crosses the plate without touching. Also returns the per-azimuth
+    margin (anisotropic play, P0.2)."""
+    phis = np.linspace(0, 2 * math.pi, n_phi, endpoint=False)
+    per = passage_radius(plane, t, hole, axis_xy, phis) - r
     return float(per.min()), per
 
 
@@ -142,7 +168,7 @@ def hole_allowances(cfg, lib: PinLibrary, pins_xy, seats, heads, roles, mode: st
     P = [np.asarray(p, float) for p in pins_xy]
     e = [pos_error_pin(tp, s.z + h / 2) for s, h in zip(seats, heads)]
     out = [{"extra": 0.0, "slot_half": 0.0, "slot_dir": None} for _ in P]
-    if cfg.pins.locating == "uniform" or len(P) < 2:
+    if cfg.pins.locating == "uniform" or len(P) < 2 or "A" not in roles or "B" not in roles:
         for k in range(len(P)):
             out[k]["extra"] = _comb([e[k], hp], mode)
         return out

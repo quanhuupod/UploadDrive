@@ -1,42 +1,65 @@
 # Verification report - portrait_voronoi
 
-Software verdict: **PASS** (0 errors, 5 warnings)
+Overall status: **FAIL: nominal_geometry, dimensional_accuracy, contact_mechanics**
+
+Software verdict: **FAIL** (1 errors, 28 warnings; software gates only: nominal_geometry, nominal_collision, worst_case_tolerance, assembly_feasibility)
+
+## Gates
+
+| gate | status | errors | warnings |
+|---|---|---|---|
+| nominal_geometry | FAIL | 1 | 6 |
+| nominal_collision | PASS | 0 | 0 |
+| worst_case_tolerance | PASS | 0 | 0 |
+| assembly_feasibility | PASS | 0 | 0 |
+| dimensional_accuracy | FAIL | 0 | 0 |
+| mechanical_screening | PASS (screening, assumed data) | 0 | 0 |
+| contact_mechanics | FAIL (analytical screening) | 0 | 22 |
+| retention | UNVALIDATED | 0 | 0 |
+| physical_validation | NOT DONE |  |  |
+| production_release | NOT RELEASED |  |  |
 
 | metric | value |
 |---|---|
 | pieces | 23 |
 | pins | 69 |
-| pin_types_used | 11 |
-| errors | 0 |
-| warnings | 5 |
-| tilt_deg_max | 13.08 |
-| tilt_deg_mean | 6.9 |
-| min_hole_web_mm | 3.279 |
-| uncovered_area_mm2 | 1020.03 |
-| uncovered_fraction | 0.0453 |
-| widest_gap_mm | 1.742 |
-| own_pin_contact_max_distance | 0.0103 |
-| software_verdict | PASS |
+| pin_types_used | 15 |
+| errors | 1 |
+| warnings | 28 |
+| tilt_deg_max | 16.7 |
+| tilt_deg_mean | 7.24 |
+| min_hole_web_mm | 3.394 |
+| uncovered_area_mm2 | 2407.38 |
+| uncovered_fraction | 0.107 |
+| widest_gap_mm | 3.529 |
+| own_pin_contact_max_distance | 0.0102 |
+| software_verdict | FAIL |
+| software_verdict_scope | software gates only: nominal_geometry, nominal_collision, worst_case_tolerance, assembly_feasibility |
+| overall_status | FAIL: nominal_geometry, dimensional_accuracy, contact_mechanics |
 
 ## Pin types used
 
 | code | qty |
 |---|---|
 | H10A | 2 |
-| H11A | 5 |
-| H12A | 9 |
-| H13A | 6 |
-| H14A | 12 |
-| H15A | 11 |
-| H16A | 5 |
-| H17A | 7 |
-| H18A | 4 |
-| H19A | 6 |
-| H9A | 2 |
+| H11A | 3 |
+| H12A | 11 |
+| H12B | 1 |
+| H13A | 4 |
+| H14A | 14 |
+| H14B | 1 |
+| H15A | 8 |
+| H16A | 8 |
+| H16B | 1 |
+| H17A | 3 |
+| H18A | 6 |
+| H19A | 5 |
+| H8A | 1 |
+| H9A | 1 |
 
 ## Assembly order
 
-02 -> 23 -> 19 -> 06 -> 01 -> 07 -> 09 -> 22 -> 20 -> 03 -> 14 -> 16 -> 05 -> 15 -> 18 -> 21 -> 10 -> 17 -> 08 -> 13 -> 04 -> 11 -> 12
+02 -> 23 -> 19 -> 06 -> 03 -> 01 -> 07 -> 09 -> 20 -> 22 -> 14 -> 16 -> 18 -> 21 -> 05 -> 15 -> 10 -> 17 -> 08 -> 13 -> 11 -> 04 -> 12
 
 ## Verification status
 
@@ -48,7 +71,8 @@ Software verdict: **PASS** (0 errors, 5 warnings)
 | Each plate rests on its 3 shoulders (analytic solver, fillet contact; contact location mesh-checked) | software-verified |
 | Base holes coincide with pin axes (same source data) | software-verified |
 | Assembly path exists (exact swept volumes of the vertical drop, no cycle, no fixed-pin block) | software-verified |
-| Fits / bearing / head engagement under the tolerance profile | software-verified against ASSUMED tolerances - NOT verified - needs physical prototype |
+| Fits / bearing (on the real hole contour) / usable head engagement / gaps in the WORST case of the tolerance profile | software-FAILED (gap-too-large) against ASSUMED tolerances - NOT verified - needs physical prototype |
+| Contact mechanics at the shoulder (Hertz, elliptical) | UNRESOLVED blocker - analytical only - NOT verified - needs physical prototype |
 | Pin stresses (analytical, knocked-down allowable) | analytical only - NOT verified - needs physical prototype |
 | Regenerable from design.json | software-verified |
 | Pin press-fit retention force / creep when wall-hung | NOT verified - needs physical prototype |
@@ -59,11 +83,35 @@ Software verdict: **PASS** (0 errors, 5 warnings)
 
 ## Issues
 
-- [warning] seat-contact-stress: piece:2  sustained Hertz pressure on the fillet above the assumed acrylic crazing stress (analytical; contact will yield/flatten) 17.22
+- [warning] seat-contact-stress: piece:1  press: Hertz p0 above the assumed PETG yield or tensile edge estimate above the assumed crazing stress (analytical; UNVALIDATED) 127.26
+- [warning] seat-contact-stress: piece:2  press: Hertz p0 above the assumed PETG yield or tensile edge estimate above the assumed crazing stress (analytical; UNVALIDATED) 127.09
+- [warning] seat-contact-stress: piece:3  press: Hertz p0 above the assumed PETG yield or tensile edge estimate above the assumed crazing stress (analytical; UNVALIDATED) 137.48
+- [warning] seat-contact-stress: piece:4  press: Hertz p0 above the assumed PETG yield or tensile edge estimate above the assumed crazing stress (analytical; UNVALIDATED) 109.81
+- [warning] seat-contact-stress: piece:5  press: Hertz p0 above the assumed PETG yield or tensile edge estimate above the assumed crazing stress (analytical; UNVALIDATED) 114.4
+- [warning] seat-contact-stress: piece:6  press: Hertz p0 above the assumed PETG yield or tensile edge estimate above the assumed crazing stress (analytical; UNVALIDATED) 111.86
+- [warning] seat-contact-stress: piece:7  press: Hertz p0 above the assumed PETG yield or tensile edge estimate above the assumed crazing stress (analytical; UNVALIDATED) 117.98
+- [warning] seat-contact-stress: piece:8  press: Hertz p0 above the assumed PETG yield or tensile edge estimate above the assumed crazing stress (analytical; UNVALIDATED) 121.78
+- [warning] seat-contact-stress: piece:9  press: Hertz p0 above the assumed PETG yield or tensile edge estimate above the assumed crazing stress (analytical; UNVALIDATED) 114.22
+- [warning] seat-contact-stress: piece:10  press: Hertz p0 above the assumed PETG yield or tensile edge estimate above the assumed crazing stress (analytical; UNVALIDATED) 114.91
+- [warning] seat-contact-stress: piece:11  press: Hertz p0 above the assumed PETG yield or tensile edge estimate above the assumed crazing stress (analytical; UNVALIDATED) 118.79
+- [warning] seat-contact-stress: piece:13  press: Hertz p0 above the assumed PETG yield or tensile edge estimate above the assumed crazing stress (analytical; UNVALIDATED) 100.99
+- [warning] seat-contact-stress: piece:14  press: Hertz p0 above the assumed PETG yield or tensile edge estimate above the assumed crazing stress (analytical; UNVALIDATED) 125.47
+- [warning] seat-contact-stress: piece:15  press: Hertz p0 above the assumed PETG yield or tensile edge estimate above the assumed crazing stress (analytical; UNVALIDATED) 97.76
+- [warning] seat-contact-stress: piece:16  press: Hertz p0 above the assumed PETG yield or tensile edge estimate above the assumed crazing stress (analytical; UNVALIDATED) 114.75
+- [warning] seat-contact-stress: piece:17  press: Hertz p0 above the assumed PETG yield or tensile edge estimate above the assumed crazing stress (analytical; UNVALIDATED) 129.51
+- [warning] seat-contact-stress: piece:18  press: Hertz p0 above the assumed PETG yield or tensile edge estimate above the assumed crazing stress (analytical; UNVALIDATED) 107.24
+- [warning] seat-contact-stress: piece:19  press: Hertz p0 above the assumed PETG yield or tensile edge estimate above the assumed crazing stress (analytical; UNVALIDATED) 117.24
+- [warning] seat-contact-stress: piece:20  press: Hertz p0 above the assumed PETG yield or tensile edge estimate above the assumed crazing stress (analytical; UNVALIDATED) 119.67
+- [warning] seat-contact-stress: piece:21  press: Hertz p0 above the assumed PETG yield or tensile edge estimate above the assumed crazing stress (analytical; UNVALIDATED) 108.56
+- [warning] seat-contact-stress: piece:22  press: Hertz p0 above the assumed PETG yield or tensile edge estimate above the assumed crazing stress (analytical; UNVALIDATED) 102.27
+- [warning] seat-contact-stress: piece:23  press: Hertz p0 above the assumed PETG yield or tensile edge estimate above the assumed crazing stress (analytical; UNVALIDATED) 122.56
+- [warning] flat-stability: piece:2  COM outside support triangle; relies on retention while assembling 
+- [warning] flat-stability: piece:3  COM outside support triangle; relies on retention while assembling 
 - [warning] flat-stability: piece:4  COM outside support triangle; relies on retention while assembling 
 - [warning] flat-stability: piece:8  COM outside support triangle; relies on retention while assembling 
 - [warning] flat-stability: piece:10  COM outside support triangle; relies on retention while assembling 
-- [warning] flat-stability: piece:13  COM outside support triangle; relies on retention while assembling 
+- [warning] flat-stability: piece:11  COM outside support triangle; relies on retention while assembling 
+- [error] gap-too-large:    3.529
 
 ## Build notes
 
@@ -90,11 +138,11 @@ Software verdict: **PASS** (0 errors, 5 warnings)
 - {'type': 'non_coplanar', 'polygon': 'v22', 'residual': 1.695, 'action': 'best-fit plane (geometry adjusted)'}
 - {'type': 'non_coplanar', 'polygon': 'v23', 'residual': 1.999, 'action': 'best-fit plane (geometry adjusted)'}
 - {'type': 'merged', 'sources': ['v17/1', 'v17/0'], 'reason': 'too small for 3 pins', 'color_changed': False, 'color_distance': 0.0, 'colors': ['#462d1e', '#462d1e'], 'kept_color': '#462d1e', 'area_mm2': [422.1, 436.9], 'art_residual_before_mm': [0.141, 0.0], 'art_residual_after_mm': 2.516, 'alternatives_tried': [], 'candidates': 4}
-- {'type': 'merged', 'sources': ['v10', 'v18'], 'reason': 'too small for 3 pins', 'color_changed': False, 'color_distance': 0.0, 'colors': ['#783cbe', '#783cbe'], 'kept_color': '#783cbe', 'area_mm2': [863.5, 796.8], 'art_residual_before_mm': [1.71, 0.505], 'art_residual_after_mm': 2.366, 'alternatives_tried': [], 'candidates': 4}
-- {'type': 'seam_relaxation', 'edges_relaxed': 78, 'edges_widened_for_play': 110}
+- {'type': 'merged', 'sources': ['v18', 'v10'], 'reason': 'too small for 3 pins', 'color_changed': False, 'color_distance': 0.0, 'colors': ['#783cbe', '#783cbe'], 'kept_color': '#783cbe', 'area_mm2': [796.8, 863.5], 'art_residual_before_mm': [0.505, 1.71], 'art_residual_after_mm': 2.366, 'alternatives_tried': [], 'candidates': 2}
+- {'type': 'seam_relaxation', 'edges_relaxed': 0, 'edges_widened_for_play': 110}
 
 ## Export summary
 
 ```
-{'sheets': {'#462d1e': {'pieces': 5, 'sheets': 1}, '#783cbe': {'pieces': 4, 'sheets': 1}, '#ebbea0': {'pieces': 3, 'sheets': 1}, '#c83c96': {'pieces': 4, 'sheets': 1}, '#c89b82': {'pieces': 2, 'sheets': 1}, '#283c78': {'pieces': 2, 'sheets': 1}, '#374b8c': {'pieces': 3, 'sheets': 1}}, 'pins': {'H14A': 12, 'H11A': 5, 'H12A': 9, 'H10A': 2, 'H15A': 11, 'H17A': 7, 'H13A': 6, 'H18A': 4, 'H19A': 6, 'H16A': 5, 'H9A': 2}}
+{'sheets': {'#462d1e': {'pieces': 5, 'sheets': 1}, '#783cbe': {'pieces': 4, 'sheets': 1}, '#ebbea0': {'pieces': 3, 'sheets': 1}, '#c83c96': {'pieces': 4, 'sheets': 1}, '#c89b82': {'pieces': 2, 'sheets': 1}, '#283c78': {'pieces': 2, 'sheets': 1}, '#374b8c': {'pieces': 3, 'sheets': 1}}, 'pins': {'H13A': 4, 'H14A': 14, 'H12A': 11, 'H8A': 1, 'H11A': 3, 'H16B': 1, 'H14B': 1, 'H12B': 1, 'H18A': 6, 'H19A': 5, 'H15A': 8, 'H16A': 8, 'H10A': 2, 'H17A': 3, 'H9A': 1}}
 ```

@@ -129,4 +129,5 @@ Xem `kit/GUIDE.md` §"Bổ sung vòng 2":
 
 ## 6. Test
 - `tests/test_r2.py`: 34 test oracle độc lập, tất cả đạt.
-- Toàn bộ suite: xem §2. `test_no_errors[portrait, cat, geometric, slivers]` FAIL là phát hiện đúng (gap worst case); test được giữ nguyên, không sửa.
+- Toàn bộ suite: **211 passed, 4 failed** (420 s). 4 test FAIL đều là `test_no_errors[portrait_voronoi, cat_triangles, geometric_quads, slivers]`: phát hiện đúng (gap worst case, kèm bearing ở cat). Các test này được giữ nguyên, không sửa và không bỏ.
+- `examples/` và `kit/` đã sinh lại bằng code hiện tại. `examples/portrait_voronoi_t2` (mica 2 mm): nghiêng tối đa 7,47° (≤ giới hạn 8,2°), gap 2,94 mm, FAIL.

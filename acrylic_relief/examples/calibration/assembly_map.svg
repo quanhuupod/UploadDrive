@@ -3,33 +3,33 @@
 <polygon points="102.00,52.00 146.00,52.00 146.00,8.00 102.00,8.00" fill="#e76f51" fill-opacity="0.55" stroke="#222" stroke-width="0.25"/>
 <polygon points="53.00,52.00 97.00,52.00 97.00,8.00 53.00,8.00" fill="#e9c46a" fill-opacity="0.55" stroke="#222" stroke-width="0.25"/>
 <polygon points="4.00,52.00 48.00,52.00 48.00,8.00 4.00,8.00" fill="#2a9d8f" fill-opacity="0.55" stroke="#222" stroke-width="0.25"/>
-<circle cx="10.50" cy="45.50" r="4.5" fill="none" stroke="#555" stroke-width="0.2" stroke-dasharray="0.6 0.4"/>
-<circle cx="10.50" cy="45.50" r="1.0" fill="#111"/>
-<text x="11.80" y="44.20" font-size="2.6" fill="#000">H13A</text>
-<circle cx="41.50" cy="45.50" r="4.5" fill="none" stroke="#555" stroke-width="0.2" stroke-dasharray="0.6 0.4"/>
-<circle cx="41.50" cy="45.50" r="1.0" fill="#111"/>
-<text x="42.80" y="44.20" font-size="2.6" fill="#000">H13A</text>
-<circle cx="28.50" cy="15.50" r="4.5" fill="none" stroke="#555" stroke-width="0.2" stroke-dasharray="0.6 0.4"/>
-<circle cx="28.50" cy="15.50" r="1.0" fill="#111"/>
-<text x="29.80" y="14.20" font-size="2.6" fill="#000">H13A</text>
-<circle cx="89.50" cy="44.50" r="4.5" fill="none" stroke="#555" stroke-width="0.2" stroke-dasharray="0.6 0.4"/>
-<circle cx="89.50" cy="44.50" r="1.0" fill="#111"/>
-<text x="90.80" y="43.20" font-size="2.6" fill="#000">H9A</text>
-<circle cx="89.50" cy="15.50" r="4.5" fill="none" stroke="#555" stroke-width="0.2" stroke-dasharray="0.6 0.4"/>
-<circle cx="89.50" cy="15.50" r="1.0" fill="#111"/>
-<text x="90.80" y="14.20" font-size="2.6" fill="#000">H15A</text>
-<circle cx="60.50" cy="31.50" r="4.5" fill="none" stroke="#555" stroke-width="0.2" stroke-dasharray="0.6 0.4"/>
-<circle cx="60.50" cy="31.50" r="1.0" fill="#111"/>
-<text x="61.80" y="30.20" font-size="2.6" fill="#000">H12A</text>
-<circle cx="137.50" cy="43.50" r="4.5" fill="none" stroke="#555" stroke-width="0.2" stroke-dasharray="0.6 0.4"/>
-<circle cx="137.50" cy="43.50" r="1.0" fill="#111"/>
-<text x="138.80" y="42.20" font-size="2.6" fill="#000">H6B</text>
-<circle cx="137.50" cy="16.50" r="4.5" fill="none" stroke="#555" stroke-width="0.2" stroke-dasharray="0.6 0.4"/>
-<circle cx="137.50" cy="16.50" r="1.0" fill="#111"/>
-<text x="138.80" y="15.20" font-size="2.6" fill="#000">H18B</text>
-<circle cx="110.50" cy="26.50" r="4.5" fill="none" stroke="#555" stroke-width="0.2" stroke-dasharray="0.6 0.4"/>
-<circle cx="110.50" cy="26.50" r="1.0" fill="#111"/>
-<text x="111.80" y="25.20" font-size="2.6" fill="#000">H14B</text>
+<circle cx="40.50" cy="44.50" r="4.5" fill="none" stroke="#555" stroke-width="0.2" stroke-dasharray="0.6 0.4"/>
+<circle cx="40.50" cy="44.50" r="1.0" fill="#111"/>
+<text x="41.80" y="43.20" font-size="2.6" fill="#000">H13A</text>
+<circle cx="40.50" cy="15.50" r="4.5" fill="none" stroke="#555" stroke-width="0.2" stroke-dasharray="0.6 0.4"/>
+<circle cx="40.50" cy="15.50" r="1.0" fill="#111"/>
+<text x="41.80" y="14.20" font-size="2.6" fill="#000">H13A</text>
+<circle cx="11.50" cy="31.50" r="4.5" fill="none" stroke="#555" stroke-width="0.2" stroke-dasharray="0.6 0.4"/>
+<circle cx="11.50" cy="31.50" r="1.0" fill="#111"/>
+<text x="12.80" y="30.20" font-size="2.6" fill="#000">H13A</text>
+<circle cx="88.50" cy="43.50" r="4.5" fill="none" stroke="#555" stroke-width="0.2" stroke-dasharray="0.6 0.4"/>
+<circle cx="88.50" cy="43.50" r="1.0" fill="#111"/>
+<text x="89.80" y="42.20" font-size="2.6" fill="#000">H9A</text>
+<circle cx="88.50" cy="16.50" r="4.5" fill="none" stroke="#555" stroke-width="0.2" stroke-dasharray="0.6 0.4"/>
+<circle cx="88.50" cy="16.50" r="1.0" fill="#111"/>
+<text x="89.80" y="15.20" font-size="2.6" fill="#000">H15A</text>
+<circle cx="61.50" cy="26.50" r="4.5" fill="none" stroke="#555" stroke-width="0.2" stroke-dasharray="0.6 0.4"/>
+<circle cx="61.50" cy="26.50" r="1.0" fill="#111"/>
+<text x="62.80" y="25.20" font-size="2.6" fill="#000">H13A</text>
+<circle cx="136.50" cy="42.50" r="4.5" fill="none" stroke="#555" stroke-width="0.2" stroke-dasharray="0.6 0.4"/>
+<circle cx="136.50" cy="42.50" r="1.0" fill="#111"/>
+<text x="137.80" y="41.20" font-size="2.6" fill="#000">H9B</text>
+<circle cx="136.50" cy="17.50" r="4.5" fill="none" stroke="#555" stroke-width="0.2" stroke-dasharray="0.6 0.4"/>
+<circle cx="136.50" cy="17.50" r="1.0" fill="#111"/>
+<text x="137.80" y="16.20" font-size="2.6" fill="#000">H17B</text>
+<circle cx="111.50" cy="33.50" r="4.5" fill="none" stroke="#555" stroke-width="0.2" stroke-dasharray="0.6 0.4"/>
+<circle cx="111.50" cy="33.50" r="1.0" fill="#111"/>
+<text x="112.80" y="32.20" font-size="2.6" fill="#000">H12B</text>
 <text x="26.00" y="30.00" font-size="5" font-weight="bold" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="0.3" paint-order="stroke">01</text>
 <text x="26.00" y="34.00" font-size="3" text-anchor="middle" fill="#333">step 3</text>
 <text x="75.00" y="30.00" font-size="5" font-weight="bold" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="0.3" paint-order="stroke">02</text>

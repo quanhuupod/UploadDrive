@@ -1,34 +1,52 @@
 # Verification report - calibration
 
-Software verdict: **PASS** (0 errors, 2 warnings)
+Overall status: **FAIL: dimensional_accuracy, contact_mechanics**
+
+Software verdict: **PASS** (0 errors, 4 warnings; software gates only: nominal_geometry, nominal_collision, worst_case_tolerance, assembly_feasibility)
+
+## Gates
+
+| gate | status | errors | warnings |
+|---|---|---|---|
+| nominal_geometry | PASS | 0 | 1 |
+| nominal_collision | PASS | 0 | 0 |
+| worst_case_tolerance | PASS | 0 | 0 |
+| assembly_feasibility | PASS | 0 | 0 |
+| dimensional_accuracy | FAIL | 0 | 0 |
+| mechanical_screening | PASS (screening, assumed data) | 0 | 1 |
+| contact_mechanics | FAIL (analytical screening) | 0 | 2 |
+| retention | UNVALIDATED | 0 | 0 |
+| physical_validation | NOT DONE |  |  |
+| production_release | NOT RELEASED |  |  |
 
 | metric | value |
 |---|---|
 | pieces | 3 |
 | pins | 9 |
-| pin_types_used | 7 |
+| pin_types_used | 6 |
 | errors | 0 |
-| warnings | 2 |
-| tilt_deg_max | 23.98 |
-| tilt_deg_mean | 11.89 |
-| min_hole_web_mm | 4.171 |
+| warnings | 4 |
+| tilt_deg_max | 17.75 |
+| tilt_deg_mean | 10.09 |
+| min_hole_web_mm | 4.752 |
 | uncovered_area_mm2 | 3192.0 |
 | uncovered_fraction | 0.3547 |
 | widest_gap_mm | 8.776 |
 | own_pin_contact_max_distance | 0.01 |
 | software_verdict | PASS |
+| software_verdict_scope | software gates only: nominal_geometry, nominal_collision, worst_case_tolerance, assembly_feasibility |
+| overall_status | FAIL: dimensional_accuracy, contact_mechanics |
 
 ## Pin types used
 
 | code | qty |
 |---|---|
-| H12A | 1 |
-| H13A | 3 |
-| H14B | 1 |
+| H12B | 1 |
+| H13A | 4 |
 | H15A | 1 |
-| H18B | 1 |
-| H6B | 1 |
+| H17B | 1 |
 | H9A | 1 |
+| H9B | 1 |
 
 ## Assembly order
 
@@ -44,7 +62,8 @@ Software verdict: **PASS** (0 errors, 2 warnings)
 | Each plate rests on its 3 shoulders (analytic solver, fillet contact; contact location mesh-checked) | software-verified |
 | Base holes coincide with pin axes (same source data) | software-verified |
 | Assembly path exists (exact swept volumes of the vertical drop, no cycle, no fixed-pin block) | software-verified |
-| Fits / bearing / head engagement under the tolerance profile | software-verified against ASSUMED tolerances - NOT verified - needs physical prototype |
+| Fits / bearing (on the real hole contour) / usable head engagement / gaps in the WORST case of the tolerance profile | software-verified against ASSUMED tolerances - NOT verified - needs physical prototype |
+| Contact mechanics at the shoulder (Hertz, elliptical) | UNRESOLVED blocker - analytical only - NOT verified - needs physical prototype |
 | Pin stresses (analytical, knocked-down allowable) | analytical only - NOT verified - needs physical prototype |
 | Regenerable from design.json | software-verified |
 | Pin press-fit retention force / creep when wall-hung | NOT verified - needs physical prototype |
@@ -55,8 +74,10 @@ Software verdict: **PASS** (0 errors, 2 warnings)
 
 ## Issues
 
-- [warning] seat-contact-stress: piece:2  sustained Hertz pressure on the fillet above the assumed acrylic crazing stress (analytical; contact will yield/flatten) 19.08
-- [warning] seat-contact-stress: piece:3  sustained Hertz pressure on the fillet above the assumed acrylic crazing stress (analytical; contact will yield/flatten) 24.58
+- [warning] seat-contact-stress: piece:2  press: Hertz p0 above the assumed PETG yield or tensile edge estimate above the assumed crazing stress (analytical; UNVALIDATED) 130.1
+- [warning] seat-contact-stress: piece:3  press: Hertz p0 above the assumed PETG yield or tensile edge estimate above the assumed crazing stress (analytical; UNVALIDATED) 139.1
+- [warning] flat-stability: piece:3  COM outside support triangle; relies on retention while assembling 
+- [warning] base-hanging:   no keyholes: the hanging method is not modelled 
 
 ## Build notes
 
@@ -65,5 +86,5 @@ Software verdict: **PASS** (0 errors, 2 warnings)
 ## Export summary
 
 ```
-{'sheets': {'#2a9d8f': {'pieces': 1, 'sheets': 1}, '#e9c46a': {'pieces': 1, 'sheets': 1}, '#e76f51': {'pieces': 1, 'sheets': 1}}, 'pins': {'H13A': 3, 'H9A': 1, 'H15A': 1, 'H12A': 1, 'H6B': 1, 'H18B': 1, 'H14B': 1}}
+{'sheets': {'#2a9d8f': {'pieces': 1, 'sheets': 1}, '#e9c46a': {'pieces': 1, 'sheets': 1}, '#e76f51': {'pieces': 1, 'sheets': 1}}, 'pins': {'H13A': 4, 'H9A': 1, 'H15A': 1, 'H9B': 1, 'H17B': 1, 'H12B': 1}}
 ```

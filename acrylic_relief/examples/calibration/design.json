@@ -1,0 +1,1192 @@
+{
+ "schema": "acrylic_relief.design/1",
+ "units": "mm",
+ "frame": "X right, Y up (image up), Z toward viewer; z=0 = top of base plate",
+ "config": {
+  "canvas_w": 150.0,
+  "canvas_h": 60.0,
+  "acrylic_t": 3.0,
+  "acrylic_density": 0.00119,
+  "h_min": 4.0,
+  "h_max": 36.0,
+  "tilt_max_deg": 25.0,
+  "seam": 0.5,
+  "gap_min": 0.4,
+  "gap_max_visible": 60.0,
+  "pin_piece_clearance": 0.3,
+  "pin_pin_gap": 1.0,
+  "min_piece_area": 120.0,
+  "hole_edge_margin": 2.5,
+  "pins_per_piece": 3,
+  "allow_two_pin_flat": false,
+  "tolerance": 0.1,
+  "kerf": 0.15,
+  "merge_small": false,
+  "max_fix_iterations": 6,
+  "sheet_w": 300.0,
+  "sheet_h": 200.0,
+  "sheet_spacing": 3.0,
+  "pin_material": "PETG",
+  "pin_yield_mpa": 45.0,
+  "pin_safety_factor": 4.0,
+  "pins": {
+   "tier_pitch": 2.0,
+   "tier_diams": [
+    6.6,
+    5.8,
+    5.0,
+    4.2,
+    3.4,
+    2.6
+   ],
+   "shank_lengths": [
+    0.0,
+    1.0,
+    10.0,
+    11.0,
+    20.0,
+    21.0
+   ],
+   "tip_len": 1.8,
+   "flange_d": 8.0,
+   "flange_t": 1.0,
+   "plug_d": 3.6,
+   "plug_extra": 0.0,
+   "hole_clearance": 0.1,
+   "min_bearing": 0.25,
+   "rib_interference": 0.08,
+   "rib_count": 3,
+   "segments": 64
+  },
+  "elevation": {
+   "method": "procedural",
+   "depth_map": null,
+   "top_min": 9.0,
+   "top_max": 24.0,
+   "w_dome": 0.55,
+   "w_luminance": 0.25,
+   "w_depth": 1.0,
+   "jitter": 0.2,
+   "dome_center": null,
+   "dome_radius": null,
+   "seed": 7,
+   "coplanar_tol": 0.6,
+   "split_tol": 2.5
+  },
+  "base": {
+   "thickness": 5.0,
+   "margin": 0.0,
+   "hole_fit": 0.05,
+   "min_web": 3.0,
+   "min_edge": 4.0,
+   "keyholes": false,
+   "keyhole_head_d": 8.0,
+   "keyhole_slot_w": 4.2,
+   "keyhole_slot_len": 8.0,
+   "keyhole_from_top": 14.0,
+   "keyhole_keepout_h": 3.5,
+   "label_height": 2.2
+  }
+ },
+ "meta": {
+  "name": "calibration",
+  "input_polygons": 3,
+  "seat_fit": {
+   "03": {
+    "rms_to_art_mm": 0.413,
+    "seat_error_mm": 8.881784197001252e-16,
+    "placement_attempts": 1
+   },
+   "02": {
+    "rms_to_art_mm": 0.383,
+    "seat_error_mm": 1.7763568394002505e-15,
+    "placement_attempts": 1
+   },
+   "01": {
+    "rms_to_art_mm": 0.0,
+    "seat_error_mm": 0.0,
+    "placement_attempts": 1
+   }
+  }
+ },
+ "pieces": [
+  {
+   "id": 1,
+   "label": "01",
+   "color": "#2a9d8f",
+   "design_poly": [
+    [
+     4.0,
+     8.0
+    ],
+    [
+     48.0,
+     8.0
+    ],
+    [
+     48.0,
+     52.0
+    ],
+    [
+     4.0,
+     52.0
+    ]
+   ],
+   "plane": {
+    "cx": 26.0,
+    "cy": 30.0,
+    "zc": 16.0,
+    "gx": 0.0,
+    "gy": 0.0
+   },
+   "edge_offsets": [
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0
+   ],
+   "edge_neighbors": [
+    null,
+    null,
+    null,
+    null
+   ],
+   "pin_ids": [
+    "01.1",
+    "01.2",
+    "01.3"
+   ],
+   "clearance_pin_ids": [],
+   "source": [
+    "tilt0"
+   ],
+   "order": 3
+  },
+  {
+   "id": 2,
+   "label": "02",
+   "color": "#e9c46a",
+   "design_poly": [
+    [
+     53.0,
+     8.0
+    ],
+    [
+     97.0,
+     8.0
+    ],
+    [
+     97.0,
+     52.0
+    ],
+    [
+     53.0,
+     52.0
+    ]
+   ],
+   "plane": {
+    "cx": 75.0,
+    "cy": 30.0,
+    "zc": 15.905409792752394,
+    "gx": -0.015091946977705403,
+    "gy": 0.204977805601117
+   },
+   "edge_offsets": [
+    -0.0,
+    -0.0,
+    0.0,
+    0.0
+   ],
+   "edge_neighbors": [
+    null,
+    null,
+    null,
+    null
+   ],
+   "pin_ids": [
+    "02.1",
+    "02.2",
+    "02.3"
+   ],
+   "clearance_pin_ids": [],
+   "source": [
+    "tilt12"
+   ],
+   "order": 2
+  },
+  {
+   "id": 3,
+   "label": "03",
+   "color": "#e76f51",
+   "design_poly": [
+    [
+     102.0,
+     8.0
+    ],
+    [
+     146.0,
+     8.0
+    ],
+    [
+     146.0,
+     52.0
+    ],
+    [
+     102.0,
+     52.0
+    ]
+   ],
+   "plane": {
+    "cx": 124.0,
+    "cy": 30.0,
+    "zc": 17.14563554258075,
+    "gx": 0.0,
+    "gy": 0.45138888888888895
+   },
+   "edge_offsets": [
+    -0.0,
+    -0.0,
+    0.0,
+    -0.0
+   ],
+   "edge_neighbors": [
+    null,
+    null,
+    null,
+    null
+   ],
+   "pin_ids": [
+    "03.1",
+    "03.2",
+    "03.3"
+   ],
+   "clearance_pin_ids": [],
+   "source": [
+    "tilt24"
+   ],
+   "order": 1
+  }
+ ],
+ "pins": [
+  {
+   "id": "01.1",
+   "piece_id": 1,
+   "x": 10.5,
+   "y": 14.5,
+   "shank": 10.0,
+   "tier": 0
+  },
+  {
+   "id": "01.2",
+   "piece_id": 1,
+   "x": 41.5,
+   "y": 14.5,
+   "shank": 10.0,
+   "tier": 0
+  },
+  {
+   "id": "01.3",
+   "piece_id": 1,
+   "x": 28.5,
+   "y": 44.5,
+   "shank": 10.0,
+   "tier": 0
+  },
+  {
+   "id": "02.1",
+   "piece_id": 2,
+   "x": 89.5,
+   "y": 44.5,
+   "shank": 10.0,
+   "tier": 1
+  },
+  {
+   "id": "02.2",
+   "piece_id": 2,
+   "x": 58.5,
+   "y": 21.5,
+   "shank": 0.0,
+   "tier": 4
+  },
+  {
+   "id": "02.3",
+   "piece_id": 2,
+   "x": 90.5,
+   "y": 14.5,
+   "shank": 0.0,
+   "tier": 3
+  },
+  {
+   "id": "03.1",
+   "piece_id": 3,
+   "x": 109.5,
+   "y": 15.5,
+   "shank": 1.0,
+   "tier": 1
+  },
+  {
+   "id": "03.2",
+   "piece_id": 3,
+   "x": 138.5,
+   "y": 15.5,
+   "shank": 1.0,
+   "tier": 1
+  },
+  {
+   "id": "03.3",
+   "piece_id": 3,
+   "x": 129.5,
+   "y": 43.5,
+   "shank": 10.0,
+   "tier": 3
+  }
+ ],
+ "keyholes": [],
+ "derived": {
+  "pieces": [
+   {
+    "id": 1,
+    "label": "01",
+    "color": "#2a9d8f",
+    "original_polygon_2d": [
+     [
+      4.0,
+      8.0
+     ],
+     [
+      48.0,
+      8.0
+     ],
+     [
+      48.0,
+      52.0
+     ],
+     [
+      4.0,
+      52.0
+     ]
+    ],
+    "top_polygon_xy": [
+     [
+      4.0,
+      8.0
+     ],
+     [
+      48.0,
+      8.0
+     ],
+     [
+      48.0,
+      52.0
+     ],
+     [
+      4.0,
+      52.0
+     ]
+    ],
+    "vertices_3d_top": [
+     [
+      4.0,
+      8.0,
+      16.0
+     ],
+     [
+      48.0,
+      8.0,
+      16.0
+     ],
+     [
+      48.0,
+      52.0,
+      16.0
+     ],
+     [
+      4.0,
+      52.0,
+      16.0
+     ]
+    ],
+    "vertices_3d_bottom": [
+     [
+      4.0,
+      8.0,
+      13.0
+     ],
+     [
+      48.0,
+      8.0,
+      13.0
+     ],
+     [
+      48.0,
+      52.0,
+      13.0
+     ],
+     [
+      4.0,
+      52.0,
+      13.0
+     ]
+    ],
+    "position_xyz": [
+     25.9618,
+     30.2522,
+     14.5
+    ],
+    "rotation_xyz_deg": [
+     0.0,
+     -0.0,
+     0.0
+    ],
+    "rotation_convention": "R = Rz @ Ry @ Rx (extrinsic), maps world axes to plate (U,V,N)",
+    "surface_normal": [
+     -0.0,
+     -0.0,
+     1.0
+    ],
+    "tilt_deg": 0.0,
+    "thickness": 3.0,
+    "cut_outline_uv": [
+     [
+      -22.0,
+      -22.0
+     ],
+     [
+      22.0,
+      -22.0
+     ],
+     [
+      22.0,
+      22.0
+     ],
+     [
+      -22.0,
+      22.0
+     ]
+    ],
+    "cut_bbox": [
+     44.0,
+     44.0
+    ],
+    "area_mm2": 1851.109,
+    "mass_g": 6.608,
+    "holes": [
+     {
+      "kind": "seat",
+      "pin": "01.1",
+      "center_uv": [
+       -15.5,
+       -15.5
+      ],
+      "semi_axis_a": 3.0,
+      "semi_axis_b": 3.0,
+      "angle_deg": 0.0
+     },
+     {
+      "kind": "seat",
+      "pin": "01.2",
+      "center_uv": [
+       15.5,
+       -15.5
+      ],
+      "semi_axis_a": 3.0,
+      "semi_axis_b": 3.0,
+      "angle_deg": 0.0
+     },
+     {
+      "kind": "seat",
+      "pin": "01.3",
+      "center_uv": [
+       2.5,
+       14.5
+      ],
+      "semi_axis_a": 3.0,
+      "semi_axis_b": 3.0,
+      "angle_deg": 0.0
+     }
+    ],
+    "mounting_points": [
+     {
+      "pin": "01.1",
+      "axis_xy": [
+       10.5,
+       14.5
+      ],
+      "seat_z": 13.0,
+      "pin_code": "H13"
+     },
+     {
+      "pin": "01.2",
+      "axis_xy": [
+       41.5,
+       14.5
+      ],
+      "seat_z": 13.0,
+      "pin_code": "H13"
+     },
+     {
+      "pin": "01.3",
+      "axis_xy": [
+       28.5,
+       44.5
+      ],
+      "seat_z": 13.0,
+      "pin_code": "H13"
+     }
+    ]
+   },
+   {
+    "id": 2,
+    "label": "02",
+    "color": "#e9c46a",
+    "original_polygon_2d": [
+     [
+      53.0,
+      8.0
+     ],
+     [
+      97.0,
+      8.0
+     ],
+     [
+      97.0,
+      52.0
+     ],
+     [
+      53.0,
+      52.0
+     ]
+    ],
+    "top_polygon_xy": [
+     [
+      53.0,
+      8.0
+     ],
+     [
+      97.0,
+      8.0
+     ],
+     [
+      97.0,
+      52.0
+     ],
+     [
+      53.0,
+      52.0
+     ]
+    ],
+    "vertices_3d_top": [
+     [
+      53.0,
+      8.0,
+      11.7279
+     ],
+     [
+      97.0,
+      8.0,
+      11.0639
+     ],
+     [
+      97.0,
+      52.0,
+      20.0829
+     ],
+     [
+      53.0,
+      52.0,
+      20.7469
+     ]
+    ],
+    "vertices_3d_bottom": [
+     [
+      52.9557,
+      8.6023,
+      8.7893
+     ],
+     [
+      96.9557,
+      8.6023,
+      8.1253
+     ],
+     [
+      96.9557,
+      52.6023,
+      17.1443
+     ],
+     [
+      52.9557,
+      52.6023,
+      17.8084
+     ]
+    ],
+    "position_xyz": [
+     74.7517,
+     30.2588,
+     14.4309
+    ],
+    "rotation_xyz_deg": [
+     11.5826,
+     0.8646,
+     0.0
+    ],
+    "rotation_convention": "R = Rz @ Ry @ Rx (extrinsic), maps world axes to plate (U,V,N)",
+    "surface_normal": [
+     0.014783,
+     -0.200781,
+     0.979525
+    ],
+    "tilt_deg": 11.6144,
+    "thickness": 3.0,
+    "cut_outline_uv": [
+     [
+      -21.9345,
+      -22.4573
+     ],
+     [
+      22.0706,
+      -22.4573
+     ],
+     [
+      21.9345,
+      22.4573
+     ],
+     [
+      -22.0706,
+      22.4573
+     ]
+    ],
+    "cut_bbox": [
+     44.141,
+     44.915
+    ],
+    "area_mm2": 1929.325,
+    "mass_g": 6.888,
+    "holes": [
+     {
+      "kind": "seat",
+      "pin": "02.1",
+      "center_uv": [
+       14.4799,
+       14.494
+      ],
+      "semi_axis_a": 2.9626,
+      "semi_axis_b": 2.7468,
+      "angle_deg": -85.7014
+     },
+     {
+      "kind": "seat",
+      "pin": "02.2",
+      "center_uv": [
+       -16.4525,
+       -8.9841
+      ],
+      "semi_axis_a": 1.7376,
+      "semi_axis_b": 1.5436,
+      "angle_deg": -85.7014
+     },
+     {
+      "kind": "seat",
+      "pin": "02.3",
+      "center_uv": [
+       15.5728,
+       -16.1296
+      ],
+      "semi_axis_a": 2.1459,
+      "semi_axis_b": 1.9451,
+      "angle_deg": -85.7014
+     }
+    ],
+    "mounting_points": [
+     {
+      "pin": "02.1",
+      "axis_xy": [
+       89.5,
+       44.5
+      ],
+      "seat_z": 15.0,
+      "pin_code": "H15"
+     },
+     {
+      "pin": "02.2",
+      "axis_xy": [
+       58.5,
+       21.5
+      ],
+      "seat_z": 11.0,
+      "pin_code": "H11"
+     },
+     {
+      "pin": "02.3",
+      "axis_xy": [
+       90.5,
+       14.5
+      ],
+      "seat_z": 9.0,
+      "pin_code": "H9"
+     }
+    ]
+   },
+   {
+    "id": 3,
+    "label": "03",
+    "color": "#e76f51",
+    "original_polygon_2d": [
+     [
+      102.0,
+      8.0
+     ],
+     [
+      146.0,
+      8.0
+     ],
+     [
+      146.0,
+      52.0
+     ],
+     [
+      102.0,
+      52.0
+     ]
+    ],
+    "top_polygon_xy": [
+     [
+      102.0,
+      8.0
+     ],
+     [
+      146.0,
+      8.0
+     ],
+     [
+      146.0,
+      52.0
+     ],
+     [
+      102.0,
+      52.0
+     ]
+    ],
+    "vertices_3d_top": [
+     [
+      102.0,
+      8.0,
+      7.2151
+     ],
+     [
+      146.0,
+      8.0,
+      7.2151
+     ],
+     [
+      146.0,
+      52.0,
+      27.0762
+     ],
+     [
+      102.0,
+      52.0,
+      27.0762
+     ]
+    ],
+    "vertices_3d_bottom": [
+     [
+      102.0,
+      9.2343,
+      4.4807
+     ],
+     [
+      146.0,
+      9.2343,
+      4.4807
+     ],
+     [
+      146.0,
+      53.2343,
+      24.3418
+     ],
+     [
+      102.0,
+      53.2343,
+      24.3418
+     ]
+    ],
+    "position_xyz": [
+     123.9532,
+     30.9825,
+     15.9434
+    ],
+    "rotation_xyz_deg": [
+     24.2939,
+     -0.0,
+     0.0
+    ],
+    "rotation_convention": "R = Rz @ Ry @ Rx (extrinsic), maps world axes to plate (U,V,N)",
+    "surface_normal": [
+     -0.0,
+     -0.411417,
+     0.911447
+    ],
+    "tilt_deg": 24.2939,
+    "thickness": 3.0,
+    "cut_outline_uv": [
+     [
+      -22.0,
+      -24.1374
+     ],
+     [
+      22.0,
+      -24.1374
+     ],
+     [
+      22.0,
+      24.1374
+     ],
+     [
+      -22.0,
+      24.1374
+     ]
+    ],
+    "cut_bbox": [
+     44.0,
+     48.275
+    ],
+    "area_mm2": 2042.51,
+    "mass_g": 7.292,
+    "holes": [
+     {
+      "kind": "seat",
+      "pin": "03.1",
+      "center_uv": [
+       -14.5,
+       -16.5858
+      ],
+      "semi_axis_a": 3.5297,
+      "semi_axis_b": 2.8921,
+      "angle_deg": -90.0
+     },
+     {
+      "kind": "seat",
+      "pin": "03.2",
+      "center_uv": [
+       14.5,
+       -16.5858
+      ],
+      "semi_axis_a": 3.5297,
+      "semi_axis_b": 2.8921,
+      "angle_deg": -90.0
+     },
+     {
+      "kind": "seat",
+      "pin": "03.3",
+      "center_uv": [
+       5.5,
+       14.1345
+      ],
+      "semi_axis_a": 2.652,
+      "semi_axis_b": 2.0859,
+      "angle_deg": -90.0
+     }
+    ],
+    "mounting_points": [
+     {
+      "pin": "03.1",
+      "axis_xy": [
+       109.5,
+       15.5
+      ],
+      "seat_z": 6.0,
+      "pin_code": "H6"
+     },
+     {
+      "pin": "03.2",
+      "axis_xy": [
+       138.5,
+       15.5
+      ],
+      "seat_z": 6.0,
+      "pin_code": "H6"
+     },
+     {
+      "pin": "03.3",
+      "axis_xy": [
+       129.5,
+       43.5
+      ],
+      "seat_z": 19.0,
+      "pin_code": "H19"
+     }
+    ]
+   }
+  ],
+  "pins": [
+   {
+    "id": "01.1",
+    "piece": 1,
+    "axis_xy": [
+     10.5,
+     14.5
+    ],
+    "code": "H13",
+    "sku": "SP-S10",
+    "seat_z": 13.0,
+    "seat_tier": 0,
+    "tip_z": 14.8,
+    "hole_passage_d": 6.0,
+    "seat_d": 6.6
+   },
+   {
+    "id": "01.2",
+    "piece": 1,
+    "axis_xy": [
+     41.5,
+     14.5
+    ],
+    "code": "H13",
+    "sku": "SP-S10",
+    "seat_z": 13.0,
+    "seat_tier": 0,
+    "tip_z": 14.8,
+    "hole_passage_d": 6.0,
+    "seat_d": 6.6
+   },
+   {
+    "id": "01.3",
+    "piece": 1,
+    "axis_xy": [
+     28.5,
+     44.5
+    ],
+    "code": "H13",
+    "sku": "SP-S10",
+    "seat_z": 13.0,
+    "seat_tier": 0,
+    "tip_z": 14.8,
+    "hole_passage_d": 6.0,
+    "seat_d": 6.6
+   },
+   {
+    "id": "02.1",
+    "piece": 2,
+    "axis_xy": [
+     89.5,
+     44.5
+    ],
+    "code": "H15",
+    "sku": "SP-S10",
+    "seat_z": 15.0,
+    "seat_tier": 1,
+    "tip_z": 16.8,
+    "hole_passage_d": 5.2,
+    "seat_d": 5.8
+   },
+   {
+    "id": "02.2",
+    "piece": 2,
+    "axis_xy": [
+     58.5,
+     21.5
+    ],
+    "code": "H11",
+    "sku": "SP-S0",
+    "seat_z": 11.0,
+    "seat_tier": 4,
+    "tip_z": 12.8,
+    "hole_passage_d": 2.8,
+    "seat_d": 3.4
+   },
+   {
+    "id": "02.3",
+    "piece": 2,
+    "axis_xy": [
+     90.5,
+     14.5
+    ],
+    "code": "H9",
+    "sku": "SP-S0",
+    "seat_z": 9.0,
+    "seat_tier": 3,
+    "tip_z": 10.8,
+    "hole_passage_d": 3.6,
+    "seat_d": 4.2
+   },
+   {
+    "id": "03.1",
+    "piece": 3,
+    "axis_xy": [
+     109.5,
+     15.5
+    ],
+    "code": "H6",
+    "sku": "SP-S1",
+    "seat_z": 6.0,
+    "seat_tier": 1,
+    "tip_z": 7.8,
+    "hole_passage_d": 5.2,
+    "seat_d": 5.8
+   },
+   {
+    "id": "03.2",
+    "piece": 3,
+    "axis_xy": [
+     138.5,
+     15.5
+    ],
+    "code": "H6",
+    "sku": "SP-S1",
+    "seat_z": 6.0,
+    "seat_tier": 1,
+    "tip_z": 7.8,
+    "hole_passage_d": 5.2,
+    "seat_d": 5.8
+   },
+   {
+    "id": "03.3",
+    "piece": 3,
+    "axis_xy": [
+     129.5,
+     43.5
+    ],
+    "code": "H19",
+    "sku": "SP-S10",
+    "seat_z": 19.0,
+    "seat_tier": 3,
+    "tip_z": 20.8,
+    "hole_passage_d": 3.6,
+    "seat_d": 4.2
+   }
+  ]
+ },
+ "report": {
+  "summary": {
+   "pieces": 3,
+   "pins": 9,
+   "pin_types_used": 6,
+   "errors": 0,
+   "warnings": 0,
+   "tilt_deg_max": 24.29,
+   "tilt_deg_mean": 11.97,
+   "min_hole_web_mm": 3.496,
+   "uncovered_area_mm2": 3192.0,
+   "uncovered_fraction": 0.3547,
+   "widest_gap_mm": 8.776,
+   "own_pin_contact_max_distance": 0.01,
+   "software_verdict": "PASS"
+  },
+  "pin_type_counts": {
+   "H11": 1,
+   "H13": 3,
+   "H15": 1,
+   "H19": 1,
+   "H6": 2,
+   "H9": 1
+  },
+  "assembly_order": [
+   "03",
+   "02",
+   "01"
+  ],
+  "occlusion_visible_fraction": {
+   "01": {
+    "front": 1.0,
+    "left": 1.0,
+    "right": 1.0,
+    "top": 1.0,
+    "bottom": 1.0
+   },
+   "02": {
+    "front": 1.0,
+    "left": 1.0,
+    "right": 1.0,
+    "top": 1.0,
+    "bottom": 1.0
+   },
+   "03": {
+    "front": 1.0,
+    "left": 1.0,
+    "right": 1.0,
+    "top": 1.0,
+    "bottom": 1.0
+   }
+  },
+  "loads": {
+   "01": {
+    "mass_g": 6.61,
+    "pin_root_stress_mpa": 0.0111,
+    "pin_stress_allowable_mpa": 11.25,
+    "axial_retention_needed_n": 0.0,
+    "stable_flat": true
+   },
+   "02": {
+    "mass_g": 6.89,
+    "pin_root_stress_mpa": 0.0115,
+    "pin_stress_allowable_mpa": 11.25,
+    "axial_retention_needed_n": 0.0079,
+    "stable_flat": true
+   },
+   "03": {
+    "mass_g": 7.29,
+    "pin_root_stress_mpa": 0.0135,
+    "pin_stress_allowable_mpa": 11.25,
+    "axial_retention_needed_n": 0.0182,
+    "stable_flat": true
+   }
+  },
+  "issues": [],
+  "build_notes": [
+   {
+    "type": "seam_relaxation",
+    "edges_relaxed": 3
+   }
+  ],
+  "verification_status": [
+   {
+    "criterion": "All plates are flat and laser-cuttable (2D outline, perpendicular cut)",
+    "status": "software-verified"
+   },
+   {
+    "criterion": "Cut-file dimensions equal 3D model (isometric unfold, kerf compensated)",
+    "status": "software-verified"
+   },
+   {
+    "criterion": "No collisions plate/plate, pin/plate, pin/pin, keepouts (exact solids, FCL)",
+    "status": "software-verified"
+   },
+   {
+    "criterion": "Each plate rests on its 3 shoulders (contact solved and mesh-checked)",
+    "status": "software-verified"
+   },
+   {
+    "criterion": "Base holes coincide with pin axes (same source data)",
+    "status": "software-verified"
+   },
+   {
+    "criterion": "Assembly sequence exists (vertical drop, DAG without cycles)",
+    "status": "software-verified"
+   },
+   {
+    "criterion": "Regenerable from design.json",
+    "status": "software-verified"
+   },
+   {
+    "criterion": "Pin press-fit retention force / creep when wall-hung",
+    "status": "NOT verified - needs physical prototype"
+   },
+   {
+    "criterion": "Real laser kerf and FDM pin diameter accuracy within tolerance",
+    "status": "NOT verified - needs physical prototype"
+   },
+   {
+    "criterion": "Seat height accuracy after printing (shoulder flatness, elephant foot)",
+    "status": "NOT verified - needs physical prototype"
+   },
+   {
+    "criterion": "Visual quality / perceived depth",
+    "status": "NOT verified - needs physical prototype"
+   },
+   {
+    "criterion": "Mass-production readiness",
+    "status": "NOT claimed"
+   }
+  ]
+ }
+}

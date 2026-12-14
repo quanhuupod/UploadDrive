@@ -1,0 +1,15 @@
+<!doctype html><html><head><meta charset="utf-8"><title>assembly viewer</title>
+<style>body{margin:0;background:#20242a;color:#ddd;font:13px sans-serif}#i{position:absolute;left:8px;top:6px}</style>
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js",
+"three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script></head><body>
+<div id="i">assembly.glb - drag to orbit. Serve this folder over http (python -m http.server) to load the GLB.</div>
+<script type="module">
+import * as THREE from 'three';import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+const r=new THREE.WebGLRenderer({antialias:true});r.setSize(innerWidth,innerHeight);document.body.appendChild(r.domElement);
+const s=new THREE.Scene();const c=new THREE.PerspectiveCamera(35,innerWidth/innerHeight,1,5000);
+c.up.set(0,0,1);c.position.set(75,-160,220);const o=new OrbitControls(c,r.domElement);o.target.set(75,75,10);o.update();
+s.add(new THREE.HemisphereLight(0xffffff,0x444444,1.2));const d=new THREE.DirectionalLight(0xffffff,1.5);d.position.set(-100,150,200);s.add(d);
+new GLTFLoader().load('assembly.glb',g=>{g.scene.rotation.x=Math.PI/2;s.add(g.scene)});
+(function a(){requestAnimationFrame(a);r.render(s,c)})();
+</script></body></html>

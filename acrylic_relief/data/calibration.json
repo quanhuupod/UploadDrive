@@ -1,0 +1,90 @@
+{
+ "name": "calibration",
+ "canvas": {
+  "width": 150.0,
+  "height": 60.0
+ },
+ "polygons": [
+  {
+   "id": "tilt0",
+   "points": [
+    [
+     4,
+     8
+    ],
+    [
+     48,
+     8
+    ],
+    [
+     48,
+     52
+    ],
+    [
+     4,
+     52
+    ]
+   ],
+   "color": "#2a9d8f",
+   "target": {
+    "z": 16.0,
+    "tilt_deg": 0,
+    "azimuth_deg": 90
+   }
+  },
+  {
+   "id": "tilt12",
+   "points": [
+    [
+     53,
+     8
+    ],
+    [
+     97,
+     8
+    ],
+    [
+     97,
+     52
+    ],
+    [
+     53,
+     52
+    ]
+   ],
+   "color": "#e9c46a",
+   "target": {
+    "z": 16.0,
+    "tilt_deg": 12,
+    "azimuth_deg": 90
+   }
+  },
+  {
+   "id": "tilt24",
+   "points": [
+    [
+     102,
+     8
+    ],
+    [
+     146,
+     8
+    ],
+    [
+     146,
+     52
+    ],
+    [
+     102,
+     52
+    ]
+   ],
+   "color": "#e76f51",
+   "target": {
+    "z": 16.0,
+    "tilt_deg": 24,
+    "azimuth_deg": 90
+   }
+  }
+ ]
+}

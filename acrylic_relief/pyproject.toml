@@ -1,0 +1,16 @@
+[project]
+name = "acrylic-relief"
+version = "0.1.0"
+description = "3D geometry engine and mounting-system generator for laser-cut low-poly acrylic relief art"
+requires-python = ">=3.10"
+dependencies = ["numpy", "scipy", "shapely>=2.0", "trimesh>=4.0", "manifold3d>=3.0",
+                "python-fcl>=0.7", "ezdxf>=1.1", "matplotlib>=3.8", "networkx>=3.0"]
+
+[project.scripts]
+acrylic-relief = "acrylic_relief.cli:main"
+
+[tool.setuptools]
+packages = ["acrylic_relief"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

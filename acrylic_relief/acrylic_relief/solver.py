@@ -1,0 +1,413 @@
+"""End-to-end pipeline: low-poly polygons -> manufacturable, verified Design.
+
+ 1. snap shared vertices, assign artistic vertex heights (A1)
+ 2. coplanarity check; split polygons whose vertex targets are not coplanar (A2)
+ 3. art plane per polygon (least squares), clamp tilt / height range
+ 4. merge pieces too small to carry their pins (A4 "piece too small")
+ 5. place pins (B2), snap the plane onto standard pin shoulders (B3 <-> A co-design)
+ 6. per-edge seams: inset each edge by seam/2 + the XY spread of the tilted
+    slab, then relax edges where the exact solid check allows (A4)
+ 7. full-volume collision checks + automatic fixes (A4/B2)
+ 8. assembly sequence, occlusion, visible gaps, wall-hanging loads
+"""
+from __future__ import annotations
+
+import math
+from typing import Callable
+
+import numpy as np
+from shapely.geometry import LineString, Polygon
+
+from .config import Config
+from .elevation import clamp_tilt, polygon_targets, vertex_heights, vkey
+from .geometry import Plane, ensure_ccw, fit_plane, remove_collinear, shared_edge_length
+from .inputs import InPoly, color_dist, snap_shared_vertices
+from .model import Design, Keyhole, Piece, PinInst
+from .pins import PinLibrary
+from .placement import candidate_points, choose_pins, solve_seats, verify_seating
+
+
+# ----------------------------------------------------------------- helpers
+def _poly_centroid(pts):
+    c = Polygon(pts).centroid
+    return float(c.x), float(c.y)
+
+
+def split_noncoplanar(pts: np.ndarray, vh: dict, split_tol: float, depth: int = 0) -> list[np.ndarray]:
+    z = polygon_targets(pts, vh)
+    cx, cy = _poly_centroid(pts)
+    _, res = fit_plane(pts, z, cx, cy)
+    if res <= split_tol or len(pts) <= 3 or depth > 6:
+        return [pts]
+    poly = Polygon(pts)
+    n = len(pts)
+    best = None
+    for i in range(n):
+        for j in range(i + 2, n):
+            if i == 0 and j == n - 1:
+                continue
+            seg = LineString([pts[i], pts[j]])
+            if not poly.buffer(1e-7).contains(seg):
+                continue
+            A = pts[i:j + 1]
+            B = np.vstack([pts[j:], pts[:i + 1]])
+            r = 0.0
+            for h in (A, B):
+                c = _poly_centroid(h)
+                r = max(r, fit_plane(h, polygon_targets(h, vh), *c)[1])
+            if best is None or r < best[0]:
+                best = (r, A, B)
+    if best is None:
+        return [pts]
+    return (split_noncoplanar(ensure_ccw(best[1]), vh, split_tol, depth + 1)
+            + split_noncoplanar(ensure_ccw(best[2]), vh, split_tol, depth + 1))
+
+
+def art_plane(pts, vh, cfg: Config, target: dict | None = None) -> tuple[Plane, float]:
+    cx, cy = _poly_centroid(pts)
+    if target:
+        sl = math.tan(math.radians(float(target.get("tilt_deg", 0.0))))
+        az = math.radians(float(target.get("azimuth_deg", 0.0)))
+        pl, res = Plane(cx, cy, float(target["z"]), sl * math.cos(az), sl * math.sin(az)), 0.0
+    else:
+        z = polygon_targets(pts, vh)
+        pl, res = fit_plane(pts, z, cx, cy)
+    gx, gy = clamp_tilt(pl.gx, pl.gy, cfg.tilt_max_deg * 0.98)
+    pl = Plane(cx, cy, pl.zc, gx, gy)
+    top = pl.z(pts[:, 0], pts[:, 1])
+    bot = top - cfg.acrylic_t * pl.normal[2]
+    lo = cfg.h_min + 1.0 - bot.min()
+    hi = cfg.h_max - 1.0 - top.max()
+    if lo > 0:
+        pl.zc += lo
+    elif hi < 0:
+        pl.zc += hi
+    return pl, res
+
+
+def default_keyholes(cfg: Config) -> list[Keyhole]:
+    if not cfg.base.keyholes:
+        return []
+    y = cfg.canvas_h - cfg.base.keyhole_from_top - cfg.base.keyhole_slot_len
+    return [Keyhole(cfg.canvas_w * 0.25, y), Keyhole(cfg.canvas_w * 0.75, y)]
+
+
+def edge_neighbors(pts, others: dict[int, np.ndarray], self_id) -> list[int | None]:
+    out = []
+    polys = {k: Polygon(v) for k, v in others.items() if k != self_id}
+    for i in range(len(pts)):
+        e = LineString([pts[i], pts[(i + 1) % len(pts)]])
+        best, bl = None, 0.0
+        for k, P in polys.items():
+            L = shared_edge_length(e, P)
+            if L > bl:
+                best, bl = k, L
+        out.append(best if bl > 0.3 else None)
+    return out
+
+
+# -------------------------------------------------------------- pipeline
+class Builder:
+    def __init__(self, cfg: Config, log: Callable[[str], None] = print):
+        self.cfg = cfg
+        self.log = log
+        self.lib = PinLibrary(cfg.pins)
+        errs = self.lib.validate()
+        if errs:
+            raise ValueError("pin library invalid: " + "; ".join(errs))
+        self.notes: list[dict] = []
+
+    def note(self, kind, **kw):
+        self.notes.append({"type": kind, **kw})
+
+    # ---------------------------------------------------------------
+    def build(self, polys: list[InPoly], W: float, H: float, name: str = "design") -> Design:
+        cfg = self.cfg
+        cfg.canvas_w, cfg.canvas_h = float(W), float(H)
+        snap_shared_vertices(polys)
+        vh = vertex_heights(polys, W, H, cfg.elevation)
+
+        # 2. coplanarity / split --------------------------------------
+        items = []
+        for p in polys:
+            z = polygon_targets(p.pts, vh)
+            _, res = fit_plane(p.pts, z, *_poly_centroid(p.pts))
+            subs = [p.pts] if p.target else split_noncoplanar(p.pts, vh, cfg.elevation.split_tol)
+            if p.target is None and len(p.pts) > 3 and res > cfg.elevation.coplanar_tol:
+                self.note("non_coplanar", polygon=p.id, residual=round(res, 3),
+                          action="split into %d" % len(subs) if len(subs) > 1 else "best-fit plane (geometry adjusted)")
+            for k, s in enumerate(subs):
+                items.append({"pts": ensure_ccw(s), "color": p.color, "target": p.target if len(subs) == 1 else None,
+                              "source": [p.id if len(subs) == 1 else f"{p.id}/{k}"]})
+
+        keyholes = default_keyholes(cfg)
+        self._des_stub = Design(cfg)
+        self._des_stub.keyholes = keyholes
+        from .meshes import keyhole_keepout
+        keepouts = [keyhole_keepout(self._des_stub, k) for k in keyholes]
+
+        # 3-4. art planes + merge too-small ---------------------------
+        for it in items:
+            it["plane"], it["res"] = art_plane(it["pts"], vh, cfg, it.get("target"))
+        if cfg.merge_small:
+            items = self._merge_small(items, vh, keepouts)
+
+        # 5. pieces ------------------------------------------------------
+        # labels in reading order (top-left -> bottom-right)
+        items.sort(key=lambda it: (-round(_poly_centroid(it["pts"])[1] / 25), _poly_centroid(it["pts"])[0]))
+        des = Design(cfg)
+        des.keyholes = keyholes
+        des.meta = {"name": name, "input_polygons": len(polys)}
+        allpts = {i + 1: it["pts"] for i, it in enumerate(items)}
+        for i, it in enumerate(items):
+            pid = i + 1
+            des.pieces[pid] = Piece(id=pid, label=f"{pid:02d}", color=it["color"], design_poly=it["pts"],
+                                    plane=it["plane"], edge_offsets=[0.0] * len(it["pts"]),
+                                    edge_neighbors=edge_neighbors(it["pts"], allpts, pid), source=it["source"])
+        self._place_and_seat(des, keepouts)
+        self._fix_loop(des)
+        from .analysis import finalize
+        finalize(des, self.notes, log=self.log)
+        return des
+
+    # ----------------------------------------------------------------
+    def _inset_est(self, plane: Plane) -> float:
+        return self.cfg.seam / 2 + self.cfg.acrylic_t * math.sin(plane.tilt)
+
+    def _pin_ok(self, pts, plane, keepouts, occupied, extra=0.0):
+        cfg = self.cfg
+        cands = candidate_points(pts, plane, cfg, self.lib, occupied, keepouts, self._inset_est(plane),
+                                 extra_margin=extra)
+        com = np.array(_poly_centroid(pts))
+        dmin = cfg.pins.flange_d + cfg.pin_pin_gap
+        sel = choose_pins(cands, com, cfg.pins_per_piece, dmin)
+        if sel is None and cfg.allow_two_pin_flat:
+            sel = choose_pins(cands, com, 2, dmin)
+        return sel, len(cands)
+
+    def _merge_small(self, items, vh, keepouts):
+        cfg = self.cfg
+        changed = True
+        guard = 0
+        while changed and guard < 200:
+            changed = False
+            guard += 1
+            order = sorted(range(len(items)), key=lambda i: Polygon(items[i]["pts"]).area)
+            for i in order:
+                it = items[i]
+                area = Polygon(it["pts"]).area
+                sel, _ = self._pin_ok(it["pts"], it["plane"], keepouts, [])
+                if sel is not None and area >= cfg.min_piece_area:
+                    continue
+                P = Polygon(it["pts"])
+                cands = []
+                for j, jt in enumerate(items):
+                    if j == i:
+                        continue
+                    L = P.boundary.intersection(Polygon(jt["pts"]).boundary).length
+                    if L > 0.5:
+                        cands.append((color_dist(it["color"], jt["color"]), -L, j))
+                cands.sort()
+                for _, _, j in cands:
+                    jt = items[j]
+                    U = P.union(Polygon(jt["pts"]))
+                    if U.geom_type != "Polygon" or len(U.interiors):
+                        continue
+                    pts = ensure_ccw(remove_collinear(np.array(U.exterior.coords)[:-1]))
+                    try:
+                        polygon_targets(pts, vh)
+                    except KeyError:
+                        continue
+                    big = jt if Polygon(jt["pts"]).area >= area else it
+                    new = {"pts": pts, "color": big["color"], "source": jt["source"] + it["source"]}
+                    new["plane"], new["res"] = art_plane(pts, vh, cfg)
+                    self.note("merged", sources=new["source"], reason="too small for %d pins" % cfg.pins_per_piece
+                              if sel is None else "area below min_piece_area",
+                              color_changed=it["color"] != jt["color"])
+                    items = [x for k, x in enumerate(items) if k not in (i, j)] + [new]
+                    changed = True
+                    break
+                if changed:
+                    break
+        return items
+
+    def _place_and_seat(self, des: Design, keepouts):
+        cfg, lib = self.cfg, self.lib
+        occupied: list[np.ndarray] = []
+        # hardest pieces first
+        diff = []
+        for p in des.pieces.values():
+            _, n = self._pin_ok(p.design_poly, p.plane, keepouts, [])
+            diff.append((n, p.id))
+        for _, pid in sorted(diff):
+            p = des.pieces[pid]
+            art = p.plane
+            extra = 0.0
+            for attempt in range(4):
+                sel, _ = self._pin_ok(p.design_poly, art, keepouts, occupied, extra)
+                if sel is None:
+                    break
+                plane, seats, info = solve_seats(p.design_poly, art, sel, cfg, lib)
+                self._assign(des, p, plane, sel, seats)
+                self._edge_offsets_piece(p)
+                web = _min_web(des, p)
+                if web >= cfg.hole_edge_margin - 1e-6:
+                    break
+                extra += cfg.hole_edge_margin - web + 0.2
+                self._unassign(des, p)
+            if not p.pin_ids:
+                self.note("pin_placement_failed", piece=p.label, severity="error")
+                p.plane = art
+                continue
+            err = verify_seating(p.plane, sel, seats, lib, cfg.acrylic_t)
+            if info["violation"] > 1e-6:
+                self.note("seat_snap_violation", piece=p.label, violation=round(info["violation"], 4),
+                          severity="error")
+            occupied.extend(np.asarray(xy) for xy in sel)
+            p_info = des.meta.setdefault("seat_fit", {})
+            p_info[p.label] = {"rms_to_art_mm": round(info["rms_to_art"], 3), "seat_error_mm": err,
+                               "placement_attempts": attempt + 1}
+
+    def _assign(self, des, p, plane, sel, seats):
+        p.plane = plane
+        p.pin_ids = []
+        for k, (xy, s) in enumerate(zip(sel, seats)):
+            q = PinInst(id=f"{p.label}.{k + 1}", piece_id=p.id, x=float(xy[0]), y=float(xy[1]),
+                        shank=s.shank, tier=s.tier)
+            des.pins[q.id] = q
+            p.pin_ids.append(q.id)
+
+    def _unassign(self, des, p):
+        for i in p.pin_ids:
+            des.pins.pop(i, None)
+        p.pin_ids = []
+
+    def _edge_offsets(self, des: Design):
+        for p in des.pieces.values():
+            self._edge_offsets_piece(p)
+
+    def _edge_offsets_piece(self, p: Piece):
+        """Inset = seam/2 + XY spread of the tilted slab beyond its top edge."""
+        cfg = self.cfg
+        t = cfg.acrylic_t
+        nxy = p.plane.normal[:2]
+        offs = []
+        pts = p.design_poly
+        for i in range(len(pts)):
+            d = pts[(i + 1) % len(pts)] - pts[i]
+            o = np.array([d[1], -d[0]]) / np.linalg.norm(d)
+            spread = max(0.0, -t * float(np.dot(nxy, o)))
+            offs.append(-spread if p.edge_neighbors[i] is None else -(cfg.seam / 2 + spread))
+        p.edge_offsets = offs
+
+    def _relax(self, des: Design, checker):
+        """Shrink seams back toward seam/2 where the exact solid check allows."""
+        cfg = self.cfg
+        relaxed = 0
+        for p in des.pieces.values():
+            for i, nb in enumerate(p.edge_neighbors):
+                target = -cfg.seam / 2 if nb is not None else 0.0
+                if p.edge_offsets[i] >= target - 1e-9:
+                    continue
+                old = p.edge_offsets[i]
+                for frac in (1.0, 0.5):
+                    p.edge_offsets[i] = old + (target - old) * frac
+                    if not _valid_offsets(des, p):
+                        continue
+                    checker.rebuild([p.id])
+                    if not checker.check_pairs([f"piece:{p.id}"]) and _holes_ok(des, p):
+                        relaxed += 1
+                        break
+                else:
+                    p.edge_offsets[i] = old
+                    checker.rebuild([p.id])
+        return relaxed
+
+    def _fix_loop(self, des: Design):
+        from .collision import Checker
+
+        cfg = self.cfg
+        checker = Checker(des)
+        relaxed = self._relax(des, checker)
+        self.note("seam_relaxation", edges_relaxed=relaxed)
+        for it in range(cfg.max_fix_iterations):
+            issues = checker.check_pairs()
+            if not issues:
+                break
+            touched = set()
+            for iss in issues:
+                a, b = iss["a"], iss["b"]
+                if iss["type"] == "piece-piece":
+                    pa, pb = des.pieces[int(a.split(":")[1])], des.pieces[int(b.split(":")[1])]
+                    _inset_towards(des, pa, pb, 0.25)
+                    _inset_towards(des, pb, pa, 0.25)
+                    touched |= {pa.id, pb.id}
+                elif iss["type"] in ("pin-piece", "keepout"):
+                    names = [a, b]
+                    piece = next((des.pieces[int(n.split(":")[1])] for n in names if n.startswith("piece:")), None)
+                    if piece is None:
+                        continue
+                    other = next(n for n in names if not n.startswith("piece:"))
+                    if other.startswith("pin:"):
+                        q = des.pins[other[4:]]
+                        if Polygon(des.top_poly(piece)).contains(Polygon(_circle(q.xy, 0.1))):
+                            if q.id not in piece.clearance_pin_ids:
+                                piece.clearance_pin_ids.append(q.id)
+                                self.note("clearance_hole_added", piece=piece.label, pin=q.id)
+                        else:
+                            _inset_near_point(des, piece, q.xy, 0.4)
+                    touched.add(piece.id)
+            checker.rebuild(list(touched))
+            self.note("fix_iteration", iteration=it + 1, issues=len(issues), pieces=sorted(touched))
+        des._checker = checker
+
+
+def _circle(c, r, n=16):
+    a = np.linspace(0, 2 * np.pi, n, endpoint=False)
+    return np.column_stack([c[0] + r * np.cos(a), c[1] + r * np.sin(a)])
+
+
+def _valid_offsets(des: Design, p: Piece) -> bool:
+    P = Polygon(des.top_poly(p))
+    return P.is_valid and P.area > 0.5 * Polygon(p.design_poly).area
+
+
+def _min_web(des: Design, p: Piece) -> float:
+    outline = Polygon(des.outline_uv(p))
+    w = 1e9
+    for h in des.hole_polys_uv(p):
+        H = Polygon(h)
+        w = min(w, outline.exterior.distance(H) if outline.contains(H) else -1.0)
+    return w
+
+
+def _holes_ok(des: Design, p: Piece) -> bool:
+    outline = Polygon(des.outline_uv(p))
+    for h in des.hole_polys_uv(p):
+        if outline.exterior.distance(Polygon(h)) < des.cfg.hole_edge_margin - 1e-6 or not outline.contains(Polygon(h)):
+            return False
+    return True
+
+
+def _inset_towards(des: Design, p: Piece, q: Piece, amount: float):
+    Q = Polygon(des.top_poly(q)).buffer(3.0)
+    pts = p.design_poly
+    for i in range(len(pts)):
+        e = LineString([pts[i], pts[(i + 1) % len(pts)]])
+        if e.intersects(Q):
+            p.edge_offsets[i] -= amount
+
+
+def _inset_near_point(des: Design, p: Piece, xy, amount: float):
+    pts = p.design_poly
+    best, bd = None, 1e9
+    for i in range(len(pts)):
+        d = LineString([pts[i], pts[(i + 1) % len(pts)]]).distance(Polygon(_circle(xy, 0.1)))
+        if d < bd:
+            best, bd = i, d
+    if best is not None:
+        p.edge_offsets[best] -= amount
+
+
+def build_design(polys, W, H, cfg: Config | None = None, name="design", log=print) -> Design:
+    return Builder(cfg or Config(), log).build(polys, W, H, name)

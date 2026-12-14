@@ -1,0 +1,147 @@
+"""Command line interface.
+
+  python -m acrylic_relief samples  --out data
+  python -m acrylic_relief config   --out configs/default.json
+  python -m acrylic_relief build    data/portrait_voronoi.json --config configs/prototype_150.json --out out/portrait
+  python -m acrylic_relief export   out/portrait/design.json --out out/portrait_regen
+  python -m acrylic_relief validate out/portrait/design.json
+  python -m acrylic_relief pins     --out out/pin_library
+  python -m acrylic_relief build    data/x.json --out out/x --set acrylic_t=2 --set elevation.top_max=30
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+
+from .config import Config
+
+
+def _apply_sets(cfg: Config, sets: list[str]):
+    for s in sets or []:
+        key, val = s.split("=", 1)
+        try:
+            v = json.loads(val)
+        except json.JSONDecodeError:
+            v = val
+        obj = cfg
+        parts = key.split(".")
+        for p in parts[:-1]:
+            obj = getattr(obj, p)
+        if not hasattr(obj, parts[-1]):
+            raise SystemExit(f"unknown parameter {key}")
+        setattr(obj, parts[-1], v)
+
+
+def cmd_build(a):
+    from .export import export_all
+    from .inputs import load_polygons
+    from .solver import build_design
+
+    cfg = Config.load(a.config)
+    _apply_sets(cfg, a.set)
+    W, H, polys = load_polygons(a.input)
+    name = a.name or os.path.splitext(os.path.basename(a.input))[0]
+    des = build_design(polys, W, H, cfg, name)
+    export_all(des, a.out, with_3d=not a.no_3d, with_render=not a.no_render)
+    print(f"outputs -> {a.out}")
+    return 0 if des.report["summary"]["errors"] == 0 else 2
+
+
+def cmd_export(a):
+    from .analysis import finalize
+    from .export import export_all
+    from .model import Design
+
+    des = Design.load(a.design)
+    notes = des.report.get("build_notes", [])
+    finalize(des, notes)
+    export_all(des, a.out, with_3d=not a.no_3d, with_render=not a.no_render)
+    print(f"regenerated from {a.design} -> {a.out}")
+    return 0 if des.report["summary"]["errors"] == 0 else 2
+
+
+def cmd_validate(a):
+    from .analysis import finalize
+    from .model import Design
+
+    des = Design.load(a.design)
+    r = finalize(des, des.report.get("build_notes", []))
+    for i in r["issues"]:
+        print(f"  [{i.get('severity')}] {i.get('type')} {i.get('a', '')} {i.get('b', '')} {i.get('value', '')}")
+    return 0 if r["summary"]["errors"] == 0 else 2
+
+
+def cmd_samples(a):
+    from .samples import write_all
+
+    for p in write_all(a.out):
+        print(p)
+    return 0
+
+
+def cmd_config(a):
+    Config().save(a.out)
+    print(a.out)
+    return 0
+
+
+def cmd_pins(a):
+    """Export the standard pin library (every seat type + snap-off masters)."""
+    from .meshes import pin_manifold, to_trimesh
+    from .pins import PinLibrary
+
+    cfg = Config.load(a.config)
+    lib = PinLibrary(cfg.pins)
+    os.makedirs(a.out, exist_ok=True)
+    rows = ["code,sku,shank,seat_tier,seat_z,seat_d,pass_d,hole_passage_d"]
+    for s in lib.seats:
+        to_trimesh(pin_manifold(lib, s, cfg.base.thickness, print_features=True)).export(
+            os.path.join(a.out, f"{s.code}.stl"))
+        rows.append(f"{s.code},{s.sku},{s.shank},{s.tier},{s.z},{cfg.pins.tier_diams[s.tier]},"
+                    f"{cfg.pins.tier_diams[s.tier + 1]},{2 * lib.rho(s):.3f}")
+    with open(os.path.join(a.out, "pin_library.csv"), "w") as fh:
+        fh.write("\n".join(rows) + "\n")
+    print(f"{len(lib.seats)} pin types -> {a.out}; seat range {lib.z_range}")
+    return 0
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(prog="acrylic_relief", description=__doc__,
+                                 formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    b = sub.add_parser("build", help="polygons -> verified design + all production files")
+    b.add_argument("input")
+    b.add_argument("--config")
+    b.add_argument("--out", required=True)
+    b.add_argument("--name")
+    b.add_argument("--set", action="append", help="override a parameter, e.g. acrylic_t=2")
+    b.add_argument("--no-3d", action="store_true")
+    b.add_argument("--no-render", action="store_true")
+    b.set_defaults(fn=cmd_build)
+    e = sub.add_parser("export", help="regenerate every output from design.json")
+    e.add_argument("design")
+    e.add_argument("--out", required=True)
+    e.add_argument("--no-3d", action="store_true")
+    e.add_argument("--no-render", action="store_true")
+    e.set_defaults(fn=cmd_export)
+    v = sub.add_parser("validate", help="re-run every check on design.json")
+    v.add_argument("design")
+    v.set_defaults(fn=cmd_validate)
+    s = sub.add_parser("samples", help="write synthetic test inputs")
+    s.add_argument("--out", default="data")
+    s.set_defaults(fn=cmd_samples)
+    c = sub.add_parser("config", help="write the default config")
+    c.add_argument("--out", required=True)
+    c.set_defaults(fn=cmd_config)
+    p = sub.add_parser("pins", help="export the standard pin library STLs")
+    p.add_argument("--config")
+    p.add_argument("--out", required=True)
+    p.set_defaults(fn=cmd_pins)
+    a = ap.parse_args(argv)
+    return a.fn(a)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

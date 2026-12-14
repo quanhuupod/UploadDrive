@@ -75,7 +75,35 @@ Chú giải: ✅ xác nhận và đã sửa · ❌ reviewer sai (có chứng min
 
 ## 2. Trước / sau (5 dataset)
 
-TABLE_PLACEHOLDER
+| Dataset | Profile | Errors | Software | Overall | Widest gap (mm) | Max tilt (°) | Tilt error worst (°) | Height error worst (mm) | Drift worst (mm) | Main errors |
+|---|---|---|---|---|---|---|---|---|---|---|
+| portrait_voronoi | before (R1, reported PASS) | 0 | PASS | PASS (wrong: no gates) | 1.74 | 13.1 | 1.19 | 0.661 | 0.891 | — |
+| portrait_voronoi | after R2, default (assumed) | 1 | FAIL | FAIL: nominal_geometry, dimensional_accuracy, contact_mechanics | 3.53 | 16.7 | 2.44 | 1.19 | 0.784 | gap-too-large |
+| portrait_voronoi | after R2, high precision* | 2 | FAIL | FAIL: nominal_geometry, dimensional_accuracy, contact_mechanics | 1.78 | 13.1 | 1.02 | 0.549 | 0.295 | base-edge |
+| cat_triangles | before (R1, reported PASS) | 0 | PASS | PASS (wrong: no gates) | 2.24 | 15.8 | 1.72 | 0.957 | 1.12 | — |
+| cat_triangles | after R2, default (assumed) | 2 | FAIL | FAIL: nominal_geometry, worst_case_tolerance, dimensional_accuracy, contact_mechanics | 3.71 | 14.2 | 2.33 | 1.33 | 1.05 | gap-too-large, tolerance-bearing_contour_ok |
+| cat_triangles | after R2, high precision* | 0 | PASS | FAIL: dimensional_accuracy, contact_mechanics | 1.85 | 16.1 | 1.19 | 0.722 | 0.313 | — |
+| geometric_quads | before (R1, reported PASS) | 0 | PASS | PASS (wrong: no gates) | 2 | 14.6 | 1.41 | 0.888 | 0.941 | — |
+| geometric_quads | after R2, default (assumed) | 1 | FAIL | FAIL: nominal_geometry, dimensional_accuracy, contact_mechanics | 3.91 | 13.9 | 2.81 | 1.38 | 0.777 | gap-too-large |
+| geometric_quads | after R2, high precision* | 0 | PASS | FAIL: dimensional_accuracy, contact_mechanics | 2.18 | 14.6 | 1.53 | 0.942 | 0.31 | — |
+| slivers | before (R1, reported PASS) | 0 | PASS | PASS (wrong: no gates) | 2.25 | 14.7 | 1.62 | 1.06 | 1.24 | — |
+| slivers | after R2, default (assumed) | 1 | FAIL | FAIL: nominal_geometry, dimensional_accuracy, contact_mechanics | 4.49 | 14.5 | 2.54 | 1.45 | 0.749 | gap-too-large |
+| slivers | after R2, high precision* | 2 | FAIL | FAIL: nominal_geometry, dimensional_accuracy, contact_mechanics | 2.63 | 14.7 | 1.23 | 0.878 | 0.476 | base-edge, gap-too-large |
+| calibration | before (R1, reported PASS) | 0 | PASS | PASS (wrong: no gates) | 8.78 | 24 | 0.632 | 0.687 | 0.834 | — |
+| calibration | after R2, default (assumed) | 0 | PASS | FAIL: dimensional_accuracy, contact_mechanics | 8.78 | 17.8 | 1.16 | 1.22 | 0.679 | — |
+| calibration | after R2, high precision* | 0 | PASS | FAIL: dimensional_accuracy, contact_mechanics | 8.78 | 24 | 0.698 | 0.738 | 0.258 | — |
+
+\* High-precision profile (SENSITIVITY ONLY, not the default): base_hole_pos 0.02, hole_pos 0.02, plug_play 0.01, perpendicularity 0.15°, shoulder_z 0.05, base_flatness 0.1, acrylic_t 0.1. It shows the tolerance budget needed; even so, dimensional accuracy still FAILS against the 1° / 0.3 / 0.2 mm targets.
+
+Physical targets (unchanged): tilt ≤ 1°, height ≤ 0.3 mm, drift ≤ 0.2 mm. Visible gap limit: 2.5 mm (unchanged).
+
+Ghi chú:
+- "Trước" là kết quả vòng 1: báo PASS dù mọi sai số worst case đều vượt mục tiêu. Đây chính là lỗi E mà reviewer chỉ ra.
+- Ở profile mặc định, gap rộng hơn vì giờ cộng đủ envelope worst case: xoay, Z, nghiêng trục, độ võng do tải.
+- calibration: ở profile mặc định, tấm 03 bị kẹp về 17,75°, do chọn đầu chốt theo worst case với sai số nghiêng dự đoán. Ở profile chính xác cao, tấm này đạt lại 24°.
+- `base-edge` (profile chính xác cao: portrait 19.1 và 23.1, slivers): đây là lỗi hình học thật, không phải bug. Ví dụ chốt 19.1 nằm ở góc (6,5; 6,5), lớp khoá có hai chốt cách nhau 180°. Ở góc xoay tốt nhất vẫn chỉ còn 6,5 − 3,6·cos45° − 0,75 = 3,204 mm < 4,0. Giữ FAIL.
+- Số liệu đầy đủ: `reports/r2/summary.json`, `reports/r2/sensitivity_precision.json`; số "trước" ở `reports/after/summary.json`.
+
 
 ## 3. Vấn đề còn mở / blocker
 
@@ -85,7 +113,8 @@ TABLE_PLACEHOLDER
 4. **Cơ học tiếp xúc:** p0 ở vai lớn (khoảng 80 MPa ở 1 N, điểm tiếp xúc elip rất hẹp). Mô hình là đàn hồi tuyến tính; vật liệu thật có chảy dẻo hoặc từ biến. Đây là **blocker chưa giải**, cần mẫu đối chứng B6.
 5. **Giữ chốt (retention), crush của gân, từ biến, lão hoá:** UNVALIDATED.
 6. **Định tâm bằng gân** (`assume_rib_centering`) là giả định: đúng khi độ dôi worst case ≥ 0 (0,005 mm, biên rất mỏng), nhưng chưa đo.
-7. **Phương án 1–2 chốt:** chưa có (giữ nguyên phạm vi).
+7. **Chốt khoá gần mép tấm nền:** bước đặt chốt chưa tính tới lỗ chốt khoá. Chốt ở góc, với lớp khoá 180°, vi phạm mép 4 mm (thấy ở profile chính xác cao). Cần thêm ràng buộc vào bước đặt chốt (P0, chưa làm).
+8. **Phương án 1–2 chốt:** chưa có (giữ nguyên phạm vi).
 
 ## 4. Danh sách UNVALIDATED (cần dữ liệu vật lý)
 rib_crush_max, lực giữ và kéo tuột (tấm và chốt cắm, tách riêng), từ biến khi treo 72 h / 7 ngày / 30 ngày, crazing, biến dạng dư ở vai, kerf và độ côn thật, dung sai in FDM giữa các chốt và giữa các lần in, độ phẳng tấm nền, poka-yoke vật lý, đường cong lực–dịch chuyển. Tất cả bảng đo trong `kit/measurements/` **để trống**.

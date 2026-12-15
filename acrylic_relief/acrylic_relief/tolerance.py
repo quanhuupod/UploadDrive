@@ -381,6 +381,11 @@ def piece_tolerance(des, p, mc: bool = True) -> dict:
         hA = holes[a_pin.id]
         a_play = fit_stack(cfg, lib, a_pin.seat(lib), des.pin_head(a_pin), tilt, hA["rho"])["LMC"]["clearance"]
     env = piece_envelope(des, p, holes, load_deflection=_load_deflection(des, p))
+    if env.get("unbounded"):
+        issues.append({"type": "tolerance-pose-unbounded", "a": f"piece:{p.id}", "severity": "error",
+                       "gate": "worst_case_tolerance",
+                       "what": "pose set not bounded by the pin constraints (or not computable): "
+                               "in-plane motion is not controlled"})
     for q in pins:
         h = holes[q.id]
         seat = q.seat(lib)

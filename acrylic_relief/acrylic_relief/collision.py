@@ -101,9 +101,13 @@ def fcl_distance(a: Body, b: Body, nearest=False):
 
 
 def penetration_depth(m: Manifold) -> float:
-    """Upper estimate of the penetration depth of an intersection solid: its
-    smallest extent along its principal axes (R2 #26). A thin sliver of
-    large area has a tiny volume but this depth is what matters."""
+    """INTERSECTION THICKNESS: the smallest extent of the intersection solid
+    along its principal axes. R3 #6: this is NOT the minimum translation
+    distance (a 2 mm cube inside a 10 mm cube: thickness 2, MTD 6) and is
+    never used to ACCEPT a contact: any intersection volume > VOL_EPS is an
+    error whatever its thickness; the thickness only promotes tiny-volume
+    slivers to errors. Seat contacts use the analytic signed distance
+    (seat_signed_distance)."""
     if m.is_empty():
         return 0.0
     V = np.asarray(m.to_mesh().vert_properties)[:, :3]
@@ -113,6 +117,23 @@ def penetration_depth(m: Manifold) -> float:
     _, _, Wt = np.linalg.svd(C, full_matrices=False)
     ext = (C @ Wt.T).max(axis=0) - (C @ Wt.T).min(axis=0)
     return float(ext.min())
+
+
+def seat_signed_distance(des, p, q, n: int = 7200) -> float:
+    """Signed distance (mm) between the shoulder fillet torus of pin q and
+    the bottom half-space of plate p: min over the torus core circle of the
+    distance to the bottom plane, minus r_f. 0 = tangent (seated), < 0 =
+    penetration depth along the plate normal."""
+    lib = des.lib
+    seat = q.seat(lib)
+    rf = lib.r_f
+    Re = lib.seat_radius(seat) - rf
+    ph = np.linspace(0, 2 * math.pi, n, endpoint=False)
+    P = np.column_stack([q.xy[0] + Re * np.cos(ph), q.xy[1] + Re * np.sin(ph), np.full(n, seat.z - rf)])
+    top = p.plane.lift(np.array([q.xy]))[0]
+    N = p.plane.normal
+    dist = (top - P) @ N - des.t   # >0: core point below the bottom face
+    return float(dist.min() - rf)
 
 
 def classify(a: Body, b: Body) -> tuple[str, float, float]:
@@ -165,6 +186,7 @@ class Checker:
         self.pin_err: dict[str, float] = {}
         self.solid_problems: list[str] = []
         self.rib_overlap: dict[str, float] = {}
+        self.seat_sd: dict[str, float] = {}
         self.rebuild()
 
     def _env(self, pid) -> dict:
@@ -309,6 +331,17 @@ class Checker:
                                        "volume_mm3": round(rv, 5), "limit": round(bound, 5), "severity": "error",
                                        "gate": "nominal_collision",
                                        "what": "rib/plate overlap larger than the rib interference allows"})
+                # R3 #6: ANALYTIC signed distance of the shoulder fillet torus to
+                # the plate bottom half-space (exact, no tessellation): negative
+                # = penetration (along the plate normal, i.e. the minimum
+                # translation for this pair of primitives)
+                sd = seat_signed_distance(des, p, q)
+                self.seat_sd[q.id] = round(sd, 6)
+                if sd < -DEPTH_EPS:
+                    issues.append({"type": "own-pin", "a": pb.name, "b": f"pin:{q.id}", "distance": round(sd, 5),
+                                   "severity": "error", "gate": "nominal_collision",
+                                   "what": "analytic: shoulder fillet penetrates the plate bottom"})
+                    continue
                 d, (pa, pp) = fcl_distance(pb, low, nearest=True)
                 worst = max(worst, d)
                 if d > eps + 0.05:

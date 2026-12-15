@@ -24,10 +24,13 @@ def key_rotations(des: Design) -> dict[str, float]:
     the peg holes over their limits: other base holes (min_web) and the
     plate edge (min_edge). Margins, not raw distances, because the two
     limits differ. Regenerable from design.json."""
+    from .pins import sku_key_map
+    sig = tuple(sorted(sku_key_map(des)["class"].items())) if des.cfg.pins.key_angles else ()
     cache = getattr(des, "_key_rot", None)
-    if cache is not None and set(cache) == set(des.pins):
+    if cache is not None and set(cache) == set(des.pins) and getattr(des, "_key_rot_sig", None) == sig:
         return cache
-    from .pins import key_class, key_peg_xy
+    des._key_rot_sig = sig
+    from .pins import key_peg_xy, pin_key_class
     c = des.cfg.pins
     out: dict[str, float] = {}
     if not c.key_angles:
@@ -37,7 +40,7 @@ def key_rotations(des: Design) -> dict[str, float]:
     fixed += [keyhole_shape(des, k) for k in des.keyholes]
     r = c.key_peg_d / 2 + c.key_clear
     for q in sorted(des.pins.values(), key=lambda q: q.id):
-        cls = key_class(c, q.seat(des.lib).z)
+        cls = pin_key_class(des, q)
         others = [f for f in fixed if f.distance(Point(q.x, q.y)) > pin_hole_d(des) / 2 + 1e-6]
         best, bd = 0.0, -1e9
         for rot in np.arange(0.0, 360.0, 5.0):
@@ -54,13 +57,13 @@ def key_rotations(des: Design) -> dict[str, float]:
 
 
 def peg_holes(des: Design, q) -> list[tuple[tuple[float, float], float]]:
-    from .pins import key_class, key_peg_xy
+    from .pins import key_peg_xy, pin_key_class
     c = des.cfg.pins
     if not c.key_angles:
         return []
     rot = key_rotations(des).get(q.id, 0.0)
     r = c.key_peg_d / 2 + c.key_clear
-    return [((float(x), float(y)), r) for x, y in key_peg_xy(c, key_class(c, q.seat(des.lib).z), rot, (q.x, q.y))]
+    return [((float(x), float(y)), r) for x, y in key_peg_xy(c, pin_key_class(des, q), rot, (q.x, q.y))]
 
 
 def base_hole_poly(des: Design, q) -> Polygon:

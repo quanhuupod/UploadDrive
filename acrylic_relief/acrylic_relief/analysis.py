@@ -198,7 +198,22 @@ def finalize(des: Design, notes: list[dict], log=print):
         elif min(v.values()) < 0.15:
             occ_issues.append({"type": "occluded-oblique", "a": lbl, "value": min(v.values()),
                                "severity": "warning"})
-    all_issues = issues + aiss + hw + liss + siss + tiss + biss + gap_issues + occ_issues + bmiss
+    # R3 #9: full-SKU poka-yoke, worst-case cross-fit matrix
+    poka = {}
+    pk_iss = []
+    if des.cfg.pins.key_angles and des.pins:
+        from .pins import sku_compat_matrix, sku_key_map
+        poka = sku_compat_matrix(des)
+        poka["shared_class_pairs"] = sku_key_map(des)["shared_class_pairs"]
+        if poka["status"] != "FULL":
+            pk_iss.append({"type": "poka-yoke-partial", "severity": "warning", "gate": "assembly_feasibility",
+                           "value": len(poka["cross_fit_pairs"]),
+                           "what": "some SKUs can be inserted in another SKU's base holes (worst-case radii): "
+                                   "poka-yoke is PARTIAL - see report.poka_yoke.cross_fit_pairs"})
+        if not poka["same_sku_fits_worst"]:
+            pk_iss.append({"type": "poka-yoke-fit", "severity": "error", "gate": "assembly_feasibility",
+                           "what": "at worst-case radii a pin may not enter its OWN peg holes"})
+    all_issues = issues + aiss + hw + liss + siss + tiss + biss + gap_issues + occ_issues + bmiss + pk_iss
     errors = [i for i in all_issues if i.get("severity") == "error"]
     warns = [i for i in all_issues if i.get("severity") == "warning"]
     tilts = [math.degrees(p.plane.tilt) for p in des.pieces.values()]
@@ -231,6 +246,7 @@ def finalize(des: Design, notes: list[dict], log=print):
         "issues": all_issues,
         "build_notes": notes,
         "verification_status": verification_status(not errors, errors),
+        "poka_yoke": poka,
     }
     s = des.report["summary"]
     log(f"[{des.meta.get('name')}] pieces={s['pieces']} pins={s['pins']} types={s['pin_types_used']} "

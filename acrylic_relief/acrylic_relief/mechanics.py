@@ -99,7 +99,7 @@ def hertz_line(q: float, R1: float, Es: float) -> dict:
     return {"b_mm": b, "p0_mpa": 2 * q / (math.pi * b), "load_per_len_n_mm": q}
 
 
-def shoulder_contact(F: float, R: float, rf: float, tilt: float, mc) -> dict:
+def shoulder_contact(F: float, R: float, rf: float, tilt: float, mc, bearing: float | None = None) -> dict:
     """R2 #19: plate on the shoulder fillet torus. Principal radii at the
     contact: R1 = rf (tube), R2 = Rc / sin(theta) with Rc = R - rf + rf sin(theta)
     (normal section along the parallel circle; Meusnier). A flat plate
@@ -115,7 +115,41 @@ def shoulder_contact(F: float, R: float, rf: float, tilt: float, mc) -> dict:
     # max tensile stress at the contact edge, circular-contact formula
     # (1 - 2 nu)/3 p0 used as an ESTIMATE for the ellipse (acrylic side)
     out["tensile_edge_est_mpa"] = (1 - 2 * mc.acrylic_nu) / 3 * out["p0_mpa"]
+    out.update(contact_regime(out, Rc, rf, tilt, mc, bearing))
     return out
+
+
+def contact_regime(c: dict, Rc: float, rf: float, tilt: float, mc, bearing: float | None = None) -> dict:
+    """R3 #7: which contact model applies. Hertz needs a contact small
+    compared with both principal radii, away from edges, and elastic.
+      flat annular   : tilt < 0.5 deg (whole ring bears; line contact)
+      near-flat      : the ellipse major semi-axis a is not small vs the
+                       ring radius Rc (a > 0.25 Rc): the patch follows the
+                       ring curvature -> elliptical Hertz NOT applicable
+      outside Hertz  : a / R2 > 0.1 or b / R1 > 0.1 (contact not small)
+      edge contact   : radial half-width b reaches the hole rim (bearing < b)
+      elastic-plastic: p0 > 1.6 Y (yield onset under a Hertz contact), Y =
+                       the lower of the assumed yield stresses
+    The (1 - 2 nu)/3 p0 tensile value is an estimate, not a failure
+    criterion. Every regime stays UNVALIDATED until measured."""
+    regs = []
+    a, b = c.get("a_mm"), c.get("b_mm")
+    if tilt < math.radians(0.5):
+        regs.append("flat annular (line)")
+    else:
+        if a is not None and a > 0.25 * Rc:
+            regs.append("near-flat transition")
+        if (a is not None and c.get("R2_mm") and a / c["R2_mm"] > 0.1) or (b is not None and b / rf > 0.1):
+            regs.append("outside Hertz validity (contact not small vs radius)")
+        if not regs:
+            regs.append("local toroidal (elliptical Hertz)")
+    if bearing is not None and b is not None and bearing < b:
+        regs.append("edge contact (patch reaches the hole rim)")
+    Y = min(mc.pin_yield_mpa, getattr(mc, "acrylic_yield_mpa", mc.pin_yield_mpa))
+    if c["p0_mpa"] > 1.6 * Y:
+        regs.append("elastic-plastic (p0 > 1.6 Y)")
+    ok = regs in (["local toroidal (elliptical Hertz)"], ["flat annular (line)"])
+    return {"regime": regs, "hertz_applicable": bool(ok)}
 
 
 def hertz_torus_plane(F, r_tube, r_ring, tilt, E1, nu1, E2, nu2) -> dict:
@@ -168,6 +202,12 @@ def allowable(cfg) -> float:
     return mc.pin_yield_mpa * mc.fdm_interlayer_factor * mc.creep_factor / mc.safety_factor
 
 
+def allowable_short(cfg) -> float:
+    """Short-term (assembly) screening value: no creep knock-down."""
+    mc = cfg.mechanics
+    return mc.pin_yield_mpa * mc.fdm_interlayer_factor / mc.safety_factor
+
+
 def wall_reactions(pins_xyz, com, W: float, shear_share) -> np.ndarray:
     """R2 #16: axial reactions N_i (along +Z, out of the wall; N > 0 pulls
     the plate TOWARDS the wall = retention must hold it; N < 0 = the plate
@@ -185,6 +225,58 @@ def wall_reactions(pins_xyz, com, W: float, shear_share) -> np.ndarray:
     if len(P) == 3:
         return np.linalg.solve(A, rhs)
     return np.linalg.lstsq(A, rhs, rcond=None)[0]
+
+
+def wall_reactions_full(pins_xyz, com, W: float, shear_share=None) -> dict:
+    """R3 #11: full 6-equation equilibrium of a wall-hung plate (art frame:
+    x horizontal, y up the wall, z out of the wall; gravity -y at com).
+    Reactions F_i = (X_i, S_i, N_i) at the pin load points r_i = (x, y, z):
+        sum X = 0                 sum S = W               sum N = 0
+        sum (y N - z S) = -W z_com
+        sum (z X - x N) = 0
+        sum (x S - y X) =  W x_com
+    9 unknowns, 6 equations: statically INDETERMINATE. Two closures:
+      shear_share = None -> 'elastic': the in-plane (X, S) of a rigid plate
+        on 3 identical isotropic springs (exact for equal pin stiffness),
+        then N from the 3 remaining equations (determinate);
+      shear_share given  -> S_i = share_i W, and (X, N) = the minimum-norm
+        solution of the 5 remaining equations.
+    Returns X, S, N and the equation residuals (must be ~0)."""
+    P = np.asarray(pins_xyz, float)
+    x, y, z = P[:, 0], P[:, 1], P[:, 2]
+    n = len(P)
+    xc, yc, zc = (float(v) for v in com)
+    if shear_share is None:
+        # rigid plate, springs k: F_i = k (u + phi e_z x (r_i - c)), c = pin centroid
+        cx, cy = x.mean(), y.mean()
+        dx, dy = x - cx, y - cy
+        Jr = float(np.sum(dx * dx + dy * dy))
+        # sum F = n k u = (0, W); moment about c: k phi Jr = W (xc - cx)
+        ux, uy = 0.0, W / n
+        phi = W * (xc - cx) / Jr if Jr > 1e-12 else 0.0
+        X = ux - phi * dy
+        S = uy + phi * dx
+        A = np.vstack([np.ones(n), y, -x])
+        rhs = np.array([0.0, -W * zc + float(np.sum(z * S)), -float(np.sum(z * X))])
+        N = np.linalg.lstsq(A, rhs, rcond=None)[0]
+        case = "elastic (equal pin stiffness)"
+    else:
+        S = W * np.asarray(shear_share, float)
+        Z0 = np.zeros(n)
+        # unknowns [X (n), N (n)]
+        A = np.vstack([np.concatenate([np.ones(n), Z0]),
+                       np.concatenate([Z0, np.ones(n)]),
+                       np.concatenate([Z0, y]),
+                       np.concatenate([z, -x]),
+                       np.concatenate([-y, Z0])])
+        rhs = np.array([0.0, 0.0, -W * zc + float(np.sum(z * S)), 0.0, W * xc - float(np.sum(x * S))])
+        sol = np.linalg.lstsq(A, rhs, rcond=None)[0]
+        X, N = sol[:n], sol[n:]
+        case = "prescribed shear shares, min-norm (X, N)"
+    res = [float(np.sum(X)), float(np.sum(S) - W), float(np.sum(N)),
+           float(np.sum(y * N - z * S) + W * zc), float(np.sum(z * X - x * N)),
+           float(np.sum(x * S - y * X) - W * xc)]
+    return {"X": X, "S": S, "N": N, "residuals": res, "case": case}
 
 
 def piece_mechanics(des, p) -> tuple[dict, list[dict]]:
@@ -215,30 +307,48 @@ def piece_mechanics(des, p) -> tuple[dict, list[dict]]:
         worst = max(worst, peak)
         res["pins"][q.id] = {"z_load_mm": round(z_load, 3), "single_pin": one, "shared": shared,
                              "sigma_peak_single_mpa": peak}
-    # R2 #16: force + moment equilibrium for several shear distributions
+    # R3 #11: full 6-equation equilibrium for several closures (elastic,
+    # equal shear, all shear on each pin); every case satisfies all six
+    # equations (residuals reported). None of them is assumed to be THE
+    # worst case: each quantity takes its max over the cases.
     xyz = [(q.x, q.y, z) for q, z in zip(pins, zl)]
-    cases = {"equal": [1.0 / n] * n}
+    cases = {"elastic": None, "equal": [1.0 / n] * n}
     for k, q in enumerate(pins):
-        cases[f"all_on_{q.id}"] = [1.0 if i == k else 0.0 for i in range(n)]
+        cases[f"all_shear_on_{q.id}"] = [1.0 if i == k else 0.0 for i in range(n)]
     reac = {}
     for name, share in cases.items():
         try:
-            reac[name] = wall_reactions(xyz, com, W, share)
+            reac[name] = wall_reactions_full(xyz, com, W, share)
         except np.linalg.LinAlgError:
             continue
-    pull = max((float(v.max()) for v in reac.values()), default=0.0)
-    press = max((float(-v.min()) for v in reac.values()), default=0.0)
-    res["wall_reactions_n"] = {k: [round(float(x), 5) for x in v] for k, v in reac.items()}
+    pull = max((float(np.max(v["N"])) for v in reac.values()), default=0.0)
+    press = max((float(-np.min(v["N"])) for v in reac.values()), default=0.0)
+    lat = max((float(np.max(np.hypot(v["X"], v["S"]))) for v in reac.values()), default=0.0)
+    res["wall_reactions_n"] = {k: {"X": [round(float(a), 5) for a in v["X"]],
+                                   "S": [round(float(a), 5) for a in v["S"]],
+                                   "N": [round(float(a), 5) for a in v["N"]],
+                                   "max_abs_residual": float(f"{max(abs(r) for r in v['residuals']):.3g}")}
+                               for k, v in reac.items()}
     res["pullout_needed_n"] = round(max(pull, 0.0), 5)
-    res["pullout_method"] = "3x3 force/moment equilibrium, worst shear distribution (R2 #16)"
+    res["lateral_max_n"] = round(lat, 5)
+    res["pullout_method"] = "6-equation equilibrium, max over elastic / shear-share closures (R3 #11)"
+    # pin bending with the largest lateral reaction of each pin over the cases
+    for k, q in enumerate(pins):
+        Fk = max(float(np.hypot(v["X"][k], v["S"][k])) for v in reac.values()) if reac else W
+        sec = pin_sections(des, q, Fk, zl[k])
+        pk = max(v["sigma_peak_mpa"] for v in sec.values() if isinstance(v, dict))
+        res["pins"][q.id]["equilibrium_lateral_n"] = round(Fk, 5)
+        res["pins"][q.id]["sigma_peak_equilibrium_mpa"] = pk
+        worst = max(worst, pk)
     res["pullout_available_n"] = None  # = rib retention, to be MEASURED (kit A6/B2)
     # contact mechanics (R2 #19) ---------------------------------------
     tilt = p.plane.tilt
     seat0 = pins[0].seat(lib)
     rf = max(cfg.pins.seat_fillet, 0.05)
     R = lib.seat_radius(seat0)
-    c_press = shoulder_contact(mc.press_force_n / n, R, rf, tilt, mc)
-    c_hang = shoulder_contact(max(press, W), R, rf, tilt, mc)
+    brg = min((lib.bearing(q.seat(lib), tilt) for q in pins), default=None)
+    c_press = shoulder_contact(mc.press_force_n / n, R, rf, tilt, mc, brg)
+    c_hang = shoulder_contact(max(press, W), R, rf, tilt, mc, brg)
     res["shoulder_contact"] = {
         "press": _r(c_press), "wall_hung": _r(c_hang),
         "press_per_pin_n": round(mc.press_force_n / n, 3),
@@ -256,6 +366,11 @@ def piece_mechanics(des, p) -> tuple[dict, list[dict]]:
                        "severity": "error", "gate": "mechanical_screening",
                        "what": "peak bending stress (one pin carries the weight) above the screening threshold"})
     for nm, c in (("press", c_press), ("wall_hung", c_hang)):
+        if not c["hertz_applicable"]:
+            issues.append({"type": "seat-contact-regime", "a": f"piece:{p.id}", "case": nm,
+                           "regime": c["regime"], "severity": "warning", "gate": "contact_mechanics",
+                           "what": f"{nm}: elastic Hertz not applicable ({', '.join(c['regime'])}); "
+                                   "contact UNVALIDATED - needs kit B5/B6"})
         if c["tensile_edge_est_mpa"] > mc.acrylic_craze_mpa or c["p0_mpa"] > mc.pin_yield_mpa:
             issues.append({"type": "seat-contact-stress", "a": f"piece:{p.id}", "case": nm,
                            "value": round(c["p0_mpa"], 2), "tensile_est": round(c["tensile_edge_est_mpa"], 2),

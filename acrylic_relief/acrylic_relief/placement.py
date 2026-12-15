@@ -73,7 +73,10 @@ def candidate_points(poly_xy: np.ndarray, plane: Plane, cfg: Config, lib: PinLib
     ok = d_edge >= need
     # base plate: hole must keep min_edge material to the plate border
     m = cfg.base.margin
-    bedge = cfg.base.min_edge + (cfg.pins.plug_d + cfg.base.hole_fit) / 2 + cfg.tolerance
+    r_hole = (cfg.pins.plug_d + cfg.base.hole_fit) / 2
+    if cfg.pins.key_angles:  # R3 #9: the peg holes (any rotation) must keep min_edge too
+        r_hole = max(r_hole, cfg.pins.key_r + cfg.pins.key_peg_d / 2 + cfg.pins.key_clear)
+    bedge = cfg.base.min_edge + r_hole + cfg.tolerance
     ok &= (G[:, 0] >= -m + bedge) & (G[:, 0] <= cfg.canvas_w + m - bedge)
     ok &= (G[:, 1] >= -m + bedge) & (G[:, 1] <= cfg.canvas_h + m - bedge)
     # flange of this pin must also stay under the piece? Not required (flange is
@@ -252,19 +255,26 @@ def effective_tilt_max(cfg: Config, lib: PinLibrary) -> float:
     return lim
 
 
-def worst_tilt_max(cfg, lib: PinLibrary, tilt_err_deg: float = 0.7) -> float:
-    """Largest tilt (deg) for which some head passes the WORST-CASE usable
-    engagement and hiding (R2 #6), with a tilt uncertainty tilt_err_deg."""
+def worst_tilt_max(cfg, lib: PinLibrary, tilt_err_deg: float = 0.7, step: float = 0.05) -> float:
+    """Largest tilt (deg) such that EVERY tilt in [0, limit] has some head
+    passing the WORST-CASE usable engagement and hiding (R2 #6), with a
+    tilt uncertainty tilt_err_deg.
+
+    R3 #4: the feasible tilts of each head form a window; the union of the
+    windows can have GAPS (3 mm sheet, heads 2.4/3.2/4.0: 0-13.25, 12-19.75,
+    25.0-25.75 deg -> nothing works between 19.75 and 25). The limit is the
+    end of the CONTIGUOUS range from 0, not the highest feasible angle."""
     from .worstcase import worst_head
     seat = lib.seats[len(lib.seats) // 2]
-    best = 0.0
-    for d in np.arange(0.0, cfg.tilt_max_deg + 1e-9, 0.1):
-        for h in lib.head_options():
-            w = worst_head(cfg, lib, seat, h, math.radians(d), tilt_err_deg, cfg.acrylic_t)
-            if w["engaged_ok"] and w["hidden_ok"]:
-                best = d
-                break
-    return best
+    best = None
+    for d in np.arange(0.0, cfg.tilt_max_deg + 1e-9, step):
+        ok = any(worst_head(cfg, lib, seat, h, math.radians(d), tilt_err_deg, cfg.acrylic_t)["engaged_ok"]
+                 and worst_head(cfg, lib, seat, h, math.radians(d), tilt_err_deg, cfg.acrylic_t)["hidden_ok"]
+                 for h in lib.head_options())
+        if not ok:
+            break
+        best = float(d)
+    return 0.0 if best is None else round(best, 3)
 
 
 def choose_head_worst(cfg, lib: PinLibrary, plane: Plane, pins_xy, seats, t: float) -> list[float | None]:
@@ -277,7 +287,7 @@ def choose_head_worst(cfg, lib: PinLibrary, plane: Plane, pins_xy, seats, t: flo
         pass
     P = np.asarray(pins_xy, float)
     span = max(np.linalg.norm(P[i] - P[j]) for i in range(len(P)) for j in range(i + 1, len(P)))
-    dz = [seat_dz_worst(cfg, lib, plane, _Q(), span) for _ in seats]
+    dz = [seat_dz_worst(cfg, lib, plane, _Q(), span, seat_z=s.z) for s in seats]
     terr, _ = tilt_height_error(plane, pins_xy, dz, np.asarray(pins_xy, float))
     out = []
     for s in seats:

@@ -35,7 +35,7 @@ def piece_manifold(des: Design, p: Piece, hole_segments: int = 64, mode: str = "
 
 def pin_manifold(lib: PinLibrary, seat: Seat, base_t: float, xy=(0.0, 0.0), conservative: bool = False,
                  print_features: bool = False, segments: int | None = None, head: float | None = None,
-                 retention: str | None = None) -> Manifold:
+                 retention: str | None = None, key_cls: int | None = -1) -> Manifold:
     """Solid of revolution of the real pin profile (shoulder fillet, root
     fillet, tip chamfer). conservative=True: circumscribed polygon (never
     smaller than the true pin) for collision checks.
@@ -62,7 +62,8 @@ def pin_manifold(lib: PinLibrary, seat: Seat, base_t: float, xy=(0.0, 0.0), cons
             m = (m + barb) - slit
         plug_len = base_t + c.plug_extra
         from .pins import key_class, key_peg_xy
-        for px, py in key_peg_xy(c, key_class(c, seat.z)):  # poka-yoke pegs (R2 #32), pin frame
+        kc = key_class(c, seat.z) if key_cls == -1 else key_cls  # -1: library fallback (no design)
+        for px, py in key_peg_xy(c, kc):  # poka-yoke pegs (R2 #32, R3 #9: per-design SKU class)
             m = m + Manifold.cylinder(c.key_peg_len, c.key_peg_d / 2, c.key_peg_d / 2, 24).translate(
                 (px, py, -c.key_peg_len))
         if c.plug_slit and c.plug_d >= 3.0:

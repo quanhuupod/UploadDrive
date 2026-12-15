@@ -56,15 +56,19 @@ class PinLibraryConfig:
     #   => rib PROTRUSION above the head surface = hole_clearance + rib_interference (0.38 mm).
     rib_count: int = 3
     rib_width: float = 0.5
-    # poka-yoke (R2 #32): two pegs under the flange whose angular SEPARATION encodes
-    # round(seat_z) mod len(key_angles); the base has two matching peg holes next to the
-    # (unchanged, round) plug hole. A pin of another class cannot seat its flange at any
-    # rotation. Classes repeat every len(key_angles) mm. [] disables keying.
-    key_angles: list[float] = field(default_factory=lambda: [60.0, 90.0, 120.0, 150.0, 180.0])
+    # poka-yoke (R2 #32, R3 #9): two pegs under the flange whose angular SEPARATION
+    # is a key class; the base has two matching peg holes next to the (round) plug
+    # hole. Classes are assigned PER DESIGN to the full SKU (seat height AND head
+    # variant, pins.sku_key_map); with more SKUs than classes some SKUs share a class
+    # and the report says the poka-yoke is PARTIAL (lists the pairs). The library
+    # export (no design) falls back to round(seat_z) mod n. [] disables keying.
+    key_angles: list[float] = field(default_factory=lambda: [float(a) for a in range(40, 181, 20)])
+    #   20 deg step: at worst-case radii two classes must differ by > 16.1 deg
+    #   (2 key_r sin(d/2) > hole_max - peg_min, both pegs sharing the offset)
     key_r: float = 3.6            # peg axis radius from the pin axis
     key_peg_d: float = 1.2
     key_peg_len: float = 1.5
-    key_clear: float = 0.15       # radial clearance peg <-> peg hole
+    key_clear: float = 0.25       # radial peg-hole clearance; >= 0.225 so the OWN pin fits at worst case (R3 #9)
     key_web_min: float = 0.8      # min acrylic between a peg hole and its own plug hole
     locating: str = "ABC"         # ABC (A tight, B slot along AB, C loose) | uniform (P0.7)
     segments: int = 64            # facets of printed/simulated cylinders
@@ -86,7 +90,8 @@ class ToleranceProfile:
     shoulder_z: float = 0.10      # +- seat height of a printed pin
     perpendicularity_deg: float = 0.3   # pin axis tilt after pressing in (flange face seated on the base)
     acrylic_t: float = 0.20       # +- sheet thickness
-    base_flatness: float = 0.20   # base plate bow over the canvas
+    base_flatness: float = 0.20   # +- bound of every base point about the nominal plane (P-V = 2x)
+    base_local_slope: float | None = None  # MEASURED max local slope of the base (mm/mm); None = unknown
     rib_crush_max: float = 0.35   # REQUIREMENT on the rib design (to verify with kit A): max radial
     #                               interference a rib crushes without cracking / crazing the acrylic
     kerf: float = 0.03            # +- on kerf after calibration
@@ -205,6 +210,7 @@ class Config:
     tool_id: float = 0.0          # press tool inner diameter (0 = solid punch)
     tool_len: float = 40.0        # press tool length above the plate top
     tool_pad_t: float = 1.0       # soft pad on the tool face (contact on the acrylic)
+    tool_axis: str = "vertical"   # R3 #8: 'vertical' (force line -Z = assembly path, self-aligning pad) | 'normal'
     tilt_target_deg: float = 1.0      # dimensional-accuracy gate (R2 #27, E)
     height_target_mm: float = 0.3
     drift_target_mm: float = 0.2

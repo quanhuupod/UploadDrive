@@ -29,6 +29,8 @@ Disassembly is the reverse order (same sweeps).
 """
 from __future__ import annotations
 
+import math
+
 import networkx as nx
 import numpy as np
 from manifold3d import Manifold
@@ -125,34 +127,54 @@ def assembly_path(des, order_hint=None) -> tuple[list[int], list[dict], dict]:
     return order, issues, info
 
 
-def tool_manifold(des, p, q) -> tuple[Manifold, np.ndarray, np.ndarray]:
-    """Press tool solid on the top face of plate p over pin q, axis along
-    the plate normal. Returns (solid, contact centre 3D, normal)."""
-    cfg = des.cfg
-    N = p.plane.normal
-    c = p.plane.lift(np.array([q.xy]))[0]
-    ro, ri = cfg.tool_d / 2, cfg.tool_id / 2
-    m = Manifold.cylinder(cfg.tool_len, ro, ro, 48)
-    if ri > 0:
-        m = m - Manifold.cylinder(cfg.tool_len + 2, ri, ri, 48).translate((0, 0, -1))
+def _rot_z_to(N):
     z = np.array([0.0, 0.0, 1.0])
     v = np.cross(z, N)
     s, cth = np.linalg.norm(v), float(z @ N)
     if s < 1e-12:
-        Rm = np.eye(3)
-    else:
-        k = v / s
-        Kx = np.array([[0, -k[2], k[1]], [k[2], 0, -k[0]], [-k[1], k[0], 0]])
-        Rm = np.eye(3) + s * Kx + (1 - cth) * Kx @ Kx
-    T = np.column_stack([Rm, c + 0.01 * N])
-    return m.transform(T), c, N
+        return np.eye(3)
+    k = v / s
+    Kx = np.array([[0, -k[2], k[1]], [k[2], 0, -k[0]], [-k[1], k[0], 0]])
+    return np.eye(3) + s * Kx + (1 - cth) * Kx @ Kx
+
+
+def tool_manifold(des, p, q, axis: str | None = None) -> tuple[Manifold, np.ndarray, np.ndarray]:
+    """Press tool solid on the top face of plate p over pin q.
+    axis 'normal'  : rigid punch along the plate normal (R2 model). Its line
+                     of force is NOT the assembly path: at 25 deg a 40 mm
+                     tool leans 40 sin 25 = 16.9 mm sideways.
+    axis 'vertical': R3 #8 default - force line along -Z (= the proven
+                     assembly path) through a self-aligning pad of
+                     thickness tool_pad_t lying on the tilted face; the
+                     rigid shank is a vertical cylinder starting above the
+                     pad's highest point. Returns (solid, contact centre,
+                     force direction (unit, pointing up the tool axis))."""
+    cfg = des.cfg
+    axis = axis or getattr(cfg, "tool_axis", "normal")
+    N = p.plane.normal
+    c = p.plane.lift(np.array([q.xy]))[0]
+    ro, ri = cfg.tool_d / 2, cfg.tool_id / 2
+
+    def tube(L):
+        m = Manifold.cylinder(L, ro, ro, 48)
+        if ri > 0:
+            m = m - Manifold.cylinder(L + 2, ri, ri, 48).translate((0, 0, -1))
+        return m
+    if axis == "normal":
+        T = np.column_stack([_rot_z_to(N), c + 0.01 * N])
+        return tube(cfg.tool_len).transform(T), c, N
+    pad_t = max(cfg.tool_pad_t, 0.2)
+    pad = tube(pad_t).transform(np.column_stack([_rot_z_to(N), c + 0.01 * N]))
+    z0 = c[2] + 0.01 + pad_t / N[2] + ro * p.plane.slope
+    shank = tube(cfg.tool_len).translate((c[0], c[1], z0))
+    return pad + shank, c, np.array([0.0, 0.0, 1.0])
 
 
 def press_tool_checks(des, order, pieces) -> dict:
     from shapely.geometry import Point, Polygon
     cfg = des.cfg
     issues, worst_p, worst_frac = [], 0.0, 1.0
-    placed = []
+    placed, lateral, worst_lat = [], [], 0.0
     ro, ri = cfg.tool_d / 2, cfg.tool_id / 2
     area = np.pi * (ro * ro - ri * ri)
     for pid in order:
@@ -175,13 +197,40 @@ def press_tool_checks(des, order, pieces) -> dict:
                 if _box_overlap(m, pieces[o]) and intersection_volume(m, pieces[o]) > VOL_EPS:
                     issues.append({"type": "assembly-tool-access", "a": f"piece:{pid}", "b": f"piece:{o}",
                                    "pin": q.id, "severity": "warning", "gate": "assembly_feasibility",
-                                   "what": "press tool (real geometry, along the plate normal) hits an "
+                                   "what": "press tool (real geometry, see tool_axis) hits an "
                                            "earlier piece; press by hand/finger or reorder"})
             pr = cfg.mechanics.press_force_n / max(len(pins), 1) / max(area * frac, 1e-6)
             worst_p = max(worst_p, pr)
+        # R3 #8: load direction. A force F along the tool axis has a component
+        # F sin(tilt) that the pins must take laterally (the shoulders only
+        # react along the plate normal, friction is not relied on):
+        #  vertical tool : in-plane component F sin(theta) (down-slope)
+        #  normal tool   : horizontal world component F sin(theta)
+        F = cfg.mechanics.press_force_n
+        th = p.plane.tilt
+        lat = F * math.sin(th)
+        lateral.append({"piece": p.label, "tilt_deg": round(math.degrees(th), 2),
+                        "F_axial_n": round(F * math.cos(th), 3), "F_lateral_n": round(lat, 3),
+                        "normal_tool_lean_mm": round(cfg.tool_len * math.sin(th), 3)})
+        if pins:
+            from .mechanics import allowable_short, pin_sections
+            z_load = float(p.plane.bottom_z(pins[0].x, pins[0].y, des.t)) + des.t / 2
+            sec = pin_sections(des, pins[0], lat, z_load)
+            peak = max(v["sigma_peak_mpa"] for v in sec.values() if isinstance(v, dict))
+            worst_lat = max(worst_lat, peak)
+            if peak > allowable_short(cfg):
+                issues.append({"type": "assembly-press-lateral", "a": f"piece:{pid}", "value": round(peak, 3),
+                               "limit": round(allowable_short(cfg), 3), "severity": "warning",
+                               "gate": "mechanical_screening",
+                               "what": f"press force {F:g} N at {math.degrees(th):.1f} deg puts {lat:.2f} N "
+                                       "laterally on one pin: peak bending above the short-term screening value"})
         placed.append(pid)
     return {"issues": issues,
             "summary": {"tool_od_mm": cfg.tool_d, "tool_id_mm": cfg.tool_id, "tool_len_mm": cfg.tool_len,
-                        "orientation": "along the plate normal, centred over each own pin",
+                        "orientation": ("vertical force line (-Z, = assembly path) with a self-aligning pad"
+                                        if getattr(cfg, "tool_axis", "normal") == "vertical"
+                                        else "along the plate normal, centred over each own pin"),
+                        "max_lateral_pin_stress_press_mpa": round(worst_lat, 4),
+                        "lateral_load": lateral,
                         "pad_t_mm": cfg.tool_pad_t, "min_footprint_on_material": round(worst_frac, 3),
                         "max_face_pressure_mpa": round(worst_p, 4)}}

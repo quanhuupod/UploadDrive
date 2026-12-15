@@ -80,6 +80,23 @@ SHEETS = {
                       "notes"],
     "C3_artwork_hang.csv": ["artwork", "checkpoint(0h|72h|7d|30d|>30d)", "max_drift_mm", "max_tilt_change_deg",
                             "pieces_loose", "pins_broken", "base_deflection_mm", "notes"],
+    # ---- round 3 (R3 #12) ----------------------------------------------
+    "A10_base_zmap.csv": ["base_id", "state(bare|pins_inserted|hanging)", "x_mm", "y_mm", "z_mm", "instrument",
+                          "notes"],
+    "A11_local_flatness.csv": ["base_id", "pin_a", "pin_b", "span_mm", "dz_mm", "state", "notes"],
+    "A12_pin_axis_tilt.csv": ["base_id", "pin_id", "sku", "tilt_deg", "azimuth_deg", "height_mm", "notes"],
+    "A13_force_disp_direction.csv": ["sample", "direction(minus_Z|plate_normal)", "tilt_deg", "displacement_mm",
+                                     "force_N", "lateral_pin_deflection_mm", "event", "notes"],
+    "A14_contact_footprint.csv": ["sample", "load_N", "footprint_major_mm", "footprint_minor_mm",
+                                  "method(pressure_film|ink|microscope)", "photo_file", "notes"],
+    "A15_tpu_pad_compression.csv": ["sample", "load_N", "pad_t_before_mm", "pad_t_under_load_mm",
+                                    "pad_t_after_mm", "differential_mm(uphill-downhill)", "hold_h", "notes"],
+    "A16_cross_batch_fit.csv": ["pin_batch", "plate_batch", "base_batch", "sku", "fits(y/n)", "play_mm",
+                                "insert_force_N", "notes"],
+    "B11_full_sku_pokayoke.csv": ["pin_sku", "hole_sku", "inserted(y/n)", "force_N", "flange_seated(y/n)",
+                                  "tilt_if_inserted_deg", "notes"],
+    "B12_pose_xyz_rot.csv": ["sample", "x_mm", "y_mm", "z_mm", "rx_deg", "ry_deg", "rz_deg", "reference",
+                             "notes"],
 }
 
 # physical acceptance thresholds, fixed BEFORE measuring (R2 F) - never
@@ -233,19 +250,24 @@ def kit_a_keys(cfg: Config, out: str):
         for tp in text_polys(f"K{k}", 10 + 16 * k, 2.0, 1.8):
             d.poly("ENGRAVE", tp)
     _save(d, out, f"A9_key_coupon_t{cfg.base.thickness:g}")
-    done, rows = set(), []
-    for s in lib.seats:
-        k = key_class(c, s.z)
-        if k in done:
-            continue
-        done.add(k)
-        h = lib.head_options()[0]
-        fn = f"pin_key{k}_{lib.code(s, h)}.stl"
-        to_trimesh(pin_manifold(lib, s, cfg.base.thickness, print_features=True, head=h)).export(
-            os.path.join(out, fn))
-        rows.append({"file": fn, "key_class": k, "seat_z": s.z})
-        if len(done) == n:
-            break
+    # one pin per key class (explicit class, R3 #9), plus the head variants of
+    # class 0: same key, different head length -> the head variant is NOT
+    # keyed when two SKUs share a class (B11 measures what happens)
+    rows = []
+    for k in range(n):
+        s = lib.seats[min(k, len(lib.seats) - 1)]
+        heads = lib.head_options() if k == 0 else lib.head_options()[:1]
+        for h in heads:
+            fn = f"pin_key{k}_{lib.code(s, h)}.stl"
+            to_trimesh(pin_manifold(lib, s, cfg.base.thickness, print_features=True, head=h, key_cls=k)).export(
+                os.path.join(out, fn))
+            rows.append({"file": fn, "key_class": k, "seat_z": s.z, "head_len": h})
+    from .pins import peg_radii_worst
+    with open(os.path.join(out, "keys_index.json"), "w") as fh:
+        json.dump({"pins": rows, "key_angles_deg": c.key_angles, "key_clear_mm": c.key_clear,
+                   "radii_worst_mm": peg_radii_worst(cfg),
+                   "expected": "pin key k seats only on coupon holes K k (diagonal); head variants of "
+                               "class 0 all fit K0 (head length not keyed)"}, fh, indent=1)
     return rows
 
 

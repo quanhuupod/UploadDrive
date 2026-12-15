@@ -261,13 +261,14 @@ def export_pins(des: Design, folder: str):
     bt = des.cfg.base.thickness
     counts = Counter()
     spec = {}
+    from .pins import pin_key_class
     for q in des.pins.values():
         c = q.code(des.lib)
         counts[c] += 1
-        spec[c] = (q.seat(des.lib), des.pin_head(q))
+        spec[c] = (q.seat(des.lib), des.pin_head(q), pin_key_class(des, q))
     meshes = {}
-    for code, (s, h) in spec.items():
-        tm = to_trimesh(pin_manifold(des.lib, s, bt, print_features=True, head=h))
+    for code, (s, h, kc) in spec.items():
+        tm = to_trimesh(pin_manifold(des.lib, s, bt, print_features=True, head=h, key_cls=kc))
         tm.export(os.path.join(pdir, f"{code}.stl"))
         meshes[code] = tm
     scene = trimesh.Scene()

@@ -404,7 +404,7 @@ def test_r2_c25_press_tool_axis_along_normal(built):
     from acrylic_relief.assembly import tool_manifold
     p = next(iter(built.pieces.values()))
     q = built.own_pins(p)[0]
-    m, c, N = tool_manifold(built, p, q)
+    m, c, N = tool_manifold(built, p, q, axis="normal")  # R3: default is now vertical
     V = np.asarray(m.to_mesh().vert_properties)[:, :3] - c
     ax = V @ N
     assert ax.min() > 0 and ax.max() == pytest.approx(built.cfg.tool_len + 0.01, abs=1e-3)

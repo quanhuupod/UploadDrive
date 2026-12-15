@@ -334,18 +334,74 @@ def key_peg_xy(lib_cfg, cls, rot: float = 0.0, center=(0.0, 0.0)) -> np.ndarray:
         else np.zeros((0, 2))
 
 
-def peg_fits(lib_cfg, peg_cls, hole_cls, step_deg: float = 0.25) -> bool:
+def peg_fits(lib_cfg, peg_cls, hole_cls, step_deg: float = 0.25, r_peg: float | None = None,
+             r_hole: float | None = None) -> bool:
     """Geometric oracle (independent of the base export): can a pin of class
     peg_cls seat its flange on base peg holes of class hole_cls at SOME
-    rotation? (both pegs fully inside the two holes)."""
-    r_peg = lib_cfg.key_peg_d / 2
-    r_hole = r_peg + lib_cfg.key_clear
+    rotation? (both pegs fully inside the two holes). r_peg / r_hole default
+    to nominal; pass the worst-case radii for cross-fit (smallest peg,
+    biggest hole) and same-class fit (biggest peg, smallest hole)."""
+    r_peg = lib_cfg.key_peg_d / 2 if r_peg is None else r_peg
+    r_hole = r_peg + lib_cfg.key_clear if r_hole is None else r_hole
     H = key_peg_xy(lib_cfg, hole_cls)
     for a in np.arange(0.0, 360.0, step_deg):
         P = key_peg_xy(lib_cfg, peg_cls, a)
         if all(min(np.linalg.norm(H - p, axis=1)) + r_peg <= r_hole + 1e-9 for p in P):
             return True
     return False
+
+
+def peg_radii_worst(cfg) -> dict:
+    """Worst-case peg / peg-hole radii (R3 #9): printed peg +- pin_d/2,
+    laser hole +- hole_d/2 (+ taper), position errors of both."""
+    c, tp = cfg.pins, cfg.tolerances
+    rp, rh = c.key_peg_d / 2, c.key_peg_d / 2 + c.key_clear
+    pos = tp.base_hole_pos + tp.hole_pos  # peg hole position + printed peg position (assumed ~ hole_pos)
+    return {"peg_min": rp - tp.pin_d / 2, "peg_max": rp + tp.pin_d / 2,
+            "hole_min": rh - tp.hole_d / 2 - pos, "hole_max": rh + tp.hole_d / 2 + tp.hole_taper / 2 + pos}
+
+
+def sku_key_map(des) -> dict:
+    """R3 #9: deterministic key class per FULL SKU (seat height + head
+    variant) of one design. Unique classes when there are enough; otherwise
+    classes repeat with the largest possible seat-height distance between
+    SKUs sharing a class, and the collisions are listed."""
+    cache = getattr(des, "_key_map", None)
+    lib, c = des.lib, des.cfg.pins
+    skus = sorted({q.code(lib) for q in des.pins.values()},
+                  key=lambda k: next((q.seat(lib).z, des.pin_head(q)) for q in des.pins.values() if q.code(lib) == k))
+    if cache is not None and cache.get("skus") == skus:
+        return cache
+    n = len(c.key_angles)
+    cls = {k: (i % n if n else None) for i, k in enumerate(skus)}
+    shared = [(a, b) for i, a in enumerate(skus) for b in skus[i + 1:] if n and cls[a] == cls[b]]
+    des._key_map = {"skus": skus, "class": cls, "n_classes": n, "shared_class_pairs": shared,
+                    "full": not shared}
+    return des._key_map
+
+
+def pin_key_class(des, q):
+    if not des.cfg.pins.key_angles:
+        return None
+    return sku_key_map(des)["class"][q.code(des.lib)]
+
+
+def sku_compat_matrix(des) -> dict:
+    """Full-SKU cross-fit matrix at WORST-CASE radii: entry [i][j] = the pin
+    of SKU i can seat in the base holes made for SKU j (smallest peg, biggest
+    hole) - must be False off the diagonal; same-SKU fit is checked with the
+    biggest peg and smallest hole."""
+    km = sku_key_map(des)
+    c = des.cfg.pins
+    rw = peg_radii_worst(des.cfg)
+    skus = km["skus"]
+    M = [[bool(peg_fits(c, km["class"][a], km["class"][b], 1.0, rw["peg_min"], rw["hole_max"]))
+          for b in skus] for a in skus]
+    same_ok = all(peg_fits(c, km["class"][a], km["class"][a], 1.0, rw["peg_max"], rw["hole_min"]) for a in skus)
+    cross = [(skus[i], skus[j]) for i in range(len(skus)) for j in range(len(skus)) if i != j and M[i][j]]
+    return {"skus": skus, "matrix": M, "cross_fit_pairs": cross, "same_sku_fits_worst": bool(same_ok),
+            "radii_worst": {k: round(v, 4) for k, v in rw.items()},
+            "status": "FULL" if not cross and same_ok else "PARTIAL"}
 
 
 # -------------------------------------------------------------- hole sizing

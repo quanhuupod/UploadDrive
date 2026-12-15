@@ -277,12 +277,16 @@ class Handler(BaseHTTPRequestHandler):
                 from .lowpoly import to_svg, write_json
                 stem = _safe_name(os.path.splitext(os.path.basename(img))[0], "image")
                 dst = os.path.join(UPLOADS, f"{stem}_lowpoly.json")
-                d = write_json(img, dst, pieces=int(req.get("pieces") or 30),
+                from .lowpoly import piece_size_report
+                pcs = req.get("pieces")
+                d = write_json(img, dst, pieces=int(pcs) if str(pcs).strip() not in ("", "None") else 30,
                                size_mm=float(req.get("size") or 150), seed=int(req.get("seed") or 0),
-                               merge_color=float(req.get("merge") or 0))
+                               merge_color=float(req.get("merge") or 0),
+                               mode=req.get("mode") or "auto", background=req.get("background") or "auto")
                 return self._json({"path": os.path.relpath(dst, ROOT).replace(os.sep, "/"),
                                    "count": len(d["polygons"]), "svg": to_svg(d),
-                                   "canvas": d["canvas"]})
+                                   "canvas": d["canvas"], "mode": d["source"]["params"]["mode"],
+                                   "sizes": piece_size_report(d["polygons"])})
             except (ValueError, OSError) as e:
                 return self._err(f"chuyển ảnh lỗi: {e}")
         if p == "/api/build":
@@ -363,8 +367,10 @@ table{border-collapse:collapse;width:100%;font-size:13px}td{padding:4px 6px;bord
   <input type="file" id="file" accept=".json,.svg,.png,.jpg,.jpeg" hidden>
   <div id="imgbox" hidden style="margin-top:10px;border:1px solid var(--line);border-radius:8px;padding:10px">
     <b>Ảnh → tranh low-poly</b> <span class="hint" id="imgname"></span>
+    <label>Cách chia</label><select id="lp_mode"><option value="auto">Tự động</option><option value="facets">Giữ các mảnh có sẵn (ảnh đã là low-poly)</option><option value="triangulate">Chia tam giác mới (ảnh chụp, tranh thường)</option></select>
+    <label style="display:flex;gap:6px;align-items:center;color:var(--ink)"><input type="checkbox" id="lp_bg" checked style="width:auto"> Bỏ nền (trong suốt / trắng sát mép)</label>
     <div class="row">
-      <div><label>Số tấm (khoảng)</label><input id="lp_pieces" type="number" value="30" min="4" max="120"></div>
+      <div><label>Số tấm (0 = giữ nguyên)</label><input id="lp_pieces" type="number" value="0" min="0" max="300"></div>
       <div><label>Cạnh dài (mm)</label><input id="lp_size" type="number" value="150" step="10"></div>
     </div>
     <div class="row">
@@ -440,9 +446,9 @@ async function upload(f){try{const j=await api('/api/upload',{method:'POST',head
   if(isImg){img=j.path;$('input').value='';$('imgbox').hidden=false;$('imgname').textContent=f.name;$('lp_prev').innerHTML='Bấm “Chia tấm” để biến ảnh thành các tấm acrylic.'}
   else $('input').value=j.path;}catch(e){alert('Tải file lỗi: '+e.message)}}
 async function split(){if(!img)return null;$('lp_go').disabled=true;$('lp_prev').textContent='Đang chia…';
-  try{const j=await api('/api/lowpoly',{method:'POST',body:JSON.stringify({image:img,pieces:$('lp_pieces').value,size:$('lp_size').value,merge:$('lp_merge').value,seed:$('lp_seed').value})});
+  try{const j=await api('/api/lowpoly',{method:'POST',body:JSON.stringify({image:img,pieces:$('lp_pieces').value,size:$('lp_size').value,merge:$('lp_merge').value,seed:$('lp_seed').value,mode:$('lp_mode').value,background:$('lp_bg').checked?'auto':'keep'})});
     await refresh();$('input').value=j.path;split.done=j.path;
-    $('lp_prev').innerHTML=`<div style="margin:8px 0">${j.count} đa giác, ${j.canvas.width.toFixed(0)}×${j.canvas.height.toFixed(0)} mm. Đã chọn làm file tranh — bấm “Tạo thiết kế”.</div><div style="border:1px solid var(--line);border-radius:6px;overflow:hidden;line-height:0">${j.svg.replace(/width="[^"]*mm" height="[^"]*mm"/,'width="100%"')}</div><div style="margin-top:4px">Phần mềm sẽ tự gộp tấm quá nhỏ khi tạo thiết kế. Tăng/giảm “Số tấm” hoặc đổi “Biến thể” rồi chia lại nếu chưa ưng.</div>`;
+    $('lp_prev').innerHTML=`<div style="margin:8px 0">${j.mode==='facets'?'Giữ mảnh có sẵn':'Chia tam giác mới'}: <b>${j.count}</b> tấm, ${j.canvas.width.toFixed(0)}×${j.canvas.height.toFixed(0)} mm. Tấm nhỏ nhất ${j.sizes.area_min_mm2} mm², trung vị ${j.sizes.area_median_mm2} mm². Đã chọn làm file tranh — bấm “Tạo thiết kế”.</div>${j.sizes.area_median_mm2<300?`<div class="note" style="margin:6px 0">Nhiều tấm quá nhỏ để đặt 3 chốt Ø9 (ước tính hình học: tam giác đều nhỏ nhất chứa 3 chốt ≈ 290 mm²). Phần mềm sẽ tự gộp các tấm nhỏ, nên tranh sẽ thô hơn bản xem trước này. Muốn giữ chi tiết: tăng “Cạnh dài (mm)” (vd 300) hoặc giảm “Số tấm”.</div>`:''}<div style="border:1px solid var(--line);border-radius:6px;overflow:hidden;line-height:0">${j.svg.replace(/width="[^"]*mm" height="[^"]*mm"/,'width="100%"')}</div><div style="margin-top:4px">Phần mềm sẽ tự gộp tấm quá nhỏ khi tạo thiết kế. Tăng/giảm “Số tấm” hoặc đổi “Biến thể” rồi chia lại nếu chưa ưng.</div>`;
     return j.path}
   catch(e){$('lp_prev').textContent=e.message;return null}finally{$('lp_go').disabled=false}}
 $('lp_go').onclick=()=>split();

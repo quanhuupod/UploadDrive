@@ -141,11 +141,12 @@ def cmd_calibrate(a):
 def cmd_lowpoly(a):
     """Raster image -> low-poly polygon JSON (then build it like any input)."""
     from .lowpoly import to_svg, write_json
-    d = write_json(a.image, a.out, pieces=a.pieces, size_mm=a.size, seed=a.seed, merge_color=a.merge)
+    d = write_json(a.image, a.out, pieces=a.pieces, size_mm=a.size, seed=a.seed, merge_color=a.merge,
+                   mode=a.mode, background=a.background)
     if a.svg:
         with open(a.svg, "w", encoding="utf-8") as fh:
             fh.write(to_svg(d))
-    print(f"{len(d['polygons'])} polygons, canvas {d['canvas']['width']:g} x {d['canvas']['height']:g} mm -> {a.out}")
+    print(f"mode {d['source']['params']['mode']}: {len(d['polygons'])} polygons, canvas {d['canvas']['width']:g} x {d['canvas']['height']:g} mm -> {a.out}")
     return 0
 
 
@@ -173,7 +174,12 @@ def main(argv=None):
     lp = sub.add_parser("lowpoly", help="PNG/JPG image -> low-poly polygon JSON")
     lp.add_argument("image")
     lp.add_argument("--out", required=True)
-    lp.add_argument("--pieces", type=int, default=30, help="approximate number of triangles")
+    lp.add_argument("--pieces", type=int, default=30,
+                    help="approximate number of plates (facets mode: 0 keeps every facet)")
+    lp.add_argument("--mode", choices=["auto", "facets", "triangulate"], default="auto",
+                    help="facets = keep the facets of an image that is already low-poly")
+    lp.add_argument("--background", choices=["auto", "keep"], default="auto",
+                    help="auto drops transparent / white-border background (no plate there)")
     lp.add_argument("--size", type=float, default=150.0, help="longest side in mm")
     lp.add_argument("--seed", type=int, default=0)
     lp.add_argument("--merge", type=float, default=0.0, help="merge neighbours with RGB distance below this")

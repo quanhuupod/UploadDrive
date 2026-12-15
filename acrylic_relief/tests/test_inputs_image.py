@@ -78,3 +78,42 @@ def test_lowpoly_merge_keeps_convex_tiles(png):
     P = [Polygon(p["points"]) for p in polys]
     assert all(abs(g.convex_hull.area - g.area) < 1e-6 * g.area for g in P)
     assert sum(g.area for g in P) == pytest.approx(W * H, rel=1e-9)
+
+
+@pytest.fixture(scope="module")
+def lowpoly_png(tmp_path_factory):
+    """An image that is already low-poly: 8 flat triangles on a transparent background."""
+    p = tmp_path_factory.mktemp("lp") / "lp.png"
+    im = Image.new("RGBA", (600, 600), (83, 71, 83, 0))      # hidden RGB under alpha 0 (as in real files)
+    d = ImageDraw.Draw(im)
+    c = [(150, 150), (300, 100), (450, 150), (500, 300), (450, 450), (300, 500), (150, 450), (100, 300)]
+    cols = [(200, 120, 90), (180, 180, 190), (90, 90, 100), (230, 200, 170),
+            (120, 70, 60), (60, 60, 80), (210, 220, 235), (150, 160, 170)]
+    for i in range(8):
+        d.polygon([c[i], c[(i + 1) % 8], (300, 300)], fill=cols[i] + (255,))
+    im.save(p)
+    return str(p), cols
+
+
+def test_facets_mode_recovers_existing_facets_and_drops_background(lowpoly_png):
+    from acrylic_relief.lowpoly import looks_low_poly
+    path, cols = lowpoly_png
+    assert looks_low_poly(path)
+    W, H, polys = image_to_polygons(path, pieces=0, size_mm=150, mode="auto")
+    assert len(polys) == 8
+    got = sorted(tuple(int(p["color"][i:i + 2], 16) for i in (1, 3, 5)) for p in polys)
+    for g, e in zip(got, sorted(cols)):
+        assert max(abs(a - b) for a, b in zip(g, e)) <= 6
+    # background dropped: plates cover the octagon only, canvas cropped to it
+    oct_area = Polygon([(150, 150), (300, 100), (450, 150), (500, 300), (450, 450),
+                        (300, 500), (150, 450), (100, 300)]).area
+    k = 150 / 400
+    assert sum(Polygon(p["points"]).area for p in polys) == pytest.approx(oct_area * k * k, rel=0.03)
+    assert max(W, H) == pytest.approx(150, abs=1)
+    assert all(p["color"] != "#534753" for p in polys)          # never the hidden (83,71,83) colour
+
+
+def test_facets_merge_to_count(lowpoly_png):
+    W, H, polys = image_to_polygons(lowpoly_png[0], pieces=4, mode="facets")
+    assert len(polys) == 4
+    assert all(Polygon(p["points"]).is_valid for p in polys)

@@ -36,6 +36,30 @@ def _apply_sets(cfg: Config, sets: list[str]):
         setattr(obj, parts[-1], v)
 
 
+def _size_for_layers(cfg: Config, n: int):
+    """--layers N: layered mode, and make the height range / pin seats reach the
+    top level (printed, never silent). Design parameters, not measured."""
+    import math
+
+    from . import layers as L
+    from .pins import PinLibrary
+
+    cfg.layers = int(n)
+    if cfg.layers <= 1:
+        return
+    need = math.ceil(L.required_h_max(cfg))
+    seat = L.level_z(cfg, cfg.layers) - cfg.acrylic_t + L.max_rise(cfg) / 2
+    if cfg.h_max < need:
+        print(f"layers={n}: h_max {cfg.h_max} -> {need} mm")
+        cfg.h_max = float(need)
+    sl = sorted(cfg.pins.shank_lengths)
+    while PinLibrary(cfg.pins).z_range[1] < seat:
+        sl.append(sl[-1] + 1.0)
+        cfg.pins.shank_lengths = sl
+    print(f"layers={n}: pitch {cfg.layer_pitch} mm, overlap {cfg.layer_overlap} mm, gap {cfg.layer_gap} mm, "
+          f"pin seats up to {PinLibrary(cfg.pins).z_range[1]} mm")
+
+
 def cmd_build(a):
     from .export import export_all
     from .inputs import load_polygons
@@ -43,6 +67,8 @@ def cmd_build(a):
 
     cfg = Config.load(a.config)
     _apply_sets(cfg, a.set)
+    if getattr(a, "layers", None):
+        _size_for_layers(cfg, a.layers)
     W, H, polys = load_polygons(a.input, a.size)
     name = a.name or os.path.splitext(os.path.basename(a.input))[0]
     des = build_design(polys, W, H, cfg, name)
@@ -170,6 +196,7 @@ def main(argv=None):
     b.add_argument("--no-3d", action="store_true")
     b.add_argument("--no-render", action="store_true")
     b.add_argument("--size", type=float, help="SVG input: scale the longest side to this many mm")
+    b.add_argument("--layers", type=int, help="layered mode with N height levels (sizes h_max / pin seats to fit)")
     b.set_defaults(fn=cmd_build)
     lp = sub.add_parser("lowpoly", help="PNG/JPG image -> low-poly polygon JSON")
     lp.add_argument("image")

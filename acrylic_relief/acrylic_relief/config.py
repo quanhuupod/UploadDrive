@@ -207,6 +207,18 @@ class Config:
     tolerance: float = 0.10       # general manufacturing tolerance (laser + print)
     kerf: float = 0.15            # laser kerf width (full width)
 
+    # Layered (stacked / shingle) mode, as in the reference video: plates sit on
+    # `layers` height levels; a plate extends `layer_overlap` mm UNDER every
+    # neighbour of a higher layer (no visible seam there) and the pins of upper
+    # plates pass through clearance holes of lower plates. layers = 1 keeps the
+    # single-layer butt-joint mode. Design parameters, not measured data.
+    layers: int = 1
+    layer_pitch: float = 6.5      # vertical distance between layer levels (top face to top face)
+    layer_overlap: float = 3.0    # extension of a lower plate under a higher neighbour
+    layer_gap: float = 3.0        # nominal vertical gap lower top -> upper bottom (must cover worst-case closure)
+    layer_max_rise: float | None = None  # max height change across a plate (default: pitch - t - layer_gap)
+    layer_method: str = "height"  # height (art height -> layer) | input (polygon "layer" field, else height)
+
     merge_small: bool = True      # auto-merge pieces too small to host pins
     max_fix_iterations: int = 6
 

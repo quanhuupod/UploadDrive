@@ -27,6 +27,7 @@ class InPoly:
     pts: np.ndarray
     color: str
     target: dict | None = None   # optional {"z": top height at centroid, "tilt_deg":, "azimuth_deg": uphill dir}
+    layer: int | None = None     # optional explicit layer (layered mode, 1 = bottom)
 
 
 def _norm_color(c: str) -> str:
@@ -52,7 +53,9 @@ def load_polygons(path: str, size_mm: float | None = None):
         pts = np.asarray(p["points"], float) * k
         if ydown:
             pts[:, 1] = H * k - pts[:, 1]
-        polys.append(InPoly(str(p.get("id", i)), pts, _norm_color(p.get("color", "#808080")), p.get("target")))
+        lay = p.get("layer")
+        polys.append(InPoly(str(p.get("id", i)), pts, _norm_color(p.get("color", "#808080")), p.get("target"),
+                            None if lay is None else int(lay)))
     return W * k, H * k, clean(polys)
 
 
@@ -259,7 +262,7 @@ def clean(polys: list[InPoly]) -> list[InPoly]:
         pts = ensure_ccw(pts)
         if not Polygon(pts).is_valid:
             raise ValueError(f"polygon {p.id} is self-intersecting")
-        out.append(InPoly(p.id, pts, p.color, p.target))
+        out.append(InPoly(p.id, pts, p.color, p.target, p.layer))
     return out
 
 

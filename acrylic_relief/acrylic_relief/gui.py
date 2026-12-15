@@ -135,6 +135,12 @@ def _start_build(req: dict) -> str:
     size = str(req.get("size", "")).strip()
     if size and inp.lower().endswith(".svg"):
         cmd += ["--size", str(float(size))]
+    lay = str(req.get("layers", "")).strip()
+    if lay:
+        n = int(float(lay))
+        if not 1 <= n <= 20:
+            raise ValueError("số lớp phải từ 1 đến 20")
+        cmd += ["--layers", str(n)]
     if req.get("no3d"):
         cmd.append("--no-3d")
     jid = uuid.uuid4().hex[:10]
@@ -385,6 +391,8 @@ table{border-collapse:collapse;width:100%;font-size:13px}td{padding:4px 6px;bord
   <label>Tên kết quả (thư mục out/…)</label><input id="name" placeholder="tự đặt theo tên file">
 
   <h2 style="margin-top:16px">2. Tham số chính</h2>
+  <label>Số lớp (chồng mép như mẫu video)</label><select id="layers"><option value="">theo cấu hình</option><option value="1">1 lớp (ghép mép)</option><option value="5">5 lớp</option><option value="8">8 lớp</option><option value="10">10 lớp</option></select>
+  <div class="hint">Nhiều lớp: tấm lớp dưới luồn dưới tấm lớp trên, chốt lớp trên xuyên qua lỗ tấm dưới; chốt dài hơn, đế cao hơn (tự tính). Chưa thử vật lý.</div>
   <div class="row">
     <div><label>Độ dày acrylic (mm)</label><select id="acrylic_t"><option value="">theo cấu hình</option><option>2</option><option>3</option></select></div>
     <div><label>Giữ chốt</label><select id="retention"><option value="">theo cấu hình</option><option>ribs</option><option>cap</option><option>snap</option><option>adhesive</option><option>none</option></select></div>
@@ -458,7 +466,7 @@ drop.ondragover=e=>{e.preventDefault();drop.classList.add('hot')};drop.ondraglea
 drop.ondrop=e=>{e.preventDefault();drop.classList.remove('hot');e.dataTransfer.files[0]&&upload(e.dataTransfer.files[0])};
 $('go').onclick=async()=>{
   if(img&&!$('input').value){$('jobinfo').textContent='Chưa chia ảnh — đang tự chia tấm trước…';if(!await split())return alert('Chia ảnh lỗi, xem khung “Ảnh → tranh low-poly”')}
-  const b={};for(const k of['input','config','name','acrylic_t','retention','top_min','top_max','method','seed','depth_map','kerf','size','extra'])b[k]=$(k).value;b.no3d=$('no3d').checked;
+  const b={};for(const k of['input','config','name','layers','acrylic_t','retention','top_min','top_max','method','seed','depth_map','kerf','size','extra'])b[k]=$(k).value;b.no3d=$('no3d').checked;
   if(!b.input)return alert('Chưa chọn file tranh');
   try{const j=await api('/api/build',{method:'POST',body:JSON.stringify(b)});$('go').disabled=true;$('log').hidden=false;$('log').textContent='Đang chạy…';poll(j.job)}catch(e){alert(e.message)}};
 function poll(id){clearTimeout(timer);api('/api/job/'+id).then(async j=>{$('log').textContent=j.log||'Đang chạy…';$('log').scrollTop=1e9;

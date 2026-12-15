@@ -36,6 +36,7 @@ verification status and the physical test plan.
 pip install -r requirements.txt
 python -m acrylic_relief gui                                    # point-and-click interface (browser, this computer only)
 python -m acrylic_relief lowpoly photo.png --pieces 30 --out data/photo.json   # raster image -> low-poly input
+python -m acrylic_relief build data/photo.json --layers 10 --out out/photo10   # layered (stacked) mode
 python -m acrylic_relief samples --out data                    # 5 synthetic inputs
 python -m acrylic_relief build data/portrait_voronoi.json \
        --config configs/prototype_150.json --out out/portrait   # all production files
@@ -51,13 +52,29 @@ python -m pytest -q                                             # test suite
 Debug viewer: `cd out/portrait && python -m http.server` → open `viewer.html` (GLB, orbit).
 `preview.png` gives input art / front view / oblique 3D at a glance.
 
+## Layered mode (`--layers N`, `configs/layered_10.json`)
+Plates sit on N height levels instead of one butt-jointed surface (like the stacked
+reference product): a plate runs `layer_overlap` mm on UNDER every higher neighbour
+(no visible seam there; only same-layer neighbours keep a seam), upper plates' pins
+pass through clearance holes of lower plates, assembly is bottom-up. Layer per polygon
+from the art height (quantiles), or from the polygon's own `"layer"` field with
+`layer_method="input"`; edge-sharing neighbours are pushed to different layers.
+`layer_pitch` (6.5) = `acrylic_t` + `layer_gap` (3.0, nominal vertical gap that must
+cover the worst-case closure) + `max_rise` (tilt allowance inside one level), so
+plates are nearly flat. `--layers` raises `h_max` and the pin seat range to fit
+(printed); the builder refuses a config that cannot reach the top level. After the
+pins exist, overlap bands are clipped clear of higher plates' posts; collisions the
+fix loop cannot remove (it never trims past a plain seam) stay ERRORS.
+All layer values are DESIGN parameters, not measurements. Long pins through stacked
+plates, their stiffness and the stacked tolerance chain are **UNVALIDATED** physically.
+
 ## Input format
 ```json
 {"canvas": {"width": 150, "height": 150},
  "polygons": [{"id": "a", "points": [[x, y], ...], "color": "#rrggbb",
                "target": {"z": 16, "tilt_deg": 12, "azimuth_deg": 90}}]}
 ```
-`target` is optional (forces a plane; used by the calibration coupon). `y_down` and `scale`
+`target` is optional (forces a plane; used by the calibration coupon); `layer` (1 = bottom) is optional, used in layered mode. `y_down` and `scale`
 are accepted for pixel input. SVGs load from `<polygon>`, `<rect>`, closed `<polyline>` and straight-edged `<path>`
 (curves are refused), with group transforms and fills; px drawings are scaled to 150 mm unless `--size` is given.
 PNG/JPG images are turned into low-poly polygons by `lowpoly` (edge-weighted Delaunay, median colour per face).

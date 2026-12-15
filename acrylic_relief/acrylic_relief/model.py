@@ -63,6 +63,7 @@ class Piece:
     source: list[str] = field(default_factory=list)   # input polygon ids (merge/split trace)
     order: int = 0                     # assembly step
     art_z: list[float] | None = None   # ARTISTIC target height per design vertex (P0.1)
+    layer: int = 0                     # layered mode: 1 = bottom (0 = single-layer mode)
 
     def to_dict(self):
         return {"id": self.id, "label": self.label, "color": self.color,
@@ -70,7 +71,8 @@ class Piece:
                 "plane": self.plane.to_dict(), "edge_offsets": [float(o) for o in self.edge_offsets],
                 "edge_neighbors": self.edge_neighbors, "pin_ids": self.pin_ids,
                 "clearance_pin_ids": self.clearance_pin_ids, "source": self.source, "order": self.order,
-                "art_z": None if self.art_z is None else [float(z) for z in self.art_z]}
+                "art_z": None if self.art_z is None else [float(z) for z in self.art_z],
+                "layer": self.layer}
 
     @classmethod
     def from_dict(cls, d):
@@ -80,7 +82,8 @@ class Piece:
                    edge_neighbors=d["edge_neighbors"], pin_ids=list(d.get("pin_ids", [])),
                    clearance_pin_ids=list(d.get("clearance_pin_ids", [])),
                    source=list(d.get("source", [])), order=int(d.get("order", 0)),
-                   art_z=None if d.get("art_z") is None else [float(z) for z in d["art_z"]])
+                   art_z=None if d.get("art_z") is None else [float(z) for z in d["art_z"]],
+                   layer=int(d.get("layer", 0)))
 
 
 @dataclass

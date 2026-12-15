@@ -320,7 +320,7 @@ def export_tables(des: Design, folder: str):
         w = csv.writer(fh)
         w.writerow(["label", "assembly_step", "color", "thickness_mm", "cut_bbox_w_mm", "cut_bbox_h_mm",
                     "area_mm2", "mass_g", "tilt_deg", "z_min_mm", "z_max_mm", "pins", "pin_codes",
-                    "seat_holes", "clearance_holes", "source_polygons"])
+                    "seat_holes", "clearance_holes", "source_polygons", "layer"])
         for p in sorted(des.pieces.values(), key=lambda p: p.label):
             uv = des.outline_uv(p)
             top = des.top_vertices3d(p)[:, 2]
@@ -330,7 +330,7 @@ def export_tables(des: Design, folder: str):
                         round(des.piece_mass_g(p), 2), round(math.degrees(p.plane.tilt), 2),
                         round(float(bot.min()), 2), round(float(top.max()), 2), " ".join(p.pin_ids),
                         " ".join(des.pins[i].code(des.lib) for i in p.pin_ids), len(p.pin_ids),
-                        len(p.clearance_pin_ids), " ".join(p.source)])
+                        len(p.clearance_pin_ids), " ".join(p.source), p.layer])
     with open(os.path.join(folder, "pins.csv"), "w", newline="", encoding="utf-8") as fh:
         w = csv.writer(fh)
         w.writerow(["pin_id", "piece", "role", "code", "sku_base", "x_mm", "y_mm", "seat_z_mm", "seat_tier",
@@ -381,7 +381,7 @@ def export_assembly_map(des: Design, folder: str):
         out.append(f'<text x="{c.x:.2f}" y="{Y(c.y):.2f}" font-size="5" font-weight="bold" text-anchor="middle" '
                    f'fill="#000" stroke="#fff" stroke-width="0.3" paint-order="stroke">{p.label}</text>')
         out.append(f'<text x="{c.x:.2f}" y="{Y(c.y) + 4:.2f}" font-size="3" text-anchor="middle" fill="#333">'
-                   f'step {p.order}</text>')
+                   f'step {p.order}' + (f' · L{p.layer}' if p.layer else '') + '</text>')
     out.append(f'<text x="0" y="{H + 4}" font-size="3">Front view. Pin code Hxx = seat height xx mm above base. '
                f'Insert all pins, then place plates in step order.</text>')
     out.append("</svg>")

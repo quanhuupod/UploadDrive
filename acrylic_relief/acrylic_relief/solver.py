@@ -18,13 +18,14 @@ from typing import Callable
 import numpy as np
 from shapely.geometry import LineString, Polygon
 
+from . import layers as _layers
 from .config import Config
 from .elevation import clamp_tilt, polygon_targets, vertex_heights, vkey
 from .geometry import Plane, ensure_ccw, fit_plane, remove_collinear, shared_edge_length
 from .inputs import InPoly, color_dist, snap_shared_vertices
 from .model import Design, Keyhole, Piece, PinInst
 from .pins import PinLibrary
-from .placement import candidate_points, choose_pins, effective_tilt_max, solve_seats, verify_seating
+from .placement import DegenerateSupport, candidate_points, choose_pins, effective_tilt_max, solve_seats, verify_seating
 from .tolerance import assign_roles
 
 
@@ -155,7 +156,8 @@ class Builder:
                           action="split into %d" % len(subs) if len(subs) > 1 else "best-fit plane (geometry adjusted)")
             for k, s in enumerate(subs):
                 items.append({"pts": ensure_ccw(s), "color": p.color, "target": p.target if len(subs) == 1 else None,
-                              "source": [p.id if len(subs) == 1 else f"{p.id}/{k}"]})
+                              "source": [p.id if len(subs) == 1 else f"{p.id}/{k}"],
+                              "layer_in": getattr(p, "layer", None)})
 
         keyholes = default_keyholes(cfg)
         self._des_stub = Design(cfg)
@@ -174,6 +176,8 @@ class Builder:
             it["art_z"] = _art_z(it, vh)
         if cfg.merge_small:
             items = self._merge_small(items, vh, keepouts)
+        if cfg.layers > 1:
+            self._layer_items(items)
 
         # 5. pieces ------------------------------------------------------
         # labels in reading order (top-left -> bottom-right)
@@ -187,19 +191,90 @@ class Builder:
             des.pieces[pid] = Piece(id=pid, label=f"{pid:02d}", color=it["color"], design_poly=it["pts"],
                                     plane=it["plane"], edge_offsets=[0.0] * len(it["pts"]),
                                     edge_neighbors=edge_neighbors(it["pts"], allpts, pid), source=it["source"],
-                                    art_z=[float(z) for z in it["art_z"]])
+                                    art_z=[float(z) for z in it["art_z"]], layer=int(it.get("layer", 0)))
             o_pl = (it.get("orig") or {}).get("plane")
             # stored as plain dicts so design JSON stays serialisable
             des.meta.setdefault("art_planes", {})[str(pid)] = {
                 "original": _plane_dict(o_pl) if o_pl is not None else None,
                 "target": _plane_dict(it["plane"])}
+        self._layer_of = {p.id: p.layer for p in des.pieces.values()}
+        if cfg.layers > 1:
+            des.meta["layers"] = {"count": cfg.layers, "pitch_mm": cfg.layer_pitch, "overlap_mm": cfg.layer_overlap,
+                                  "max_rise_mm": round(_layers.max_rise(cfg), 3),
+                                  "per_layer": {str(L): sum(1 for p in des.pieces.values() if p.layer == L)
+                                                for L in range(1, cfg.layers + 1)}}
         self._place_and_seat(des, keepouts)
+        if cfg.layers > 1:
+            self._clip_overlaps(des)
         self._fix_loop(des)
         from .analysis import finalize
         finalize(des, self.notes, log=self.log)
         return des
 
     # ----------------------------------------------------------------
+    def _layer_items(self, items):
+        """Layered mode: assign layers and move every plate to its level."""
+        cfg = self.cfg
+        need = _layers.required_h_max(cfg)
+        seat_need = _layers.level_z(cfg, cfg.layers) - cfg.acrylic_t + _layers.max_rise(cfg) / 2
+        if cfg.h_max < need - 1e-6 or self.lib.z_range[1] < seat_need - 1e-6:
+            raise ValueError(
+                f"layered mode with {cfg.layers} layers x {cfg.layer_pitch} mm needs h_max >= {need:.1f} mm and "
+                f"pin seats up to {seat_need:.1f} mm (now h_max {cfg.h_max}, seats up to "
+                f"{self.lib.z_range[1]}); use configs/layered_10.json or raise h_max / pins.shank_lengths")
+        explicit = {i: it["layer_in"] for i, it in enumerate(items)
+                    if cfg.layer_method == "input" and it.get("layer_in") is not None}
+        lays = _layers.assign_layers(items, cfg, explicit)
+        for it, L in zip(items, lays):
+            it["layer"] = L
+            it["plane"] = _layers.layered_plane(it["pts"], it["plane"], L, cfg)
+            it["art_z"] = it["plane"].z(it["pts"][:, 0], it["pts"][:, 1])
+        self.note("layers_assigned", layers=cfg.layers, method=cfg.layer_method,
+                  per_layer={str(L): lays.count(L) for L in range(1, cfg.layers + 1)})
+
+    def _nominal_offset(self, p: Piece, i: int, spread: float) -> float:
+        nb = p.edge_neighbors[i]
+        if self.cfg.layers > 1:
+            lay = getattr(self, "_layer_of", {})
+            return _layers.edge_offset(self.cfg, p.layer, None if nb is None else lay.get(nb, p.layer), spread)
+        return -spread if nb is None else -(self.cfg.seam / 2 + spread)
+
+    def _clip_overlaps(self, des: Design):
+        """Layered mode, after all pins exist: shorten each overlap band of a lower
+        plate so it stays clear of the posts of every higher plate's pins
+        (post radius + pin_piece_clearance + 2 tolerance + layer_gap as the
+        allowance for worst-case closure). The exact checker still decides."""
+        cfg = self.cfg
+        r_req = cfg.pins.flange_d / 2 + cfg.pin_piece_clearance + 2 * cfg.tolerance + cfg.layer_gap
+        clipped = 0
+        for p in des.pieces.values():
+            higher = [q for q in des.pins.values() if des.pieces[q.piece_id].layer > p.layer]
+            if not higher or not any(o > 0 for o in p.edge_offsets):
+                continue
+            D = p.design_poly
+            offs = list(p.edge_offsets)
+            for i, o in enumerate(offs):
+                if o <= 0:
+                    continue
+                A, B = D[i], D[(i + 1) % len(D)]
+                e = B - A
+                L = float(np.linalg.norm(e))
+                u = e / L
+                n = np.array([u[1], -u[0]])
+                for q in higher:
+                    v = np.asarray(q.xy) - A
+                    s_, d = float(v @ u), float(v @ n)
+                    if -r_req < s_ < L + r_req and 0.0 <= d < o + r_req:
+                        offs[i] = min(offs[i], max(0.0, d - r_req))
+            if offs != list(p.edge_offsets) and _outline_ok(D, offs):
+                p.edge_offsets = offs
+                clipped += 1
+        self.note("layer_overlap_clipped_for_pins", pieces=clipped)
+
+    def _different_layers(self, a: int, b: int) -> bool:
+        lay = getattr(self, "_layer_of", {})
+        return self.cfg.layers > 1 and lay.get(a, 0) != lay.get(b, 0)
+
     def _inset_est(self, plane: Plane) -> float:
         return self.cfg.seam / 2 + self.cfg.acrylic_t * math.sin(plane.tilt) + self.play_inset
 
@@ -272,7 +347,7 @@ class Builder:
                 for cd, _, negL, j, pts, res_u in cands:
                     jt = items[j]
                     big = jt if Polygon(jt["pts"]).area >= area else it
-                    new = {"pts": pts, "color": big["color"], "source": jt["source"] + it["source"]}
+                    new = {"pts": pts, "color": big["color"], "source": jt["source"] + it["source"], "layer_in": big.get("layer_in")}
                     new["orig"] = {}
                     new["plane"], new["res"] = art_plane(pts, vh, cfg, None, self.tilt_lim, self.tilt_union,
                                                          new["orig"])
@@ -310,7 +385,14 @@ class Builder:
                 sel, _ = self._pin_ok(p.design_poly, art, keepouts, occupied, extra)
                 if sel is None:
                     break
-                plane, seats, info = solve_seats(p.design_poly, art, sel, cfg, lib)
+                try:
+                    plane, seats, info = solve_seats(p.design_poly, art, sel, cfg, lib)
+                except DegenerateSupport as e:
+                    # near-collinear pin choice on a thin plate: try again with a
+                    # larger edge margin, else report placement failure (no crash)
+                    self.note("degenerate_support", piece=p.label, reason=str(e))
+                    extra += 2.0
+                    continue
                 self._assign(des, p, plane, sel, seats, info["heads"])
                 self._edge_offsets_piece(p)
                 web = _min_web(des, p)
@@ -367,7 +449,17 @@ class Builder:
             d = pts[(i + 1) % len(pts)] - pts[i]
             o = np.array([d[1], -d[0]]) / np.linalg.norm(d)
             spread = max(0.0, -t * float(np.dot(nxy, o)))
-            offs.append(-spread if p.edge_neighbors[i] is None else -(cfg.seam / 2 + spread))
+            offs.append(self._nominal_offset(p, i, spread))
+        if cfg.layers > 1 and any(o > 0 for o in offs):
+            # layered overlaps grow the plate; on sharp corners a full overlap can
+            # fold the outline - scale the extensions down until it stays simple
+            for k in (1.0, 0.75, 0.5, 0.25, 0.0):
+                trial = [o * k if o > 0 else o for o in offs]
+                if _outline_ok(pts, trial):
+                    break
+            if k < 1.0:
+                self.note("layer_overlap_reduced", piece=p.label, factor=k)
+            offs = trial
         p.edge_offsets = offs
 
     def _play_aware_seams(self, des: Design, checker) -> int:
@@ -378,8 +470,8 @@ class Builder:
         for p in des.pieces.values():
             changed = False
             for i, nb in enumerate(p.edge_neighbors):
-                if nb is None:
-                    continue
+                if nb is None or self._different_layers(p.id, nb):
+                    continue      # layered: a different-layer joint is an overlap, not a seam
                 a, b = checker.bodies[f"piece:{p.id}"], checker.bodies[f"piece:{nb}"]
                 d, (pa, pb) = fcl_distance(a, b, nearest=True)
                 if d <= 1e-9:
@@ -402,6 +494,8 @@ class Builder:
         for p in des.pieces.values():
             for i, nb in enumerate(p.edge_neighbors):
                 target = -cfg.seam / 2 if nb is not None else 0.0
+                if self._different_layers(p.id, nb) if nb is not None else False:
+                    target = cfg.layer_overlap if self._layer_of[nb] > p.layer else 0.0
                 if p.edge_offsets[i] >= target - 1e-9:
                     continue
                 old = p.edge_offsets[i]
@@ -437,6 +531,19 @@ class Builder:
                     pa, pb = des.pieces[int(a.split(":")[1])], des.pieces[int(b.split(":")[1])]
                     amt = (iss["limit"] - iss["distance"]) / 2 + 0.03 if iss["distance"] >= 0 else \
                         max(0.25, (iss["limit"] - iss["distance"]) / 2 + 0.03)
+                    if self._different_layers(pa.id, pb.id):
+                        # layered: trim the overlap of the LOWER plate only
+                        lo, hi = (pa, pb) if pa.layer < pb.layer else (pb, pa)
+                        shared = [i for i, nb in enumerate(lo.edge_neighbors) if nb == hi.id]
+                        floor = -cfg.seam / 2      # never trim past a plain seam: no visible gap is
+                        for i in shared:           # opened to hide a collision (it stays an ERROR)
+                            cut = min(2 * amt, lo.edge_offsets[i] - floor)
+                            if cut > 1e-6:
+                                _safe_inset(des, lo, i, cut)
+                        if not shared:
+                            _inset_towards(des, lo, hi, 2 * amt)
+                        touched.add(lo.id)
+                        continue
                     _inset_towards(des, pa, pb, amt)
                     _inset_towards(des, pb, pa, amt)
                     touched |= {pa.id, pb.id}
@@ -448,6 +555,28 @@ class Builder:
                     other = next(n for n in names if not n.startswith("piece:"))
                     if other.startswith("pin:"):
                         q = des.pins[other[4:]]
+                        owner = des.pieces[q.piece_id]
+                        if cfg.layers > 1 and owner.layer > piece.layer and \
+                                Polygon(des.top_poly(piece)).contains(Polygon(_circle(q.xy, 0.1))):
+                            # an upper plate's pin passes through this lower plate
+                            if q.id not in piece.clearance_pin_ids:
+                                piece.clearance_pin_ids.append(q.id)
+                                self.note("clearance_hole_added", piece=piece.label, pin=q.id, layered=True)
+                            touched.add(piece.id)
+                            continue
+                        if cfg.layers > 1 and owner.layer > piece.layer:
+                            # the pin stands next to the lower plate's edge (usually in its
+                            # overlap band): pull that edge back by the whole shortfall at once
+                            need = float(iss.get("limit", 0.0)) - float(iss.get("distance", 0.0)) + 0.2
+                            _inset_near_point(des, piece, q.xy, max(0.4, need))
+                            touched.add(piece.id)
+                            continue
+                        if cfg.layers > 1 and owner.layer < piece.layer:
+                            # a LOWER plate's pin reaching an upper plate: never cut a visible
+                            # hole in the upper plate; trim the upper plate locally instead
+                            _inset_near_point(des, piece, q.xy, 0.4)
+                            touched.add(piece.id)
+                            continue
                         if Polygon(des.top_poly(piece)).contains(Polygon(_circle(q.xy, 0.1))):
                             if q.id not in piece.clearance_pin_ids:
                                 piece.clearance_pin_ids.append(q.id)
@@ -524,6 +653,20 @@ def _holes_ok(des: Design, p: Piece) -> bool:
         if outline.exterior.distance(Polygon(h)) < des.cfg.hole_edge_margin - 1e-6 or not outline.contains(Polygon(h)):
             return False
     return True
+
+
+def _outline_ok(D: np.ndarray, offs) -> bool:
+    from .geometry import offset_polygon_edges
+    try:
+        T = offset_polygon_edges(D, offs)
+    except Exception:
+        return False
+    P = Polygon(T)
+    if not P.is_valid or P.area < 0.3 * Polygon(D).area:
+        return False
+    de = np.roll(D, -1, 0) - D
+    te = np.roll(T, -1, 0) - T
+    return bool(np.all(np.einsum("ij,ij->i", de, te) > 0))
 
 
 def _offsets_sane(des: Design, p: Piece) -> bool:

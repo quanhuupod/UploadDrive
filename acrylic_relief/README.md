@@ -34,6 +34,7 @@ verification status and the physical test plan.
 
 ```bash
 pip install -r requirements.txt
+python -m acrylic_relief gui                                    # point-and-click interface (browser, this computer only)
 python -m acrylic_relief samples --out data                    # 5 synthetic inputs
 python -m acrylic_relief build data/portrait_voronoi.json \
        --config configs/prototype_150.json --out out/portrait   # all production files

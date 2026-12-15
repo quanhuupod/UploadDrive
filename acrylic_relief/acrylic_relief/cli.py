@@ -7,6 +7,7 @@
   python -m acrylic_relief validate out/portrait/design.json
   python -m acrylic_relief pins     --out out/pin_library
   python -m acrylic_relief build    data/x.json --out out/x --set acrylic_t=2 --set elevation.top_max=30
+  python -m acrylic_relief gui                # point-and-click interface in the browser
 """
 from __future__ import annotations
 
@@ -136,6 +137,13 @@ def cmd_calibrate(a):
     return 0
 
 
+def cmd_gui(a):
+    """Local point-and-click front end (browser, 127.0.0.1 only)."""
+    from .gui import serve
+    serve(a.port, open_browser=not a.no_browser)
+    return 0
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="acrylic_relief", description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -178,6 +186,10 @@ def main(argv=None):
     cb.add_argument("--config")
     cb.add_argument("--out", required=True)
     cb.set_defaults(fn=cmd_calibrate)
+    g = sub.add_parser("gui", help="point-and-click interface in the browser")
+    g.add_argument("--port", type=int, default=8765)
+    g.add_argument("--no-browser", action="store_true")
+    g.set_defaults(fn=cmd_gui)
     a = ap.parse_args(argv)
     return a.fn(a)
 

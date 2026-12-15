@@ -275,7 +275,17 @@ class Handler(BaseHTTPRequestHandler):
 
 def serve(port: int = 8765, open_browser: bool = True) -> None:
     os.makedirs(OUT, exist_ok=True)
-    srv = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    srv, last = None, None
+    for p in [port] + list(range(port + 1, port + 20)) + [0]:
+        try:
+            srv = ThreadingHTTPServer(("127.0.0.1", p), Handler)
+            break
+        except OSError as e:  # port taken or reserved by Windows (Hyper-V / WinNAT ranges)
+            last = e
+            print(f"Cổng {p} không dùng được ({e}); thử cổng khác...", flush=True)
+    if srv is None:
+        raise SystemExit(f"Không mở được cổng nào: {last}")
+    port = srv.server_address[1]
     url = f"http://127.0.0.1:{port}/"
     print(f"Giao diện đang chạy tại {url}  (Ctrl+C để tắt)", flush=True)
     if open_browser:

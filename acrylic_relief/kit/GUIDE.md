@@ -25,7 +25,7 @@ Sinh lại kit: `python -m acrylic_relief kit --out kit` (thêm `--config` nếu
 
 ## Kit B – tấm đơn 3 chốt do engine dựng (mỗi mẫu **3 bản lặp**)
 - Các thư mục `B_plates/B_t{2,3}_tilt{0,12,24,25}_{low,high}/`: file cắt, STL chốt, `design.json`, `report.md`.
-- Giới hạn nghiêng được suy ra từ **worst case** (đầu chốt phải vừa chặn được tấm vừa giấu dưới mặt trên, xét đủ dung sai): mica 3 mm → 25°, mica 2 mm → 8,2°. Đây là kết luận **dự đoán**, cần kiểm chứng.
+- Giới hạn nghiêng được suy ra từ **worst case** (đầu chốt phải vừa chặn được tấm vừa giấu dưới mặt trên, xét đủ dung sai). R3 sửa lại: với mica 3 mm, khoảng **liên tục** từ 0 chỉ tới **19,9°**; giữa 19,9° và 24,8° không đầu chốt nào đạt. Mica 2 mm → 8,2° (đầu 1,2/1,5/1,8). Với đầu mặc định 2,4/3,2/4,0, mica 2 mm **không khả thi ở bất kỳ góc nào**. Xem `reports/r3/sku_tilt_table_*.csv`. Đây là kết luận **dự đoán**, cần kiểm chứng.
 - `kit_B_index_t*.json` ghi `expected`: các mẫu có góc mục tiêu vượt giới hạn được đánh dấu `EXPECTED-FAIL`. Engine sẽ kẹp góc lại (ví dụ 2 mm: mục tiêu 12/24/25° → dựng 5,94°). Ghi kết quả thật vào `B7_expected_fail.csv`.
 - Cần đo:
   - Góc nghiêng và cao độ mặt trên thật so với `report.md`.
@@ -59,6 +59,26 @@ Mọi bảng mới cũng **để trống**. Không điền số ước lượng.
 | Treo nguyên một bức tranh (ví dụ `examples/calibration`, sau đó một dataset đầy đủ) | kit C | `C3_artwork_hang.csv` |
 
 Ngưỡng chấp nhận được ghi sẵn trong `acceptance.json`, chốt **trước** khi đo và không nới ra sau.
+
+## Bổ sung vòng 3 (R3)
+
+Mọi bảng mới đều **để trống**. Không điền số ước lượng.
+
+| Thí nghiệm | File / mẫu | Ghi vào |
+|---|---|---|
+| Bản đồ cao độ Z của tấm nền: lúc trần, sau khi cắm chốt, khi treo. Lưới ≤ 10 mm. Đây là dữ liệu để thay giả định flatness ±0,2 mm và để đặt `tolerances.base_local_slope` (hiện là None, tức chưa biết) | tấm nền kit C | `A10_base_zmap.csv` |
+| Độ phẳng cục bộ giữa từng cặp chốt (dz, nhịp) | tấm nền kit C | `A11_local_flatness.csv` |
+| Độ nghiêng trục chốt sau khi cắm (góc, hướng, chiều cao) | kit C | `A12_pin_axis_tilt.csv` |
+| Lực–dịch chuyển khi ép theo **−Z** (dụng cụ thẳng đứng, đệm tự lựa) **và** theo pháp tuyến tấm. Đo độ võng ngang của chốt. Ở 25°, 20 N cho khoảng 8,45 N tải ngang | kit B 12/24/25° | `A13_force_disp_direction.csv` |
+| Vết tiếp xúc ở vai (giấy đo áp, mực hoặc kính hiển vi) | kit B | `A14_contact_footprint.csv` |
+| Nén lệch của đệm TPU (phía dốc lên so với phía dốc xuống) | `A_controls/` | `A15_tpu_pad_compression.csv` |
+| Lắp chéo giữa các lô (lô chốt × lô tấm × lô nền) | kit A/B | `A16_cross_batch_fit.csv` |
+| Poka-yoke đủ SKU: thử từng chốt `A_keys/pin_key{k}_*` vào từng ô `K{j}`. Chỉ k = j được vào. Các đầu khác nhau cùng lớp 0 (`pin_key0_*`) **đều** vào K0: đầu chốt **không** được mã khoá | `A_keys/` | `B11_full_sku_pokayoke.csv` |
+| Tư thế X/Y/Z và xoay rx/ry/rz của tấm sau khi lắp | kit B | `B12_pose_xyz_rot.csv` |
+
+Lưu ý R3:
+- Lỗ chốt khoá giờ có khe 0,25 mm (tối thiểu 0,225 mm để chốt **của chính nó** vào được ở worst case). Có 8 lớp, cách nhau 20°.
+- Với thiết kế có nhiều hơn 8 SKU, poka-yoke chỉ là **một phần**. Danh sách cặp SKU dùng chung lớp nằm trong `report.json → poka_yoke`.
 
 ## Kit C – bộ lắp nhỏ
 - Dùng `examples/calibration/` (3 tấm, 9 chốt).

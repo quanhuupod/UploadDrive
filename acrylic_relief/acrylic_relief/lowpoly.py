@@ -279,36 +279,34 @@ def _facet_labels(rgb, alpha, flat_tol=3.0, min_px=40):
 def looks_low_poly(path: str) -> bool:
     rgb, alpha = _load_rgba(path, 400)
     bg = _background_mask(rgb, alpha)
-    L, flat, n = _facet_labels(rgb, alpha, flat_tol=6.0)
+    _, flat, n = _facet_labels(rgb, alpha, flat_tol=6.0)
     art = 1 - bg.mean()
     if not (flat > 0.85 and n >= 8 and n / max(art, 0.05) < 2000):
         return False
-    # a photo's smooth shading also forms large connected "flat" regions, but
-    # their colour drifts across the region; true facets are (nearly) uniform
-    return _facet_spread(rgb, L, ~bg) < LOWPOLY_SPREAD_MAX
+    # a photo's smooth shading also forms large connected "flat" regions, but its
+    # colour keeps drifting: compare pixels 4 px apart inside the artwork. Flat
+    # facets give many identical pairs, shading gives many slightly different ones.
+    return _flat_pair_ratio(rgb, ~bg) >= LOWPOLY_FLAT_RATIO_MIN
 
 
-LOWPOLY_SPREAD_MAX = 14.0   # mean per-facet RGB std; flat art ~0-10, photos ~20+
+LOWPOLY_FLAT_RATIO_MIN = 0.7   # flat-art samples 0.9-1.7, photos / smooth shading 0.3-0.5
 
 
-def _facet_spread(rgb, L, mask) -> float:
-    x = rgb[mask].reshape(-1, 3).astype(float)
-    lab = L[mask].ravel()
-    ids, inv, cnt = np.unique(lab, return_inverse=True, return_counts=True)
-    keep = cnt[inv] >= 20
-    if not keep.any():
-        return 0.0
-    x, inv, cnt = x[keep], inv[keep], cnt
-    tot = 0.0
-    for c in range(3):
-        s1 = np.bincount(inv, x[:, c], len(ids))
-        s2 = np.bincount(inv, x[:, c] ** 2, len(ids))
-        k = np.bincount(inv, minlength=len(ids))
-        ok = k > 0
-        var = np.zeros(len(ids))
-        var[ok] = np.maximum(0.0, s2[ok] / k[ok] - (s1[ok] / k[ok]) ** 2)
-        tot += float((np.sqrt(var) * k).sum())
-    return tot / 3.0 / float(len(x))
+def _flat_pair_ratio(rgb, mask, d: int = 4) -> float:
+    x = rgb.astype(float)
+    ratios = []
+    for dx, dy in ((d, 0), (0, d)):
+        h, w = mask.shape
+        A = x[:h - dy, :w - dx]
+        B = x[dy:, dx:]
+        mm = mask[:h - dy, :w - dx] & mask[dy:, dx:]
+        v = np.abs(A - B).max(-1)[mm]
+        if v.size == 0:
+            return 0.0
+        same = float((v < 3).mean())
+        drift = float(((v >= 3) & (v < 25)).mean())
+        ratios.append(same / max(drift, 1e-6))
+    return float(np.mean(ratios))
 
 
 def _facets(path, pieces=0, size_mm=150.0, background="auto", work=600, merge_same=True):

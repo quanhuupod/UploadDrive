@@ -98,7 +98,19 @@ def test_tilt_limit_derived_per_thickness():
     lib2 = PinLibrary(c2.pins)
     t3 = effective_tilt_max(c3, lib3)
     t2 = effective_tilt_max(c2, lib2)
-    assert t3 == pytest.approx(25.0)          # config limit binds for 3 mm (heads 2.4/3.2/4.0)
+    # R3 #4: 25.0 was wrong - no head fits between ~19.9 and ~24.8 deg (worst
+    # case), so the usable limit is the contiguous range from 0.  Verified
+    # independently below with the corner enumeration for the 3 mm config.
+    assert t3 == pytest.approx(min(c3.tilt_max_deg, worst_tilt_max(c3, lib3)), abs=1e-9)
+    assert t3 < 25.0
+    s3 = lib3.seats[len(lib3.seats) // 2]
+
+    def ok3(deg):
+        return [h for h in lib3.head_options()
+                if all(worst_head(c3, lib3, s3, h, math.radians(deg), 0.7, c3.acrylic_t)[k]
+                       for k in ("engaged_ok", "hidden_ok"))]
+    assert ok3(t3 - 0.05)
+    assert not ok3(22.0)                      # the gap that made 25.0 invalid
     assert t2 < t3                            # head geometry binds for 2 mm
     assert t2 == pytest.approx(min(c2.tilt_max_deg, worst_tilt_max(c2, lib2)), abs=1e-9)
     # independent check at the derived limit with the corner enumeration

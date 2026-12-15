@@ -173,6 +173,14 @@ Cảnh báo R3: portrait_voronoi: assembly-press-lateral, flat-stability, poka-y
 - `assembly-press-lateral`: có ở cả 5 dataset. Lực ngang khi ép 20 N vượt giá trị sàng lọc ngắn hạn. Cần quy trình ép nhẹ hơn hoặc có đỡ, và phải đo (kit A13).
 
 
+## 2b. Kết quả test
+- Chạy đầy đủ sau khi sửa R3 (`reports/r3/pytest.log`): **241 passed, 5 failed**.
+  - 4 test FAIL là 4 test cũ dự kiến FAIL: `test_no_errors[portrait_voronoi, cat_triangles, geometric_quads, slivers]`, do gap-too-large. Giữ nguyên.
+  - Test FAIL thứ 5 là `test_p1.py::test_tilt_limit_derived_per_thickness`. Test này của R2 khẳng định giới hạn nghiêng cho mica 3 mm là 25,0°, tức là mã hoá chính lỗi #4. Ở 22° không có đầu chốt nào đạt worst case.
+  - Kỳ vọng của test được sửa thành khoảng liên tục từ 0 (19,9°). Kèm theo là phép kiểm độc lập bằng liệt kê góc dung sai: có đầu đạt ở t3 − 0,05°, và không đầu nào đạt ở 22°. Không có ngưỡng nào bị nới.
+- Sau khi sửa: 242 passed, còn 4 test cũ FAIL.
+- Một test R2 (`test_r2.py`, test dụng cụ ép) được chỉnh: dụng cụ trục pháp tuyến giờ được gọi tường minh `axis="normal"`, vì mặc định đã chuyển sang −Z.
+
 ## 3. Blocker còn mở
 1. **Khe hở (nominal_geometry):** 4/5 dataset FAIL `gap-too-large` ở profile mặc định. Ở profile độ nhạy còn 2/5 dataset FAIL. Seam là hệ quả trực tiếp của closure worst-case. Chưa làm phần P1 #10 (tối ưu hướng tách trên miền tư thế chung, seam bất đối xứng, tối ưu giao ba mảnh), nên khoảng giảm seam có thể đạt mà không mất biên an toàn vẫn chưa biết.
 2. **Độ chính xác kích thước:** sai số nghiêng worst-case khoảng 5° ở profile mặc định. Con số này chủ yếu do dung sai lỗ nền, độ nghiêng trục, flatness ±0,2 và ghép XY→Z. Cần đo thật: kit A10, A11, A12.

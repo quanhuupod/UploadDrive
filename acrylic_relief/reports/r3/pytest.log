@@ -1,3 +1,94 @@
 ........................................................................ [ 29%]
 ...................................F.................................... [ 58%]
-.....FF
+.....FFFF............................................................... [ 87%]
+..............................                                           [100%]
+=================================== FAILURES ===================================
+____________________ test_tilt_limit_derived_per_thickness _____________________
+
+    def test_tilt_limit_derived_per_thickness():
+        """R2 #5/#6: the limit is derived from the WORST-CASE usable engagement
+        (e - chamfer) and hiding, over the tolerance box (incl. a tilt error)."""
+        from acrylic_relief.placement import worst_tilt_max
+        from acrylic_relief.worstcase import worst_head
+        c3 = Config()
+        lib3 = PinLibrary(c3.pins)
+        c2 = Config.load("configs/prototype_150_t2.json")
+        lib2 = PinLibrary(c2.pins)
+        t3 = effective_tilt_max(c3, lib3)
+        t2 = effective_tilt_max(c2, lib2)
+>       assert t3 == pytest.approx(25.0)          # config limit binds for 3 mm (heads 2.4/3.2/4.0)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       assert 19.9 == 25.0 ± 2.5e-05
+E         
+E         comparison failed
+E         Obtained: 19.9
+E         Expected: 25.0 ± 2.5e-05
+
+tests/test_p1.py:101: AssertionError
+_______________________ test_no_errors[portrait_voronoi] _______________________
+
+design = Design(cfg=Config(canvas_w=150.0, canvas_h=150.0, acrylic_t=3.0, acrylic_density=0.00119, h_min=4.0, h_max=36.0, tilt_... 'hole_max': 1.03}, 'status': 'PARTIAL', 'shared_class_pairs': [('H9A', 'H17A'), ('H10A', 'H18A'), ('H11A', 'H19A')]}})
+
+    def test_no_errors(design):
+        s = design.report["summary"]
+        errs = [i for i in design.report["issues"] if i["severity"] == "error"]
+>       assert errs == [], errs
+E       AssertionError: [{'type': 'gap-too-large', 'value': 4.551, 'limit': 2.5, 'severity': 'error'}]
+E       assert [{'type': 'ga...ty': 'error'}] == []
+E         
+E         Left contains one more item: {'type': 'gap-too-large', 'value': 4.551, 'limit': 2.5, 'severity': 'error'}
+E         Use -v to get more diff
+
+tests/test_pipeline.py:15: AssertionError
+________________________ test_no_errors[cat_triangles] _________________________
+
+design = Design(cfg=Config(canvas_w=150.0, canvas_h=150.0, acrylic_t=3.0, acrylic_density=0.00119, h_min=4.0, h_max=36.0, tilt_...}, 'status': 'PARTIAL', 'shared_class_pairs': [('H8B', 'H17A'), ('H9B', 'H18A'), ('H12B', 'H19A'), ('H13A', 'H20A')]}})
+
+    def test_no_errors(design):
+        s = design.report["summary"]
+        errs = [i for i in design.report["issues"] if i["severity"] == "error"]
+>       assert errs == [], errs
+E       AssertionError: [{'type': 'gap-too-large', 'value': 4.276, 'limit': 2.5, 'severity': 'error'}]
+E       assert [{'type': 'ga...ty': 'error'}] == []
+E         
+E         Left contains one more item: {'type': 'gap-too-large', 'value': 4.276, 'limit': 2.5, 'severity': 'error'}
+E         Use -v to get more diff
+
+tests/test_pipeline.py:15: AssertionError
+_______________________ test_no_errors[geometric_quads] ________________________
+
+design = Design(cfg=Config(canvas_w=150.0, canvas_h=150.0, acrylic_t=3.0, acrylic_density=0.00119, h_min=4.0, h_max=36.0, tilt_..., 'hole_min': 0.7, 'hole_max': 1.03}, 'status': 'PARTIAL', 'shared_class_pairs': [('H9A', 'H17A'), ('H10A', 'H18A')]}})
+
+    def test_no_errors(design):
+        s = design.report["summary"]
+        errs = [i for i in design.report["issues"] if i["severity"] == "error"]
+>       assert errs == [], errs
+E       AssertionError: [{'type': 'gap-too-large', 'value': 4.609, 'limit': 2.5, 'severity': 'error'}]
+E       assert [{'type': 'ga...ty': 'error'}] == []
+E         
+E         Left contains one more item: {'type': 'gap-too-large', 'value': 4.609, 'limit': 2.5, 'severity': 'error'}
+E         Use -v to get more diff
+
+tests/test_pipeline.py:15: AssertionError
+___________________________ test_no_errors[slivers] ____________________________
+
+design = Design(cfg=Config(canvas_w=150.0, canvas_h=150.0, acrylic_t=3.0, acrylic_density=0.00119, h_min=4.0, h_max=36.0, tilt_..., 'status': 'PARTIAL', 'shared_class_pairs': [('H9B', 'H16A'), ('H10A', 'H17A'), ('H11B', 'H18A'), ('H12A', 'H19A')]}})
+
+    def test_no_errors(design):
+        s = design.report["summary"]
+        errs = [i for i in design.report["issues"] if i["severity"] == "error"]
+>       assert errs == [], errs
+E       AssertionError: [{'type': 'gap-too-large', 'value': 5.033, 'limit': 2.5, 'severity': 'error'}]
+E       assert [{'type': 'ga...ty': 'error'}] == []
+E         
+E         Left contains one more item: {'type': 'gap-too-large', 'value': 5.033, 'limit': 2.5, 'severity': 'error'}
+E         Use -v to get more diff
+
+tests/test_pipeline.py:15: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_p1.py::test_tilt_limit_derived_per_thickness - assert 19.9 ...
+FAILED tests/test_pipeline.py::test_no_errors[portrait_voronoi] - AssertionEr...
+FAILED tests/test_pipeline.py::test_no_errors[cat_triangles] - AssertionError...
+FAILED tests/test_pipeline.py::test_no_errors[geometric_quads] - AssertionErr...
+FAILED tests/test_pipeline.py::test_no_errors[slivers] - AssertionError: [{'t...
+5 failed, 241 passed in 561.21s (0:09:21)

@@ -1,8 +1,8 @@
 # Verification report - B_t3_tilt0_low
 
-Overall status: **FAIL: dimensional_accuracy**
+Overall status: **FAIL: dimensional_accuracy, tilt_capability**
 
-Software verdict: **PASS** (0 errors, 1 warnings; software gates only: nominal_geometry, nominal_collision, worst_case_tolerance, assembly_feasibility)
+Software verdict: **PASS** (0 errors, 2 warnings; software gates only: nominal_geometry, nominal_collision, worst_case_tolerance, assembly_feasibility)
 
 ## Gates
 
@@ -13,9 +13,10 @@ Software verdict: **PASS** (0 errors, 1 warnings; software gates only: nominal_g
 | worst_case_tolerance | PASS | 0 | 0 |
 | assembly_feasibility | PASS | 0 | 0 |
 | dimensional_accuracy | FAIL | 0 | 0 |
-| mechanical_screening | PASS (screening, assumed data) | 0 | 1 |
+| mechanical_screening | PASS (screening, assumed data) | 0 | 2 |
 | contact_mechanics | UNVALIDATED | 0 | 0 |
 | retention | UNVALIDATED | 0 | 0 |
+| tilt_capability | FAIL |  |  |
 | physical_validation | NOT DONE |  |  |
 | production_release | NOT RELEASED |  |  |
 
@@ -25,17 +26,17 @@ Software verdict: **PASS** (0 errors, 1 warnings; software gates only: nominal_g
 | pins | 3 |
 | pin_types_used | 1 |
 | errors | 0 |
-| warnings | 1 |
+| warnings | 2 |
 | tilt_deg_max | 0.0 |
 | tilt_deg_mean | 0.0 |
-| min_hole_web_mm | 4.889 |
+| min_hole_web_mm | 4.838 |
 | uncovered_area_mm2 | 564.0 |
 | uncovered_fraction | 0.2256 |
 | widest_gap_mm | 3.513 |
 | own_pin_contact_max_distance | 0.01 |
 | software_verdict | PASS |
 | software_verdict_scope | software gates only: nominal_geometry, nominal_collision, worst_case_tolerance, assembly_feasibility |
-| overall_status | FAIL: dimensional_accuracy |
+| overall_status | FAIL: dimensional_accuracy, tilt_capability |
 
 ## Pin types used
 
@@ -69,11 +70,12 @@ Software verdict: **PASS** (0 errors, 1 warnings; software gates only: nominal_g
 
 ## Issues
 
+- [warning] support-loss-mechanism: piece:1  with one pin out of contact the remaining pins cannot hold the plate statically (rotation about the line through them): retention must be proven physically (kit B13) 
 - [warning] base-hanging:   no keyholes: the hanging method is not modelled 
 
 ## Build notes
 
-- {'type': 'tilt_limit_derived', 'tilt_max_deg': 19.9, 'reason': 'head engagement + hidden head at the thinnest sheet (P0.5)'}
+- {'type': 'tilt_limit_derived', 'tilt_max_deg': 13.42, 'reason': 'head engagement + hidden head at the thinnest sheet (P0.5)'}
 - {'type': 'seam_relaxation', 'edges_relaxed': 0, 'edges_widened_for_play': 0}
 
 ## Export summary

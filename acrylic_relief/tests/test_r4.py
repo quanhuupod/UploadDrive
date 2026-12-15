@@ -397,3 +397,75 @@ def test_r4_10_press_force_models():
 def test_r4_13_junction_and_span_limits():
     assert 2 * 2.165 / math.sqrt(3) == pytest.approx(2.5, abs=1e-3)
     assert 0.4 / math.tan(math.radians(1)) == pytest.approx(22.92, abs=0.01)
+
+
+# ------------------------------------------------- integration (built design)
+@pytest.fixture(scope="module")
+def built():
+    from conftest import build
+    return build("cat_triangles")
+
+
+@derived
+def test_r4_09_bearing_convergence_stadium_ellipse(built):
+    """Adaptive convergence on the real contours (A/B stadium passages, C
+    ellipses): the error vs a 4096-gon reference stays inside the reported
+    tessellation bound at every n and does not grow with n."""
+    from acrylic_relief.worstcase import _bearing_on_contour
+    seen = set()
+    for p in list(built.pieces.values())[:4]:
+        holes = {h["pin"]: h for h in built.holes_uv(p) if h["kind"] == "seat"}
+        for q in built.own_pins(p):
+            ref = _bearing_on_contour(built, p, q, holes[q.id], 4096, 1024)["bearing_hole_mm"]
+            errs = []
+            for n in (128, 256, 512, 1024):
+                r = _bearing_on_contour(built, p, q, holes[q.id], n, max(64, n // 4))
+                err = abs(r["bearing_hole_mm"] - ref)
+                assert err <= r["tessellation_err_mm"] + 2e-4
+                errs.append(err)
+            assert errs[-1] <= errs[0] + 2e-4
+            seen.add(holes[q.id].get("shape"))
+    assert {"poly", "ellipse"} <= seen
+
+
+@validator
+def test_r4_02_release_gate_tilt_capability(built):
+    g = built.report["gates"]["tilt_capability"]
+    assert g["requested_max_tilt_deg"] == pytest.approx(25.0)
+    assert g["status"] == ("PASS" if g["contiguous_from_zero_deg"] >= 25.0 - 1e-9 else "FAIL")
+
+
+@derived
+def test_r4_07_report_has_stiffness_cases(built):
+    found = []
+
+    def walk(d):
+        if isinstance(d, dict):
+            if "wall_reactions_n" in d:
+                found.append(d)
+            for v in d.values():
+                walk(v)
+    walk(built.report["loads"])
+    assert found
+    for any_p in found:
+        assert any(k.startswith("k_stiff_") for k in any_p["wall_reactions_n"])
+        assert "SCREENING" in any_p["reaction_cases_status"]
+
+
+@derived
+def test_r4_05_proven_omega_box_is_not_unbounded():
+    """Clipping w by the PROVEN independent bound Omega is exact; only a
+    safety-box touch means "unbounded" (regression: R4 first run flagged every
+    piece as tolerance-pose-unbounded)."""
+    from acrylic_relief.worstcase import pose_polytope
+    # |a|,|b| <= 0.1 bounded by constraints, w unconstrained by rows
+    A = np.array([[1.0, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0]])
+    rows = [(A, np.full(4, 0.1))]
+    X, hit = pose_polytope(rows, box=(5.0, 5.0, 0.01), proven=(False, False, True))
+    assert not hit and np.isclose(np.abs(X[:, 2]).max(), 0.01)
+    X, hit = pose_polytope(rows, box=(5.0, 5.0, 0.01))
+    assert hit
+    # a unbounded by the rows -> still flagged even with a proven w bound
+    rows2 = [(A[2:], np.full(2, 0.1))]
+    _, hit = pose_polytope(rows2, box=(5.0, 5.0, 0.01), proven=(False, False, True))
+    assert hit

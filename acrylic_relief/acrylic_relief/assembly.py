@@ -221,7 +221,7 @@ def press_tool_checks(des, order, pieces) -> dict:
         th = p.plane.tilt
         lat_A, lat_B = F * math.tan(th), F * math.sin(th)
         lat = max(lat_A, lat_B)
-        lateral.append({"piece": p.label, "tilt_deg": round(math.degrees(th), 2),
+        lateral.append({"piece": p.label, "tilt_deg": round(math.degrees(th), 5),
                         "F_vertical_n": round(F, 3),
                         "model_A_frictionless_pad_horizontal_n": round(lat_A, 3),
                         "model_B_normal_force_horizontal_n": round(lat_B, 3),

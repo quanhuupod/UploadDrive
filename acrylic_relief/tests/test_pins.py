@@ -69,7 +69,13 @@ def test_seat_solution_exact(tilt, az):
     des, p, pins, seats, info = _single_piece(tilt, az)
     assert info["violation"] == 0
     assert verify_seating(p.plane, pins, seats, des.lib, des.t) < 1e-9
-    assert abs(math.degrees(p.plane.tilt) - tilt) < 6  # snapping changes tilt only a little
+    # snapping changes tilt only a little around the REACHABLE target: R4-02
+    # clamps an art slope above the worst-case contiguous capability (oracle:
+    # worstcase.tilt_capability, exact windows) to that capability
+    from acrylic_relief.placement import effective_tilt_max
+    target = min(tilt, effective_tilt_max(des.cfg, des.lib))
+    assert abs(math.degrees(p.plane.tilt) - target) < 6
+    assert math.degrees(p.plane.tilt) <= effective_tilt_max(des.cfg, des.lib) + 1e-6
 
 
 @pytest.mark.parametrize("tilt,az,t", [(0, 0, 3.0), (10, 45, 3.0), (22, 250, 3.0), (18, 120, 2.0)])

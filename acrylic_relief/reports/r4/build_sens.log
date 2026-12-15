@@ -1,0 +1,5 @@
+[portrait_voronoi] pieces=23 pins=69 types=11 errors=1 warnings=94 tilt_max=12.02 gap_max=3.187 -> software FAIL | overall FAIL: nominal_geometry, dimensional_accuracy, contact_mechanics, tilt_capability
+[cat_triangles] pieces=20 pins=60 types=11 errors=1 warnings=85 tilt_max=11.95 gap_max=3.131 -> software FAIL | overall FAIL: nominal_geometry, dimensional_accuracy, contact_mechanics, tilt_capability
+[geometric_quads] pieces=23 pins=69 types=10 errors=1 warnings=102 tilt_max=11.92 gap_max=3.254 -> software FAIL | overall FAIL: nominal_geometry, dimensional_accuracy, contact_mechanics, tilt_capability
+[slivers] pieces=23 pins=69 types=11 errors=2 warnings=93 tilt_max=11.48 gap_max=3.837 -> software FAIL | overall FAIL: nominal_geometry, worst_case_tolerance, dimensional_accuracy, contact_mechanics, tilt_capability
+[calibration] pieces=3 pins=9 types=4 errors=0 warnings=10 tilt_max=11.7 gap_max=8.776 -> software PASS | overall FAIL: dimensional_accuracy, contact_mechanics, tilt_capability

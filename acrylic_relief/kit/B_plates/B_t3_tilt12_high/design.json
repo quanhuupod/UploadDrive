@@ -133,6 +133,7 @@
    "perpendicularity_deg": 0.3,
    "acrylic_t": 0.2,
    "base_flatness": 0.2,
+   "base_flatness_def": "plus_minus",
    "base_local_slope": null,
    "rib_crush_max": 0.35,
    "kerf": 0.03,
@@ -384,9 +385,9 @@
      ]
     ],
     "position_xyz": [
-     24.8168,
-     25.128,
-     26.7742
+     24.7676,
+     25.0605,
+     26.7614
     ],
     "rotation_xyz_deg": [
      10.4913,
@@ -423,8 +424,8 @@
      44.045,
      44.748
     ],
-    "area_mm2": 1901.637,
-    "mass_g": 6.789,
+    "area_mm2": 1890.413,
+    "mass_g": 6.749,
     "holes": [
      {
       "kind": "seat",
@@ -965,13 +966,13 @@
       "pin": "01.2",
       "role": "C",
       "shape": "ellipse",
-      "passage_radius": 2.9539,
+      "passage_radius": 3.3709,
       "center_uv": [
        13.5056,
        13.4517
       ],
-      "semi_axis_a": 3.2821,
-      "semi_axis_b": 3.0875,
+      "semi_axis_a": 3.7062,
+      "semi_axis_b": 3.5049,
       "angle_deg": -91.726
      },
      {
@@ -984,535 +985,535 @@
        -13.505,
        3.2817
       ],
-      "slot_half_len": 0.5312,
+      "slot_half_len": 0.7755,
       "outline_uv": [
        [
-        -13.1105,
-        0.6623
+        -12.9039,
+        0.5299
        ],
        [
-        -13.0114,
-        0.6625
+        -12.8048,
+        0.5301
        ],
        [
-        -12.9124,
-        0.6677
+        -12.7058,
+        0.5353
        ],
        [
-        -12.8137,
-        0.6779
+        -12.6071,
+        0.5455
        ],
        [
-        -12.7157,
-        0.6929
+        -12.509,
+        0.5605
        ],
        [
-        -12.6184,
-        0.7128
+        -12.4118,
+        0.5805
        ],
        [
-        -12.5223,
-        0.7376
+        -12.3157,
+        0.6052
        ],
        [
-        -12.4275,
-        0.7671
+        -12.2209,
+        0.6347
        ],
        [
-        -12.3342,
-        0.8013
+        -12.1276,
+        0.6689
        ],
        [
-        -12.2426,
-        0.8402
+        -12.036,
+        0.7078
        ],
        [
-        -12.1531,
-        0.8835
+        -11.9465,
+        0.7511
        ],
        [
-        -12.0657,
-        0.9313
+        -11.8591,
+        0.7989
        ],
        [
-        -11.9807,
-        0.9833
+        -11.7741,
+        0.8509
        ],
        [
-        -11.8984,
-        1.0396
+        -11.6918,
+        0.9072
        ],
        [
-        -11.8188,
-        1.0998
+        -11.6122,
+        0.9675
        ],
        [
-        -11.7423,
-        1.164
+        -11.5357,
+        1.0316
        ],
        [
-        -11.6689,
-        1.2319
+        -11.4623,
+        1.0995
        ],
        [
-        -11.5989,
-        1.3034
+        -11.3923,
+        1.171
        ],
        [
-        -11.5325,
-        1.3783
+        -11.3259,
+        1.2459
        ],
        [
-        -11.4697,
-        1.4564
+        -11.2631,
+        1.324
        ],
        [
-        -11.4108,
-        1.5375
+        -11.2041,
+        1.4052
        ],
        [
-        -11.3558,
-        1.6215
+        -11.1492,
+        1.4891
        ],
        [
-        -11.305,
-        1.7081
+        -11.0983,
+        1.5758
        ],
        [
-        -11.2584,
-        1.7972
+        -11.0517,
+        1.6648
        ],
        [
-        -11.2161,
-        1.8885
+        -11.0095,
+        1.7561
        ],
        [
-        -11.1783,
-        1.9817
+        -10.9717,
+        1.8493
        ],
        [
-        -11.1451,
-        2.0767
+        -10.9384,
+        1.9443
        ],
        [
-        -11.1164,
-        2.1733
+        -10.9098,
+        2.0409
        ],
        [
-        -11.0925,
-        2.2712
+        -10.8859,
+        2.1388
        ],
        [
-        -11.0733,
-        2.3701
+        -10.8667,
+        2.2377
        ],
        [
-        -11.0589,
-        2.4699
+        -10.8523,
+        2.3375
        ],
        [
-        -11.0493,
-        2.5703
+        -10.8427,
+        2.4379
        ],
        [
-        -11.0446,
-        2.671
+        -10.838,
+        2.5386
        ],
        [
-        -11.0279,
-        3.2265
+        -10.8213,
+        3.0942
        ],
        [
-        -11.028,
-        3.3274
+        -10.8214,
+        3.195
        ],
        [
-        -11.0331,
-        3.4281
+        -10.8264,
+        3.2957
        ],
        [
-        -11.0429,
-        3.5284
+        -10.8363,
+        3.396
        ],
        [
-        -11.0576,
-        3.6281
+        -10.851,
+        3.4957
        ],
        [
-        -11.0771,
-        3.7269
+        -10.8705,
+        3.5945
        ],
        [
-        -11.1014,
-        3.8247
+        -10.8948,
+        3.6923
        ],
        [
-        -11.1303,
-        3.9211
+        -10.9237,
+        3.7887
        ],
        [
-        -11.1639,
-        4.0159
+        -10.9572,
+        3.8836
        ],
        [
-        -11.2019,
-        4.109
+        -10.9953,
+        3.9766
        ],
        [
-        -11.2445,
-        4.2
+        -11.0379,
+        4.0677
        ],
        [
-        -11.2913,
-        4.2888
+        -11.0847,
+        4.1565
        ],
        [
-        -11.3425,
-        4.3752
+        -11.1358,
+        4.2428
        ],
        [
-        -11.3977,
-        4.4589
+        -11.191,
+        4.3265
        ],
        [
-        -11.4569,
-        4.5397
+        -11.2502,
+        4.4073
        ],
        [
-        -11.5199,
-        4.6175
+        -11.3133,
+        4.4851
        ],
        [
-        -11.5866,
-        4.692
+        -11.38,
+        4.5597
        ],
        [
-        -11.6568,
-        4.7632
+        -11.4502,
+        4.6308
        ],
        [
-        -11.7304,
-        4.8307
+        -11.5237,
+        4.6983
        ],
        [
-        -11.8071,
-        4.8944
+        -11.6005,
+        4.7621
        ],
        [
-        -11.8868,
-        4.9543
+        -11.6802,
+        4.8219
        ],
        [
-        -11.9694,
-        5.0101
+        -11.7627,
+        4.8777
        ],
        [
-        -12.8679,
-        5.5858
+        -13.0745,
+        5.7182
        ],
        [
-        -12.953,
-        5.6374
+        -13.1596,
+        5.7698
        ],
        [
-        -13.0405,
-        5.6847
+        -13.2471,
+        5.8171
        ],
        [
-        -13.1302,
-        5.7276
+        -13.3368,
+        5.86
        ],
        [
-        -13.2219,
-        5.766
+        -13.4285,
+        5.8983
        ],
        [
-        -13.3153,
-        5.7997
+        -13.5219,
+        5.9321
        ],
        [
-        -13.4102,
-        5.8287
+        -13.6168,
+        5.9611
        ],
        [
-        -13.5064,
-        5.8529
+        -13.713,
+        5.9853
        ],
        [
-        -13.6037,
-        5.8724
+        -13.8103,
+        6.0047
        ],
        [
-        -13.7018,
-        5.8869
+        -13.9084,
+        6.0193
        ],
        [
-        -13.8005,
-        5.8965
+        -14.0071,
+        6.0289
        ],
        [
-        -13.8995,
-        5.9012
+        -14.1061,
+        6.0336
        ],
        [
-        -13.9986,
-        5.901
+        -14.2053,
+        6.0333
        ],
        [
-        -14.0977,
-        5.8957
+        -14.3043,
+        6.0281
        ],
        [
-        -14.1963,
-        5.8856
+        -14.4029,
+        6.018
        ],
        [
-        -14.2944,
-        5.8705
+        -14.501,
+        6.0029
        ],
        [
-        -14.3916,
-        5.8506
+        -14.5982,
+        5.983
        ],
        [
-        -14.4877,
-        5.8259
+        -14.6943,
+        5.9583
        ],
        [
-        -14.5826,
-        5.7963
+        -14.7892,
+        5.9287
        ],
        [
-        -14.6759,
-        5.7621
+        -14.8825,
+        5.8945
        ],
        [
-        -14.7674,
-        5.7233
+        -14.974,
+        5.8557
        ],
        [
-        -14.857,
-        5.68
+        -15.0636,
+        5.8123
        ],
        [
-        -14.9443,
-        5.6322
+        -15.1509,
+        5.7646
        ],
        [
-        -15.0293,
-        5.5801
+        -15.2359,
+        5.7125
        ],
        [
-        -15.1116,
-        5.5239
+        -15.3183,
+        5.6563
        ],
        [
-        -15.1912,
-        5.4636
+        -15.3978,
+        5.596
        ],
        [
-        -15.2677,
-        5.3995
+        -15.4743,
+        5.5318
        ],
        [
-        -15.3411,
-        5.3316
+        -15.5477,
+        5.4639
        ],
        [
-        -15.4111,
-        5.2601
+        -15.6177,
+        5.3925
        ],
        [
-        -15.4776,
-        5.1852
+        -15.6842,
+        5.3176
        ],
        [
-        -15.5403,
-        5.1071
+        -15.747,
+        5.2395
        ],
        [
-        -15.5993,
-        5.0259
+        -15.8059,
+        5.1583
        ],
        [
-        -15.6542,
-        4.9419
+        -15.8608,
+        5.0743
        ],
        [
-        -15.7051,
-        4.8553
+        -15.9117,
+        4.9877
        ],
        [
-        -15.7517,
-        4.7663
+        -15.9583,
+        4.8987
        ],
        [
-        -15.7939,
-        4.675
+        -16.0005,
+        4.8074
        ],
        [
-        -15.8317,
-        4.5818
+        -16.0383,
+        4.7141
        ],
        [
-        -15.865,
-        4.4867
+        -16.0716,
+        4.6191
        ],
        [
-        -15.8936,
-        4.3902
+        -16.1002,
+        4.5226
        ],
        [
-        -15.9175,
-        4.2923
+        -16.1242,
+        4.4247
        ],
        [
-        -15.9367,
-        4.1933
+        -16.1434,
+        4.3257
        ],
        [
-        -15.9511,
-        4.0936
+        -16.1577,
+        4.226
        ],
        [
-        -15.9607,
-        3.9932
+        -16.1673,
+        4.1256
        ],
        [
-        -15.9654,
-        3.8925
+        -16.172,
+        4.0249
        ],
        [
-        -15.9821,
-        3.3369
+        -16.1888,
+        3.4693
        ],
        [
-        -15.982,
-        3.2361
+        -16.1886,
+        3.3685
        ],
        [
-        -15.977,
-        3.1354
+        -16.1836,
+        3.2678
        ],
        [
-        -15.9671,
-        3.0351
+        -16.1737,
+        3.1675
        ],
        [
-        -15.9524,
-        2.9354
+        -16.159,
+        3.0678
        ],
        [
-        -15.9329,
-        2.8365
+        -16.1395,
+        2.9689
        ],
        [
-        -15.9087,
-        2.7388
+        -16.1153,
+        2.8712
        ],
        [
-        -15.8797,
-        2.6424
+        -16.0863,
+        2.7748
        ],
        [
-        -15.8462,
-        2.5475
+        -16.0528,
+        2.6799
        ],
        [
-        -15.8081,
-        2.4545
+        -16.0147,
+        2.5868
        ],
        [
-        -15.7656,
-        2.3634
+        -15.9722,
+        2.4958
        ],
        [
-        -15.7187,
-        2.2746
+        -15.9253,
+        2.407
        ],
        [
-        -15.6676,
-        2.1883
+        -15.8742,
+        2.3207
        ],
        [
-        -15.6124,
-        2.1046
+        -15.819,
+        2.237
        ],
        [
-        -15.5532,
-        2.0237
+        -15.7598,
+        2.1561
        ],
        [
-        -15.4902,
-        1.946
+        -15.6968,
+        2.0783
        ],
        [
-        -15.4235,
-        1.8714
+        -15.6301,
+        2.0038
        ],
        [
-        -15.3532,
-        1.8003
+        -15.5599,
+        1.9327
        ],
        [
-        -15.2797,
-        1.7328
+        -15.4863,
+        1.8652
        ],
        [
-        -15.2029,
-        1.669
+        -15.4096,
+        1.8014
        ],
        [
-        -15.1232,
-        1.6092
+        -15.3298,
+        1.7416
        ],
        [
-        -15.0407,
-        1.5534
+        -15.2473,
+        1.6857
        ],
        [
-        -14.1422,
-        0.9776
+        -13.9355,
+        0.8453
        ],
        [
-        -14.057,
-        0.926
+        -13.8504,
+        0.7936
        ],
        [
-        -13.9695,
-        0.8787
+        -13.7629,
+        0.7463
        ],
        [
-        -13.8798,
-        0.8359
+        -13.6732,
+        0.7035
        ],
        [
-        -13.7882,
-        0.7975
+        -13.5816,
+        0.6651
        ],
        [
-        -13.6948,
-        0.7638
+        -13.4882,
+        0.6314
        ],
        [
-        -13.5998,
-        0.7348
+        -13.3932,
+        0.6024
        ],
        [
-        -13.5036,
-        0.7105
+        -13.297,
+        0.5781
        ],
        [
-        -13.4064,
-        0.6911
+        -13.1997,
+        0.5587
        ],
        [
-        -13.3083,
-        0.6766
+        -13.1016,
+        0.5442
        ],
        [
-        -13.2096,
-        0.6669
+        -13.003,
+        0.5346
        ]
       ]
      }
@@ -1622,17 +1623,17 @@
    "pins": 3,
    "pin_types_used": 3,
    "errors": 1,
-   "warnings": 4,
+   "warnings": 5,
    "tilt_deg_max": 10.5,
    "tilt_deg_mean": 10.5,
-   "min_hole_web_mm": 5.418,
+   "min_hole_web_mm": 5.001,
    "uncovered_area_mm2": 564.0,
    "uncovered_fraction": 0.2256,
    "widest_gap_mm": 3.513,
    "own_pin_contact_max_distance": 0.0083,
    "software_verdict": "FAIL",
    "software_verdict_scope": "software gates only: nominal_geometry, nominal_collision, worst_case_tolerance, assembly_feasibility",
-   "overall_status": "FAIL: worst_case_tolerance, dimensional_accuracy, contact_mechanics"
+   "overall_status": "FAIL: worst_case_tolerance, dimensional_accuracy, contact_mechanics, tilt_capability"
   },
   "gates": {
    "nominal_geometry": {
@@ -1669,7 +1670,7 @@
    "mechanical_screening": {
     "status": "PASS (screening, assumed data)",
     "errors": 0,
-    "warnings": 2
+    "warnings": 3
    },
    "contact_mechanics": {
     "status": "FAIL (analytical screening)",
@@ -1683,6 +1684,23 @@
     "warnings": 0,
     "note": "pull-out force available is not measured (kit A6/B2)"
    },
+   "tilt_capability": {
+    "status": "FAIL",
+    "requested_max_tilt_deg": 25.0,
+    "contiguous_from_zero_deg": 13.415927,
+    "max_individually_feasible_deg": 19.949997,
+    "gaps_below_requested_deg": [
+     [
+      13.415927,
+      17.20636
+     ],
+     [
+      19.949997,
+      25.0
+     ]
+    ],
+    "basis": "exact worst-case head windows (engage_min AND hide_margin), tilt error 0.7 deg, ASSUMED tolerances"
+   },
    "physical_validation": {
     "status": "NOT DONE",
     "note": "no measured data in this repository"
@@ -1690,7 +1708,7 @@
    "production_release": {
     "status": "NOT RELEASED"
    },
-   "overall": "FAIL: worst_case_tolerance, dimensional_accuracy, contact_mechanics"
+   "overall": "FAIL: worst_case_tolerance, dimensional_accuracy, contact_mechanics, tilt_capability"
   },
   "pin_type_counts": {
    "H22A": 1,
@@ -1711,19 +1729,25 @@
     "tool_id_mm": 0.0,
     "tool_len_mm": 40.0,
     "orientation": "vertical force line (-Z, = assembly path) with a self-aligning pad",
-    "max_lateral_pin_stress_press_mpa": 61.3905,
+    "max_lateral_pin_stress_press_mpa": 62.4352,
     "lateral_load": [
      {
       "piece": "01",
-      "tilt_deg": 10.5,
+      "tilt_deg": 10.49598,
+      "F_vertical_n": 20.0,
+      "model_A_frictionless_pad_horizontal_n": 3.705,
+      "model_B_normal_force_horizontal_n": 3.643,
+      "model_B_normal_force_axial_n": 19.665,
+      "model_C_full_friction_horizontal_n": 0.0,
+      "F_lateral_n": 3.705,
       "F_axial_n": 19.665,
-      "F_lateral_n": 3.643,
-      "normal_tool_lean_mm": 7.287
+      "normal_tool_lean_mm": 7.287,
+      "status": "screening under stated contact models; friction UNVALIDATED"
      }
     ],
     "pad_t_mm": 1.0,
-    "min_footprint_on_material": 0.594,
-    "max_face_pressure_mpa": 0.1428
+    "min_footprint_on_material": 0.48,
+    "max_face_pressure_mpa": 0.1769
    },
    "constraint_edges": 0,
    "fixed_pin_blocks": 0,
@@ -1733,7 +1757,7 @@
     "01"
    ],
    "sweep_volumes_mm3": {
-    "01": 93240.6
+    "01": 92732.0
    }
   },
   "occlusion_visible_fraction": {
@@ -1747,18 +1771,18 @@
   },
   "loads": {
    "summary": {
-    "max_sigma_peak_single_pin_mpa": 1.48516,
+    "max_sigma_peak_single_pin_mpa": 1.47729,
     "sigma_allowable_sustained_mpa": 3.375,
-    "max_pullout_needed_n": 0.01015,
+    "max_pullout_needed_n": 0.01013,
     "max_hertz_press_mpa": 125.71,
     "max_tensile_edge_press_est_mpa": 10.895,
     "status": "analytical only - not measured"
    },
    "pieces": {
     "01": {
-     "mass_g": 6.789,
-     "weight_n": 0.066599,
-     "com_z_mm": 26.774,
+     "mass_g": 6.749,
+     "weight_n": 0.066205,
+     "com_z_mm": 26.761,
      "method": "analytical",
      "measured": null,
      "pins": {
@@ -1770,35 +1794,35 @@
          "d": 3.6,
          "slit_w": 0.0,
          "arm_mm": 2.3,
-         "M_nmm": 0.15318,
+         "M_nmm": 0.15228,
          "Kt": 1.3,
-         "sigma_nominal_mpa": 0.03344,
-         "sigma_peak_mpa": 0.04347,
-         "tau_mpa": 0.00872
+         "sigma_nominal_mpa": 0.03324,
+         "sigma_peak_mpa": 0.04322,
+         "tau_mpa": 0.00867
         },
         "post_root": {
          "z": 1.0,
          "d": 9.0,
          "slit_w": 0.0,
          "arm_mm": 23.3,
-         "M_nmm": 1.55175,
+         "M_nmm": 1.54259,
          "Kt": 1.5,
-         "sigma_nominal_mpa": 0.02168,
-         "sigma_peak_mpa": 0.03252,
-         "tau_mpa": 0.0014
+         "sigma_nominal_mpa": 0.02155,
+         "sigma_peak_mpa": 0.03233,
+         "tau_mpa": 0.00139
         },
         "plug_at_base": {
          "z": 0.0,
          "d": 3.6,
          "slit_w": 0.8,
          "arm_mm": 24.3,
-         "M_nmm": 1.61835,
+         "M_nmm": 1.6088,
          "Kt": 2.0,
-         "sigma_nominal_mpa": 0.5611,
-         "sigma_peak_mpa": 1.12219,
-         "tau_mpa": 0.01216
+         "sigma_nominal_mpa": 0.55778,
+         "sigma_peak_mpa": 1.11557,
+         "tau_mpa": 0.01209
         },
-        "deflection_at_load_mm": 0.00051
+        "deflection_at_load_mm": 0.000507
        },
        "shared": {
         "head_root": {
@@ -1806,39 +1830,39 @@
          "d": 3.6,
          "slit_w": 0.0,
          "arm_mm": 2.3,
-         "M_nmm": 0.05106,
+         "M_nmm": 0.05076,
          "Kt": 1.3,
-         "sigma_nominal_mpa": 0.01115,
-         "sigma_peak_mpa": 0.01449,
-         "tau_mpa": 0.00291
+         "sigma_nominal_mpa": 0.01108,
+         "sigma_peak_mpa": 0.01441,
+         "tau_mpa": 0.00289
         },
         "post_root": {
          "z": 1.0,
          "d": 9.0,
          "slit_w": 0.0,
          "arm_mm": 23.3,
-         "M_nmm": 0.51725,
+         "M_nmm": 0.5142,
          "Kt": 1.5,
-         "sigma_nominal_mpa": 0.00723,
-         "sigma_peak_mpa": 0.01084,
-         "tau_mpa": 0.00047
+         "sigma_nominal_mpa": 0.00718,
+         "sigma_peak_mpa": 0.01078,
+         "tau_mpa": 0.00046
         },
         "plug_at_base": {
          "z": 0.0,
          "d": 3.6,
          "slit_w": 0.8,
          "arm_mm": 24.3,
-         "M_nmm": 0.53945,
+         "M_nmm": 0.53627,
          "Kt": 2.0,
-         "sigma_nominal_mpa": 0.18703,
-         "sigma_peak_mpa": 0.37406,
-         "tau_mpa": 0.00405
+         "sigma_nominal_mpa": 0.18593,
+         "sigma_peak_mpa": 0.37186,
+         "tau_mpa": 0.00403
         },
-        "deflection_at_load_mm": 0.00017
+        "deflection_at_load_mm": 0.000169
        },
-       "sigma_peak_single_mpa": 1.12219,
-       "equilibrium_lateral_n": 0.07565,
-       "sigma_peak_equilibrium_mpa": 1.27465
+       "sigma_peak_single_mpa": 1.11557,
+       "equilibrium_lateral_n": 0.07526,
+       "sigma_peak_equilibrium_mpa": 1.26815
       },
       "01.2": {
        "z_load_mm": 29.3,
@@ -1848,35 +1872,35 @@
          "d": 3.6,
          "slit_w": 0.0,
          "arm_mm": 2.3,
-         "M_nmm": 0.15318,
+         "M_nmm": 0.15228,
          "Kt": 1.3,
-         "sigma_nominal_mpa": 0.03344,
-         "sigma_peak_mpa": 0.04347,
-         "tau_mpa": 0.00872
+         "sigma_nominal_mpa": 0.03324,
+         "sigma_peak_mpa": 0.04322,
+         "tau_mpa": 0.00867
         },
         "post_root": {
          "z": 1.0,
          "d": 9.0,
          "slit_w": 0.0,
          "arm_mm": 28.3,
-         "M_nmm": 1.88474,
+         "M_nmm": 1.87362,
          "Kt": 1.5,
-         "sigma_nominal_mpa": 0.02633,
-         "sigma_peak_mpa": 0.0395,
-         "tau_mpa": 0.0014
+         "sigma_nominal_mpa": 0.02618,
+         "sigma_peak_mpa": 0.03927,
+         "tau_mpa": 0.00139
         },
         "plug_at_base": {
          "z": 0.0,
          "d": 3.6,
          "slit_w": 0.8,
          "arm_mm": 29.3,
-         "M_nmm": 1.95134,
+         "M_nmm": 1.93982,
          "Kt": 2.0,
-         "sigma_nominal_mpa": 0.67655,
-         "sigma_peak_mpa": 1.3531,
-         "tau_mpa": 0.01216
+         "sigma_nominal_mpa": 0.67255,
+         "sigma_peak_mpa": 1.34511,
+         "tau_mpa": 0.01209
         },
-        "deflection_at_load_mm": 0.000883
+        "deflection_at_load_mm": 0.000878
        },
        "shared": {
         "head_root": {
@@ -1884,39 +1908,39 @@
          "d": 3.6,
          "slit_w": 0.0,
          "arm_mm": 2.3,
-         "M_nmm": 0.05106,
+         "M_nmm": 0.05076,
          "Kt": 1.3,
-         "sigma_nominal_mpa": 0.01115,
-         "sigma_peak_mpa": 0.01449,
-         "tau_mpa": 0.00291
+         "sigma_nominal_mpa": 0.01108,
+         "sigma_peak_mpa": 0.01441,
+         "tau_mpa": 0.00289
         },
         "post_root": {
          "z": 1.0,
          "d": 9.0,
          "slit_w": 0.0,
          "arm_mm": 28.3,
-         "M_nmm": 0.62825,
+         "M_nmm": 0.62454,
          "Kt": 1.5,
-         "sigma_nominal_mpa": 0.00878,
-         "sigma_peak_mpa": 0.01317,
-         "tau_mpa": 0.00047
+         "sigma_nominal_mpa": 0.00873,
+         "sigma_peak_mpa": 0.01309,
+         "tau_mpa": 0.00046
         },
         "plug_at_base": {
          "z": 0.0,
          "d": 3.6,
          "slit_w": 0.8,
          "arm_mm": 29.3,
-         "M_nmm": 0.65045,
+         "M_nmm": 0.64661,
          "Kt": 2.0,
-         "sigma_nominal_mpa": 0.22552,
-         "sigma_peak_mpa": 0.45103,
-         "tau_mpa": 0.00405
+         "sigma_nominal_mpa": 0.22418,
+         "sigma_peak_mpa": 0.44837,
+         "tau_mpa": 0.00403
         },
-        "deflection_at_load_mm": 0.000294
+        "deflection_at_load_mm": 0.000293
        },
-       "sigma_peak_single_mpa": 1.3531,
-       "equilibrium_lateral_n": 0.0731,
-       "sigma_peak_equilibrium_mpa": 1.48516
+       "sigma_peak_single_mpa": 1.34511,
+       "equilibrium_lateral_n": 0.07271,
+       "sigma_peak_equilibrium_mpa": 1.47729
       },
       "01.3": {
        "z_load_mm": 27.3,
@@ -1926,35 +1950,35 @@
          "d": 3.6,
          "slit_w": 0.0,
          "arm_mm": 2.3,
-         "M_nmm": 0.15318,
+         "M_nmm": 0.15228,
          "Kt": 1.3,
-         "sigma_nominal_mpa": 0.03344,
-         "sigma_peak_mpa": 0.04347,
-         "tau_mpa": 0.00872
+         "sigma_nominal_mpa": 0.03324,
+         "sigma_peak_mpa": 0.04322,
+         "tau_mpa": 0.00867
         },
         "post_root": {
          "z": 1.0,
          "d": 9.0,
          "slit_w": 0.0,
          "arm_mm": 26.3,
-         "M_nmm": 1.75154,
+         "M_nmm": 1.74121,
          "Kt": 1.5,
-         "sigma_nominal_mpa": 0.02447,
-         "sigma_peak_mpa": 0.03671,
-         "tau_mpa": 0.0014
+         "sigma_nominal_mpa": 0.02433,
+         "sigma_peak_mpa": 0.03649,
+         "tau_mpa": 0.00139
         },
         "plug_at_base": {
          "z": 0.0,
          "d": 3.6,
          "slit_w": 0.8,
          "arm_mm": 27.3,
-         "M_nmm": 1.81814,
+         "M_nmm": 1.80741,
          "Kt": 2.0,
-         "sigma_nominal_mpa": 0.63037,
-         "sigma_peak_mpa": 1.26073,
-         "tau_mpa": 0.01216
+         "sigma_nominal_mpa": 0.62665,
+         "sigma_peak_mpa": 1.25329,
+         "tau_mpa": 0.01209
         },
-        "deflection_at_load_mm": 0.000717
+        "deflection_at_load_mm": 0.000713
        },
        "shared": {
         "head_root": {
@@ -1962,136 +1986,286 @@
          "d": 3.6,
          "slit_w": 0.0,
          "arm_mm": 2.3,
-         "M_nmm": 0.05106,
+         "M_nmm": 0.05076,
          "Kt": 1.3,
-         "sigma_nominal_mpa": 0.01115,
-         "sigma_peak_mpa": 0.01449,
-         "tau_mpa": 0.00291
+         "sigma_nominal_mpa": 0.01108,
+         "sigma_peak_mpa": 0.01441,
+         "tau_mpa": 0.00289
         },
         "post_root": {
          "z": 1.0,
          "d": 9.0,
          "slit_w": 0.0,
          "arm_mm": 26.3,
-         "M_nmm": 0.58385,
+         "M_nmm": 0.5804,
          "Kt": 1.5,
-         "sigma_nominal_mpa": 0.00816,
-         "sigma_peak_mpa": 0.01224,
-         "tau_mpa": 0.00047
+         "sigma_nominal_mpa": 0.00811,
+         "sigma_peak_mpa": 0.01216,
+         "tau_mpa": 0.00046
         },
         "plug_at_base": {
          "z": 0.0,
          "d": 3.6,
          "slit_w": 0.8,
          "arm_mm": 27.3,
-         "M_nmm": 0.60605,
+         "M_nmm": 0.60247,
          "Kt": 2.0,
-         "sigma_nominal_mpa": 0.21012,
-         "sigma_peak_mpa": 0.42024,
-         "tau_mpa": 0.00405
+         "sigma_nominal_mpa": 0.20888,
+         "sigma_peak_mpa": 0.41776,
+         "tau_mpa": 0.00403
         },
-        "deflection_at_load_mm": 0.000239
+        "deflection_at_load_mm": 0.000238
        },
-       "sigma_peak_single_mpa": 1.26073,
-       "equilibrium_lateral_n": 0.06683,
-       "sigma_peak_equilibrium_mpa": 1.26516
+       "sigma_peak_single_mpa": 1.25329,
+       "equilibrium_lateral_n": 0.06644,
+       "sigma_peak_equilibrium_mpa": 1.25766
       }
      },
      "allowable_status": "SCREENING threshold from ASSUMED data (yield x interlayer x creep / SF); not a verified allowable: creep, stress relaxation, print orientation and temperature are UNVALIDATED",
+     "stiffness_mechanisms": [
+      "lost_01.1",
+      "lost_01.2",
+      "lost_01.3"
+     ],
+     "reaction_cases_status": "SCREENING cases (shear shares, equal / pin-geometry / 27x-ratio stiffness, loss of one pin); not a certified worst case: clearance, preload, friction, unilateral contact and creep are UNVALIDATED",
      "wall_reactions_n": {
       "elastic": {
        "X": [
-        -0.00533,
-        0.00448,
+        -0.00535,
+        0.0045,
         0.00085
        ],
        "S": [
-        0.01893,
-        0.01893,
-        0.02874
+        0.01878,
+        0.01878,
+        0.02864
        ],
        "N": [
-        -0.00025,
-        0.00118,
-        -0.00092
+        -0.00028,
+        0.00121,
+        -0.00093
        ],
        "max_abs_residual": 2.22e-16
       },
       "equal": {
        "X": [
-        -0.01228,
-        0.01031,
-        0.00196
+        -0.01234,
+        0.01036,
+        0.00197
        ],
        "S": [
-        0.0222,
-        0.0222,
-        0.0222
+        0.02207,
+        0.02207,
+        0.02207
        ],
        "N": [
-        0.00031,
-        0.00181,
-        -0.00213
+        0.00029,
+        0.00185,
+        -0.00214
        ],
        "max_abs_residual": 2.22e-16
       },
       "all_shear_on_01.1": {
        "X": [
-        -0.03587,
-        0.03014,
-        0.00573
+        -0.03579,
+        0.03007,
+        0.00572
        ],
        "S": [
-        0.0666,
+        0.06621,
         0.0,
         0.0
        ],
        "N": [
-        0.00841,
-        -0.00219,
-        -0.00622
+        0.00833,
+        -0.00213,
+        -0.0062
        ],
-       "max_abs_residual": 2.78e-16
+       "max_abs_residual": 6.66e-16
       },
       "all_shear_on_01.2": {
        "X": [
-        -0.03588,
-        0.03013,
-        0.00575
+        -0.0358,
+        0.03006,
+        0.00573
        ],
        "S": [
         0.0,
-        0.0666,
+        0.06621,
         0.0
        ],
        "N": [
         -0.00393,
-        0.01015,
-        -0.00622
+        0.01013,
+        -0.0062
        ],
-       "max_abs_residual": 2.5e-16
+       "max_abs_residual": 7.22e-16
       },
       "all_shear_on_01.3": {
        "X": [
-        0.03492,
-        -0.02933,
-        -0.00558
+        0.03458,
+        -0.02905,
+        -0.00553
        ],
        "S": [
         0.0,
         0.0,
-        0.0666
+        0.06621
        ],
        "N": [
         -0.00354,
-        -0.00251,
-        0.00605
+        -0.00245,
+        0.00599
        ],
-       "max_abs_residual": 6.11e-16
+       "max_abs_residual": 5.55e-16
+      },
+      "k_equal": {
+       "X": [
+        -0.00535,
+        0.0045,
+        0.00085
+       ],
+       "S": [
+        0.01879,
+        0.01878,
+        0.02864
+       ],
+       "N": [
+        -0.00028,
+        0.00121,
+        -0.00093
+       ],
+       "max_abs_residual": 8.88e-16
+      },
+      "k_pin_geometry": {
+       "X": [
+        -0.00659,
+        0.00469,
+        0.0019
+       ],
+       "S": [
+        0.02435,
+        0.01407,
+        0.02779
+       ],
+       "N": [
+        0.00074,
+        0.00034,
+        -0.00108
+       ],
+       "max_abs_residual": 2.22e-16
+      },
+      "k_stiff_01.1": {
+       "X": [
+        -0.02097,
+        0.01304,
+        0.00793
+       ],
+       "S": [
+        0.04875,
+        0.00181,
+        0.01564
+       ],
+       "N": [
+        0.00518,
+        -0.00189,
+        -0.0033
+       ],
+       "max_abs_residual": 6.66e-15
+      },
+      "k_soft_01.1": {
+       "X": [
+        -6e-05,
+        0.00039,
+        -0.00033
+       ],
+       "S": [
+        0.00118,
+        0.03153,
+        0.03349
+       ],
+       "N": [
+        -0.00351,
+        0.00355,
+        -4e-05
+       ],
+       "max_abs_residual": 1.11e-15
+      },
+      "k_stiff_01.2": {
+       "X": [
+        -0.01467,
+        0.01964,
+        -0.00497
+       ],
+       "S": [
+        0.00176,
+        0.04728,
+        0.01716
+       ],
+       "N": [
+        -0.00348,
+        0.00657,
+        -0.00309
+       ],
+       "max_abs_residual": 8.85e-15
+      },
+      "k_soft_01.2": {
+       "X": [
+        -0.00053,
+        4e-05,
+        0.00049
+       ],
+       "S": [
+        0.0317,
+        0.00118,
+        0.03332
+       ],
+       "N": [
+        0.00214,
+        -0.00207,
+        -6e-05
+       ],
+       "max_abs_residual": 5.22e-16
+      },
+      "k_stiff_01.3": {
+       "X": [
+        0.00725,
+        -0.00443,
+        -0.00282
+       ],
+       "S": [
+        0.01317,
+        0.01316,
+        0.03988
+       ],
+       "N": [
+        -0.00125,
+        0.00012,
+        0.00113
+       ],
+       "max_abs_residual": 4.22e-15
+      },
+      "k_soft_01.3": {
+       "X": [
+        -0.03036,
+        0.03007,
+        0.00029
+       ],
+       "S": [
+        0.0314,
+        0.03139,
+        0.00342
+       ],
+       "N": [
+        0.00192,
+        0.00368,
+        -0.0056
+       ],
+       "max_abs_residual": 4.66e-15
       }
      },
-     "pullout_needed_n": 0.01015,
-     "lateral_max_n": 0.07565,
+     "pullout_needed_n": 0.01013,
+     "lateral_max_n": 0.07526,
      "pullout_method": "6-equation equilibrium, max over elastic / shear-share closures (R3 #11)",
      "pullout_available_n": null,
      "shoulder_contact": {
@@ -2118,15 +2292,15 @@
        "Rc_mm": 4.33643,
        "E_star_mpa": 1413.02812,
        "mode": "point (elliptical)",
-       "a_mm": 0.15378,
-       "b_mm": 0.00764,
-       "p0_mpa": 27.0752,
+       "a_mm": 0.15348,
+       "b_mm": 0.00762,
+       "p0_mpa": 27.02183,
        "delta_mm": 0.00064,
        "e": 0.99877,
-       "load_n": 0.0666,
+       "load_n": 0.06621,
        "R1_mm": 0.2,
        "R2_mm": 23.80478,
-       "tensile_edge_est_mpa": 2.34652,
+       "tensile_edge_est_mpa": 2.34189,
        "regime": [
         "local toroidal (elliptical Hertz)"
        ],
@@ -2134,26 +2308,26 @@
       },
       "press_per_pin_n": 6.667,
       "hertz_p0_press_mpa": 125.71,
-      "hertz_p0_weight_mpa": 27.075,
+      "hertz_p0_weight_mpa": 27.022,
       "fillet_r_mm": 0.2,
       "acrylic_craze_limit_mpa": 15.0,
       "status": "UNRESOLVED mechanical blocker until measured (kit A6/B, contact marks, crazing)",
       "note": "p0 is COMPRESSIVE; it is not compared with the tensile crazing stress. The tensile edge stress is an estimate ((1-2nu)/3 p0, circular-contact formula)."
      },
      "sigma_allowable_sustained_mpa": 3.375,
-     "sigma_peak_single_pin_mpa": 1.48516
+     "sigma_peak_single_pin_mpa": 1.47729
     }
    },
    "base": {
-    "weight_total_n": 0.274,
-    "weight_art_n": 0.0666,
+    "weight_total_n": 0.2736,
+    "weight_art_n": 0.0662,
     "weight_pins_n": 0.0615,
     "weight_base_n": 0.1459,
     "min_ligament_mm": 9.675,
     "ligament_limit_mm": 3.0,
-    "art_moment_nmm": 1.783,
-    "keyhole_pull_total_n": 0.0357,
-    "keyhole_shear_each_n": 0.274,
+    "art_moment_nmm": 1.772,
+    "keyhole_pull_total_n": 0.0354,
+    "keyhole_shear_each_n": 0.2736,
     "keyhole_bearing_mpa": 0.013,
     "base_deflection_mm": 5.9e-05,
     "method": "analytical screening (assumed materials)"
@@ -2164,14 +2338,14 @@
   },
   "tolerance": {
    "summary": {
-    "max_tilt_error_deg": 1.81,
-    "max_height_error_mm": 1.418,
-    "max_drift_worst_mm": 0.7401,
-    "max_normal_motion_mm": 1.4892,
+    "max_tilt_error_deg": 1.872,
+    "max_height_error_mm": 1.459,
+    "max_drift_worst_mm": 1.3467,
+    "max_normal_motion_mm": 1.5326,
     "max_drift_rss_mm": 0.6144,
     "max_play_mm": 0.0,
     "min_support_height_mm": 22.848,
-    "support_height_required_mm": 42.589,
+    "support_height_required_mm": 44.056,
     "physical_targets": {
      "tilt_deg": 1.0,
      "height_mm": 0.3,
@@ -2229,9 +2403,11 @@
        "worst_head": {
         "engagement_geometric_nominal": 1.2665,
         "engagement_usable_nominal": 0.9665,
-        "engagement_usable_worst": 0.5124,
+        "engagement_usable_worst": 0.5052,
         "hidden_nominal": 1.1176,
-        "hidden_worst": 0.6797,
+        "hidden_worst": 0.6767,
+        "_e_min": 0.5052,
+        "_hid_min": 0.6767,
         "engaged_ok": true,
         "hidden_ok": true
        },
@@ -2240,7 +2416,7 @@
         "bearing_edge_mm": 3.4009,
         "tessellation_err_mm": 0.0,
         "tessellation_n": 128,
-        "bearing_other_hole_mm": 27.7691,
+        "bearing_other_hole_mm": 27.3521,
         "contact_mode": "point",
         "ok": true
        },
@@ -2256,23 +2432,23 @@
       "01.2": {
        "role": "C",
        "nominal": {
-        "clearance": 1.1539,
-        "bearing": 1.3825
+        "clearance": 1.5709,
+        "bearing": 0.9655
        },
        "MMC": {
-        "clearance": 0.9989,
-        "root_fillet_clearance": 0.9489
+        "clearance": 1.4159,
+        "root_fillet_clearance": 1.3659
        },
        "LMC": {
-        "clearance": 1.3089,
-        "bearing": -0.0813
+        "clearance": 1.7259,
+        "bearing": -0.9154
        },
        "engagement_min": 1.1665,
        "hidden_min": 0.8142,
        "rib": {
         "r_rib_nominal": 2.18,
-        "interference_max": -0.6189,
-        "interference_min_round": -0.9289
+        "interference_max": -1.0359,
+        "interference_min_round": -1.3459
        },
        "checks": {
         "no_jam_MMC": true,
@@ -2284,18 +2460,20 @@
        "worst_head": {
         "engagement_geometric_nominal": 1.2665,
         "engagement_usable_nominal": 0.9665,
-        "engagement_usable_worst": 0.5124,
+        "engagement_usable_worst": 0.5052,
         "hidden_nominal": 1.1176,
-        "hidden_worst": 0.6797,
+        "hidden_worst": 0.6767,
+        "_e_min": 0.5052,
+        "_hid_min": 0.6767,
         "engaged_ok": true,
         "hidden_ok": true
        },
        "bearing_contour": {
-        "bearing_hole_mm": 0.1459,
-        "bearing_edge_mm": 7.6411,
-        "tessellation_err_mm": 0.0018,
+        "bearing_hole_mm": -0.6878,
+        "bearing_edge_mm": 7.2241,
+        "tessellation_err_mm": 0.002,
         "tessellation_n": 128,
-        "bearing_other_hole_mm": 19.1769,
+        "bearing_other_hole_mm": 18.7599,
         "contact_mode": "point",
         "ok": false
        }
@@ -2304,7 +2482,7 @@
        "role": "B",
        "nominal": {
         "clearance": 0.22,
-        "bearing": 2.0468
+        "bearing": 1.9228
        },
        "MMC": {
         "clearance": 0.065,
@@ -2312,7 +2490,7 @@
        },
        "LMC": {
         "clearance": 0.375,
-        "bearing": 1.5168
+        "bearing": 1.3928
        },
        "engagement_min": 1.1665,
        "hidden_min": 0.8142,
@@ -2331,18 +2509,20 @@
        "worst_head": {
         "engagement_geometric_nominal": 1.2665,
         "engagement_usable_nominal": 0.9665,
-        "engagement_usable_worst": 0.5124,
+        "engagement_usable_worst": 0.5052,
         "hidden_nominal": 1.1176,
-        "hidden_worst": 0.6797,
+        "hidden_worst": 0.6767,
+        "_e_min": 0.5052,
+        "_hid_min": 0.6767,
         "engaged_ok": true,
         "hidden_ok": true
        },
        "bearing_contour": {
-        "bearing_hole_mm": 1.2783,
-        "bearing_edge_mm": 7.5354,
-        "tessellation_err_mm": 0.0003,
+        "bearing_hole_mm": 1.1708,
+        "bearing_edge_mm": 7.3286,
+        "tessellation_err_mm": 0.0005,
         "tessellation_n": 128,
-        "bearing_other_hole_mm": 26.7856,
+        "bearing_other_hole_mm": 26.3649,
         "contact_mode": "point",
         "ok": true
        },
@@ -2359,26 +2539,27 @@
      "play_mm": 0.0,
      "rot_play_rad": 0.0,
      "envelope": {
-      "M_inplane_mm": 0.7401,
-      "Z_normal_mm": 1.4892,
-      "H_vertical_mm": 1.2147,
-      "D_normal_mm": 0.2948,
+      "M_inplane_mm": 1.3467,
+      "Z_normal_mm": 1.5326,
+      "H_vertical_mm": 1.2556,
+      "D_normal_mm": 0.298,
       "sin_slope": 0.182167,
-      "rot_max_rad": 0.017736,
-      "pose_vertices": 100,
+      "rot_max_rad": 0.024537,
+      "pose_vertices": 104,
       "unbounded": false,
-      "rotation_remainder_in_constraints_rad": 0.01773648,
+      "rotation_remainder_in_constraints_rad": 0.02453707,
+      "omega_independent_bound_rad": 0.02453707,
       "outer_approximation": "48 exact support half-planes per pin -> SUPERSET of the feasible poses: valid for maxima (play, closure), never used as a fit proof",
       "ribs_centre": {
        "01.1": true,
        "01.3": true
       },
-      "tilt_error_deg": 1.81,
-      "height_error_mm": 1.418,
+      "tilt_error_deg": 1.872,
+      "height_error_mm": 1.459,
       "seat_dz_mm": [
-       0.3669,
-       0.3717,
-       0.3698
+       0.3788,
+       0.3845,
+       0.3822
       ],
       "load_deflection_mm": 0.00088,
       "method": "worst case: exact vertices of the pose polytope (HalfspaceIntersection)"
@@ -2399,13 +2580,13 @@
      },
      "assembly_success_mc": 1.0,
      "rib_zero_play": true,
-     "drift_worst_mm": 0.7401,
+     "drift_worst_mm": 1.3467,
      "drift_rss_mm": 0.6144,
-     "uncertainty_mm": 1.828,
-     "tilt_error_deg": 1.81,
-     "height_error_mm": 1.418,
+     "uncertainty_mm": 2.2995,
+     "tilt_error_deg": 1.872,
+     "height_error_mm": 1.459,
      "support_height_mm": 22.848,
-     "support_height_required_mm": 42.589,
+     "support_height_required_mm": 44.056,
      "accuracy": {
       "tilt_ok": false,
       "height_ok": false,
@@ -2428,18 +2609,30 @@
   },
   "tessellation": {
    "pin_outward_max_mm": 0.00543,
-   "hole_inward_max_mm": 0.00395,
+   "hole_inward_max_mm": 0.00446,
    "direction": "pins circumscribed (bigger), holes inscribed (smaller): both conservative"
   },
   "issues": [
    {
     "type": "assembly-press-lateral",
     "a": "piece:1",
-    "value": 61.39,
+    "value": 62.435,
     "limit": 11.25,
     "severity": "warning",
     "gate": "mechanical_screening",
-    "what": "press force 20 N at 10.5 deg puts 3.64 N laterally on one pin: peak bending above the short-term screening value"
+    "what": "press force 20 N at 10.5 deg puts 3.71 N laterally on one pin: peak bending above the short-term screening value"
+   },
+   {
+    "type": "support-loss-mechanism",
+    "a": "piece:1",
+    "cases": [
+     "lost_01.1",
+     "lost_01.2",
+     "lost_01.3"
+    ],
+    "severity": "warning",
+    "gate": "mechanical_screening",
+    "what": "with one pin out of contact the remaining pins cannot hold the plate statically (rotation about the line through them): retention must be proven physically (kit B13)"
    },
    {
     "type": "seat-contact-regime",
@@ -2480,7 +2673,7 @@
   "build_notes": [
    {
     "type": "tilt_limit_derived",
-    "tilt_max_deg": 19.9,
+    "tilt_max_deg": 13.42,
     "reason": "head engagement + hidden head at the thinnest sheet (P0.5)"
    },
    {

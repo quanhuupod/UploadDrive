@@ -2,10 +2,7 @@ item,spec,qty
 acrylic plate,3.0 mm cast acrylic #2a9d8f,1
 acrylic plate,3.0 mm cast acrylic #e76f51,1
 acrylic plate,3.0 mm cast acrylic #e9c46a,1
-pin,H10A,1
-pin,H10B,1
-pin,H13A,4
-pin,H15A,1
-pin,H15B,1
-pin,H7B,1
+pin,H10A,2
+pin,H13A,5
+pin,H15A,2
 base plate,5.0 mm clear acrylic 150x60,1

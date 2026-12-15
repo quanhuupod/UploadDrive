@@ -152,7 +152,7 @@ class PlateOracle:
         Nn, d, res = solve_bottom_plane(sh, Nb[:2], db)
         return Nn, d, res
 
-    def pose_problem(self, r, Nn, d, w, lmc=True, skip=()):
+    def pose_problem(self, r, Nn, d, w, lmc=True, skip=(), slack=None):
         """For in-plane rotation w: affine maps of the plate under (a, b) and
         the feasible (a, b) polygon (None if empty)."""
         Rm = _rmin(self.N, Nn)
@@ -168,6 +168,7 @@ class PlateOracle:
         tp = self.tp
         grow = (tp.hole_d / 2 + tp.hole_taper / 2) if lmc else 0.0
         feas = None
+        sets = []
         for q in self.pins:
             if q.id in skip or q.role in skip:
                 continue
@@ -190,17 +191,74 @@ class PlateOracle:
                 rh = self.rh[q.id] - (tp.tol("head_d") / 2 if lmc else 0.0)
                 Kxy = pas.buffer(-rh, 16)
             if Kxy.is_empty:
-                return None
+                if slack is not None and self.centred[q.id]:
+                    from shapely.ops import polylabel
+                    Kxy = polylabel(pas, 1e-4).buffer(1e-9, 4)  # degenerate passage: its pole
+                else:
+                    return None
             axy = np.asarray(q.xy, float) + e["e0"] + self.head_top[q.id] * e["tilt"]
             # axis must lie in Kxy + T (a, b)  <=>  T (a, b) in axy - Kxy
             Tinv = np.linalg.inv(T)
             pts = np.asarray(Kxy.exterior.coords)[:-1]
             ab = (axy - pts) @ Tinv.T
             Pab = MultiPoint([tuple(x) for x in ab]).convex_hull  # K convex -> exact
+            if slack is not None:
+                sets.append(Pab)
+                continue
             feas = Pab if feas is None else feas.intersection(Pab)
             if feas.is_empty:
                 return None
+        if slack is not None:
+            return {"O1": O1, "Ux": Ux, "Vx": Vx, "U1": U1, "V1": V1, "N1": Nn, "sets": sets}
         return {"O1": O1, "Ux": Ux, "Vx": Vx, "U1": U1, "V1": V1, "N1": Nn, "feas": feas}
+
+    @staticmethod
+    def _violation(sets, hi=1.0, tol=1e-7):
+        """Smallest s >= 0 with  intersection_i (P_i + s*disc)  non-empty
+        (bisection; P_i convex)."""
+        def ok(s):
+            acc = None
+            for P in sets:
+                Q = P.buffer(s, 32) if s > 0 else P
+                acc = Q if acc is None else acc.intersection(Q)
+                if acc.is_empty:
+                    return False
+            return True
+        if ok(0.0):
+            return 0.0
+        lo = 0.0
+        while not ok(hi):
+            hi *= 2
+            if hi > 100:
+                return math.inf
+        while hi - lo > tol:
+            m = 0.5 * (lo + hi)
+            lo, hi = (lo, m) if ok(m) else (m, hi)
+        return hi
+
+    def exact_pose(self, r, Nn, d, w_max, lmc=True, n_w=61, tol=2e-5):
+        """Exact pose for rigidly-centred heads, where the feasible set is a
+        single rotation w* (A on a point, B on a line): minimise the
+        violation over w (grid + bounded Brent), accept if <= tol mm."""
+        from scipy.optimize import minimize_scalar
+        def f(w):
+            pp = self.pose_problem(r, Nn, d, w, lmc, slack=True)
+            return math.inf if pp is None else self._violation(pp["sets"])
+        ws = np.linspace(-w_max, w_max, n_w)
+        vs = [f(w) for w in ws]
+        k = int(np.argmin(vs))
+        a, b = ws[max(k - 1, 0)], ws[min(k + 1, n_w - 1)]
+        res = minimize_scalar(f, bounds=(a, b), method="bounded", options={"xatol": 1e-9})
+        w, v = (float(res.x), float(res.fun)) if res.fun < vs[k] else (float(ws[k]), float(vs[k]))
+        if v > tol:
+            return None, v
+        pp = self.pose_problem(r, Nn, d, w, lmc, slack=True)
+        acc = None
+        for P in pp["sets"]:
+            Q = P.buffer(v + 1e-7, 32)
+            acc = Q if acc is None else acc.intersection(Q)
+        pp["feas"] = acc
+        return (w, pp), v
 
     def max_displacement(self, r, dirs_fn, w_max=0.03, n_w=121, lmc=True):
         """max over feasible poses of n . d(p) for every plate vertex p (top
@@ -229,11 +287,26 @@ class PlateOracle:
                 D = Xa - Xn
                 best = np.maximum(best, D @ np.asarray(dirs).T)
                 bnorm = np.maximum(bnorm, np.linalg.norm(D, axis=1))
+        exact_v = None
+        if not feasible_w and any(self.centred.values()):
+            sol, exact_v = self.exact_pose(r, Nn, d, w_max, lmc)
+            if sol is not None:
+                w, pp = sol
+                feasible_w.append(w)
+                fe = pp["feas"]
+                V = np.asarray(fe.exterior.coords)[:-1]
+                base_t = pp["O1"] + uv[:, :1] * pp["Ux"] + uv[:, 1:2] * pp["Vx"]
+                Xa0 = np.vstack([base_t, base_t - self.t * pp["N1"]])
+                for ab in V:
+                    D = Xa0 + ab[0] * pp["U1"] + ab[1] * pp["V1"] - Xn
+                    best = np.maximum(best, D @ np.asarray(dirs).T)
+                    bnorm = np.maximum(bnorm, np.linalg.norm(D, axis=1))
         ok = len(feasible_w) > 0
         edge = ok and (max(abs(min(feasible_w)), abs(max(feasible_w))) >= w_max * 0.999)
         return {"feasible": ok, "max_proj": best, "max_norm": bnorm, "plane_residual": res,
                 "N_actual": Nn, "w_range": (min(feasible_w), max(feasible_w)) if ok else None,
-                "w_grid_step": 2 * w_max / (n_w - 1), "w_hit_grid_edge": bool(edge)}
+                "w_grid_step": 2 * w_max / (n_w - 1), "w_hit_grid_edge": bool(edge),
+                "exact_violation_mm": exact_v}
 
 
 def default_dirs(N):

@@ -1,0 +1,42 @@
+{
+ "portrait_voronoi": {
+  "pairs": 54,
+  "g_req_max_mm": 4.741,
+  "g_req_median_mm": 3.102,
+  "pairs_above_2p165": 52,
+  "pairs_above_2p5": 48,
+  "gap_touch": 0.05
+ },
+ "cat_triangles": {
+  "pairs": 51,
+  "g_req_max_mm": 5.291,
+  "g_req_median_mm": 2.688,
+  "pairs_above_2p165": 39,
+  "pairs_above_2p5": 33,
+  "gap_touch": 0.05
+ },
+ "geometric_quads": {
+  "pairs": 63,
+  "g_req_max_mm": 5.077,
+  "g_req_median_mm": 3.573,
+  "pairs_above_2p165": 63,
+  "pairs_above_2p5": 61,
+  "gap_touch": 0.05
+ },
+ "slivers": {
+  "pairs": 62,
+  "g_req_max_mm": 4.698,
+  "g_req_median_mm": 3.297,
+  "pairs_above_2p165": 61,
+  "pairs_above_2p5": 54,
+  "gap_touch": 0.05
+ },
+ "calibration": {
+  "pairs": 2,
+  "g_req_max_mm": 3.151,
+  "g_req_median_mm": 2.827,
+  "pairs_above_2p165": 2,
+  "pairs_above_2p5": 2,
+  "gap_touch": 0.05
+ }
+}

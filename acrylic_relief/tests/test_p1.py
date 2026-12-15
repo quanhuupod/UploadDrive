@@ -121,7 +121,17 @@ def test_tilt_limit_derived_per_thickness():
                 if all(worst_head(c2, lib2, s, h, math.radians(deg), 0.7, c2.acrylic_t)[k]
                        for k in ("engaged_ok", "hidden_ok"))]
     assert ok(t2 - 0.05)
-    assert not ok(t2 + 0.5)
+    # R4-02: the contiguous limit ends at a GAP, not at the last feasible
+    # tilt - windows of longer heads can reopen above it (t2 config: head 1.5
+    # at 3.19-5.59 deg). Check inside the exact first gap (head_window).
+    from acrylic_relief.worstcase import tilt_capability
+    cap2 = tilt_capability(c2, lib2, c2.acrylic_t, 0.7, worst=True)
+    if cap2["gaps_below_requested_deg"]:
+        g0, g1 = cap2["gaps_below_requested_deg"][0]
+        assert g0 == pytest.approx(t2, abs=1e-6) or t2 == pytest.approx(c2.tilt_max_deg)
+        assert not ok(0.5 * (g0 + g1))
+    else:
+        assert not ok(t2 + 0.5)
 
 
 # ------------------------------------------------------ G23 ellipse kerf

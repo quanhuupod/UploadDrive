@@ -1,8 +1,8 @@
 # Verification report - B_t2_tilt24_high
 
-Overall status: **FAIL: worst_case_tolerance, dimensional_accuracy, contact_mechanics**
+Overall status: **FAIL: dimensional_accuracy, tilt_capability**
 
-Software verdict: **FAIL** (1 errors, 4 warnings; software gates only: nominal_geometry, nominal_collision, worst_case_tolerance, assembly_feasibility)
+Software verdict: **PASS** (0 errors, 2 warnings; software gates only: nominal_geometry, nominal_collision, worst_case_tolerance, assembly_feasibility)
 
 ## Gates
 
@@ -10,12 +10,13 @@ Software verdict: **FAIL** (1 errors, 4 warnings; software gates only: nominal_g
 |---|---|---|---|
 | nominal_geometry | PASS | 0 | 0 |
 | nominal_collision | PASS | 0 | 0 |
-| worst_case_tolerance | FAIL | 1 | 0 |
+| worst_case_tolerance | PASS | 0 | 0 |
 | assembly_feasibility | PASS | 0 | 0 |
 | dimensional_accuracy | FAIL | 0 | 0 |
 | mechanical_screening | PASS (screening, assumed data) | 0 | 2 |
-| contact_mechanics | FAIL (analytical screening) | 0 | 2 |
+| contact_mechanics | UNVALIDATED | 0 | 0 |
 | retention | UNVALIDATED | 0 | 0 |
+| tilt_capability | FAIL |  |  |
 | physical_validation | NOT DONE |  |  |
 | production_release | NOT RELEASED |  |  |
 
@@ -23,27 +24,25 @@ Software verdict: **FAIL** (1 errors, 4 warnings; software gates only: nominal_g
 |---|---|
 | pieces | 1 |
 | pins | 3 |
-| pin_types_used | 3 |
-| errors | 1 |
-| warnings | 4 |
-| tilt_deg_max | 5.94 |
-| tilt_deg_mean | 5.94 |
-| min_hole_web_mm | 4.328 |
+| pin_types_used | 1 |
+| errors | 0 |
+| warnings | 2 |
+| tilt_deg_max | 0.0 |
+| tilt_deg_mean | 0.0 |
+| min_hole_web_mm | 4.468 |
 | uncovered_area_mm2 | 564.0 |
 | uncovered_fraction | 0.2256 |
 | widest_gap_mm | 3.513 |
-| own_pin_contact_max_distance | 0.0094 |
-| software_verdict | FAIL |
+| own_pin_contact_max_distance | 0.01 |
+| software_verdict | PASS |
 | software_verdict_scope | software gates only: nominal_geometry, nominal_collision, worst_case_tolerance, assembly_feasibility |
-| overall_status | FAIL: worst_case_tolerance, dimensional_accuracy, contact_mechanics |
+| overall_status | FAIL: dimensional_accuracy, tilt_capability |
 
 ## Pin types used
 
 | code | qty |
 |---|---|
-| H24C | 1 |
-| H25C | 1 |
-| H27C | 1 |
+| H26A | 3 |
 
 ## Assembly order
 
@@ -59,7 +58,7 @@ Software verdict: **FAIL** (1 errors, 4 warnings; software gates only: nominal_g
 | Each plate rests on its 3 shoulders (analytic solver, fillet contact; contact location mesh-checked) | software-verified |
 | Base holes coincide with pin axes (same source data) | software-verified |
 | Assembly path exists (exact swept volumes of the vertical drop, no cycle, no fixed-pin block) | software-verified |
-| Fits / bearing (on the real hole contour) / usable head engagement / gaps in the WORST case of the tolerance profile | software-FAILED (tolerance-bearing_contour_ok) against ASSUMED tolerances - NOT verified - needs physical prototype |
+| Fits / bearing (on the real hole contour) / usable head engagement / gaps in the WORST case of the tolerance profile | software-verified against ASSUMED tolerances - NOT verified - needs physical prototype |
 | Contact mechanics at the shoulder (Hertz, elliptical) | UNRESOLVED blocker - analytical only - NOT verified - needs physical prototype |
 | Pin stresses (analytical, knocked-down allowable) | analytical only - NOT verified - needs physical prototype |
 | Regenerable from design.json | software-verified |
@@ -71,19 +70,16 @@ Software verdict: **FAIL** (1 errors, 4 warnings; software gates only: nominal_g
 
 ## Issues
 
-- [warning] assembly-press-lateral: piece:1  press force 20 N at 5.9 deg puts 2.07 N laterally on one pin: peak bending above the short-term screening value 36.553
-- [warning] seat-contact-regime: piece:1  press: elastic Hertz not applicable (outside Hertz validity (contact not small vs radius), elastic-plastic (p0 > 1.6 Y)); contact UNVALIDATED - needs kit B5/B6 
-- [warning] seat-contact-stress: piece:1  press: Hertz p0 above the assumed PETG yield or tensile edge estimate above the assumed crazing stress (analytical; UNVALIDATED) 112.69
-- [error] tolerance-bearing_contour_ok: pin:01.1  bearing_contour_ok fails in the worst case of the tolerance profile (assumed (not measured)) 
+- [warning] support-loss-mechanism: piece:1  with one pin out of contact the remaining pins cannot hold the plate statically (rotation about the line through them): retention must be proven physically (kit B13) 
 - [warning] base-hanging:   no keyholes: the hanging method is not modelled 
 
 ## Build notes
 
-- {'type': 'tilt_limit_derived', 'tilt_max_deg': 8.2, 'reason': 'head engagement + hidden head at the thinnest sheet (P0.5)'}
-- {'type': 'seam_relaxation', 'edges_relaxed': 2, 'edges_widened_for_play': 0}
+- {'type': 'tilt_limit_derived', 'tilt_max_deg': 2.9, 'reason': 'head engagement + hidden head at the thinnest sheet (P0.5)'}
+- {'type': 'seam_relaxation', 'edges_relaxed': 0, 'edges_widened_for_play': 0}
 
 ## Export summary
 
 ```
-{'sheets': {'#c8c8c8': {'pieces': 1, 'sheets': 1}}, 'pins': {'H24C': 1, 'H27C': 1, 'H25C': 1}}
+{'sheets': {'#c8c8c8': {'pieces': 1, 'sheets': 1}}, 'pins': {'H26A': 3}}
 ```

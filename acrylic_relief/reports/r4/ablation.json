@@ -1,0 +1,1064 @@
+{
+ "note": "fixed geometry per dataset (built with the R4 model); only the worst-case model switches change between steps; cumulative E0 -> E6",
+ "steps": [
+  "E0_R2_model",
+  "E1_flatness_pm_f_per_contact",
+  "E2_xy_to_z_coupling",
+  "E3_rotation_remainder_inside_R3",
+  "E4_common_mode_not_added_again_R3",
+  "E5_independent_omega_bound_R4",
+  "E6_plane_change_stretch_R4_full"
+ ],
+ "results": {
+  "portrait_voronoi": {
+   "E0_R2_model": {
+    "tilt_error_deg": {
+     "max": 2.419,
+     "mean": 1.597
+    },
+    "height_error_mm": {
+     "max": 1.194,
+     "mean": 0.9414
+    },
+    "M_inplane_mm": {
+     "max": 0.7879,
+     "mean": 0.6187
+    },
+    "H_vertical_mm": {
+     "max": 0.7911,
+     "mean": 0.54
+    },
+    "D_normal_mm": {
+     "max": 0.3266,
+     "mean": 0.2836
+    },
+    "closure_any_mm": {
+     "max": 1.4934,
+     "mean": 1.1505
+    }
+   },
+   "E1_flatness_pm_f_per_contact": {
+    "tilt_error_deg": {
+     "max": 4.758,
+     "mean": 2.9918
+    },
+    "height_error_mm": {
+     "max": 1.859,
+     "mean": 1.409
+    },
+    "M_inplane_mm": {
+     "max": 0.7879,
+     "mean": 0.6187
+    },
+    "H_vertical_mm": {
+     "max": 1.4564,
+     "mean": 1.0077
+    },
+    "D_normal_mm": {
+     "max": 0.4491,
+     "mean": 0.3567
+    },
+    "closure_any_mm": {
+     "max": 2.1319,
+     "mean": 1.5976
+    }
+   },
+   "E2_xy_to_z_coupling": {
+    "tilt_error_deg": {
+     "max": 5.25,
+     "mean": 3.2422
+    },
+    "height_error_mm": {
+     "max": 1.994,
+     "mean": 1.492
+    },
+    "M_inplane_mm": {
+     "max": 0.7879,
+     "mean": 0.6187
+    },
+    "H_vertical_mm": {
+     "max": 1.5912,
+     "mean": 1.0907
+    },
+    "D_normal_mm": {
+     "max": 0.4749,
+     "mean": 0.3698
+    },
+    "closure_any_mm": {
+     "max": 2.2698,
+     "mean": 1.6836
+    }
+   },
+   "E3_rotation_remainder_inside_R3": {
+    "tilt_error_deg": {
+     "max": 5.25,
+     "mean": 3.2422
+    },
+    "height_error_mm": {
+     "max": 1.994,
+     "mean": 1.492
+    },
+    "M_inplane_mm": {
+     "max": 0.7969,
+     "mean": 0.6265
+    },
+    "H_vertical_mm": {
+     "max": 1.5912,
+     "mean": 1.0907
+    },
+    "D_normal_mm": {
+     "max": 0.4749,
+     "mean": 0.3698
+    },
+    "closure_any_mm": {
+     "max": 2.2747,
+     "mean": 1.6881
+    }
+   },
+   "E4_common_mode_not_added_again_R3": {
+    "tilt_error_deg": {
+     "max": 5.25,
+     "mean": 3.2422
+    },
+    "height_error_mm": {
+     "max": 1.794,
+     "mean": 1.292
+    },
+    "M_inplane_mm": {
+     "max": 0.7969,
+     "mean": 0.6265
+    },
+    "H_vertical_mm": {
+     "max": 1.5912,
+     "mean": 1.0907
+    },
+    "D_normal_mm": {
+     "max": 0.4749,
+     "mean": 0.3698
+    },
+    "closure_any_mm": {
+     "max": 2.2747,
+     "mean": 1.6881
+    }
+   },
+   "E5_independent_omega_bound_R4": {
+    "tilt_error_deg": {
+     "max": 5.25,
+     "mean": 3.2422
+    },
+    "height_error_mm": {
+     "max": 1.794,
+     "mean": 1.292
+    },
+    "M_inplane_mm": {
+     "max": 0.7879,
+     "mean": 0.6235
+    },
+    "H_vertical_mm": {
+     "max": 1.5912,
+     "mean": 1.0907
+    },
+    "D_normal_mm": {
+     "max": 0.4749,
+     "mean": 0.3698
+    },
+    "closure_any_mm": {
+     "max": 2.256,
+     "mean": 1.6864
+    }
+   },
+   "E6_plane_change_stretch_R4_full": {
+    "tilt_error_deg": {
+     "max": 5.25,
+     "mean": 3.2422
+    },
+    "height_error_mm": {
+     "max": 1.794,
+     "mean": 1.292
+    },
+    "M_inplane_mm": {
+     "max": 1.896,
+     "mean": 1.1896
+    },
+    "H_vertical_mm": {
+     "max": 1.5912,
+     "mean": 1.0907
+    },
+    "D_normal_mm": {
+     "max": 0.4749,
+     "mean": 0.3698
+    },
+    "closure_any_mm": {
+     "max": 3.0454,
+     "mean": 2.0748
+    }
+   },
+   "full_without_load_deflection": {
+    "tilt_error_deg": {
+     "max": 5.25,
+     "mean": 3.2422
+    },
+    "height_error_mm": {
+     "max": 1.794,
+     "mean": 1.292
+    },
+    "M_inplane_mm": {
+     "max": 1.896,
+     "mean": 1.1895
+    },
+    "H_vertical_mm": {
+     "max": 1.5912,
+     "mean": 1.0907
+    },
+    "D_normal_mm": {
+     "max": 0.4749,
+     "mean": 0.3698
+    },
+    "closure_any_mm": {
+     "max": 3.0454,
+     "mean": 2.0747
+    }
+   }
+  },
+  "cat_triangles": {
+   "E0_R2_model": {
+    "tilt_error_deg": {
+     "max": 2.622,
+     "mean": 1.5806
+    },
+    "height_error_mm": {
+     "max": 1.496,
+     "mean": 1.0137
+    },
+    "M_inplane_mm": {
+     "max": 1.0954,
+     "mean": 0.6971
+    },
+    "H_vertical_mm": {
+     "max": 1.093,
+     "mean": 0.6127
+    },
+    "D_normal_mm": {
+     "max": 0.3373,
+     "mean": 0.2828
+    },
+    "closure_any_mm": {
+     "max": 1.7254,
+     "mean": 1.2612
+    }
+   },
+   "E1_flatness_pm_f_per_contact": {
+    "tilt_error_deg": {
+     "max": 4.944,
+     "mean": 2.7397
+    },
+    "height_error_mm": {
+     "max": 2.327,
+     "mean": 1.4558
+    },
+    "M_inplane_mm": {
+     "max": 1.0954,
+     "mean": 0.6971
+    },
+    "H_vertical_mm": {
+     "max": 1.9232,
+     "mean": 1.0548
+    },
+    "D_normal_mm": {
+     "max": 0.4589,
+     "mean": 0.3435
+    },
+    "closure_any_mm": {
+     "max": 2.5435,
+     "mean": 1.6691
+    }
+   },
+   "E2_xy_to_z_coupling": {
+    "tilt_error_deg": {
+     "max": 5.569,
+     "mean": 2.9664
+    },
+    "height_error_mm": {
+     "max": 2.535,
+     "mean": 1.542
+    },
+    "M_inplane_mm": {
+     "max": 1.0954,
+     "mean": 0.6971
+    },
+    "H_vertical_mm": {
+     "max": 2.1318,
+     "mean": 1.1409
+    },
+    "D_normal_mm": {
+     "max": 0.4916,
+     "mean": 0.3553
+    },
+    "closure_any_mm": {
+     "max": 2.7579,
+     "mean": 1.7557
+    }
+   },
+   "E3_rotation_remainder_inside_R3": {
+    "tilt_error_deg": {
+     "max": 5.569,
+     "mean": 2.9664
+    },
+    "height_error_mm": {
+     "max": 2.535,
+     "mean": 1.542
+    },
+    "M_inplane_mm": {
+     "max": 1.1115,
+     "mean": 0.7046
+    },
+    "H_vertical_mm": {
+     "max": 2.1318,
+     "mean": 1.1409
+    },
+    "D_normal_mm": {
+     "max": 0.4916,
+     "mean": 0.3553
+    },
+    "closure_any_mm": {
+     "max": 2.7614,
+     "mean": 1.7602
+    }
+   },
+   "E4_common_mode_not_added_again_R3": {
+    "tilt_error_deg": {
+     "max": 5.569,
+     "mean": 2.9664
+    },
+    "height_error_mm": {
+     "max": 2.335,
+     "mean": 1.342
+    },
+    "M_inplane_mm": {
+     "max": 1.1115,
+     "mean": 0.7046
+    },
+    "H_vertical_mm": {
+     "max": 2.1318,
+     "mean": 1.1409
+    },
+    "D_normal_mm": {
+     "max": 0.4916,
+     "mean": 0.3553
+    },
+    "closure_any_mm": {
+     "max": 2.7614,
+     "mean": 1.7602
+    }
+   },
+   "E5_independent_omega_bound_R4": {
+    "tilt_error_deg": {
+     "max": 5.569,
+     "mean": 2.9664
+    },
+    "height_error_mm": {
+     "max": 2.335,
+     "mean": 1.342
+    },
+    "M_inplane_mm": {
+     "max": 1.0403,
+     "mean": 0.6931
+    },
+    "H_vertical_mm": {
+     "max": 2.1318,
+     "mean": 1.1409
+    },
+    "D_normal_mm": {
+     "max": 0.4916,
+     "mean": 0.3553
+    },
+    "closure_any_mm": {
+     "max": 2.7613,
+     "mean": 1.7533
+    }
+   },
+   "E6_plane_change_stretch_R4_full": {
+    "tilt_error_deg": {
+     "max": 5.569,
+     "mean": 2.9664
+    },
+    "height_error_mm": {
+     "max": 2.335,
+     "mean": 1.342
+    },
+    "M_inplane_mm": {
+     "max": 2.8832,
+     "mean": 1.3629
+    },
+    "H_vertical_mm": {
+     "max": 2.1318,
+     "mean": 1.1409
+    },
+    "D_normal_mm": {
+     "max": 0.4916,
+     "mean": 0.3553
+    },
+    "closure_any_mm": {
+     "max": 3.9628,
+     "mean": 2.2284
+    }
+   },
+   "full_without_load_deflection": {
+    "tilt_error_deg": {
+     "max": 5.569,
+     "mean": 2.9664
+    },
+    "height_error_mm": {
+     "max": 2.335,
+     "mean": 1.342
+    },
+    "M_inplane_mm": {
+     "max": 2.8832,
+     "mean": 1.3628
+    },
+    "H_vertical_mm": {
+     "max": 2.1318,
+     "mean": 1.1409
+    },
+    "D_normal_mm": {
+     "max": 0.4916,
+     "mean": 0.3553
+    },
+    "closure_any_mm": {
+     "max": 3.9628,
+     "mean": 2.2283
+    }
+   }
+  },
+  "geometric_quads": {
+   "E0_R2_model": {
+    "tilt_error_deg": {
+     "max": 2.964,
+     "mean": 1.907
+    },
+    "height_error_mm": {
+     "max": 1.508,
+     "mean": 1.0812
+    },
+    "M_inplane_mm": {
+     "max": 0.7956,
+     "mean": 0.6629
+    },
+    "H_vertical_mm": {
+     "max": 1.1062,
+     "mean": 0.6798
+    },
+    "D_normal_mm": {
+     "max": 0.3552,
+     "mean": 0.2999
+    },
+    "closure_any_mm": {
+     "max": 1.5667,
+     "mean": 1.3076
+    }
+   },
+   "E1_flatness_pm_f_per_contact": {
+    "tilt_error_deg": {
+     "max": 5.881,
+     "mean": 3.6189
+    },
+    "height_error_mm": {
+     "max": 2.009,
+     "mean": 1.6759
+    },
+    "M_inplane_mm": {
+     "max": 0.7956,
+     "mean": 0.6629
+    },
+    "H_vertical_mm": {
+     "max": 1.6066,
+     "mean": 1.2744
+    },
+    "D_normal_mm": {
+     "max": 0.5079,
+     "mean": 0.3895
+    },
+    "closure_any_mm": {
+     "max": 2.3296,
+     "mean": 1.8939
+    }
+   },
+   "E2_xy_to_z_coupling": {
+    "tilt_error_deg": {
+     "max": 6.542,
+     "mean": 3.9497
+    },
+    "height_error_mm": {
+     "max": 2.187,
+     "mean": 1.7917
+    },
+    "M_inplane_mm": {
+     "max": 0.7956,
+     "mean": 0.6629
+    },
+    "H_vertical_mm": {
+     "max": 1.7852,
+     "mean": 1.3903
+    },
+    "D_normal_mm": {
+     "max": 0.5425,
+     "mean": 0.4068
+    },
+    "closure_any_mm": {
+     "max": 2.5267,
+     "mean": 2.0163
+    }
+   },
+   "E3_rotation_remainder_inside_R3": {
+    "tilt_error_deg": {
+     "max": 6.542,
+     "mean": 3.9497
+    },
+    "height_error_mm": {
+     "max": 2.187,
+     "mean": 1.7917
+    },
+    "M_inplane_mm": {
+     "max": 0.8099,
+     "mean": 0.6722
+    },
+    "H_vertical_mm": {
+     "max": 1.7852,
+     "mean": 1.3903
+    },
+    "D_normal_mm": {
+     "max": 0.5425,
+     "mean": 0.4068
+    },
+    "closure_any_mm": {
+     "max": 2.5331,
+     "mean": 2.0211
+    }
+   },
+   "E4_common_mode_not_added_again_R3": {
+    "tilt_error_deg": {
+     "max": 6.542,
+     "mean": 3.9497
+    },
+    "height_error_mm": {
+     "max": 1.987,
+     "mean": 1.5917
+    },
+    "M_inplane_mm": {
+     "max": 0.8099,
+     "mean": 0.6722
+    },
+    "H_vertical_mm": {
+     "max": 1.7852,
+     "mean": 1.3903
+    },
+    "D_normal_mm": {
+     "max": 0.5425,
+     "mean": 0.4068
+    },
+    "closure_any_mm": {
+     "max": 2.5331,
+     "mean": 2.0211
+    }
+   },
+   "E5_independent_omega_bound_R4": {
+    "tilt_error_deg": {
+     "max": 6.542,
+     "mean": 3.9497
+    },
+    "height_error_mm": {
+     "max": 1.987,
+     "mean": 1.5917
+    },
+    "M_inplane_mm": {
+     "max": 0.809,
+     "mean": 0.6694
+    },
+    "H_vertical_mm": {
+     "max": 1.7852,
+     "mean": 1.3903
+    },
+    "D_normal_mm": {
+     "max": 0.5425,
+     "mean": 0.4068
+    },
+    "closure_any_mm": {
+     "max": 2.5327,
+     "mean": 2.0197
+    }
+   },
+   "E6_plane_change_stretch_R4_full": {
+    "tilt_error_deg": {
+     "max": 6.542,
+     "mean": 3.9497
+    },
+    "height_error_mm": {
+     "max": 1.987,
+     "mean": 1.5917
+    },
+    "M_inplane_mm": {
+     "max": 2.1193,
+     "mean": 1.4308
+    },
+    "H_vertical_mm": {
+     "max": 1.7852,
+     "mean": 1.3903
+    },
+    "D_normal_mm": {
+     "max": 0.5425,
+     "mean": 0.4068
+    },
+    "closure_any_mm": {
+     "max": 3.4381,
+     "mean": 2.5186
+    }
+   },
+   "full_without_load_deflection": {
+    "tilt_error_deg": {
+     "max": 6.542,
+     "mean": 3.9497
+    },
+    "height_error_mm": {
+     "max": 1.987,
+     "mean": 1.5917
+    },
+    "M_inplane_mm": {
+     "max": 2.1192,
+     "mean": 1.4308
+    },
+    "H_vertical_mm": {
+     "max": 1.7852,
+     "mean": 1.3903
+    },
+    "D_normal_mm": {
+     "max": 0.5425,
+     "mean": 0.4068
+    },
+    "closure_any_mm": {
+     "max": 3.438,
+     "mean": 2.5185
+    }
+   }
+  },
+  "slivers": {
+   "E0_R2_model": {
+    "tilt_error_deg": {
+     "max": 2.599,
+     "mean": 1.7859
+    },
+    "height_error_mm": {
+     "max": 1.508,
+     "mean": 1.0538
+    },
+    "M_inplane_mm": {
+     "max": 0.7428,
+     "mean": 0.6527
+    },
+    "H_vertical_mm": {
+     "max": 1.1082,
+     "mean": 0.6526
+    },
+    "D_normal_mm": {
+     "max": 0.3361,
+     "mean": 0.2935
+    },
+    "closure_any_mm": {
+     "max": 1.5468,
+     "mean": 1.2641
+    }
+   },
+   "E1_flatness_pm_f_per_contact": {
+    "tilt_error_deg": {
+     "max": 4.984,
+     "mean": 3.3217
+    },
+    "height_error_mm": {
+     "max": 1.841,
+     "mean": 1.6025
+    },
+    "M_inplane_mm": {
+     "max": 0.7428,
+     "mean": 0.6527
+    },
+    "H_vertical_mm": {
+     "max": 1.4386,
+     "mean": 1.2013
+    },
+    "D_normal_mm": {
+     "max": 0.4609,
+     "mean": 0.3739
+    },
+    "closure_any_mm": {
+     "max": 2.1187,
+     "mean": 1.7957
+    }
+   },
+   "E2_xy_to_z_coupling": {
+    "tilt_error_deg": {
+     "max": 5.525,
+     "mean": 3.592
+    },
+    "height_error_mm": {
+     "max": 2.013,
+     "mean": 1.6984
+    },
+    "M_inplane_mm": {
+     "max": 0.7428,
+     "mean": 0.6527
+    },
+    "H_vertical_mm": {
+     "max": 1.6109,
+     "mean": 1.2972
+    },
+    "D_normal_mm": {
+     "max": 0.4893,
+     "mean": 0.3881
+    },
+    "closure_any_mm": {
+     "max": 2.3094,
+     "mean": 1.896
+    }
+   },
+   "E3_rotation_remainder_inside_R3": {
+    "tilt_error_deg": {
+     "max": 5.525,
+     "mean": 3.592
+    },
+    "height_error_mm": {
+     "max": 2.013,
+     "mean": 1.6984
+    },
+    "M_inplane_mm": {
+     "max": 0.7528,
+     "mean": 0.6612
+    },
+    "H_vertical_mm": {
+     "max": 1.6109,
+     "mean": 1.2972
+    },
+    "D_normal_mm": {
+     "max": 0.4893,
+     "mean": 0.3881
+    },
+    "closure_any_mm": {
+     "max": 2.3137,
+     "mean": 1.9005
+    }
+   },
+   "E4_common_mode_not_added_again_R3": {
+    "tilt_error_deg": {
+     "max": 5.525,
+     "mean": 3.592
+    },
+    "height_error_mm": {
+     "max": 1.813,
+     "mean": 1.4984
+    },
+    "M_inplane_mm": {
+     "max": 0.7528,
+     "mean": 0.6612
+    },
+    "H_vertical_mm": {
+     "max": 1.6109,
+     "mean": 1.2972
+    },
+    "D_normal_mm": {
+     "max": 0.4893,
+     "mean": 0.3881
+    },
+    "closure_any_mm": {
+     "max": 2.3137,
+     "mean": 1.9005
+    }
+   },
+   "E5_independent_omega_bound_R4": {
+    "tilt_error_deg": {
+     "max": 5.525,
+     "mean": 3.592
+    },
+    "height_error_mm": {
+     "max": 1.813,
+     "mean": 1.4984
+    },
+    "M_inplane_mm": {
+     "max": 0.7472,
+     "mean": 0.6578
+    },
+    "H_vertical_mm": {
+     "max": 1.6109,
+     "mean": 1.2972
+    },
+    "D_normal_mm": {
+     "max": 0.4893,
+     "mean": 0.3881
+    },
+    "closure_any_mm": {
+     "max": 2.3077,
+     "mean": 1.8988
+    }
+   },
+   "E6_plane_change_stretch_R4_full": {
+    "tilt_error_deg": {
+     "max": 5.525,
+     "mean": 3.592
+    },
+    "height_error_mm": {
+     "max": 1.813,
+     "mean": 1.4984
+    },
+    "M_inplane_mm": {
+     "max": 1.9207,
+     "mean": 1.2867
+    },
+    "H_vertical_mm": {
+     "max": 1.6109,
+     "mean": 1.2972
+    },
+    "D_normal_mm": {
+     "max": 0.4893,
+     "mean": 0.3881
+    },
+    "closure_any_mm": {
+     "max": 3.1699,
+     "mean": 2.3085
+    }
+   },
+   "full_without_load_deflection": {
+    "tilt_error_deg": {
+     "max": 5.525,
+     "mean": 3.592
+    },
+    "height_error_mm": {
+     "max": 1.813,
+     "mean": 1.4984
+    },
+    "M_inplane_mm": {
+     "max": 1.9206,
+     "mean": 1.2866
+    },
+    "H_vertical_mm": {
+     "max": 1.6109,
+     "mean": 1.2972
+    },
+    "D_normal_mm": {
+     "max": 0.4893,
+     "mean": 0.3881
+    },
+    "closure_any_mm": {
+     "max": 3.1698,
+     "mean": 2.3085
+    }
+   }
+  },
+  "calibration": {
+   "E0_R2_model": {
+    "tilt_error_deg": {
+     "max": 1.069,
+     "mean": 1.0037
+    },
+    "height_error_mm": {
+     "max": 1.122,
+     "mean": 1.0693
+    },
+    "M_inplane_mm": {
+     "max": 0.5689,
+     "mean": 0.5555
+    },
+    "H_vertical_mm": {
+     "max": 0.7189,
+     "mean": 0.6667
+    },
+    "D_normal_mm": {
+     "max": 0.256,
+     "mean": 0.2526
+    },
+    "closure_any_mm": {
+     "max": 1.2507,
+     "mean": 1.1756
+    }
+   },
+   "E1_flatness_pm_f_per_contact": {
+    "tilt_error_deg": {
+     "max": 1.64,
+     "mean": 1.5537
+    },
+    "height_error_mm": {
+     "max": 1.505,
+     "mean": 1.434
+    },
+    "M_inplane_mm": {
+     "max": 0.5689,
+     "mean": 0.5555
+    },
+    "H_vertical_mm": {
+     "max": 1.1017,
+     "mean": 1.0312
+    },
+    "D_normal_mm": {
+     "max": 0.2859,
+     "mean": 0.2814
+    },
+    "closure_any_mm": {
+     "max": 1.6147,
+     "mean": 1.5154
+    }
+   },
+   "E2_xy_to_z_coupling": {
+    "tilt_error_deg": {
+     "max": 1.802,
+     "mean": 1.667
+    },
+    "height_error_mm": {
+     "max": 1.612,
+     "mean": 1.5103
+    },
+    "M_inplane_mm": {
+     "max": 0.5689,
+     "mean": 0.5555
+    },
+    "H_vertical_mm": {
+     "max": 1.209,
+     "mean": 1.1077
+    },
+    "D_normal_mm": {
+     "max": 0.2944,
+     "mean": 0.2873
+    },
+    "closure_any_mm": {
+     "max": 1.7213,
+     "mean": 1.5911
+    }
+   },
+   "E3_rotation_remainder_inside_R3": {
+    "tilt_error_deg": {
+     "max": 1.802,
+     "mean": 1.667
+    },
+    "height_error_mm": {
+     "max": 1.612,
+     "mean": 1.5103
+    },
+    "M_inplane_mm": {
+     "max": 0.573,
+     "mean": 0.5593
+    },
+    "H_vertical_mm": {
+     "max": 1.209,
+     "mean": 1.1077
+    },
+    "D_normal_mm": {
+     "max": 0.2944,
+     "mean": 0.2873
+    },
+    "closure_any_mm": {
+     "max": 1.7235,
+     "mean": 1.5932
+    }
+   },
+   "E4_common_mode_not_added_again_R3": {
+    "tilt_error_deg": {
+     "max": 1.802,
+     "mean": 1.667
+    },
+    "height_error_mm": {
+     "max": 1.412,
+     "mean": 1.3103
+    },
+    "M_inplane_mm": {
+     "max": 0.573,
+     "mean": 0.5593
+    },
+    "H_vertical_mm": {
+     "max": 1.209,
+     "mean": 1.1077
+    },
+    "D_normal_mm": {
+     "max": 0.2944,
+     "mean": 0.2873
+    },
+    "closure_any_mm": {
+     "max": 1.7235,
+     "mean": 1.5932
+    }
+   },
+   "E5_independent_omega_bound_R4": {
+    "tilt_error_deg": {
+     "max": 1.802,
+     "mean": 1.667
+    },
+    "height_error_mm": {
+     "max": 1.412,
+     "mean": 1.3103
+    },
+    "M_inplane_mm": {
+     "max": 0.5721,
+     "mean": 0.5589
+    },
+    "H_vertical_mm": {
+     "max": 1.209,
+     "mean": 1.1077
+    },
+    "D_normal_mm": {
+     "max": 0.2944,
+     "mean": 0.2873
+    },
+    "closure_any_mm": {
+     "max": 1.723,
+     "mean": 1.593
+    }
+   },
+   "E6_plane_change_stretch_R4_full": {
+    "tilt_error_deg": {
+     "max": 1.802,
+     "mean": 1.667
+    },
+    "height_error_mm": {
+     "max": 1.412,
+     "mean": 1.3103
+    },
+    "M_inplane_mm": {
+     "max": 1.1822,
+     "mean": 0.9791
+    },
+    "H_vertical_mm": {
+     "max": 1.209,
+     "mean": 1.1077
+    },
+    "D_normal_mm": {
+     "max": 0.2944,
+     "mean": 0.2873
+    },
+    "closure_any_mm": {
+     "max": 2.1376,
+     "mean": 1.8735
+    }
+   },
+   "full_without_load_deflection": {
+    "tilt_error_deg": {
+     "max": 1.802,
+     "mean": 1.667
+    },
+    "height_error_mm": {
+     "max": 1.412,
+     "mean": 1.3103
+    },
+    "M_inplane_mm": {
+     "max": 1.182,
+     "mean": 0.9789
+    },
+    "H_vertical_mm": {
+     "max": 1.209,
+     "mean": 1.1077
+    },
+    "D_normal_mm": {
+     "max": 0.2944,
+     "mean": 0.2873
+    },
+    "closure_any_mm": {
+     "max": 2.1374,
+     "mean": 1.8733
+    }
+   }
+  }
+ }
+}

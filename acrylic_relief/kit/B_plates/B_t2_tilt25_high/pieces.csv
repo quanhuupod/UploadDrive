@@ -1,2 +1,2 @@
 label,assembly_step,color,thickness_mm,cut_bbox_w_mm,cut_bbox_h_mm,area_mm2,mass_g,tilt_deg,z_min_mm,z_max_mm,pins,pin_codes,seat_holes,clearance_holes,source_polygons
-01,1,#c8c8c8,2.0,44.06,44.23,1884.7,4.49,5.94,23.26,30.32,01.1 01.2 01.3,H24C H27C H25C,3,0,p
+01,1,#c8c8c8,2.0,44.0,44.0,1876.9,4.47,0.0,26.0,28.0,01.1 01.2 01.3,H26A H26A H26A,3,0,p

@@ -1,0 +1,168 @@
+{
+ "t3_default": {
+  "worst": {
+   "t_mm": 3.0,
+   "worst_case": true,
+   "tilt_err_deg": 0.7,
+   "requested_max_tilt_deg": 25.0,
+   "windows_deg": {
+    "2.4": [
+     0.0,
+     13.415927
+    ],
+    "3.2": [
+     17.20636,
+     19.949997
+    ],
+    "4.0": null
+   },
+   "max_individually_feasible_deg": 19.949997,
+   "contiguous_from_zero_deg": 13.415927,
+   "gaps_below_requested_deg": [
+    [
+     13.415927,
+     17.20636
+    ],
+    [
+     19.949997,
+     25.0
+    ]
+   ],
+   "meets_requested": false
+  },
+  "nominal": {
+   "t_mm": 3.0,
+   "worst_case": false,
+   "tilt_err_deg": 0.0,
+   "requested_max_tilt_deg": 25.0,
+   "windows_deg": {
+    "2.4": [
+     0.0,
+     16.367363
+    ],
+    "3.2": [
+     10.178147,
+     22.948364
+    ],
+    "4.0": [
+     22.510648,
+     28.929535
+    ]
+   },
+   "max_individually_feasible_deg": 28.929535,
+   "contiguous_from_zero_deg": 28.929535,
+   "gaps_below_requested_deg": [],
+   "meets_requested": true
+  }
+ },
+ "t2_default_heads": {
+  "worst": {
+   "t_mm": 2.0,
+   "worst_case": true,
+   "tilt_err_deg": 0.7,
+   "requested_max_tilt_deg": 25.0,
+   "windows_deg": {
+    "2.4": null,
+    "3.2": null,
+    "4.0": null
+   },
+   "max_individually_feasible_deg": null,
+   "contiguous_from_zero_deg": null,
+   "gaps_below_requested_deg": [
+    [
+     0.0,
+     25.0
+    ]
+   ],
+   "meets_requested": false
+  },
+  "nominal": {
+   "t_mm": 2.0,
+   "worst_case": false,
+   "tilt_err_deg": 0.0,
+   "requested_max_tilt_deg": 25.0,
+   "windows_deg": {
+    "2.4": [
+     14.165689,
+     16.367363
+    ],
+    "3.2": null,
+    "4.0": null
+   },
+   "max_individually_feasible_deg": 16.367363,
+   "contiguous_from_zero_deg": null,
+   "gaps_below_requested_deg": [
+    [
+     0.0,
+     14.165689
+    ],
+    [
+     16.367363,
+     25.0
+    ]
+   ],
+   "meets_requested": false
+  }
+ },
+ "t2_config": {
+  "worst": {
+   "t_mm": 2.0,
+   "worst_case": true,
+   "tilt_err_deg": 0.7,
+   "requested_max_tilt_deg": 25.0,
+   "windows_deg": {
+    "1.2": [
+     0.0,
+     2.902641
+    ],
+    "1.5": [
+     3.194193,
+     5.58528
+    ],
+    "1.8": null
+   },
+   "max_individually_feasible_deg": 5.58528,
+   "contiguous_from_zero_deg": 2.902641,
+   "gaps_below_requested_deg": [
+    [
+     2.902641,
+     3.194193
+    ],
+    [
+     5.58528,
+     25.0
+    ]
+   ],
+   "meets_requested": false
+  },
+  "nominal": {
+   "t_mm": 2.0,
+   "worst_case": false,
+   "tilt_err_deg": 0.0,
+   "requested_max_tilt_deg": 25.0,
+   "windows_deg": {
+    "1.2": [
+     0.0,
+     5.608631
+    ],
+    "1.5": [
+     0.0,
+     8.373116
+    ],
+    "1.8": [
+     2.25171,
+     11.09474
+    ]
+   },
+   "max_individually_feasible_deg": 11.09474,
+   "contiguous_from_zero_deg": 11.09474,
+   "gaps_below_requested_deg": [
+    [
+     11.09474,
+     25.0
+    ]
+   ],
+   "meets_requested": false
+  }
+ }
+}

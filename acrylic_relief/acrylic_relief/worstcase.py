@@ -94,6 +94,31 @@ def plane_change_stretch(L: float, tilt: float, dtheta: float) -> float:
     return L * (math.sin(dtheta) * math.sin(tilt + dtheta) + 1.0 - math.cos(dtheta))
 
 
+def tilt_error_fixed_point(cfg, lib, plane, pins_xy, seat_zs, verts_xy, iters: int = 8):
+    """R4-03: (tilt error deg, height error mm, dz list) with every
+    slope-dependent seat term evaluated at the largest ACTUAL slope
+    tan(tilt + tilt_error). The terms are increasing in the slope and the
+    tilt error is increasing in dz, so the iteration is monotone; it stops
+    when it no longer grows (or after iters, then one more safety step).
+    Thus the actual slope used by the reconstruction never exceeds the slope
+    at which dz was evaluated (affine model applied on its valid domain)."""
+    xy = [np.asarray(v, float) for v in pins_xy]
+    span = max((np.linalg.norm(a - b) for a, b in itertools.combinations(xy, 2)), default=0.0)
+
+    class _Q:
+        pass
+    te = 0.0
+    for _ in range(iters):
+        s_max = math.tan(min(plane.tilt + math.radians(te), math.radians(89.0)))
+        dz = [seat_dz_worst(cfg, lib, plane, _Q(), span, seat_z=z, slope=s_max) for z in seat_zs]
+        te_new, he = tilt_height_error(plane, xy, dz, verts_xy)
+        if te_new <= te + 1e-9:
+            te = max(te, te_new)
+            break
+        te = te_new
+    return te, he, dz
+
+
 def plate_tilt_error(cfg, lib, plane, pins_xy, seats) -> float:
     """Worst tilt change (rad) of a plate on these pins (same model as the
     envelope: seat_dz_worst + exact sign corners)."""
@@ -102,10 +127,7 @@ def plate_tilt_error(cfg, lib, plane, pins_xy, seats) -> float:
         return 0.0
     span = max((np.linalg.norm(a - b) for a, b in itertools.combinations(xy, 2)), default=0.0)
 
-    class _Q:
-        pass
-    dz = [seat_dz_worst(cfg, lib, plane, _Q(), span, seat_z=s.z) for s in seats]
-    te, _ = tilt_height_error(plane, xy, dz, np.asarray(xy))
+    te, _, _ = tilt_error_fixed_point(cfg, lib, plane, xy, [s.z for s in seats], np.asarray(xy))
     return math.radians(te)
 
 
@@ -165,8 +187,13 @@ def _support_rows(Jxy, support, normals):
     return A, b
 
 
-def pose_polytope(rows: list[tuple[np.ndarray, np.ndarray]], box=(5.0, 5.0, 0.3)):
-    """Vertices of {x : A x <= b} (3 variables), bounded by a safety box.
+def pose_polytope(rows: list[tuple[np.ndarray, np.ndarray]], box=(5.0, 5.0, 0.3),
+                  proven=(False, False, False)):
+    """Vertices of {x : A x <= b} (3 variables), bounded by a box.
+    A box side is either an arbitrary SAFETY bound (touching it means the pin
+    constraints do not bound that variable -> hit_box) or a PROVEN bound
+    (proven[k] True, e.g. the independent rotation bound Omega of R4-05):
+    clipping by a proven bound is exact, touching it is not "unbounded".
     Returns (vertices, hit_box)."""
     A = np.vstack([r[0] for r in rows] + [np.vstack([np.eye(3), -np.eye(3)])])
     b = np.concatenate([r[1] for r in rows] + [np.array(list(box) * 2)])
@@ -182,7 +209,8 @@ def pose_polytope(rows: list[tuple[np.ndarray, np.ndarray]], box=(5.0, 5.0, 0.3)
         # (conservative) and flag it as unbounded
         X = np.array(list(itertools.product(*[(-v, v) for v in box])), float)
         return X, True
-    hit = bool(np.any(np.abs(X[:, :3]) >= np.array(box) * 0.999))
+    safety = ~np.asarray(proven, bool)
+    hit = bool(np.any((np.abs(X[:, :3]) >= np.array(box) * 0.999)[:, safety]))
     return X, hit
 
 
@@ -244,9 +272,8 @@ def piece_envelope(des, p, holes=None, roles_only=("A", "B"), load_deflection: f
     # worst plane change first (R4-N1 needs it for the stretch)
     xy = [q.xy for q in pins]
     span = max((np.linalg.norm(a - b) for a, b in itertools.combinations(xy, 2)), default=0.0)
-    dz = [seat_dz_worst(cfg, lib, plane, q, span) for q in pins]
     Vt = des.top_vertices3d(p)
-    tilt_err, h_err = tilt_height_error(plane, xy, dz, Vt[:, :2])
+    tilt_err, h_err, dz = tilt_error_fixed_point(cfg, lib, plane, xy, [q.seat(lib).z for q in pins], Vt[:, :2])
     dth = math.radians(tilt_err)
     cons, centred = [], {}
     for q in use:
@@ -316,7 +343,9 @@ def piece_envelope(des, p, holes=None, roles_only=("A", "B"), load_deflection: f
     infl = lambda r: w_infl ** 2 * r / 2 * math.sqrt(1 + w_infl ** 2 / 9)  # noqa: E731
     rows = [_support_rows(Jxy, (lambda n, sup=sup, e=infl(r): sup(n) + e), normals)
             for Jxy, sup, r in cons]
-    X, hit = pose_polytope(rows, box=(5.0, 5.0, min(0.3, Omega + 1e-9)))
+    w_box = min(0.3, Omega + 1e-9)
+    X, hit = pose_polytope(rows, box=(5.0, 5.0, w_box),
+                           proven=(False, False, bool(MODEL["omega_independent"]) and w_box < 0.3))
     Vb = des.bottom_vertices3d(p)
     Vall = np.vstack([Vt, Vb])
     disp = np.stack([X @ pm.J(v).T for v in Vall])  # (nv, nX, 3)
@@ -348,7 +377,8 @@ def piece_envelope(des, p, holes=None, roles_only=("A", "B"), load_deflection: f
             "method": "worst case: exact vertices of the pose polytope (HalfspaceIntersection)"}
 
 
-def seat_dz_worst(cfg, lib, plane, q, span: float = 0.0, seat_z: float | None = None) -> float:
+def seat_dz_worst(cfg, lib, plane, q, span: float = 0.0, seat_z: float | None = None,
+                  slope: float | None = None) -> float:
     """Worst INDEPENDENT vertical shift of the plate at one contact (R3 #3).
 
       * shoulder height tolerance                     shoulder_z
@@ -369,7 +399,9 @@ def seat_dz_worst(cfg, lib, plane, q, span: float = 0.0, seat_z: float | None = 
         is NOT counted twice. 32 mm x tan 0.3 deg = 0.1676 mm -> 0.0782 mm
         at 25 deg."""
     tp = cfg.tolerances
-    s = plane.slope
+    # R4-03: the slope-dependent terms are increasing in the slope; pass the
+    # largest ACTUAL slope (tilt_error_fixed_point) for a provable bound
+    s = plane.slope if slope is None else max(slope, plane.slope)
     f = tp.base_flatness
     ls = getattr(tp, "base_local_slope", None)
     if getattr(tp, "base_flatness_def", "plus_minus") == "zone":

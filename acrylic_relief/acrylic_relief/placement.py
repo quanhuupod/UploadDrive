@@ -275,10 +275,9 @@ def choose_head_worst(cfg, lib: PinLibrary, plane: Plane, pins_xy, seats, t: flo
 
     class _Q:  # minimal pin stand-in for seat_dz_worst
         pass
-    P = np.asarray(pins_xy, float)
-    span = max(np.linalg.norm(P[i] - P[j]) for i in range(len(P)) for j in range(i + 1, len(P)))
-    dz = [seat_dz_worst(cfg, lib, plane, _Q(), span, seat_z=s.z) for s in seats]
-    terr, _ = tilt_height_error(plane, pins_xy, dz, np.asarray(pins_xy, float))
+    from .worstcase import tilt_error_fixed_point
+    terr, _, _ = tilt_error_fixed_point(cfg, lib, plane, pins_xy, [s.z for s in seats],
+                                        np.asarray(pins_xy, float))
     out = []
     for s in seats:
         pick = None
@@ -303,6 +302,14 @@ def solve_seats(poly_xy: np.ndarray, desired: Plane, pins_xy: list[np.ndarray], 
     V = np.asarray(poly_xy, float)
     zd = desired.z(V[:, 0], V[:, 1])
     cx, cy = desired.cx, desired.cy
+    if desired.slope > tmax:
+        # R4-02: the art asks for more tilt than the worst-case contiguous
+        # capability. Snap around the art plane with its slope clamped to
+        # the capability (same azimuth, same centre height); the art error
+        # is still measured against the ORIGINAL art plane (zd) and the
+        # shortfall is reported by the caller (tilt_capability gate).
+        k_s = (tmax - 1e-6) / desired.slope
+        desired = Plane(cx, cy, desired.zc, desired.gx * k_s, desired.gy * k_s)
 
     def heads_for(plane, seats):
         if not lib.single:

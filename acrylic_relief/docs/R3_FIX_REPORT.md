@@ -115,10 +115,73 @@ Thêm các bảng A10–A16, B11, B12 (bản đồ Z nền, độ phẳng cục 
 
 ## 2. Trước / sau (5 dataset)
 
-TABLE_PLACEHOLDER
+### Mặc định (ToleranceProfile gốc)
+
+| Dataset | Lỗi R2→R3 | Loại lỗi R3 | Khe rộng nhất mm R2→R3 | Tilt max ° | Sai số tilt worst ° R2→R3 | Sai số cao độ mm R2→R3 | Dịch chuyển pháp tuyến mm R2→R3 | SKU chốt | σ chốt max MPa R2→R3 |
+|---|---|---|---|---|---|---|---|---|---|
+| portrait_voronoi | 1→1 | gap-too-large | 3.529→4.551 | 16.7→10.18 | 2.439→4.833 | 1.185→1.759 | 1.0515→1.9156 | 15→11 | 0.50338→0.56651 |
+| cat_triangles | 2→1 | gap-too-large | 3.711→4.276 | 14.2→16.17 | 2.328→5.091 | 1.327→2.138 | 1.1765→2.2149 | 10→12 | 0.82423→0.82476 |
+| geometric_quads | 1→1 | gap-too-large | 3.906→4.609 | 13.89→10.49 | 2.813→5.877 | 1.376→1.941 | 1.2797→2.1537 | 12→10 | 0.94873→1.84358 |
+| slivers | 1→1 | gap-too-large | 4.492→5.033 | 14.46→16.06 | 2.541→5.067 | 1.445→1.857 | 1.3466→1.9917 | 13→12 | 0.94508→1.90696 |
+| calibration | 0→0 | — | 8.776→8.776 | 17.75→17.75 | 1.158→1.985 | 1.222→1.598 | 1.0337→1.6261 | 6→6 | 0.94727→0.96903 |
+
+**Cổng R3 (từng cổng độc lập):**
+
+| Dataset | nominal_geometry | nominal_collision | worst_case_tolerance | assembly_feasibility | dimensional_accuracy | mechanical_screening | contact_mechanics | retention | physical_validation | production_release | overall |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| portrait_voronoi | FAIL | PASS | PASS | PASS | FAIL | PASS (screening, assumed data) | FAIL (analytical screening) | UNVALIDATED | NOT DONE | NOT RELEASED | FAIL: nominal_geometry, dimensional_accuracy, contact_mechanics |
+| cat_triangles | FAIL | PASS | PASS | PASS | FAIL | PASS (screening, assumed data) | FAIL (analytical screening) | UNVALIDATED | NOT DONE | NOT RELEASED | FAIL: nominal_geometry, dimensional_accuracy, contact_mechanics |
+| geometric_quads | FAIL | PASS | PASS | PASS | FAIL | PASS (screening, assumed data) | FAIL (analytical screening) | UNVALIDATED | NOT DONE | NOT RELEASED | FAIL: nominal_geometry, dimensional_accuracy, contact_mechanics |
+| slivers | FAIL | PASS | PASS | PASS | FAIL | PASS (screening, assumed data) | FAIL (analytical screening) | UNVALIDATED | NOT DONE | NOT RELEASED | FAIL: nominal_geometry, dimensional_accuracy, contact_mechanics |
+| calibration | PASS | PASS | PASS | PASS | FAIL | PASS (screening, assumed data) | FAIL (analytical screening) | UNVALIDATED | NOT DONE | NOT RELEASED | FAIL: dimensional_accuracy, contact_mechanics |
+
+Cảnh báo R3: portrait_voronoi: assembly-press-lateral, flat-stability, poka-yoke-partial, seat-contact-regime, seat-contact-stress; cat_triangles: assembly-press-lateral, flat-stability, poka-yoke-partial, seat-contact-regime, seat-contact-stress; geometric_quads: assembly-press-lateral, flat-stability, poka-yoke-partial, seat-contact-regime, seat-contact-stress; slivers: assembly-press-lateral, flat-stability, poka-yoke-partial, seat-contact-regime, seat-contact-stress; calibration: assembly-press-lateral, base-hanging, flat-stability, seat-contact-regime, seat-contact-stress
+
+### Độ nhạy (dung sai chặt, giả định)
+
+| Dataset | Lỗi R2→R3 | Loại lỗi R3 | Khe rộng nhất mm R2→R3 | Tilt max ° | Sai số tilt worst ° R2→R3 | Sai số cao độ mm R2→R3 | Dịch chuyển pháp tuyến mm R2→R3 | SKU chốt | σ chốt max MPa R2→R3 |
+|---|---|---|---|---|---|---|---|---|---|
+| portrait_voronoi | 2→0 | — | 1.78→2.206 | 13.08→13.94 | 1.018→2.249 | 0.549→0.777 | 0.4741→0.8537 | 11→16 | 0.65007→0.6933 |
+| cat_triangles | 0→0 | — | 1.851→2.18 | 16.14→15.58 | 1.191→2.174 | 0.722→1.087 | 0.6462→1.1322 | 13→13 | 0.8612→0.86497 |
+| geometric_quads | 0→1 | gap-too-large | 2.177→2.508 | 14.56→12.83 | 1.527→2.458 | 0.942→1.006 | 0.9163→1.083 | 13→13 | 0.59783→1.86481 |
+| slivers | 2→1 | gap-too-large | 2.627→3.372 | 14.74→15.13 | 1.233→2.159 | 0.878→0.946 | 0.8288→1.0187 | 14→13 | 0.66853→1.87687 |
+| calibration | 0→0 | — | 8.776→8.776 | 23.98→18.45 | 0.698→1.035 | 0.738→0.841 | 0.6196→0.852 | 7→7 | 1.06807→1.00087 |
+
+**Cổng R3 (từng cổng độc lập):**
+
+| Dataset | nominal_geometry | nominal_collision | worst_case_tolerance | assembly_feasibility | dimensional_accuracy | mechanical_screening | contact_mechanics | retention | physical_validation | production_release | overall |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| portrait_voronoi | PASS | PASS | PASS | PASS | FAIL | PASS (screening, assumed data) | FAIL (analytical screening) | UNVALIDATED | NOT DONE | NOT RELEASED | FAIL: dimensional_accuracy, contact_mechanics |
+| cat_triangles | PASS | PASS | PASS | PASS | FAIL | PASS (screening, assumed data) | FAIL (analytical screening) | UNVALIDATED | NOT DONE | NOT RELEASED | FAIL: dimensional_accuracy, contact_mechanics |
+| geometric_quads | FAIL | PASS | PASS | PASS | FAIL | PASS (screening, assumed data) | FAIL (analytical screening) | UNVALIDATED | NOT DONE | NOT RELEASED | FAIL: nominal_geometry, dimensional_accuracy, contact_mechanics |
+| slivers | FAIL | PASS | PASS | PASS | FAIL | PASS (screening, assumed data) | FAIL (analytical screening) | UNVALIDATED | NOT DONE | NOT RELEASED | FAIL: nominal_geometry, dimensional_accuracy, contact_mechanics |
+| calibration | PASS | PASS | PASS | PASS | FAIL | PASS (screening, assumed data) | FAIL (analytical screening) | UNVALIDATED | NOT DONE | NOT RELEASED | FAIL: dimensional_accuracy, contact_mechanics |
+
+Cảnh báo R3: portrait_voronoi: assembly-press-lateral, flat-stability, poka-yoke-partial, seat-contact-regime, seat-contact-stress; cat_triangles: assembly-press-lateral, flat-stability, poka-yoke-partial, seat-contact-regime, seat-contact-stress; geometric_quads: assembly-press-lateral, flat-stability, poka-yoke-partial, seat-contact-regime, seat-contact-stress; slivers: assembly-press-lateral, flat-stability, poka-yoke-partial, seat-contact-regime, seat-contact-stress; calibration: assembly-press-lateral, base-hanging, seat-contact-regime, seat-contact-stress
+
+**Đọc bảng:**
+- **Sai số nghiêng và cao độ worst-case tăng khoảng gấp đôi so với R2.** Đây là chủ đích, không phải hồi quy. Mô hình R2 đánh giá thấp flatness (dùng span/L) và bỏ qua ghép XY→Z. Mô hình R3 lấy ±f độc lập cho mỗi tiếp xúc, và cộng thêm q·δ do trục chốt nghiêng.
+- Hệ quả: closure lớn hơn → seam lớn hơn → khe hở rộng nhất tăng ở profile mặc định. Ngoài ra, giới hạn nghiêng giảm từ 25° xuống 19,9°, nên bộ chọn mặt phẳng có ít không gian hơn.
+- Theo yêu cầu, không có dung sai nào bị nới để kéo khe hở xuống.
+- Profile độ nhạy:
+  - portrait_voronoi: từ 2 lỗi xuống 0 lỗi. Lỗi base-edge của R2 đã được sửa bằng ràng buộc mép có tính lỗ khoá.
+  - geometric_quads và slivers: còn `gap-too-large`, kích thước 2,51 và 3,37 mm, so với giới hạn của profile.
+- Lỗi `tolerance-bearing_contour_ok` của cat_triangles ở R2 không còn. Hai thay đổi xảy ra cùng lúc: thiết kế thay đổi (giới hạn nghiêng và mô hình Z mới làm bộ đặt chốt chọn khác), và bearing được tinh chỉnh thích nghi. Vì vậy chưa tách được nguyên nhân nào loại bỏ lỗi. Ngưỡng 0,25 giữ nguyên. Test `test_r3` dùng 4096 điểm làm oracle cho bearing.
+- σ chốt của geometric_quads và slivers tăng lên khoảng 1,9 MPa. Nguyên nhân là cân bằng 6 phương trình, có tính lực cắt X và trường hợp dồn cắt lên một chốt. Con số này vẫn là sàng lọc, dữ liệu vật liệu là giả định.
+- Calibration: có 0 lỗi nhưng overall vẫn FAIL, vì dimensional_accuracy và contact_mechanics chưa đạt.
+- `poka-yoke-partial`: cả 4 dataset nghệ thuật đều dùng hơn 8 SKU, nên khoá chỉ phân biệt được một phần.
+- `assembly-press-lateral`: có ở cả 5 dataset. Lực ngang khi ép 20 N vượt giá trị sàng lọc ngắn hạn. Cần quy trình ép nhẹ hơn hoặc có đỡ, và phải đo (kit A13).
+
 
 ## 3. Blocker còn mở
-BLOCKERS_PLACEHOLDER
+1. **Khe hở (nominal_geometry):** 4/5 dataset FAIL `gap-too-large` ở profile mặc định. Ở profile độ nhạy còn 2/5 dataset FAIL. Seam là hệ quả trực tiếp của closure worst-case. Chưa làm phần P1 #10 (tối ưu hướng tách trên miền tư thế chung, seam bất đối xứng, tối ưu giao ba mảnh), nên khoảng giảm seam có thể đạt mà không mất biên an toàn vẫn chưa biết.
+2. **Độ chính xác kích thước:** sai số nghiêng worst-case khoảng 5° ở profile mặc định. Con số này chủ yếu do dung sai lỗ nền, độ nghiêng trục, flatness ±0,2 và ghép XY→Z. Cần đo thật: kit A10, A11, A12.
+3. **Cơ học tiếp xúc:** Hertz không áp dụng được ở phần lớn trường hợp (ngoài phạm vi hoặc đàn–dẻo). Cần coupon vai Ø9 cứng, đệm TPU, nắp (kit A14, A15).
+4. **Lực ngang khi ép:** vượt giá trị sàng lọc ở cả 5 dataset. Cần đo lực–dịch chuyển theo −Z và theo pháp tuyến (A13), và đánh giá dụng cụ tự lựa.
+5. **Poka-yoke một phần:** nhiều hơn 8 SKU thì các lớp phải dùng chung. Đầu chốt không được mã khoá riêng khi hai SKU chung lớp. Cần thêm một chiều mã hoá (ví dụ hai chốt khoá) hoặc giới hạn số SKU trên mỗi thiết kế. Chưa làm.
+6. **Mica 2 mm:** với đầu mặc định thì không khả thi ở bất kỳ góc nào. Với đầu ngắn thì chỉ đạt 0–8,2°.
+7. **Bảng SKU dùng engage_min 0,3 và hidden ≥ 0 theo đặc tả.** Nếu muốn dùng điều kiện "0,6 + chamfer" của reviewer, cần quyết định thiết kế; giới hạn nghiêng khi đó sẽ thấp hơn nữa.
+8. **4 test cũ `test_no_errors[...]`** vẫn FAIL vì gap-too-large. Giữ nguyên theo yêu cầu.
 
 ## 4. Giả định chưa đo vật lý
 - Mọi dung sai trong `ToleranceProfile`, đặc biệt `base_flatness` ±0,2, vì chưa có bản đồ Z.

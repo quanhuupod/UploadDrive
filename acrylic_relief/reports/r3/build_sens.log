@@ -2,3 +2,4 @@
 [cat_triangles] pieces=20 pins=60 types=13 errors=0 warnings=65 tilt_max=15.58 gap_max=2.18 -> software PASS | overall FAIL: dimensional_accuracy, contact_mechanics
 [geometric_quads] pieces=23 pins=69 types=13 errors=1 warnings=79 tilt_max=12.83 gap_max=2.508 -> software FAIL | overall FAIL: nominal_geometry, dimensional_accuracy, contact_mechanics
 [slivers] pieces=23 pins=69 types=13 errors=1 warnings=71 tilt_max=15.13 gap_max=3.372 -> software FAIL | overall FAIL: nominal_geometry, dimensional_accuracy, contact_mechanics
+[calibration] pieces=3 pins=9 types=7 errors=0 warnings=7 tilt_max=18.45 gap_max=8.776 -> software PASS | overall FAIL: dimensional_accuracy, contact_mechanics

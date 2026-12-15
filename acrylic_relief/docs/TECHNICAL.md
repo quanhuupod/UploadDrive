@@ -11,7 +11,7 @@ Hệ trục: X sang phải, Y lên trên (theo ảnh), Z hướng về người 
 
 > **Cập nhật P0/P1:** các mục §4.3–4.5, §5, §7, §9, §10 dưới đây mô tả v0.1 (tag `baseline-v0.1`).
 > Thiết kế hiện hành (chốt single-tier, lỗ A/B/C, engine dung sai, ứng suất, đường lắp, kit thử vật lý)
-> và số liệu trước/sau nằm trong [`P0_FIX_REPORT.md`](P0_FIX_REPORT.md) và [`R2_FIX_REPORT.md`](R2_FIX_REPORT.md) (vòng 2: worst case, cổng phát hành, Hertz elip, cân bằng treo tường, poka-yoke); khi khác nhau thì R2 có hiệu lực.
+> và số liệu trước/sau nằm trong [`P0_FIX_REPORT.md`](P0_FIX_REPORT.md) và [`R2_FIX_REPORT.md`](R2_FIX_REPORT.md) (vòng 2: worst case, cổng phát hành, Hertz elip, cân bằng treo tường, poka-yoke); khi khác nhau thì R2 có hiệu lực. Vòng 3 ([`R3_FIX_REPORT.md`](R3_FIX_REPORT.md): mô hình flatness/XY→Z, giới hạn nghiêng liên tục, bảng engagement Ø9, phần dư xoay trong đa diện tư thế, cân bằng 6 phương trình, dụng cụ ép −Z, poka-yoke đủ SKU) thay thế R2 ở những điểm khác nhau.
 
 ## 1. Phân tích video (bằng chứng → suy luận)
 

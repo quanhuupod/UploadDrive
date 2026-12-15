@@ -24,6 +24,8 @@ verification status and the physical test plan.
 > P0/P1 fix report with before/after metrics: [`docs/P0_FIX_REPORT.md`](docs/P0_FIX_REPORT.md).
 > Round-2 review (worst-case tolerance, release gates, contact mechanics): [`docs/R2_FIX_REPORT.md`](docs/R2_FIX_REPORT.md) - supersedes the earlier report where they differ. Overall status: **not released** (gates FAIL with the assumed tolerances; no physical data yet).
 
+> Round-3 review (flatness / XY-to-Z model, contiguous tilt limit, Ø9 engagement table, pose-polytope remainder, 6-equation equilibrium, vertical press tool, full-SKU poka-yoke): [`docs/R3_FIX_REPORT.md`](docs/R3_FIX_REPORT.md) - supersedes R2 where they differ. Overall status: **not released**.
+
 ## Install & run
 
 ```bash

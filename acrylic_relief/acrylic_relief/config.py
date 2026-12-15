@@ -91,6 +91,12 @@ class ToleranceProfile:
     perpendicularity_deg: float = 0.3   # pin axis tilt after pressing in (flange face seated on the base)
     acrylic_t: float = 0.20       # +- sheet thickness
     base_flatness: float = 0.20   # +- bound of every base point about the nominal plane (P-V = 2x)
+    # R4-04: how base_flatness is defined. "plus_minus": every base point within
+    # +-base_flatness of the nominal plane (zone 2x); "zone": total P-V zone of
+    # width base_flatness (every point within +-base_flatness/2 of the mid
+    # plane). Rigid translation / tilt of the whole base is a DATUM question:
+    # it does not change gaps or relative tilt, only absolute pose (see report).
+    base_flatness_def: str = "plus_minus"
     base_local_slope: float | None = None  # MEASURED max local slope of the base (mm/mm); None = unknown
     rib_crush_max: float = 0.35   # REQUIREMENT on the rib design (to verify with kit A): max radial
     #                               interference a rib crushes without cracking / crazing the acrylic

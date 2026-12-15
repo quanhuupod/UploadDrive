@@ -144,7 +144,8 @@ class Design:
         if pins:
             seats = [q.seat(self.lib) for q in pins]
             allow = hole_allowances(self.cfg, self.lib, [q.xy for q in pins], seats,
-                                    [self.pin_head(q) for q in pins], [q.role for q in pins], cos=p.plane.cos)
+                                    [self.pin_head(q) for q in pins], [q.role for q in pins], cos=p.plane.cos,
+                                    plane=p.plane)
         for pin, seat, al in zip(pins, seats if pins else [], allow if pins else []):
             rho = self.lib.rho(seat, al["extra"])
             h = {"kind": "seat", "pin": pin.id, "role": pin.role, "rho": rho, "code": pin.code(self.lib),

@@ -66,6 +66,48 @@ from .pins import engagement_raw, hidden_raw
 
 K_DIRS = 48
 
+# R4-12 ablation switches. The defaults are the current (R4) model; the
+# ablation study (reports/r4/ablation.py) flips them one at a time on a FIXED
+# design. Never change them in production code paths.
+MODEL = {
+    "flatness": "r3",            # "r2": 2 f span / L bow  | "r3": +-f per contact
+    "xy_coupling": True,         # R3: slope x pin position error in dz
+    "remainder_inside": True,    # R3: w^2 r / 2 inside the pose constraints
+    "omega_independent": True,   # R4-05: |w| bound from two locating pins
+    "common_mode_extra": False,  # R2: + base_flatness added again to height
+    "load_deflection": True,     # wall-hung pin deflection in M
+    "plane_change_stretch": True,  # R4-N1: XY stretch of plate points when the plane changes
+}
+
+
+def plane_change_stretch(L: float, tilt: float, dtheta: float) -> float:
+    """R4-N1: when the plate plane rotates by beta (|beta| <= dtheta, the
+    worst tilt change) about an axis lying in the plate, a plate chord c of
+    length L changes its XY projection by
+        |XY((R_beta - I) c)| <= L (sin(dtheta) sin(tilt + dtheta) + 1 - cos(dtheta))
+    (the first-order part beta x c is along the plate normal, whose XY part
+    has magnitude sin(tilt'); the second-order part is (1 - cos) L).
+    Pins are vertical and fixed in XY, so this stretch must be absorbed by
+    the hole clearances / slot and it moves plate points horizontally."""
+    if not MODEL["plane_change_stretch"]:
+        return 0.0
+    return L * (math.sin(dtheta) * math.sin(tilt + dtheta) + 1.0 - math.cos(dtheta))
+
+
+def plate_tilt_error(cfg, lib, plane, pins_xy, seats) -> float:
+    """Worst tilt change (rad) of a plate on these pins (same model as the
+    envelope: seat_dz_worst + exact sign corners)."""
+    xy = [np.asarray(v, float) for v in pins_xy]
+    if len(xy) < 3:
+        return 0.0
+    span = max((np.linalg.norm(a - b) for a, b in itertools.combinations(xy, 2)), default=0.0)
+
+    class _Q:
+        pass
+    dz = [seat_dz_worst(cfg, lib, plane, _Q(), span, seat_z=s.z) for s in seats]
+    te, _ = tilt_height_error(plane, xy, dz, np.asarray(xy))
+    return math.radians(te)
+
 
 def _normals(k=K_DIRS):
     a = np.linspace(0, 2 * math.pi, k, endpoint=False)
@@ -199,41 +241,94 @@ def piece_envelope(des, p, holes=None, roles_only=("A", "B"), load_deflection: f
     o = plane.lift(np.array([np.mean([q.xy for q in use], axis=0)]))[0]
     pm = PoseModel(plane, o)
     normals = _normals()
+    # worst plane change first (R4-N1 needs it for the stretch)
+    xy = [q.xy for q in pins]
+    span = max((np.linalg.norm(a - b) for a, b in itertools.combinations(xy, 2)), default=0.0)
+    dz = [seat_dz_worst(cfg, lib, plane, q, span) for q in pins]
+    Vt = des.top_vertices3d(p)
+    tilt_err, h_err = tilt_height_error(plane, xy, dz, Vt[:, :2])
+    dth = math.radians(tilt_err)
     cons, centred = [], {}
     for q in use:
         r3 = plane.lift(np.array([q.xy]))[0]
         sup, cen = pin_constraint(des, p, q, holes[q.id], normals)
+        # R4-N1: the pin positions in the plate (holes) move in XY by the
+        # plane-change stretch relative to o -> inflate the support
+        sig = plane_change_stretch(float(np.linalg.norm(r3 - o)), plane.tilt, dth)
+        sup = (lambda n, sup=sup, sig=sig: sup(n) + sig)
         centred[q.id] = cen
         cons.append((pm.J(r3)[:2], sup, float(np.linalg.norm(r3 - o))))
-    # R3 #5: the TRUE (finite-rotation) pin displacement differs from the
-    # linear J x by at most w^2 r / 2 (|R(w) r - r - w N x r| <= w^2 r / 2).
-    # So every actual pose satisfies the linear constraints with the support
-    # inflated by w_max^2 r_i / 2. w_max depends on the set itself ->
-    # fixed-point iteration (monotone increasing, converges because w^2 is
-    # tiny); the remainder is therefore INSIDE the outer bound, not only
-    # added afterwards.
-    w_infl = 0.0
-    for _ in range(10):
-        rows = [_support_rows(Jxy, (lambda n, sup=sup, e=w_infl ** 2 * r / 2: sup(n) + e), normals)
-                for Jxy, sup, r in cons]
-        X, hit = pose_polytope(rows)
-        w_new = float(np.max(np.abs(X[:, 2])))
-        if w_new <= w_infl + 1e-12:
-            break
-        w_infl = w_new
-    Vt = des.top_vertices3d(p)
+    # R4-05: certified outer bound of the NONLINEAR pose set.
+    # (1) independent rotation bound from every pair of constrained pins
+    #     i, j (|w| < 90 deg): the displacement difference of the two plate
+    #     points is (R(w) - I)(r_i - r_j) whatever the translation; its
+    #     component along the in-plane perpendicular u_perp of (r_i - r_j)
+    #     is L sin(w) and must lie in K_i (+) (-K_j):
+    #         L |sin w| <= max_s [h_i(s u_perp) + h_j(-s u_perp)]
+    #     -> Omega = min over pairs of asin(min(1, .)).  No linearisation and
+    #     no use of the linear polytope itself.
+    # (2) the exact pin displacement differs from the linear J x by
+    #     r sqrt((1 - cos w)^2 + (w - sin w)^2) <= (w^2 r / 2) sqrt(1 + w^2/9)
+    #     <= (Omega^2 r / 2) sqrt(1 + Omega^2 / 9): every actual pose satisfies
+    #     the linear constraints with that inflation -> outer polytope.
+    Omega = math.pi / 2
+    if MODEL["omega_independent"] and len(cons) >= 2:
+        Rm = np.array([[0.0, -1.0], [1.0, 0.0]])
+        for (Ji, si, _), (Jj, sj, _), qi, qj in [(cons[a], cons[b], use[a], use[b])
+                                                  for a in range(len(cons)) for b in range(a + 1, len(cons))]:
+            dvec = np.asarray(qi.xy, float) - np.asarray(qj.xy, float)
+            L3 = float(np.linalg.norm(plane.lift(np.array([qi.xy]))[0] - plane.lift(np.array([qj.xy]))[0]))
+            if L3 < 1e-9:
+                continue
+            # in-plane perpendicular of the pair, expressed by its XY projection
+            # (the constraints live in XY): the plate-frame rotation of the
+            # 3D chord maps to XY through Jxy; use the XY direction normal to
+            # the XY image of the rotated chord, which is N x chord
+            ch3 = plane.lift(np.array([qi.xy]))[0] - plane.lift(np.array([qj.xy]))[0]
+            perp3 = np.cross(plane.normal, ch3)
+            pxy = perp3[:2]
+            # (R(w)-I) chord = (cos w - 1) chord + sin w perp3 ; project on the
+            # XY unit m maximising the sin w term while killing the cos term
+            # where possible: m orthogonal to chord_xy
+            cxy = ch3[:2]
+            m = Rm @ cxy
+            nm = np.linalg.norm(m)
+            if nm < 1e-12:
+                continue
+            m = m / nm
+            gain = abs(float(m @ pxy))        # |d/dw| coefficient of sin w along m
+            if gain < 1e-9:
+                continue
+            cap = max(si(m) + sj(-m), si(-m) + sj(m))
+            Omega = min(Omega, math.asin(min(1.0, cap / gain)))
+    w_infl = Omega if MODEL["remainder_inside"] else 0.0
+    if not MODEL["omega_independent"] and MODEL["remainder_inside"]:
+        # R3 fixed point (kept only for the ablation study)
+        w_infl = 0.0
+        for _ in range(10):
+            rows = [_support_rows(Jxy, (lambda n, sup=sup, e=w_infl ** 2 * r / 2: sup(n) + e), normals)
+                    for Jxy, sup, r in cons]
+            X, hit = pose_polytope(rows)
+            w_new = float(np.max(np.abs(X[:, 2])))
+            if w_new <= w_infl + 1e-12:
+                break
+            w_infl = w_new
+    infl = lambda r: w_infl ** 2 * r / 2 * math.sqrt(1 + w_infl ** 2 / 9)  # noqa: E731
+    rows = [_support_rows(Jxy, (lambda n, sup=sup, e=infl(r): sup(n) + e), normals)
+            for Jxy, sup, r in cons]
+    X, hit = pose_polytope(rows, box=(5.0, 5.0, min(0.3, Omega + 1e-9)))
     Vb = des.bottom_vertices3d(p)
     Vall = np.vstack([Vt, Vb])
     disp = np.stack([X @ pm.J(v).T for v in Vall])  # (nv, nX, 3)
     nrm = np.linalg.norm(disp, axis=2)
     w_max = float(np.max(np.abs(X[:, 2])))
     rmax = float(np.max(np.linalg.norm(Vall - o, axis=1)))
-    M = float(nrm.max()) + w_max ** 2 * rmax / 2 + load_deflection
-    # out-of-plane -----------------------------------------------------
-    xy = [q.xy for q in pins]
-    span = max((np.linalg.norm(a - b) for a, b in itertools.combinations(xy, 2)), default=0.0)
-    dz = [seat_dz_worst(cfg, lib, plane, q, span) for q in pins]
-    tilt_err, h_err = tilt_height_error(plane, xy, dz, Vt[:, :2])
+    # R4-N1: plate points also move horizontally by the plane-change stretch
+    sig_v = np.array([plane_change_stretch(float(np.linalg.norm(v - o)), plane.tilt, dth) for v in Vall])
+    nrm = nrm + sig_v[:, None]
+    M = (float(nrm.max()) + w_max ** 2 * rmax / 2 * math.sqrt(1 + w_max ** 2 / 9)
+         + (load_deflection if MODEL["load_deflection"] else 0.0))
+    # out-of-plane: dz, tilt_err, h_err computed above ----------------------
     # R3 #3: flatness is inside dz (independent +- f per contact): no
     # separate common-mode term (it would be counted twice)
     Z = h_err * plane.cos + tp.acrylic_t + math.radians(tilt_err) * des.t
@@ -243,10 +338,12 @@ def piece_envelope(des, p, holes=None, roles_only=("A", "B"), load_deflection: f
             "sin_slope": round(float(plane.slope * plane.cos), 6),
             "rot_max_rad": round(w_max, 6), "pose_vertices": int(len(X)), "unbounded": hit,
             "rotation_remainder_in_constraints_rad": round(w_infl, 8),
+            "omega_independent_bound_rad": round(Omega, 8),
             "outer_approximation": "48 exact support half-planes per pin -> SUPERSET of the feasible "
                                    "poses: valid for maxima (play, closure), never used as a fit proof",
             "ribs_centre": centred, "tilt_error_deg": round(tilt_err, 3),
-            "height_error_mm": round(h_err + tp.acrylic_t / plane.cos, 3),
+            "height_error_mm": round(h_err + tp.acrylic_t / plane.cos
+                                     + (tp.base_flatness if MODEL["common_mode_extra"] else 0.0), 3),
             "seat_dz_mm": [round(v, 4) for v in dz], "load_deflection_mm": round(load_deflection, 5),
             "method": "worst case: exact vertices of the pose polytope (HalfspaceIntersection)"}
 
@@ -275,7 +372,12 @@ def seat_dz_worst(cfg, lib, plane, q, span: float = 0.0, seat_z: float | None = 
     s = plane.slope
     f = tp.base_flatness
     ls = getattr(tp, "base_local_slope", None)
+    if getattr(tp, "base_flatness_def", "plus_minus") == "zone":
+        f = f / 2.0  # a zone of total width Z: every point within +-Z/2 of the mid plane
     d_flat = f if ls is None else min(f, ls * span / 2.0)
+    if MODEL["flatness"] == "r2":
+        L = max(cfg.canvas_w, cfg.canvas_h)
+        d_flat = 2.0 * tp.base_flatness * min(span, L) / L
     d_rf = abs(s + 1.0 - math.sqrt(1 + s * s)) * tp.fillet_r
     d_R = s * tp.tol("seat_d") / 2
     if seat_z is None:
@@ -283,7 +385,7 @@ def seat_dz_worst(cfg, lib, plane, q, span: float = 0.0, seat_z: float | None = 
             seat_z = q.seat(lib).z
         except Exception:
             seat_z = lib.z_range[1]
-    d_xy = s * pin_pos_error(tp, seat_z)
+    d_xy = s * pin_pos_error(tp, seat_z) if MODEL["xy_coupling"] else 0.0
     return tp.shoulder_z + d_flat + d_rf + d_R + d_xy
 
 
@@ -356,6 +458,11 @@ def closure(env: dict, Nplane, n) -> float:
     n = np.asarray(n, float)
     nn = float(abs(n @ Nplane))
     par = math.sqrt(max(0.0, 1 - nn * nn))
+    # R4-06: the in-plane motion lies in the ACTUAL plate plane, tilted by
+    # up to dth from the nominal one: |n . v| <= |v| sin(angle(n, N') ...)
+    # <= |v| min(1, par + sin(dth))
+    dth = math.radians(env.get("tilt_error_deg", 0.0)) if MODEL["plane_change_stretch"] else 0.0
+    par = min(1.0, par + math.sin(dth))
     return M * par + H * float(abs(n[2])) + D * nn
 
 
@@ -489,8 +596,11 @@ def worst_head(cfg, lib, seat, head: float, tilt: float, tilt_err_deg: float, t:
             "engagement_usable_worst": round(e_min, 4),
             "hidden_nominal": round(hidden_raw(head, R, rh, rf, tilt, t), 4),
             "hidden_worst": round(hid_min, 4),
+            "_e_min": e_min, "_hid_min": hid_min,
+            # R4-01: BOTH thresholds independently (hidden >= hide_margin,
+            # not >= 0 as in R2/R3 - that silently relaxed the 0.3 target).
             "engaged_ok": bool(e_min >= cfg.pins.engage_min - 1e-9),
-            "hidden_ok": bool(hid_min >= 0.0)}
+            "hidden_ok": bool(hid_min >= cfg.pins.hide_margin - 1e-9)}
 
 
 # ------------------------------------------------------- Monte Carlo
@@ -504,10 +614,101 @@ def wilson(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
     return max(0.0, c - h), min(1.0, c + h)
 
 
-# ---------------------------------------------- R3 #4 per-SKU tilt table
+# ---------------------------------------------- R3 #4 / R4-02 tilt windows
+def _e_h_min(cfg, lib, seat, head, tilt, tilt_err_deg, t, worst=True):
+    """(usable engagement min, hidden min) - worst case over the tolerance
+    box (exact corner enumeration, see sku_tilt_table) or nominal."""
+    if worst:
+        w = worst_head(cfg, lib, seat, head, tilt, tilt_err_deg, t)
+        return w["_e_min"], w["_hid_min"]
+    from .pins import engagement_raw, hidden_raw
+    R, rh, rf = lib.seat_radius(seat), lib.head_radius(seat), lib.r_f
+    return (engagement_raw(head, R, rh, rf, tilt) - lib.chamfer_len(head),
+            hidden_raw(head, R, rh, rf, tilt, t))
+
+
+def head_window(cfg, lib, seat, head: float, t: float, tilt_err_deg: float = 0.7,
+                worst: bool = True, hi_deg: float = 60.0, tol_deg: float = 1e-7):
+    """R4-02: EXACT feasible tilt interval [lo, hi] (deg) of one head, or None.
+
+    e_min(theta) is non-increasing and hidden_min(theta) non-decreasing in
+    theta (each corner function is monotone in theta, the tilt-error interval
+    [max(theta - d, 0), theta + d] moves monotonically, and a min of
+    monotone functions is monotone).  Hence
+        {theta : e_min >= engage_min}  = [0, a]   and
+        {theta : hidden_min >= hide_margin} = [b, hi_deg],
+    and the feasible set is the single interval [b, a] (empty if b > a).
+    a and b are found by bisection to tol_deg - no angular sampling."""
+    em, hm = cfg.pins.engage_min - 1e-9, cfg.pins.hide_margin - 1e-9
+
+    def e_ok(d):
+        return _e_h_min(cfg, lib, seat, head, math.radians(d), tilt_err_deg, t, worst)[0] >= em
+
+    def h_ok(d):
+        return _e_h_min(cfg, lib, seat, head, math.radians(d), tilt_err_deg, t, worst)[1] >= hm
+
+    if not e_ok(0.0) or not h_ok(hi_deg):
+        return None
+    if e_ok(hi_deg):
+        a = hi_deg
+    else:
+        lo_, hi_ = 0.0, hi_deg
+        while hi_ - lo_ > tol_deg:
+            m = 0.5 * (lo_ + hi_)
+            lo_, hi_ = (m, hi_) if e_ok(m) else (lo_, m)
+        a = lo_
+    if h_ok(0.0):
+        b = 0.0
+    else:
+        lo_, hi_ = 0.0, hi_deg
+        while hi_ - lo_ > tol_deg:
+            m = 0.5 * (lo_ + hi_)
+            lo_, hi_ = (lo_, m) if h_ok(m) else (m, hi_)
+        b = hi_
+    return (b, a) if b <= a + 1e-12 else None
+
+
+def tilt_capability(cfg, lib, t: float | None = None, tilt_err_deg: float = 0.7,
+                    worst: bool = True, seat=None) -> dict:
+    """R4-02: three DIFFERENT quantities, never substituted for each other:
+      requested_max_tilt_deg      - the product requirement (cfg.tilt_max_deg)
+      max_individually_feasible   - the largest angle where SOME head works
+      contiguous_from_zero        - end of the connected component of the
+                                    union of head windows that contains 0
+    plus the exact windows and the gaps inside [0, requested]."""
+    t = cfg.acrylic_t if t is None else t
+    seat = seat or lib.seats[len(lib.seats) // 2]
+    wins = {h: head_window(cfg, lib, seat, h, t, tilt_err_deg, worst) for h in lib.head_options()}
+    iv = sorted(w for w in wins.values() if w)
+    comps = []
+    for lo, hi in iv:
+        if comps and lo <= comps[-1][1] + 1e-9:
+            comps[-1][1] = max(comps[-1][1], hi)
+        else:
+            comps.append([lo, hi])
+    contig = comps[0][1] if comps and comps[0][0] <= 1e-9 else None
+    req = cfg.tilt_max_deg
+    gaps, cur = [], 0.0
+    for lo, hi in comps:
+        if lo > cur + 1e-9 and cur < req:
+            gaps.append([round(cur, 6), round(min(lo, req), 6)])
+        cur = max(cur, hi)
+    if cur < req:
+        gaps.append([round(cur, 6), round(req, 6)])
+    return {"t_mm": t, "worst_case": worst, "tilt_err_deg": tilt_err_deg,
+            "requested_max_tilt_deg": req,
+            "windows_deg": {str(h): (None if w is None else [round(w[0], 6), round(w[1], 6)]) for h, w in wins.items()},
+            "max_individually_feasible_deg": round(max((w[1] for w in iv), default=float("nan")), 6) if iv else None,
+            "contiguous_from_zero_deg": None if contig is None else round(contig, 6),
+            "gaps_below_requested_deg": gaps,
+            "meets_requested": bool(contig is not None and contig >= req - 1e-9)}
+
+
 def sku_tilt_table(cfg, lib, t: float, tilt_err_deg: float = 0.7, step_deg: float = 0.05) -> list[dict]:
-    """Per finished SKU (seat x head): nominal and worst-case maximum tilt
-    and the minimum usable engagement / hidden margin at that tilt.
+    """Per finished SKU (seat x head): EXACT nominal and worst-case tilt
+    windows (head_window, bisection) and the minimum usable engagement /
+    hidden margin over the worst window.  Thresholds: usable engagement >=
+    engage_min AND hidden >= hide_margin, independently (R4-01).
 
     Corner enumeration in worst_head is exact because, on the domain
     0 <= theta < 90 deg, Rc > rh, each objective is MONOTONE in every
@@ -522,9 +723,11 @@ def sku_tilt_table(cfg, lib, t: float, tilt_err_deg: float = 0.7, step_deg: floa
         dh/drf = -(1 - cos th) - (1 - sin th) tan th <= 0,
         dh/dth = (Rc - rh) sec^2 th + t sec th tan th > 0
     A function monotone in each coordinate (fixed signs) takes its min over
-    a box at a corner. Necessary condition for ANY head (h cancels):
-        e_usable + hidden = t sec th - 2 rh tan th - ch >= engage_min."""
-    from .pins import contact_geom  # noqa
+    a box at a corner.  Necessary condition for ANY head (h cancels; both
+    thresholds hold separately, so their SUM must hold - R4-01):
+        t sec th - 2 rh tan th - ch >= engage_min + hide_margin.
+    The converse is false (e = hidden = 0.15 has sum 0.3 but fails both),
+    so this is only a prefilter; acceptance always checks both."""
     rows = []
     seen = {}
     for s in lib.seats:
@@ -532,23 +735,21 @@ def sku_tilt_table(cfg, lib, t: float, tilt_err_deg: float = 0.7, step_deg: floa
             ch = lib.chamfer_len(h)
             key = (round(lib.seat_radius(s), 6), round(lib.head_radius(s), 6), h)
             if key not in seen:  # the tilt window depends on the cross-section only
-                nom, wor = [], []
-                for d in np.arange(0.0, 45.0 + 1e-9, step_deg):
-                    th = math.radians(d)
-                    if lib.engagement_usable(s, h, th) >= cfg.pins.engage_min and lib.hidden_margin(s, h, th, t) >= 0:
-                        nom.append(d)
-                    w = worst_head(cfg, lib, s, h, th, tilt_err_deg, t)
-                    if w["engaged_ok"] and w["hidden_ok"]:
-                        wor.append(d)
-                ws = [worst_head(cfg, lib, s, h, math.radians(d), tilt_err_deg, t) for d in wor] if wor else []
-                seen[key] = (nom, wor, min((w["engagement_usable_worst"] for w in ws), default=None),
-                             min((w["hidden_worst"] for w in ws), default=None))
+                nom = head_window(cfg, lib, s, h, t, tilt_err_deg, worst=False)
+                wor = head_window(cfg, lib, s, h, t, tilt_err_deg, worst=True)
+                emin = hmin = None
+                if wor:
+                    # e_min is smallest at the upper end, hidden_min at the lower end
+                    emin = round(_e_h_min(cfg, lib, s, h, math.radians(wor[1]), tilt_err_deg, t)[0], 4)
+                    hmin = round(_e_h_min(cfg, lib, s, h, math.radians(wor[0]), tilt_err_deg, t)[1], 4)
+                seen[key] = (nom, wor, emin, hmin)
             nom, wor, emin, hmin = seen[key]
             rows.append({"sku": lib.code(s, h), "seat_z": s.z, "shoulder_d": round(2 * lib.seat_radius(s), 3),
                          "head_d": round(2 * lib.head_radius(s), 3), "head_len": h, "fillet_r": lib.r_f,
                          "chamfer": round(ch, 3), "t_mm": t,
-                         "nominal_tilt_range_deg": [round(float(min(nom)), 2), round(float(max(nom)), 2)] if nom else None,
-                         "worst_tilt_range_deg": [round(float(min(wor)), 2), round(float(max(wor)), 2)] if wor else None,
+                         "engage_min": cfg.pins.engage_min, "hide_margin": cfg.pins.hide_margin,
+                         "nominal_tilt_range_deg": [round(nom[0], 4), round(nom[1], 4)] if nom else None,
+                         "worst_tilt_range_deg": [round(wor[0], 4), round(wor[1], 4)] if wor else None,
                          "engagement_usable_worst_min": emin, "hidden_worst_min": hmin,
-                         "status": "feasible" if wor else "INFEASIBLE at every tilt (worst case)"})
+                         "status": "feasible" if wor else "INFEASIBLE at every tilt (worst case, this catalogue and tolerance profile)"})
     return rows

@@ -104,3 +104,21 @@ python -m acrylic_relief build data/portrait_voronoi.json --config configs/calib
 ```
 - `calibrate` lấy ±3σ cộng độ lệch trung bình của (đo − danh nghĩa).
 - Trường nào chưa có dữ liệu thì giữ giá trị **giả định**, và trường `source` ghi rõ điều đó.
+
+## Bổ sung R4
+- **Thứ tự ưu tiên đo** (theo mức ảnh hưởng tới các cổng):
+  1. Độ phẳng cục bộ và cao độ vai sau khi lắp (A10, A11).
+  2. Sai số tâm lỗ, độ nghiêng trục chốt, độ rơ plug (A3, A12).
+  3. Lực–dịch chuyển và lực rút (A7, A8, A13).
+  4. Chiều dài đầu chốt, chamfer, biên dạng lỗ thật (A4, A19).
+  5. Độ cứng chốt theo chiều cao và hướng tải (A18).
+  6. Từ biến, hư hại tiếp xúc, lực giữ (B5, B10).
+- **Bảng mới (để trống, chỉ ghi số đo thật):**
+  - A17: cắm lại chốt nhiều lần.
+  - A18: độ cứng chốt theo cấu hình.
+  - A19: góc ở biên cửa sổ của từng SKU, đo tại các biên `head_window` trong `reports/r4/sku_tilt_table_*.csv`.
+  - B13: một chốt mất tiếp xúc. Engine báo đây là cơ cấu (không cân bằng tĩnh), nên khả năng giữ tấm phải được chứng minh bằng thử vật lý.
+  - B14: nền nằm ngang so với treo đứng.
+  - B15: biến động trong lô và giữa các lô.
+- **Hai hướng lực ép:** A13 đo cả ép theo −Z và ép theo pháp tuyến. Mô hình R4 dùng F·tanθ (đệm không ma sát) làm giá trị sàng lọc. Đó không phải cận trên tổng quát, vì ma sát hoặc lực tay đẩy ngang có thể làm lực ngang lớn hơn.
+- **Không** dùng min/max hay ±3σ của vài mẫu làm dung sai sản xuất được đảm bảo. Bước `calibrate` chỉ tạo profile giả định có ghi nguồn, không phải chứng nhận năng lực quy trình.

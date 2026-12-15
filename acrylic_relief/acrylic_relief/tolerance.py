@@ -159,7 +159,7 @@ def _comb(vals, mode):
 
 
 def hole_allowances(cfg, lib: PinLibrary, pins_xy, seats, heads, roles, mode: str | None = None,
-                    cos: float = 1.0) -> list[dict]:
+                    cos: float = 1.0, plane=None) -> list[dict]:
     """Extra radial clearance / slot length per hole so that the plate can
     be placed on pins with position errors (no over-constraint, P0.7).
     mode: cfg.tolerances.stack, default "worst" (R2 #8: guaranteed fit).
@@ -192,15 +192,25 @@ def hole_allowances(cfg, lib: PinLibrary, pins_xy, seats, heads, roles, mode: st
         return _comb([e[k], hp, cfg.pins.hole_clearance + lmc + tp.tol("head_d") / 2], mode)
     rA, rB = r_allow(a), r_allow(b)
     LAB = float(np.linalg.norm(P[b] - P[a]))
+    # R4-N1: XY stretch of the hole positions relative to A when the plane
+    # changes by the worst tilt error (pins are fixed in XY)
+    sig = [0.0] * len(P)
+    if plane is not None and len(P) >= 3:
+        from .worstcase import plane_change_stretch, plate_tilt_error
+        dth = plate_tilt_error(cfg, lib, plane, P, seats)
+        for k in range(len(P)):
+            L3 = float(np.linalg.norm(P[k] - P[a])) / max(cos, 1e-6)
+            sig[k] = plane_change_stretch(L3, plane.tilt, dth)
+    rB = rB + sig[b]
     dirAB = (P[b] - P[a]) / max(LAB, 1e-9)
-    out[b]["slot_half"] = _comb([rA, e[b], hp], mode)
+    out[b]["slot_half"] = _comb([rA, e[b], hp], mode) + sig[b]
     out[b]["slot_dir"] = dirAB
     c_mmc = cfg.pins.hole_clearance - lmc - tp.tol("head_d") / 2
     for k, r in enumerate(roles):
         if r == "C":
             LAC = float(np.linalg.norm(P[k] - P[a])) / max(cos, 1e-6)
             if mode == "worst":
-                need = rA + (rA + rB) * LAC / max(LAB, 1e-9) + e[k] + hp
+                need = rA + (rA + rB) * LAC / max(LAB, 1e-9) + e[k] + hp + sig[k]
             else:
                 need = _comb([rA, math.hypot(rA, rB) * LAC / max(LAB, 1e-9), e[k], hp], mode)
             out[k]["extra"] = max(0.0, need - c_mmc)
@@ -291,8 +301,10 @@ def fit_stack(cfg, lib: PinLibrary, seat: Seat, head: float, tilt: float, rho: f
     out["checks"] = {
         "no_jam_MMC": not jam,
         "bearing_LMC_ok": out["LMC"]["bearing"] >= pc.min_bearing - 1e-9,
-        "engaged": out["engagement_min"] >= 0.0,
-        "hidden": out["hidden_min"] >= 0.0,
+        # R4-01: the stated thresholds, not 0 (geometric overlap here; the
+        # usable engagement incl. chamfer is checked in worst_head)
+        "engaged": out["engagement_min"] >= cfg.pins.engage_min - 1e-9,
+        "hidden": out["hidden_min"] >= cfg.pins.hide_margin - 1e-9,
     }
     if "rib" in out:
         out["checks"]["rib_not_overcrushed"] = out["rib"]["interference_max"] <= tp.rib_crush_max + 1e-9

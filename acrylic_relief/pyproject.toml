@@ -14,3 +14,8 @@ packages = ["acrylic_relief"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+markers = [
+    "derived: derived mathematical quantity checked against an independent oracle",
+    "validator: the engine must detect / reject a bad case",
+    "product: product capability acceptance (fails while the product misses its requirement)",
+]

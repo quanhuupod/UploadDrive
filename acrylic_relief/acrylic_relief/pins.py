@@ -386,6 +386,87 @@ def pin_key_class(des, q):
     return sku_key_map(des)["class"][q.code(des.lib)]
 
 
+def _discs_intersect(C, R, eps=1e-12):
+    """Vectorised EXACT test: do the discs (C[k], R[k]) (k = 0..m-1, arrays
+    of shape (n, m, 2) and (m,)) have a common point, for each of n cases?
+    If the intersection is non-empty it is compact and convex; its lowest
+    point is the lowest point of one disc or an intersection point of two
+    circles, so testing those candidates is exact."""
+    n, m, _ = C.shape
+    cands = [C - np.array([0.0, 1.0]) * R[None, :, None]]  # lowest points (n, m, 2)
+    for i in range(m):
+        for j in range(i + 1, m):
+            d = C[:, j] - C[:, i]
+            L = np.linalg.norm(d, axis=1)
+            Ls = np.maximum(L, 1e-15)
+            a = (R[i] ** 2 - R[j] ** 2 + L ** 2) / (2 * Ls)
+            h2 = R[i] ** 2 - a ** 2
+            h = np.sqrt(np.maximum(h2, 0.0))
+            u = d / Ls[:, None]
+            base = C[:, i] + a[:, None] * u
+            perp = np.column_stack([-u[:, 1], u[:, 0]])
+            ok = (h2 >= -eps) & (L <= R[i] + R[j] + eps)
+            for sgn in (1.0, -1.0):
+                pnt = base + sgn * h[:, None] * perp
+                pnt[~ok] = np.nan
+                cands.append(pnt[:, None, :])
+    P = np.concatenate(cands, axis=1)  # (n, K, 2)
+    D = np.linalg.norm(P[:, :, None, :] - C[:, None, :, :], axis=3)  # (n, K, m)
+    inside = np.all(D <= R[None, None, :] + 1e-9, axis=2)
+    return np.any(np.nan_to_num(inside, nan=False), axis=1)
+
+
+def key_fit_exact(lib_cfg, peg_angle: float, hole_angle: float, c: float, T: float,
+                  step_deg: float = 0.01) -> dict:
+    """R4-08 independent oracle. Pegs at {phi, phi + peg_angle} (radius key_r)
+    on a pin that may ROTATE freely (round plug) and TRANSLATE by |t| <= T
+    (plug play); base holes at {0, hole_angle}. Each peg fits its hole iff
+    |peg + t - hole| <= c (c = effective radial clearance incl. position
+    errors). Returns the minimal c that admits a fit (c_star) by bisection on
+    the exact disc-intersection test over a phi grid, both peg->hole
+    pairings, plus the phi-grid error bound key_r * step / 2 (rad)."""
+    r = lib_cfg.key_r
+    phis = np.radians(np.arange(0.0, 360.0, step_deg))
+    Hs = r * np.array([[1.0, 0.0], [math.cos(math.radians(hole_angle)), math.sin(math.radians(hole_angle))]])
+    best = math.inf
+    for H in (Hs, Hs[::-1]):
+        P1 = r * np.column_stack([np.cos(phis), np.sin(phis)])
+        P2 = r * np.column_stack([np.cos(phis + math.radians(peg_angle)), np.sin(phis + math.radians(peg_angle))])
+        # t must lie in disc(H1 - P1, c), disc(H2 - P2, c), disc(0, T)
+        C = np.stack([H[0] - P1, H[1] - P2, np.zeros_like(P1)], axis=1)
+        lo, hi = 0.0, 2 * r + T
+        for _ in range(40):
+            mid = 0.5 * (lo + hi)
+            if np.any(_discs_intersect(C, np.array([mid, mid, T]))):
+                hi = mid
+            else:
+                lo = mid
+        best = min(best, hi)
+    grid_err = r * math.radians(step_deg) / 2
+    return {"c_star": best, "fits": bool(best <= c), "margin": c - best, "grid_err": grid_err}
+
+
+def key_clearance_budget(cfg) -> dict:
+    """R4-08: explicit derivation of the effective RADIAL clearance (no
+    diametral values). Peg hole radius r_H in [rH - hole_d/2, rH + hole_d/2 +
+    taper/2], peg radius r_P in [rP - pin_d/2, rP + pin_d/2]; position error
+    of the peg hole about the plug hole (laser, base_hole_pos) and of the
+    printed peg about the pin axis (ASSUMED = hole_pos, UNVALIDATED); plug
+    translation |t| <= plug_play is modelled explicitly in key_fit_exact.
+      cross-fit (most permissive): c = r_H,max - r_P,min + e_H + e_P
+      own fit  (most restrictive): c = r_H,min - r_P,max - e_H - e_P
+    (independent position errors are not credited to the own fit)."""
+    c, tp = cfg.pins, cfg.tolerances
+    rP, rH = c.key_peg_d / 2, c.key_peg_d / 2 + c.key_clear
+    eH, eP = tp.base_hole_pos, tp.hole_pos
+    return {"r_peg_nom": rP, "r_hole_nom": rH,
+            "r_hole_max": rH + tp.hole_d / 2 + tp.hole_taper / 2, "r_hole_min": rH - tp.hole_d / 2,
+            "r_peg_min": rP - tp.pin_d / 2, "r_peg_max": rP + tp.pin_d / 2,
+            "e_hole": eH, "e_peg_assumed": eP, "plug_translation": tp.plug_play,
+            "c_cross": rH + tp.hole_d / 2 + tp.hole_taper / 2 - (rP - tp.pin_d / 2) + eH + eP,
+            "c_own": rH - tp.hole_d / 2 - (rP + tp.pin_d / 2) - eH - eP}
+
+
 def sku_compat_matrix(des) -> dict:
     """Full-SKU cross-fit matrix at WORST-CASE radii: entry [i][j] = the pin
     of SKU i can seat in the base holes made for SKU j (smallest peg, biggest

@@ -97,6 +97,20 @@ SHEETS = {
                                   "tilt_if_inserted_deg", "notes"],
     "B12_pose_xyz_rot.csv": ["sample", "x_mm", "y_mm", "z_mm", "rx_deg", "ry_deg", "rz_deg", "reference",
                              "notes"],
+    # R4 additions (blank; fill with real measurements only)
+    "A17_reinsertion.csv": ["pin_id", "hole_id", "cycle_no", "insert_force_N", "pullout_force_N",
+                            "seat_height_after_mm", "play_after_mm", "notes"],
+    "A18_pin_stiffness.csv": ["pin_id", "seat_z_mm", "free_length_mm", "load_direction(X|S|N)", "force_N",
+                              "deflection_mm", "permanent_set_mm", "notes"],
+    "A19_sku_window_boundaries.csv": ["sku", "t_measured_mm", "tilt_set_deg", "head_len_measured_mm",
+                                      "chamfer_measured_mm", "engagement_usable_mm", "hidden_mm",
+                                      "rim_ride_over(y/n)", "head_visible(y/n)", "notes"],
+    "B13_support_loss.csv": ["sample", "pin_out_of_contact", "orientation(horizontal|hanging)",
+                             "plate_stays(y/n)", "rotation_deg", "load_N", "notes"],
+    "B14_orientation_compare.csv": ["sample", "orientation(horizontal|hanging)", "seat_height_1_mm",
+                                    "seat_height_2_mm", "seat_height_3_mm", "tilt_deg", "drift_mm", "notes"],
+    "B15_batch_variation.csv": ["batch", "within_or_between", "sample", "quantity", "value", "unit",
+                                "instrument", "notes"],
 }
 
 # physical acceptance thresholds, fixed BEFORE measuring (R2 F) - never

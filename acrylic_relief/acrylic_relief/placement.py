@@ -256,25 +256,15 @@ def effective_tilt_max(cfg: Config, lib: PinLibrary) -> float:
 
 
 def worst_tilt_max(cfg, lib: PinLibrary, tilt_err_deg: float = 0.7, step: float = 0.05) -> float:
-    """Largest tilt (deg) such that EVERY tilt in [0, limit] has some head
-    passing the WORST-CASE usable engagement and hiding (R2 #6), with a
-    tilt uncertainty tilt_err_deg.
-
-    R3 #4: the feasible tilts of each head form a window; the union of the
-    windows can have GAPS (3 mm sheet, heads 2.4/3.2/4.0: 0-13.25, 12-19.75,
-    25.0-25.75 deg -> nothing works between 19.75 and 25). The limit is the
-    end of the CONTIGUOUS range from 0, not the highest feasible angle."""
-    from .worstcase import worst_head
-    seat = lib.seats[len(lib.seats) // 2]
-    best = None
-    for d in np.arange(0.0, cfg.tilt_max_deg + 1e-9, step):
-        ok = any(worst_head(cfg, lib, seat, h, math.radians(d), tilt_err_deg, cfg.acrylic_t)["engaged_ok"]
-                 and worst_head(cfg, lib, seat, h, math.radians(d), tilt_err_deg, cfg.acrylic_t)["hidden_ok"]
-                 for h in lib.head_options())
-        if not ok:
-            break
-        best = float(d)
-    return 0.0 if best is None else round(best, 3)
+    """Degrees: end of the CONTIGUOUS worst-case feasible range from 0 (R3 #4),
+    computed from the exact head windows (R4-02, bisection, no sampling),
+    capped at the requested limit.  This is a derived CAPABILITY; it never
+    replaces the requested requirement cfg.tilt_max_deg (see
+    worstcase.tilt_capability and the tilt_capability release gate)."""
+    from .worstcase import tilt_capability
+    cap = tilt_capability(cfg, lib, cfg.acrylic_t, tilt_err_deg, worst=True)
+    c = cap["contiguous_from_zero_deg"]
+    return 0.0 if c is None else min(c, cfg.tilt_max_deg)
 
 
 def choose_head_worst(cfg, lib: PinLibrary, plane: Plane, pins_xy, seats, t: float) -> list[float | None]:

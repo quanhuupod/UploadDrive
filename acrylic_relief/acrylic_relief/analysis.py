@@ -318,6 +318,26 @@ def release_gates(des, issues, tol, loads) -> dict:
     if g["worst_case_tolerance"]["status"] == "PASS":
         g["worst_case_tolerance"]["note"] = ("conditional on rib centring (UNVALIDATED)"
                                              if des.cfg.tolerances.assume_rib_centering else "")
+    # R4-09: unresolved sub-threshold overlaps -> the collision gate is not
+    # proven PASS
+    nu = sum(1 for i in issues if i.get("type") == "overlap-unresolved")
+    if nu and g["nominal_collision"]["status"] == "PASS":
+        g["nominal_collision"]["status"] = f"UNKNOWN ({nu} unresolved sub-threshold overlaps)"
+    # R4-02: product capability = requested tilt vs the worst-case contiguous
+    # tilt range (never substituted for each other)
+    try:
+        from .worstcase import tilt_capability
+        cap = tilt_capability(des.cfg, des.lib, des.cfg.acrylic_t, 0.7, worst=True)
+        g["tilt_capability"] = {
+            "status": "PASS" if cap["meets_requested"] else "FAIL",
+            "requested_max_tilt_deg": cap["requested_max_tilt_deg"],
+            "contiguous_from_zero_deg": cap["contiguous_from_zero_deg"],
+            "max_individually_feasible_deg": cap["max_individually_feasible_deg"],
+            "gaps_below_requested_deg": cap["gaps_below_requested_deg"],
+            "basis": "exact worst-case head windows (engage_min AND hide_margin), tilt error 0.7 deg, "
+                     "ASSUMED tolerances"}
+    except Exception as e:  # pragma: no cover
+        g["tilt_capability"] = {"status": "UNKNOWN", "error": str(e)}
     g["physical_validation"] = {"status": "NOT DONE", "note": "no measured data in this repository"}
     g["production_release"] = {"status": "NOT RELEASED"}
     fails = [k for k, v in g.items() if str(v["status"]).startswith("FAIL")]

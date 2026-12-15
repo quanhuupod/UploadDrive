@@ -279,6 +279,75 @@ def wall_reactions_full(pins_xyz, com, W: float, shear_share=None) -> dict:
     return {"X": X, "S": S, "N": N, "residuals": res, "case": case}
 
 
+def wall_reactions_stiffness(pins_xyz, com, W: float, k_lat, k_ax) -> dict:
+    """R4-07: rigid plate on per-pin springs (lateral k_lat_i in X and S,
+    axial k_ax_i in N), 6 dof u = (ux, uy, uz, rx, ry, rz).  Pin displacement
+    d_i = u_t + r x r_i, force F_i = diag(k_lat, k_lat, k_ax) d_i.  The 6x6
+    system  sum F_i = (0, W, 0),  sum r_i x F_i = com x (0, W, 0)  gives the
+    UNIQUE reactions for that stiffness set (compatibility + equilibrium).
+    Different stiffness sets give different reactions: no set is a certified
+    worst case (clearance, preload, friction and unilateral contact are not
+    modelled - screening only).  Raises LinAlgError for a mechanism (e.g. two
+    remaining pins: rotation about the line through them is unrestrained)."""
+    P = np.asarray(pins_xyz, float)
+    kl = np.asarray(k_lat, float)
+    ka = np.asarray(k_ax, float)
+    K6 = np.zeros((6, 6))
+    for r, a, b in zip(P, kl, ka):
+        Ki = np.diag([a, a, b])
+        Rx = np.array([[0, -r[2], r[1]], [r[2], 0, -r[0]], [-r[1], r[0], 0]])
+        B = np.hstack([np.eye(3), -Rx])          # d_i = B @ u
+        K6 += B.T @ Ki @ B                        # virtual work: [F; M] = K6 u
+    c = np.asarray(com, float)
+    rhs = np.concatenate([[0.0, W, 0.0], np.cross(c, [0.0, W, 0.0])])
+    if np.linalg.cond(K6) > 1e12:
+        raise np.linalg.LinAlgError("mechanism: stiffness matrix singular")
+    u = np.linalg.solve(K6, rhs)
+    F = []
+    for r, a, b in zip(P, kl, ka):
+        d = u[:3] + np.cross(u[3:], r)
+        F.append(np.array([a, a, b]) * d)
+    F = np.array(F)
+    X, S, N = F[:, 0], F[:, 1], F[:, 2]
+    x, y, z = P[:, 0], P[:, 1], P[:, 2]
+    xc, yc, zc = c
+    res = [float(np.sum(X)), float(np.sum(S) - W), float(np.sum(N)),
+           float(np.sum(y * N - z * S) + W * zc), float(np.sum(z * X - x * N)),
+           float(np.sum(x * S - y * X) - W * xc)]
+    return {"X": X, "S": S, "N": N, "residuals": res, "u": u, "case": "stiffness"}
+
+
+def stiffness_cases(des, p, pins, zl) -> dict:
+    """R4-07 screening stiffness sets (none is a certified worst case):
+      equal          all pins equal (lateral = axial ratio from the mean pin)
+      pin_geometry   lateral k from the stepped-cantilever deflection of each
+                     pin at its own load height, axial E A / L of the post
+      stiff_<id>     pin <id> 27x stiffer laterally and axially than the
+                     others (uniform beams: k ~ 1/L^3, 10 vs 30 mm -> 27)
+      soft_<id>      pin <id> 27x softer
+      lost_<id>      pin <id> carries nothing (loss of contact): 2 pins"""
+    mc = des.cfg.mechanics
+    lib = des.lib
+    kl, ka = [], []
+    for q, z in zip(pins, zl):
+        d1 = pin_sections(des, q, 1.0, z)["deflection_at_load_mm"]
+        kl.append(1.0 / max(d1, 1e-9))
+        A = math.pi * (2 * lib.seat_radius(q.seat(lib))) ** 2 / 4
+        ka.append(mc.pin_E_mpa * A / max(q.seat(lib).z, 1.0))
+    kl, ka = np.array(kl), np.array(ka)
+    out = {"equal": (np.full(len(pins), kl.mean()), np.full(len(pins), ka.mean())),
+           "pin_geometry": (kl, ka)}
+    for k, q in enumerate(pins):
+        m = np.ones(len(pins))
+        m[k] = 27.0
+        out[f"stiff_{q.id}"] = (kl.mean() * m, ka.mean() * m)
+        out[f"soft_{q.id}"] = (kl.mean() / m, ka.mean() / m)
+        z0 = np.ones(len(pins))
+        z0[k] = 0.0
+        out[f"lost_{q.id}"] = (kl * z0, ka * z0)
+    return out
+
+
 def piece_mechanics(des, p) -> tuple[dict, list[dict]]:
     cfg, lib = des.cfg, des.lib
     mc = cfg.mechanics
@@ -321,6 +390,27 @@ def piece_mechanics(des, p) -> tuple[dict, list[dict]]:
             reac[name] = wall_reactions_full(xyz, com, W, share)
         except np.linalg.LinAlgError:
             continue
+    # R4-07: stiffness-based screening sets (unequal stiffness, one pin
+    # lost). A lost pin leaving a mechanism is reported, not hidden.
+    mechanisms = []
+    for name, (kl, ka) in stiffness_cases(des, p, pins, zl).items():
+        try:
+            r_ = wall_reactions_stiffness(xyz, com, W, kl, ka)
+            if max(abs(v) for v in r_["residuals"]) > 1e-6 * max(W, 1e-9) + 1e-9:
+                raise np.linalg.LinAlgError("residual")
+            reac["k_" + name] = r_
+        except np.linalg.LinAlgError:
+            mechanisms.append(name)
+    res["stiffness_mechanisms"] = mechanisms
+    res["reaction_cases_status"] = ("SCREENING cases (shear shares, equal / pin-geometry / 27x-ratio "
+                                    "stiffness, loss of one pin); not a certified worst case: clearance, "
+                                    "preload, friction, unilateral contact and creep are UNVALIDATED")
+    if mechanisms:
+        issues.append({"type": "support-loss-mechanism", "a": f"piece:{p.id}", "cases": mechanisms,
+                       "severity": "warning", "gate": "mechanical_screening",
+                       "what": "with one pin out of contact the remaining pins cannot hold the plate "
+                               "statically (rotation about the line through them): retention must be proven "
+                               "physically (kit B13)"})
     pull = max((float(np.max(v["N"])) for v in reac.values()), default=0.0)
     press = max((float(-np.min(v["N"])) for v in reac.values()), default=0.0)
     lat = max((float(np.max(np.hypot(v["X"], v["S"]))) for v in reac.values()), default=0.0)

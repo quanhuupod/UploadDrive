@@ -150,6 +150,10 @@ def classify(a: Body, b: Body) -> tuple[str, float, float]:
         dep = penetration_depth(inter)
         if dep > DEPTH_EPS:
             return "penetration", -dep, vol
+        # R4-09: a non-zero overlap below both thresholds is NOT proven to be
+        # a harmless touch (thickness is not penetration depth): it is
+        # classified as unresolved and reported, never silently accepted
+        return "overlap-unresolved", 0.0, vol
     if collide(a, b):
         return "touching", 0.0, vol
     return "separate", fcl_distance(a, b), vol
@@ -279,7 +283,9 @@ class Checker:
                     "residual_required": self.des.cfg.gap_touch,
                     "volume_mm3": round(vol, 5), "severity": "error", "gate": "nominal_collision"
                     if kind != "separate" else "worst_case_tolerance",
-                    "what": {"penetration": "solid intersection", "touching": "touching (zero clearance)"}.get(
+                    "what": {"penetration": "solid intersection", "touching": "touching (zero clearance)",
+                             "overlap-unresolved": "overlap below VOL_EPS and thickness below DEPTH_EPS: "
+                                                   "not classified, treated as contact (R4-09)"}.get(
                         kind, "nominal gap < residual gap + worst-case closure")}
         return None
 
@@ -310,6 +316,16 @@ class Checker:
                                  head=des.pin_head(q))
                 low = _body("tmp", "pin", q, m.translate((0, 0, -eps)))
                 vol = intersection_volume(pb.man, low.man)
+                if 1e-12 < vol <= VOL_EPS:
+                    # R4-09: below VOL_EPS is not automatically safe
+                    dep = penetration_depth(pb.man ^ low.man)
+                    kind = "error" if dep > DEPTH_EPS else "warning"
+                    issues.append({"type": "own-pin-overlap-small" if kind == "error" else "overlap-unresolved",
+                                   "a": pb.name, "b": f"pin:{q.id}", "volume_mm3": round(vol, 7),
+                                   "thickness_mm": round(dep, 5), "severity": kind, "gate": "nominal_collision",
+                                   "what": "own pin overlaps its plate below VOL_EPS; thickness "
+                                           + ("above DEPTH_EPS -> penetration" if kind == "error" else
+                                              "below DEPTH_EPS -> UNRESOLVED (not proven to be a touch)")})
                 if vol > VOL_EPS:
                     issues.append({"type": "own-pin", "a": pb.name, "b": f"pin:{q.id}", "distance": -1.0,
                                    "volume_mm3": round(vol, 5), "severity": "error",

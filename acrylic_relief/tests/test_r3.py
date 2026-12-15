@@ -358,8 +358,9 @@ def test_r3_8_vertical_tool_and_lateral_report(built):
     assert np.all(np.hypot(hi[:, 0] - c[0], hi[:, 1] - c[1]) <= built.cfg.tool_d / 2 + 1e-4)
     lat = built.report["assembly_path"]["press_tool"]["lateral_load"]
     for e in lat:
+        # R4-10: screening lateral = max(model A F tan, model B F sin) = F tan
         assert e["F_lateral_n"] == pytest.approx(built.cfg.mechanics.press_force_n
-                                                 * math.sin(math.radians(e["tilt_deg"])), abs=2e-3)
+                                                 * math.tan(math.radians(e["tilt_deg"])), abs=2e-3)
 
 
 def test_r3_5_envelope_reports_remainder_inside(built):

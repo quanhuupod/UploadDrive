@@ -201,17 +201,36 @@ def press_tool_checks(des, order, pieces) -> dict:
                                            "earlier piece; press by hand/finger or reorder"})
             pr = cfg.mechanics.press_force_n / max(len(pins), 1) / max(area * frac, 1e-6)
             worst_p = max(worst_p, pr)
-        # R3 #8: load direction. A force F along the tool axis has a component
-        # F sin(tilt) that the pins must take laterally (the shoulders only
-        # react along the plate normal, friction is not relied on):
-        #  vertical tool : in-plane component F sin(theta) (down-slope)
-        #  normal tool   : horizontal world component F sin(theta)
+        # R4-10: force TRANSMISSION model (explicit). By plate equilibrium
+        # the pins together carry the force the tool transmits to the plate,
+        # so the TOTAL horizontal pin load = horizontal component of that
+        # force (the shoulders are part of the pins: a shoulder reaction
+        # along the plate normal still bends the pin).
+        #  A  vertical stroke, self-aligning pad, frictionless pad contact:
+        #     the pad can only push along N; vertical part F -> |F_N| =
+        #     F / cos(th), horizontal F tan(th)        (default -Z tool)
+        #  B  force F applied along the plate normal (normal tool):
+        #     horizontal F sin(th), vertical F cos(th)
+        #  C  vertical stroke with enough pad friction to transmit a purely
+        #     vertical force: horizontal 0 (NOT assumed - friction unmeasured)
+        # Screening value = max over A, B = F tan(th) (one pin may carry it).
+        # This is NOT a general upper bound: a sideways hand force or pad
+        # friction acting the other way (force inside the friction cone,
+        # up to tan(th + phi)) can exceed it -> kit A13 measures it.
         F = cfg.mechanics.press_force_n
         th = p.plane.tilt
-        lat = F * math.sin(th)
+        lat_A, lat_B = F * math.tan(th), F * math.sin(th)
+        lat = max(lat_A, lat_B)
         lateral.append({"piece": p.label, "tilt_deg": round(math.degrees(th), 2),
-                        "F_axial_n": round(F * math.cos(th), 3), "F_lateral_n": round(lat, 3),
-                        "normal_tool_lean_mm": round(cfg.tool_len * math.sin(th), 3)})
+                        "F_vertical_n": round(F, 3),
+                        "model_A_frictionless_pad_horizontal_n": round(lat_A, 3),
+                        "model_B_normal_force_horizontal_n": round(lat_B, 3),
+                        "model_B_normal_force_axial_n": round(F * math.cos(th), 3),
+                        "model_C_full_friction_horizontal_n": 0.0,
+                        "F_lateral_n": round(lat, 3),
+                        "F_axial_n": round(F * math.cos(th), 3),
+                        "normal_tool_lean_mm": round(cfg.tool_len * math.sin(th), 3),
+                        "status": "screening under stated contact models; friction UNVALIDATED"})
         if pins:
             from .mechanics import allowable_short, pin_sections
             z_load = float(p.plane.bottom_z(pins[0].x, pins[0].y, des.t)) + des.t / 2

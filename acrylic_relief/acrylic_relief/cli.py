@@ -7,6 +7,7 @@
   python -m acrylic_relief validate out/portrait/design.json
   python -m acrylic_relief pins     --out out/pin_library
   python -m acrylic_relief build    data/x.json --out out/x --set acrylic_t=2 --set elevation.top_max=30
+  python -m acrylic_relief lowpoly  photo.png --pieces 30 --out data/photo.json
   python -m acrylic_relief gui                # point-and-click interface in the browser
 """
 from __future__ import annotations
@@ -42,7 +43,7 @@ def cmd_build(a):
 
     cfg = Config.load(a.config)
     _apply_sets(cfg, a.set)
-    W, H, polys = load_polygons(a.input)
+    W, H, polys = load_polygons(a.input, a.size)
     name = a.name or os.path.splitext(os.path.basename(a.input))[0]
     des = build_design(polys, W, H, cfg, name)
     export_all(des, a.out, with_3d=not a.no_3d, with_render=not a.no_render)
@@ -137,6 +138,17 @@ def cmd_calibrate(a):
     return 0
 
 
+def cmd_lowpoly(a):
+    """Raster image -> low-poly polygon JSON (then build it like any input)."""
+    from .lowpoly import to_svg, write_json
+    d = write_json(a.image, a.out, pieces=a.pieces, size_mm=a.size, seed=a.seed, merge_color=a.merge)
+    if a.svg:
+        with open(a.svg, "w", encoding="utf-8") as fh:
+            fh.write(to_svg(d))
+    print(f"{len(d['polygons'])} polygons, canvas {d['canvas']['width']:g} x {d['canvas']['height']:g} mm -> {a.out}")
+    return 0
+
+
 def cmd_gui(a):
     """Local point-and-click front end (browser, 127.0.0.1 only)."""
     from .gui import serve
@@ -156,7 +168,17 @@ def main(argv=None):
     b.add_argument("--set", action="append", help="override a parameter, e.g. acrylic_t=2")
     b.add_argument("--no-3d", action="store_true")
     b.add_argument("--no-render", action="store_true")
+    b.add_argument("--size", type=float, help="SVG input: scale the longest side to this many mm")
     b.set_defaults(fn=cmd_build)
+    lp = sub.add_parser("lowpoly", help="PNG/JPG image -> low-poly polygon JSON")
+    lp.add_argument("image")
+    lp.add_argument("--out", required=True)
+    lp.add_argument("--pieces", type=int, default=30, help="approximate number of triangles")
+    lp.add_argument("--size", type=float, default=150.0, help="longest side in mm")
+    lp.add_argument("--seed", type=int, default=0)
+    lp.add_argument("--merge", type=float, default=0.0, help="merge neighbours with RGB distance below this")
+    lp.add_argument("--svg", help="also write a preview SVG")
+    lp.set_defaults(fn=cmd_lowpoly)
     e = sub.add_parser("export", help="regenerate every output from design.json")
     e.add_argument("design")
     e.add_argument("--out", required=True)

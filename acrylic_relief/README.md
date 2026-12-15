@@ -35,6 +35,7 @@ verification status and the physical test plan.
 ```bash
 pip install -r requirements.txt
 python -m acrylic_relief gui                                    # point-and-click interface (browser, this computer only)
+python -m acrylic_relief lowpoly photo.png --pieces 30 --out data/photo.json   # raster image -> low-poly input
 python -m acrylic_relief samples --out data                    # 5 synthetic inputs
 python -m acrylic_relief build data/portrait_voronoi.json \
        --config configs/prototype_150.json --out out/portrait   # all production files
@@ -57,7 +58,9 @@ Debug viewer: `cd out/portrait && python -m http.server` → open `viewer.html` 
                "target": {"z": 16, "tilt_deg": 12, "azimuth_deg": 90}}]}
 ```
 `target` is optional (forces a plane; used by the calibration coupon). `y_down` and `scale`
-are accepted for pixel input; `<polygon>` SVGs also load.
+are accepted for pixel input. SVGs load from `<polygon>`, `<rect>`, closed `<polyline>` and straight-edged `<path>`
+(curves are refused), with group transforms and fills; px drawings are scaled to 150 mm unless `--size` is given.
+PNG/JPG images are turned into low-poly polygons by `lowpoly` (edge-weighted Delaunay, median colour per face).
 
 ## Outputs (all from one `Design` object)
 `pieces/*.svg|dxf`, `sheets/*.svg|dxf`, `base_plate.svg|dxf`, `pins/*.stl`, `pins/print_plate.3mf`,

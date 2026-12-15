@@ -132,6 +132,9 @@ def _start_build(req: dict) -> str:
             if "=" not in line:
                 raise ValueError(f"tham số phải có dạng khoá=giá_trị: {line}")
             cmd += ["--set", line]
+    size = str(req.get("size", "")).strip()
+    if size and inp.lower().endswith(".svg"):
+        cmd += ["--size", str(float(size))]
     if req.get("no3d"):
         cmd.append("--no-3d")
     jid = uuid.uuid4().hex[:10]
@@ -252,7 +255,7 @@ class Handler(BaseHTTPRequestHandler):
             stem, ext = os.path.splitext(fname)
             ext = ext.lower()
             if ext not in (".json", ".svg", ".png", ".jpg", ".jpeg"):
-                return self._err("chỉ nhận .json, .svg (tranh) hoặc .png/.jpg (depth map)")
+                return self._err("chỉ nhận .json, .svg (tranh) hoặc ảnh .png/.jpg")
             if ext == ".json":
                 try:
                     d = json.loads(body.decode("utf-8-sig"))
@@ -264,6 +267,23 @@ class Handler(BaseHTTPRequestHandler):
             with open(dst, "wb") as fh:
                 fh.write(body)
             return self._json({"path": os.path.relpath(dst, ROOT).replace(os.sep, "/")})
+        if p == "/api/lowpoly":
+            try:
+                req = json.loads(body.decode("utf-8") or "{}")
+                img = _inside(ROOT, req.get("image", ""))
+                if not img or not os.path.isfile(img):
+                    raise ValueError("chưa có ảnh")
+                from .lowpoly import to_svg, write_json
+                stem = _safe_name(os.path.splitext(os.path.basename(img))[0], "image")
+                dst = os.path.join(UPLOADS, f"{stem}_lowpoly.json")
+                d = write_json(img, dst, pieces=int(req.get("pieces") or 30),
+                               size_mm=float(req.get("size") or 150), seed=int(req.get("seed") or 0),
+                               merge_color=float(req.get("merge") or 0))
+                return self._json({"path": os.path.relpath(dst, ROOT).replace(os.sep, "/"),
+                                   "count": len(d["polygons"]), "svg": to_svg(d),
+                                   "canvas": d["canvas"]})
+            except (ValueError, OSError) as e:
+                return self._err(f"chuyển ảnh lỗi: {e}")
         if p == "/api/build":
             try:
                 req = json.loads(body.decode("utf-8") or "{}")
@@ -338,8 +358,21 @@ table{border-collapse:collapse;width:100%;font-size:13px}td{padding:4px 6px;bord
 <main>
 <section class="card">
   <h2>1. Tranh đầu vào</h2>
-  <div class="drop" id="drop">Kéo thả file .json / .svg vào đây<br>hoặc bấm để chọn file</div>
+  <div class="drop" id="drop">Kéo thả ảnh .png / .jpg hoặc file .json / .svg vào đây<br>hoặc bấm để chọn file</div>
   <input type="file" id="file" accept=".json,.svg,.png,.jpg,.jpeg" hidden>
+  <div id="imgbox" hidden style="margin-top:10px;border:1px solid var(--line);border-radius:8px;padding:10px">
+    <b>Ảnh → tranh low-poly</b> <span class="hint" id="imgname"></span>
+    <div class="row">
+      <div><label>Số tấm (khoảng)</label><input id="lp_pieces" type="number" value="30" min="4" max="120"></div>
+      <div><label>Cạnh dài (mm)</label><input id="lp_size" type="number" value="150" step="10"></div>
+    </div>
+    <div class="row">
+      <div><label>Gộp màu gần nhau (0 = không)</label><input id="lp_merge" type="number" value="0" min="0" step="5"></div>
+      <div><label>Biến thể (seed)</label><input id="lp_seed" type="number" value="0"></div>
+    </div>
+    <div style="display:flex;gap:6px;margin-top:10px"><button id="lp_go" style="flex:1">✂ Chia tấm</button><button id="lp_dm" title="Dùng ảnh xám này để quyết định độ cao">Làm depth map</button></div>
+    <div id="lp_prev" class="hint"></div>
+  </div>
   <label>File tranh</label><select id="input"></select>
   <label>Cấu hình</label><select id="config"></select>
   <label>Tên kết quả (thư mục out/…)</label><input id="name" placeholder="tự đặt theo tên file">
@@ -358,7 +391,10 @@ table{border-collapse:collapse;width:100%;font-size:13px}td{padding:4px 6px;bord
     <div><label>Seed ngẫu nhiên</label><input id="seed" type="number" placeholder="7"></div>
   </div>
   <label>Depth map (tuỳ chọn, ảnh xám: trắng = gần)</label><select id="depth_map"></select>
-  <label>Kerf laser (mm, toàn bề rộng)</label><input id="kerf" type="number" step="0.01" placeholder="0.15">
+  <div class="row">
+    <div><label>Kerf laser (mm)</label><input id="kerf" type="number" step="0.01" placeholder="0.15"></div>
+    <div><label>Cạnh dài SVG (mm)</label><input id="size" type="number" step="10" placeholder="tự động"></div>
+  </div>
   <label>Tham số khác (mỗi dòng khoá=giá_trị)</label>
   <textarea id="extra" placeholder="vd: seam=0.5&#10;pins.head_chamfer=0.3"></textarea>
   <label style="display:flex;gap:6px;align-items:center;color:var(--ink)"><input type="checkbox" id="no3d" style="width:auto"> Bỏ qua mô hình 3D (chạy nhanh hơn)</label>
@@ -396,13 +432,22 @@ async function refresh(selectRun){const s=await api('/api/state');
   if(!$('config').dataset.init){$('config').dataset.init=1;if(s.configs.includes('configs/prototype_150.json'))$('config').value='configs/prototype_150.json'}
   const rs=$('runs');rs.innerHTML=s.runs.map(r=>`<option>${esc(r.name)}</option>`).join('')||'<option value="">(chưa có)</option>';
   const want=selectRun||cur||(s.runs[0]&&s.runs[0].name);if(want){rs.value=want;await showRun(want)}}
+let img=null;
 async function upload(f){try{const j=await api('/api/upload',{method:'POST',headers:{'X-Filename':encodeURIComponent(f.name)},body:await f.arrayBuffer()});
-  await refresh();const isImg=/\.(png|jpe?g)$/i.test(j.path);$(isImg?'depth_map':'input').value=j.path;
-  if(!isImg&&!$('name').value)$('name').value=f.name.replace(/\.[^.]+$/,'');}catch(e){alert('Tải file lỗi: '+e.message)}}
+  await refresh();const isImg=/\.(png|jpe?g)$/i.test(j.path);
+  if(!$('name').value||isImg)$('name').value=f.name.replace(/\.[^.]+$/,'');
+  if(isImg){img=j.path;$('imgbox').hidden=false;$('imgname').textContent=f.name;$('lp_prev').innerHTML='Bấm “Chia tấm” để biến ảnh thành các tấm acrylic.'}
+  else $('input').value=j.path;}catch(e){alert('Tải file lỗi: '+e.message)}}
+$('lp_go').onclick=async()=>{if(!img)return;$('lp_go').disabled=true;$('lp_prev').textContent='Đang chia…';
+  try{const j=await api('/api/lowpoly',{method:'POST',body:JSON.stringify({image:img,pieces:$('lp_pieces').value,size:$('lp_size').value,merge:$('lp_merge').value,seed:$('lp_seed').value})});
+    await refresh();$('input').value=j.path;
+    $('lp_prev').innerHTML=`<div style="margin:8px 0">${j.count} đa giác, ${j.canvas.width.toFixed(0)}×${j.canvas.height.toFixed(0)} mm. Đã chọn làm file tranh — bấm “Tạo thiết kế”.</div><div style="border:1px solid var(--line);border-radius:6px;overflow:hidden;line-height:0">${j.svg.replace(/width="[^"]*mm" height="[^"]*mm"/,'width="100%"')}</div><div style="margin-top:4px">Phần mềm sẽ tự gộp tấm quá nhỏ khi tạo thiết kế. Tăng/giảm “Số tấm” hoặc đổi “Biến thể” rồi chia lại nếu chưa ưng.</div>`}
+  catch(e){$('lp_prev').textContent=e.message}finally{$('lp_go').disabled=false}};
+$('lp_dm').onclick=()=>{if(img){$('depth_map').value=img;alert('Đã chọn ảnh làm depth map (trắng = gần). Vẫn cần một file tranh để chia tấm.')}};
 const drop=$('drop');drop.onclick=()=>$('file').click();$('file').onchange=e=>e.target.files[0]&&upload(e.target.files[0]);
 drop.ondragover=e=>{e.preventDefault();drop.classList.add('hot')};drop.ondragleave=()=>drop.classList.remove('hot');
 drop.ondrop=e=>{e.preventDefault();drop.classList.remove('hot');e.dataTransfer.files[0]&&upload(e.dataTransfer.files[0])};
-$('go').onclick=async()=>{const b={};for(const k of['input','config','name','acrylic_t','retention','top_min','top_max','method','seed','depth_map','kerf','extra'])b[k]=$(k).value;b.no3d=$('no3d').checked;
+$('go').onclick=async()=>{const b={};for(const k of['input','config','name','acrylic_t','retention','top_min','top_max','method','seed','depth_map','kerf','size','extra'])b[k]=$(k).value;b.no3d=$('no3d').checked;
   if(!b.input)return alert('Chưa chọn file tranh');
   try{const j=await api('/api/build',{method:'POST',body:JSON.stringify(b)});$('go').disabled=true;$('log').hidden=false;$('log').textContent='Đang chạy…';poll(j.job)}catch(e){alert(e.message)}};
 function poll(id){clearTimeout(timer);api('/api/job/'+id).then(async j=>{$('log').textContent=j.log||'Đang chạy…';$('log').scrollTop=1e9;

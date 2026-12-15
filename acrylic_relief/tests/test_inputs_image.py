@@ -117,3 +117,24 @@ def test_facets_merge_to_count(lowpoly_png):
     W, H, polys = image_to_polygons(lowpoly_png[0], pieces=4, mode="facets")
     assert len(polys) == 4
     assert all(Polygon(p["points"]).is_valid for p in polys)
+
+
+def test_smooth_photo_is_not_taken_for_low_poly(tmp_path):
+    """Smooth shading forms big connected low-gradient regions too; auto mode
+    must still triangulate it (regression: a portrait was split as 'facets')."""
+    from PIL import Image
+
+    from acrylic_relief.lowpoly import looks_low_poly
+    h = w = 360
+    yy, xx = np.mgrid[0:h, 0:w]
+    img = np.full((h, w, 3), 255, np.uint8)
+    for k in range(9):                      # 9 separate smoothly shaded blobs
+        cx, cy = 60 + 120 * (k % 3), 60 + 120 * (k // 3)
+        r = np.hypot(xx - cx, yy - cy)
+        blob = r < 55
+        img[..., 0][blob] = (220 - 1.5 * r[blob] - 5 * k).astype(np.uint8)
+        img[..., 1][blob] = (170 - 1.2 * r[blob] + 0.5 * (yy[blob] - cy)).astype(np.uint8)
+        img[..., 2][blob] = (140 - 1.0 * r[blob] + 6 * k).astype(np.uint8)
+    p = tmp_path / "smooth.png"
+    Image.fromarray(img).save(p)
+    assert not looks_low_poly(str(p))

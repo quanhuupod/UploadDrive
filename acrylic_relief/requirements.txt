@@ -7,4 +7,6 @@ python-fcl>=0.7
 ezdxf>=1.1
 matplotlib>=3.8
 networkx>=3.0
+lxml>=4.9
+pillow>=10
 pytest>=8

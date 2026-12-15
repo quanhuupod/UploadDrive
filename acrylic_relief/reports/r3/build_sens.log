@@ -1,0 +1,1 @@
+[portrait_voronoi] pieces=23 pins=69 types=16 errors=0 warnings=71 tilt_max=13.94 gap_max=2.206 -> software PASS | overall FAIL: dimensional_accuracy, contact_mechanics

@@ -35,6 +35,7 @@
   "tool_id": 0.0,
   "tool_len": 40.0,
   "tool_pad_t": 1.0,
+  "tool_axis": "vertical",
   "tilt_target_deg": 1.0,
   "height_target_mm": 0.3,
   "drift_target_mm": 0.2,
@@ -103,16 +104,19 @@
    "rib_count": 3,
    "rib_width": 0.5,
    "key_angles": [
+    40.0,
     60.0,
-    90.0,
+    80.0,
+    100.0,
     120.0,
-    150.0,
+    140.0,
+    160.0,
     180.0
    ],
    "key_r": 3.6,
    "key_peg_d": 1.2,
    "key_peg_len": 1.5,
-   "key_clear": 0.15,
+   "key_clear": 0.25,
    "key_web_min": 0.8,
    "locating": "ABC",
    "segments": 64
@@ -129,6 +133,7 @@
    "perpendicularity_deg": 0.3,
    "acrylic_t": 0.2,
    "base_flatness": 0.2,
+   "base_local_slope": null,
    "rib_crush_max": 0.35,
    "kerf": 0.03,
    "head_d": null,
@@ -1617,7 +1622,7 @@
    "pins": 3,
    "pin_types_used": 3,
    "errors": 1,
-   "warnings": 2,
+   "warnings": 4,
    "tilt_deg_max": 5.94,
    "tilt_deg_mean": 5.94,
    "min_hole_web_mm": 4.328,
@@ -1664,12 +1669,12 @@
    "mechanical_screening": {
     "status": "PASS (screening, assumed data)",
     "errors": 0,
-    "warnings": 1
+    "warnings": 2
    },
    "contact_mechanics": {
     "status": "FAIL (analytical screening)",
     "errors": 0,
-    "warnings": 1,
+    "warnings": 2,
     "note": "unresolved mechanical blocker until measured (Hertz p0 is compressive; tensile edge is estimated)"
    },
    "retention": {
@@ -1705,7 +1710,17 @@
     "tool_od_mm": 10.0,
     "tool_id_mm": 0.0,
     "tool_len_mm": 40.0,
-    "orientation": "along the plate normal, centred over each own pin",
+    "orientation": "vertical force line (-Z, = assembly path) with a self-aligning pad",
+    "max_lateral_pin_stress_press_mpa": 36.5531,
+    "lateral_load": [
+     {
+      "piece": "01",
+      "tilt_deg": 5.94,
+      "F_axial_n": 19.892,
+      "F_lateral_n": 2.071,
+      "normal_tool_lean_mm": 4.143
+     }
+    ],
     "pad_t_mm": 1.0,
     "min_footprint_on_material": 0.622,
     "max_face_pressure_mpa": 0.1364
@@ -1713,7 +1728,7 @@
    "constraint_edges": 0,
    "fixed_pin_blocks": 0,
    "cycle": null,
-   "tool_access_warnings": 0,
+   "tool_access_warnings": 1,
    "disassembly_order": [
     "01"
    ],
@@ -1732,9 +1747,9 @@
   },
   "loads": {
    "summary": {
-    "max_sigma_peak_single_pin_mpa": 0.86804,
+    "max_sigma_peak_single_pin_mpa": 0.97901,
     "sigma_allowable_sustained_mpa": 3.375,
-    "max_pullout_needed_n": 0.00249,
+    "max_pullout_needed_n": 0.00354,
     "max_hertz_press_mpa": 112.69,
     "max_tensile_edge_press_est_mpa": 9.766,
     "status": "analytical only - not measured"
@@ -1821,7 +1836,9 @@
         },
         "deflection_at_load_mm": 0.000126
        },
-       "sigma_peak_single_mpa": 0.77651
+       "sigma_peak_single_mpa": 0.77651,
+       "equilibrium_lateral_n": 0.04895,
+       "sigma_peak_equilibrium_mpa": 0.86382
       },
       "01.2": {
        "z_load_mm": 28.449,
@@ -1897,7 +1914,9 @@
         },
         "deflection_at_load_mm": 0.000176
        },
-       "sigma_peak_single_mpa": 0.86804
+       "sigma_peak_single_mpa": 0.86804,
+       "equilibrium_lateral_n": 0.04963,
+       "sigma_peak_equilibrium_mpa": 0.97901
       },
       "01.3": {
        "z_load_mm": 26.449,
@@ -1973,34 +1992,107 @@
         },
         "deflection_at_load_mm": 0.000141
        },
-       "sigma_peak_single_mpa": 0.80702
+       "sigma_peak_single_mpa": 0.80702,
+       "equilibrium_lateral_n": 0.04403,
+       "sigma_peak_equilibrium_mpa": 0.80747
       }
      },
      "allowable_status": "SCREENING threshold from ASSUMED data (yield x interlayer x creep / SF); not a verified allowable: creep, stress relaxation, print orientation and temperature are UNVALIDATED",
      "wall_reactions_n": {
-      "equal": [
-       3e-05,
-       -3e-05,
-       0.0
-      ],
-      "all_on_01.1": [
-       0.00206,
-       -0.00206,
-       0.0
-      ],
-      "all_on_01.2": [
-       -0.00249,
-       0.00249,
-       0.0
-      ],
-      "all_on_01.3": [
-       0.00054,
-       -0.00054,
-       0.0
-      ]
+      "elastic": {
+       "X": [
+        -0.00314,
+        0.00337,
+        -0.00022
+       ],
+       "S": [
+        0.0125,
+        0.0125,
+        0.01901
+       ],
+       "N": [
+        0.0003,
+        4e-05,
+        -0.00034
+       ],
+       "max_abs_residual": 6.02e-18
+      },
+      "equal": {
+       "X": [
+        -0.00732,
+        0.00784,
+        -0.00051
+       ],
+       "S": [
+        0.01467,
+        0.01467,
+        0.01467
+       ],
+       "N": [
+        0.00047,
+        0.00032,
+        -0.00079
+       ],
+       "max_abs_residual": 2.22e-16
+      },
+      "all_shear_on_01.1": {
+       "X": [
+        -0.02145,
+        0.02295,
+        -0.0015
+       ],
+       "S": [
+        0.044,
+        0.0,
+        0.0
+       ],
+       "N": [
+        0.00334,
+        -0.00102,
+        -0.00232
+       ],
+       "max_abs_residual": 7.01e-16
+      },
+      "all_shear_on_01.2": {
+       "X": [
+        -0.02144,
+        0.02295,
+        -0.00151
+       ],
+       "S": [
+        0.0,
+        0.044,
+        0.0
+       ],
+       "N": [
+        -0.00121,
+        0.00354,
+        -0.00232
+       ],
+       "max_abs_residual": 4.44e-16
+      },
+      "all_shear_on_01.3": {
+       "X": [
+        0.02092,
+        -0.02239,
+        0.00147
+       ],
+       "S": [
+        0.0,
+        0.0,
+        0.044
+       ],
+       "N": [
+        -0.00071,
+        -0.00156,
+        0.00227
+       ],
+       "max_abs_residual": 4.44e-16
+      }
      },
-     "pullout_needed_n": 0.00249,
-     "pullout_method": "3x3 force/moment equilibrium, worst shear distribution (R2 #16)",
+     "pullout_needed_n": 0.00354,
+     "lateral_max_n": 0.04963,
+     "pullout_method": "6-equation equilibrium, max over elastic / shear-share closures (R3 #11)",
      "pullout_available_n": null,
      "shoulder_contact": {
       "press": {
@@ -2015,7 +2107,12 @@
        "load_n": 6.66667,
        "R1_mm": 0.2,
        "R2_mm": 41.71805,
-       "tensile_edge_est_mpa": 9.76622
+       "tensile_edge_est_mpa": 9.76622,
+       "regime": [
+        "outside Hertz validity (contact not small vs radius)",
+        "elastic-plastic (p0 > 1.6 Y)"
+       ],
+       "hertz_applicable": false
       },
       "wall_hung": {
        "Rc_mm": 4.32071,
@@ -2029,7 +2126,11 @@
        "load_n": 0.044,
        "R1_mm": 0.2,
        "R2_mm": 41.71805,
-       "tensile_edge_est_mpa": 1.83197
+       "tensile_edge_est_mpa": 1.83197,
+       "regime": [
+        "local toroidal (elliptical Hertz)"
+       ],
+       "hertz_applicable": true
       },
       "press_per_pin_n": 6.667,
       "hertz_p0_press_mpa": 112.69,
@@ -2040,7 +2141,7 @@
       "note": "p0 is COMPRESSIVE; it is not compared with the tensile crazing stress. The tensile edge stress is an estimate ((1-2nu)/3 p0, circular-contact formula)."
      },
      "sigma_allowable_sustained_mpa": 3.375,
-     "sigma_peak_single_pin_mpa": 0.86804
+     "sigma_peak_single_pin_mpa": 0.97901
     }
    },
    "base": {
@@ -2048,7 +2149,7 @@
     "weight_art_n": 0.044,
     "weight_pins_n": 0.0628,
     "weight_base_n": 0.1459,
-    "min_ligament_mm": 7.204,
+    "min_ligament_mm": 8.675,
     "ligament_limit_mm": 3.0,
     "art_moment_nmm": 1.179,
     "keyhole_pull_total_n": 0.0236,
@@ -2063,14 +2164,14 @@
   },
   "tolerance": {
    "summary": {
-    "max_tilt_error_deg": 1.715,
-    "max_height_error_mm": 1.513,
-    "max_drift_worst_mm": 0.7274,
-    "max_normal_motion_mm": 1.3659,
+    "max_tilt_error_deg": 1.522,
+    "max_height_error_mm": 1.188,
+    "max_drift_worst_mm": 0.7338,
+    "max_normal_motion_mm": 1.2351,
     "max_drift_rss_mm": 0.6464,
     "max_play_mm": 0.0,
     "min_support_height_mm": 25.392,
-    "support_height_required_mm": 43.838,
+    "support_height_required_mm": 39.037,
     "physical_targets": {
      "tilt_deg": 1.0,
      "height_mm": 0.3,
@@ -2128,15 +2229,17 @@
        "worst_head": {
         "engagement_geometric_nominal": 1.1637,
         "engagement_usable_nominal": 0.8637,
-        "engagement_usable_worst": 0.4451,
+        "engagement_usable_worst": 0.4669,
         "hidden_nominal": 0.4722,
-        "hidden_worst": 0.0721,
+        "hidden_worst": 0.0803,
         "engaged_ok": true,
         "hidden_ok": true
        },
        "bearing_contour": {
         "bearing_hole_mm": 0.0581,
         "bearing_edge_mm": 2.1343,
+        "tessellation_err_mm": 0.0017,
+        "tessellation_n": 128,
         "bearing_other_hole_mm": 29.8687,
         "contact_mode": "point",
         "ok": false
@@ -2173,15 +2276,17 @@
        "worst_head": {
         "engagement_geometric_nominal": 1.1637,
         "engagement_usable_nominal": 0.8637,
-        "engagement_usable_worst": 0.4451,
+        "engagement_usable_worst": 0.4669,
         "hidden_nominal": 0.4722,
-        "hidden_worst": 0.0721,
+        "hidden_worst": 0.0803,
         "engaged_ok": true,
         "hidden_ok": true
        },
        "bearing_contour": {
         "bearing_hole_mm": 1.681,
         "bearing_edge_mm": 7.6232,
+        "tessellation_err_mm": 0.0,
+        "tessellation_n": 128,
         "bearing_other_hole_mm": 21.2288,
         "contact_mode": "point",
         "ok": true
@@ -2226,15 +2331,17 @@
        "worst_head": {
         "engagement_geometric_nominal": 1.1637,
         "engagement_usable_nominal": 0.8637,
-        "engagement_usable_worst": 0.4451,
+        "engagement_usable_worst": 0.4669,
         "hidden_nominal": 0.4722,
-        "hidden_worst": 0.0721,
+        "hidden_worst": 0.0803,
         "engaged_ok": true,
         "hidden_ok": true
        },
        "bearing_contour": {
         "bearing_hole_mm": 1.1546,
         "bearing_edge_mm": 6.144,
+        "tessellation_err_mm": 0.0003,
+        "tessellation_n": 128,
         "bearing_other_hole_mm": 26.8832,
         "contact_mode": "point",
         "ok": true
@@ -2252,24 +2359,26 @@
      "play_mm": 0.0,
      "rot_play_rad": 0.0,
      "envelope": {
-      "M_inplane_mm": 0.7274,
-      "Z_normal_mm": 1.3659,
-      "H_vertical_mm": 1.112,
-      "D_normal_mm": 0.2599,
+      "M_inplane_mm": 0.7338,
+      "Z_normal_mm": 1.2351,
+      "H_vertical_mm": 0.9873,
+      "D_normal_mm": 0.2531,
       "sin_slope": 0.103569,
-      "rot_max_rad": 0.017115,
+      "rot_max_rad": 0.017265,
       "pose_vertices": 96,
       "unbounded": false,
+      "rotation_remainder_in_constraints_rad": 0.0172649,
+      "outer_approximation": "48 exact support half-planes per pin -> SUPERSET of the feasible poses: valid for maxima (play, closure), never used as a fit proof",
       "ribs_centre": {
        "01.2": true,
        "01.3": true
       },
-      "tilt_error_deg": 1.715,
-      "height_error_mm": 1.513,
+      "tilt_error_deg": 1.522,
+      "height_error_mm": 1.188,
       "seat_dz_mm": [
-       0.3826,
-       0.3826,
-       0.3826
+       0.3391,
+       0.3407,
+       0.3396
       ],
       "load_deflection_mm": 0.00053,
       "method": "worst case: exact vertices of the pose polytope (HalfspaceIntersection)"
@@ -2290,13 +2399,13 @@
      },
      "assembly_success_mc": 1.0,
      "rib_zero_play": true,
-     "drift_worst_mm": 0.7274,
+     "drift_worst_mm": 0.7338,
      "drift_rss_mm": 0.6464,
-     "uncertainty_mm": 1.6503,
-     "tilt_error_deg": 1.715,
-     "height_error_mm": 1.513,
+     "uncertainty_mm": 1.5428,
+     "tilt_error_deg": 1.522,
+     "height_error_mm": 1.188,
      "support_height_mm": 25.392,
-     "support_height_required_mm": 43.838,
+     "support_height_required_mm": 39.037,
      "accuracy": {
       "tilt_ok": false,
       "height_ok": false,
@@ -2323,6 +2432,27 @@
    "direction": "pins circumscribed (bigger), holes inscribed (smaller): both conservative"
   },
   "issues": [
+   {
+    "type": "assembly-press-lateral",
+    "a": "piece:1",
+    "value": 36.553,
+    "limit": 11.25,
+    "severity": "warning",
+    "gate": "mechanical_screening",
+    "what": "press force 20 N at 5.9 deg puts 2.07 N laterally on one pin: peak bending above the short-term screening value"
+   },
+   {
+    "type": "seat-contact-regime",
+    "a": "piece:1",
+    "case": "press",
+    "regime": [
+     "outside Hertz validity (contact not small vs radius)",
+     "elastic-plastic (p0 > 1.6 Y)"
+    ],
+    "severity": "warning",
+    "gate": "contact_mechanics",
+    "what": "press: elastic Hertz not applicable (outside Hertz validity (contact not small vs radius), elastic-plastic (p0 > 1.6 Y)); contact UNVALIDATED - needs kit B5/B6"
+   },
    {
     "type": "seat-contact-stress",
     "a": "piece:1",
@@ -2420,6 +2550,40 @@
     "criterion": "Mass-production readiness",
     "status": "NOT claimed"
    }
-  ]
+  ],
+  "poka_yoke": {
+   "skus": [
+    "H24C",
+    "H25C",
+    "H27C"
+   ],
+   "matrix": [
+    [
+     true,
+     false,
+     false
+    ],
+    [
+     false,
+     true,
+     false
+    ],
+    [
+     false,
+     false,
+     true
+    ]
+   ],
+   "cross_fit_pairs": [],
+   "same_sku_fits_worst": true,
+   "radii_worst": {
+    "peg_min": 0.525,
+    "peg_max": 0.675,
+    "hole_min": 0.7,
+    "hole_max": 1.03
+   },
+   "status": "FULL",
+   "shared_class_pairs": []
+  }
  }
 }

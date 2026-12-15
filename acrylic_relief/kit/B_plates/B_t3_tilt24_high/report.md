@@ -2,7 +2,7 @@
 
 Overall status: **FAIL: worst_case_tolerance, dimensional_accuracy, contact_mechanics**
 
-Software verdict: **FAIL** (1 errors, 3 warnings; software gates only: nominal_geometry, nominal_collision, worst_case_tolerance, assembly_feasibility)
+Software verdict: **FAIL** (1 errors, 5 warnings; software gates only: nominal_geometry, nominal_collision, worst_case_tolerance, assembly_feasibility)
 
 ## Gates
 
@@ -13,8 +13,8 @@ Software verdict: **FAIL** (1 errors, 3 warnings; software gates only: nominal_g
 | worst_case_tolerance | FAIL | 1 | 0 |
 | assembly_feasibility | PASS | 0 | 0 |
 | dimensional_accuracy | FAIL | 0 | 0 |
-| mechanical_screening | PASS (screening, assumed data) | 0 | 1 |
-| contact_mechanics | FAIL (analytical screening) | 0 | 1 |
+| mechanical_screening | PASS (screening, assumed data) | 0 | 2 |
+| contact_mechanics | FAIL (analytical screening) | 0 | 2 |
 | retention | UNVALIDATED | 0 | 0 |
 | physical_validation | NOT DONE |  |  |
 | production_release | NOT RELEASED |  |  |
@@ -25,10 +25,10 @@ Software verdict: **FAIL** (1 errors, 3 warnings; software gates only: nominal_g
 | pins | 3 |
 | pin_types_used | 3 |
 | errors | 1 |
-| warnings | 3 |
+| warnings | 5 |
 | tilt_deg_max | 17.75 |
 | tilt_deg_mean | 17.75 |
-| min_hole_web_mm | 5.928 |
+| min_hole_web_mm | 5.886 |
 | uncovered_area_mm2 | 564.0 |
 | uncovered_fraction | 0.2256 |
 | widest_gap_mm | 3.513 |
@@ -41,9 +41,9 @@ Software verdict: **FAIL** (1 errors, 3 warnings; software gates only: nominal_g
 
 | code | qty |
 |---|---|
-| H17B | 1 |
-| H20B | 1 |
-| H25B | 1 |
+| H19B | 1 |
+| H22B | 1 |
+| H27B | 1 |
 
 ## Assembly order
 
@@ -71,6 +71,8 @@ Software verdict: **FAIL** (1 errors, 3 warnings; software gates only: nominal_g
 
 ## Issues
 
+- [warning] assembly-press-lateral: piece:1  press force 20 N at 17.7 deg puts 6.10 N laterally on one pin: peak bending above the short-term screening value 92.517
+- [warning] seat-contact-regime: piece:1  press: elastic Hertz not applicable (outside Hertz validity (contact not small vs radius), elastic-plastic (p0 > 1.6 Y)); contact UNVALIDATED - needs kit B5/B6 
 - [warning] seat-contact-stress: piece:1  press: Hertz p0 above the assumed PETG yield or tensile edge estimate above the assumed crazing stress (analytical; UNVALIDATED) 139.1
 - [warning] flat-stability: piece:1  COM outside support triangle; relies on retention while assembling 
 - [error] tolerance-bearing_contour_ok: pin:01.1  bearing_contour_ok fails in the worst case of the tolerance profile (assumed (not measured)) 
@@ -78,10 +80,11 @@ Software verdict: **FAIL** (1 errors, 3 warnings; software gates only: nominal_g
 
 ## Build notes
 
+- {'type': 'tilt_limit_derived', 'tilt_max_deg': 19.9, 'reason': 'head engagement + hidden head at the thinnest sheet (P0.5)'}
 - {'type': 'seam_relaxation', 'edges_relaxed': 2, 'edges_widened_for_play': 0}
 
 ## Export summary
 
 ```
-{'sheets': {'#c8c8c8': {'pieces': 1, 'sheets': 1}}, 'pins': {'H17B': 1, 'H25B': 1, 'H20B': 1}}
+{'sheets': {'#c8c8c8': {'pieces': 1, 'sheets': 1}}, 'pins': {'H19B': 1, 'H27B': 1, 'H22B': 1}}
 ```

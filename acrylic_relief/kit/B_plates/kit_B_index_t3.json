@@ -6,7 +6,7 @@
   "tilt_built": 0.0,
   "verdict": "PASS",
   "overall": "FAIL: dimensional_accuracy",
-  "derived_tilt_limit_deg": 25.0,
+  "derived_tilt_limit_deg": 19.9,
   "expected": "candidate",
   "pins": [
    "H6A",
@@ -21,7 +21,7 @@
   "tilt_built": 0.0,
   "verdict": "PASS",
   "overall": "FAIL: dimensional_accuracy",
-  "derived_tilt_limit_deg": 25.0,
+  "derived_tilt_limit_deg": 19.9,
   "expected": "candidate",
   "pins": [
    "H25A",
@@ -36,7 +36,7 @@
   "tilt_built": 10.5,
   "verdict": "PASS",
   "overall": "FAIL: dimensional_accuracy, contact_mechanics",
-  "derived_tilt_limit_deg": 25.0,
+  "derived_tilt_limit_deg": 19.9,
   "expected": "candidate",
   "pins": [
    "H6A",
@@ -51,7 +51,7 @@
   "tilt_built": 10.5,
   "verdict": "FAIL",
   "overall": "FAIL: worst_case_tolerance, dimensional_accuracy, contact_mechanics",
-  "derived_tilt_limit_deg": 25.0,
+  "derived_tilt_limit_deg": 19.9,
   "expected": "candidate",
   "pins": [
    "H22A",
@@ -66,12 +66,12 @@
   "tilt_built": 17.75,
   "verdict": "PASS",
   "overall": "FAIL: dimensional_accuracy, contact_mechanics",
-  "derived_tilt_limit_deg": 25.0,
-  "expected": "candidate",
+  "derived_tilt_limit_deg": 19.9,
+  "expected": "EXPECTED-FAIL (target 24 deg > derived limit 19.9 deg)",
   "pins": [
-   "H9B",
-   "H17B",
-   "H12B"
+   "H7B",
+   "H15B",
+   "H10B"
   ]
  },
  {
@@ -81,12 +81,12 @@
   "tilt_built": 17.75,
   "verdict": "FAIL",
   "overall": "FAIL: worst_case_tolerance, dimensional_accuracy, contact_mechanics",
-  "derived_tilt_limit_deg": 25.0,
-  "expected": "candidate",
+  "derived_tilt_limit_deg": 19.9,
+  "expected": "EXPECTED-FAIL (target 24 deg > derived limit 19.9 deg)",
   "pins": [
-   "H17B",
-   "H25B",
-   "H20B"
+   "H19B",
+   "H27B",
+   "H22B"
   ]
  },
  {
@@ -96,12 +96,12 @@
   "tilt_built": 17.75,
   "verdict": "PASS",
   "overall": "FAIL: dimensional_accuracy, contact_mechanics",
-  "derived_tilt_limit_deg": 25.0,
-  "expected": "candidate",
+  "derived_tilt_limit_deg": 19.9,
+  "expected": "EXPECTED-FAIL (target 25 deg > derived limit 19.9 deg)",
   "pins": [
-   "H9B",
-   "H17B",
-   "H12B"
+   "H7B",
+   "H15B",
+   "H10B"
   ]
  },
  {
@@ -109,14 +109,14 @@
   "replicates": 3,
   "tilt_target": 25,
   "tilt_built": 17.75,
-  "verdict": "PASS",
-  "overall": "FAIL: dimensional_accuracy, contact_mechanics",
-  "derived_tilt_limit_deg": 25.0,
-  "expected": "candidate",
+  "verdict": "FAIL",
+  "overall": "FAIL: worst_case_tolerance, dimensional_accuracy, contact_mechanics",
+  "derived_tilt_limit_deg": 19.9,
+  "expected": "EXPECTED-FAIL (target 25 deg > derived limit 19.9 deg)",
   "pins": [
-   "H16B",
-   "H24B",
-   "H19B"
+   "H19B",
+   "H27B",
+   "H22B"
   ]
  }
 ]

@@ -1,0 +1,1 @@
+sample,variant,thickness_mm,displacement_mm,force_N,event(contact|rib_start|seated|crack|craze),rate_mm_min,notes

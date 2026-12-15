@@ -1,0 +1,1 @@
+sample,checkpoint(0h|72h|7d|30d|>30d),drift_mm,tilt_change_deg,pin_loose(y/n),craze(y/n),retention_force_after_N,temp_C,rh_pct,notes

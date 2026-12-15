@@ -1,0 +1,1 @@
+print_job,printer,bed_position,pin_id,feature(head_d|seat_d|rib_tip_r|fillet_r|chamfer_len|head_len|seat_z|plug_d),nominal_mm,measured_mm,instrument,notes

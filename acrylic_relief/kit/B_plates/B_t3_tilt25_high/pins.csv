@@ -1,0 +1,4 @@
+pin_id,piece,role,code,sku_base,x_mm,y_mm,seat_z_mm,seat_tier,seat_d_mm,head_d_mm,head_len_mm,tip_z_mm
+01.1,01,C,H19B,SP-S17,37.5,12.5,19.0,0,9.0,3.6,3.2,22.2
+01.2,01,A,H27B,SP-S25,37.5,37.5,27.0,0,9.0,3.6,3.2,30.2
+01.3,01,B,H22B,SP-S20,12.5,21.5,22.0,0,9.0,3.6,3.2,25.2

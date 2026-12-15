@@ -1,0 +1,82 @@
+{
+ "pins": [
+  {
+   "file": "pin_key0_H2A.stl",
+   "key_class": 0,
+   "seat_z": 2.0,
+   "head_len": 2.4
+  },
+  {
+   "file": "pin_key0_H2B.stl",
+   "key_class": 0,
+   "seat_z": 2.0,
+   "head_len": 3.2
+  },
+  {
+   "file": "pin_key0_H2C.stl",
+   "key_class": 0,
+   "seat_z": 2.0,
+   "head_len": 4.0
+  },
+  {
+   "file": "pin_key1_H3A.stl",
+   "key_class": 1,
+   "seat_z": 3.0,
+   "head_len": 2.4
+  },
+  {
+   "file": "pin_key2_H4A.stl",
+   "key_class": 2,
+   "seat_z": 4.0,
+   "head_len": 2.4
+  },
+  {
+   "file": "pin_key3_H5A.stl",
+   "key_class": 3,
+   "seat_z": 5.0,
+   "head_len": 2.4
+  },
+  {
+   "file": "pin_key4_H6A.stl",
+   "key_class": 4,
+   "seat_z": 6.0,
+   "head_len": 2.4
+  },
+  {
+   "file": "pin_key5_H7A.stl",
+   "key_class": 5,
+   "seat_z": 7.0,
+   "head_len": 2.4
+  },
+  {
+   "file": "pin_key6_H8A.stl",
+   "key_class": 6,
+   "seat_z": 8.0,
+   "head_len": 2.4
+  },
+  {
+   "file": "pin_key7_H9A.stl",
+   "key_class": 7,
+   "seat_z": 9.0,
+   "head_len": 2.4
+  }
+ ],
+ "key_angles_deg": [
+  40.0,
+  60.0,
+  80.0,
+  100.0,
+  120.0,
+  140.0,
+  160.0,
+  180.0
+ ],
+ "key_clear_mm": 0.25,
+ "radii_worst_mm": {
+  "peg_min": 0.525,
+  "peg_max": 0.6749999999999999,
+  "hole_min": 0.7,
+  "hole_max": 1.03
+ },
+ "expected": "pin key k seats only on coupon holes K k (diagonal); head variants of class 0 all fit K0 (head length not keyed)"
+}

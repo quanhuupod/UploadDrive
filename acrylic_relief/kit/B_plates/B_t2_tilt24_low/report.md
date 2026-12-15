@@ -2,7 +2,7 @@
 
 Overall status: **FAIL: dimensional_accuracy, contact_mechanics**
 
-Software verdict: **PASS** (0 errors, 2 warnings; software gates only: nominal_geometry, nominal_collision, worst_case_tolerance, assembly_feasibility)
+Software verdict: **PASS** (0 errors, 3 warnings; software gates only: nominal_geometry, nominal_collision, worst_case_tolerance, assembly_feasibility)
 
 ## Gates
 
@@ -14,7 +14,7 @@ Software verdict: **PASS** (0 errors, 2 warnings; software gates only: nominal_g
 | assembly_feasibility | PASS | 0 | 0 |
 | dimensional_accuracy | FAIL | 0 | 0 |
 | mechanical_screening | PASS (screening, assumed data) | 0 | 1 |
-| contact_mechanics | FAIL (analytical screening) | 0 | 1 |
+| contact_mechanics | FAIL (analytical screening) | 0 | 2 |
 | retention | UNVALIDATED | 0 | 0 |
 | physical_validation | NOT DONE |  |  |
 | production_release | NOT RELEASED |  |  |
@@ -25,7 +25,7 @@ Software verdict: **PASS** (0 errors, 2 warnings; software gates only: nominal_g
 | pins | 3 |
 | pin_types_used | 3 |
 | errors | 0 |
-| warnings | 2 |
+| warnings | 3 |
 | tilt_deg_max | 5.94 |
 | tilt_deg_mean | 5.94 |
 | min_hole_web_mm | 4.684 |
@@ -71,12 +71,13 @@ Software verdict: **PASS** (0 errors, 2 warnings; software gates only: nominal_g
 
 ## Issues
 
+- [warning] seat-contact-regime: piece:1  press: elastic Hertz not applicable (outside Hertz validity (contact not small vs radius), elastic-plastic (p0 > 1.6 Y)); contact UNVALIDATED - needs kit B5/B6 
 - [warning] seat-contact-stress: piece:1  press: Hertz p0 above the assumed PETG yield or tensile edge estimate above the assumed crazing stress (analytical; UNVALIDATED) 112.69
 - [warning] base-hanging:   no keyholes: the hanging method is not modelled 
 
 ## Build notes
 
-- {'type': 'tilt_limit_derived', 'tilt_max_deg': np.float64(8.2), 'reason': 'head engagement + hidden head at the thinnest sheet (P0.5)'}
+- {'type': 'tilt_limit_derived', 'tilt_max_deg': 8.2, 'reason': 'head engagement + hidden head at the thinnest sheet (P0.5)'}
 - {'type': 'seam_relaxation', 'edges_relaxed': 2, 'edges_widened_for_play': 0}
 
 ## Export summary

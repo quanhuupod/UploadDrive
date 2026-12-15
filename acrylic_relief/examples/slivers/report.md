@@ -2,7 +2,7 @@
 
 Overall status: **FAIL: nominal_geometry, dimensional_accuracy, contact_mechanics**
 
-Software verdict: **FAIL** (1 errors, 30 warnings; software gates only: nominal_geometry, nominal_collision, worst_case_tolerance, assembly_feasibility)
+Software verdict: **FAIL** (1 errors, 66 warnings; software gates only: nominal_geometry, nominal_collision, worst_case_tolerance, assembly_feasibility)
 
 ## Gates
 
@@ -11,10 +11,10 @@ Software verdict: **FAIL** (1 errors, 30 warnings; software gates only: nominal_
 | nominal_geometry | FAIL | 1 | 12 |
 | nominal_collision | PASS | 0 | 0 |
 | worst_case_tolerance | PASS | 0 | 0 |
-| assembly_feasibility | PASS | 0 | 0 |
+| assembly_feasibility | PASS | 0 | 1 |
 | dimensional_accuracy | FAIL | 0 | 0 |
-| mechanical_screening | PASS (screening, assumed data) | 0 | 0 |
-| contact_mechanics | FAIL (analytical screening) | 0 | 18 |
+| mechanical_screening | PASS (screening, assumed data) | 0 | 17 |
+| contact_mechanics | FAIL (analytical screening) | 0 | 36 |
 | retention | UNVALIDATED | 0 | 0 |
 | physical_validation | NOT DONE |  |  |
 | production_release | NOT RELEASED |  |  |
@@ -23,15 +23,15 @@ Software verdict: **FAIL** (1 errors, 30 warnings; software gates only: nominal_
 |---|---|
 | pieces | 22 |
 | pins | 66 |
-| pin_types_used | 13 |
+| pin_types_used | 12 |
 | errors | 1 |
-| warnings | 30 |
-| tilt_deg_max | 14.46 |
-| tilt_deg_mean | 6.3 |
-| min_hole_web_mm | 2.545 |
-| uncovered_area_mm2 | 2727.16 |
-| uncovered_fraction | 0.1212 |
-| widest_gap_mm | 4.492 |
+| warnings | 66 |
+| tilt_deg_max | 16.06 |
+| tilt_deg_mean | 5.8 |
+| min_hole_web_mm | 2.635 |
+| uncovered_area_mm2 | 2839.17 |
+| uncovered_fraction | 0.1262 |
+| widest_gap_mm | 5.033 |
 | own_pin_contact_max_distance | 0.0102 |
 | software_verdict | FAIL |
 | software_verdict_scope | software gates only: nominal_geometry, nominal_collision, worst_case_tolerance, assembly_feasibility |
@@ -41,23 +41,22 @@ Software verdict: **FAIL** (1 errors, 30 warnings; software gates only: nominal_
 
 | code | qty |
 |---|---|
-| H10A | 1 |
+| H10A | 2 |
 | H11B | 1 |
-| H12A | 4 |
-| H13A | 3 |
-| H14A | 9 |
-| H14B | 1 |
-| H15A | 7 |
-| H16A | 11 |
-| H17A | 6 |
+| H12A | 3 |
+| H13A | 2 |
+| H13B | 1 |
+| H14A | 11 |
+| H15A | 4 |
+| H16A | 13 |
+| H17A | 7 |
 | H18A | 8 |
 | H19A | 13 |
-| H9A | 1 |
 | H9B | 1 |
 
 ## Assembly order
 
-22 -> 19 -> 03 -> 04 -> 18 -> 07 -> 20 -> 08 -> 09 -> 13 -> 01 -> 02 -> 06 -> 21 -> 14 -> 12 -> 05 -> 17 -> 15 -> 10 -> 11 -> 16
+22 -> 19 -> 03 -> 04 -> 07 -> 20 -> 08 -> 13 -> 18 -> 01 -> 02 -> 09 -> 21 -> 14 -> 06 -> 12 -> 05 -> 17 -> 15 -> 10 -> 11 -> 16
 
 ## Verification status
 
@@ -81,26 +80,60 @@ Software verdict: **FAIL** (1 errors, 30 warnings; software gates only: nominal_
 
 ## Issues
 
-- [warning] seat-contact-stress: piece:2  press: Hertz p0 above the assumed PETG yield or tensile edge estimate above the assumed crazing stress (analytical; UNVALIDATED) 83.25
+- [warning] assembly-press-lateral: piece:22  press force 20 N at 16.1 deg puts 5.53 N laterally on one pin: peak bending above the short-term screening value 60.423
+- [warning] assembly-press-lateral: piece:19  press force 20 N at 11.0 deg puts 3.83 N laterally on one pin: peak bending above the short-term screening value 32.805
+- [warning] assembly-press-lateral: piece:3  press force 20 N at 10.0 deg puts 3.46 N laterally on one pin: peak bending above the short-term screening value 34.201
+- [warning] assembly-press-lateral: piece:4  press force 20 N at 7.3 deg puts 2.55 N laterally on one pin: peak bending above the short-term screening value 28.391
+- [warning] assembly-press-lateral: piece:7  press force 20 N at 9.4 deg puts 3.27 N laterally on one pin: peak bending above the short-term screening value 43.561
+- [warning] assembly-press-lateral: piece:20  press force 20 N at 9.6 deg puts 3.34 N laterally on one pin: peak bending above the short-term screening value 37.634
+- [warning] assembly-press-lateral: piece:8  press force 20 N at 4.7 deg puts 1.63 N laterally on one pin: peak bending above the short-term screening value 19.091
+- [warning] assembly-press-lateral: piece:13  press force 20 N at 9.0 deg puts 3.12 N laterally on one pin: peak bending above the short-term screening value 34.998
+- [warning] assembly-press-lateral: piece:18  press force 20 N at 8.6 deg puts 2.99 N laterally on one pin: peak bending above the short-term screening value 37.663
+- [warning] assembly-press-lateral: piece:9  press force 20 N at 4.0 deg puts 1.39 N laterally on one pin: peak bending above the short-term screening value 17.17
+- [warning] assembly-press-lateral: piece:21  press force 20 N at 7.0 deg puts 2.43 N laterally on one pin: peak bending above the short-term screening value 32.019
+- [warning] assembly-press-lateral: piece:6  press force 20 N at 6.5 deg puts 2.25 N laterally on one pin: peak bending above the short-term screening value 31.244
+- [warning] assembly-press-lateral: piece:12  press force 20 N at 4.2 deg puts 1.45 N laterally on one pin: peak bending above the short-term screening value 19.91
+- [warning] assembly-press-lateral: piece:5  press force 20 N at 6.0 deg puts 2.09 N laterally on one pin: peak bending above the short-term screening value 27.517
+- [warning] assembly-press-lateral: piece:17  press force 20 N at 4.7 deg puts 1.65 N laterally on one pin: peak bending above the short-term screening value 22.729
+- [warning] assembly-press-lateral: piece:15  press force 20 N at 4.8 deg puts 1.66 N laterally on one pin: peak bending above the short-term screening value 24.023
+- [warning] assembly-press-lateral: piece:10  press force 20 N at 3.3 deg puts 1.14 N laterally on one pin: peak bending above the short-term screening value 16.329
+- [warning] seat-contact-regime: piece:2  press: elastic Hertz not applicable (near-flat transition, outside Hertz validity (contact not small vs radius), elastic-plastic (p0 > 1.6 Y)); contact UNVALIDATED - needs kit B5/B6 
+- [warning] seat-contact-stress: piece:2  press: Hertz p0 above the assumed PETG yield or tensile edge estimate above the assumed crazing stress (analytical; UNVALIDATED) 87.41
+- [warning] seat-contact-regime: piece:3  press: elastic Hertz not applicable (outside Hertz validity (contact not small vs radius), elastic-plastic (p0 > 1.6 Y)); contact UNVALIDATED - needs kit B5/B6 
 - [warning] seat-contact-stress: piece:3  press: Hertz p0 above the assumed PETG yield or tensile edge estimate above the assumed crazing stress (analytical; UNVALIDATED) 124.45
-- [warning] seat-contact-stress: piece:4  press: Hertz p0 above the assumed PETG yield or tensile edge estimate above the assumed crazing stress (analytical; UNVALIDATED) 125.24
+- [warning] seat-contact-regime: piece:4  press: elastic Hertz not applicable (outside Hertz validity (contact not small vs radius), elastic-plastic (p0 > 1.6 Y)); contact UNVALIDATED - needs kit B5/B6 
+- [warning] seat-contact-stress: piece:4  press: Hertz p0 above the assumed PETG yield or tensile edge estimate above the assumed crazing stress (analytical; UNVALIDATED) 117.3
+- [warning] seat-contact-regime: piece:5  press: elastic Hertz not applicable (outside Hertz validity (contact not small vs radius), elastic-plastic (p0 > 1.6 Y)); contact UNVALIDATED - needs kit B5/B6 
 - [warning] seat-contact-stress: piece:5  press: Hertz p0 above the assumed PETG yield or tensile edge estimate above the assumed crazing stress (analytical; UNVALIDATED) 112.92
-- [warning] seat-contact-stress: piece:6  press: Hertz p0 above the assumed PETG yield or tensile edge estimate above the assumed crazing stress (analytical; UNVALIDATED) 127.36
+- [warning] seat-contact-regime: piece:6  press: elastic Hertz not applicable (outside Hertz validity (contact not small vs radius), elastic-plastic (p0 > 1.6 Y)); contact UNVALIDATED - needs kit B5/B6 
+- [warning] seat-contact-stress: piece:6  press: Hertz p0 above the assumed PETG yield or tensile edge estimate above the assumed crazing stress (analytical; UNVALIDATED) 114.54
+- [warning] seat-contact-regime: piece:7  press: elastic Hertz not applicable (outside Hertz validity (contact not small vs radius), elastic-plastic (p0 > 1.6 Y)); contact UNVALIDATED - needs kit B5/B6 
 - [warning] seat-contact-stress: piece:7  press: Hertz p0 above the assumed PETG yield or tensile edge estimate above the assumed crazing stress (analytical; UNVALIDATED) 123.09
-- [warning] seat-contact-stress: piece:8  press: Hertz p0 above the assumed PETG yield or tensile edge estimate above the assumed crazing stress (analytical; UNVALIDATED) 106.82
-- [warning] seat-contact-stress: piece:9  press: Hertz p0 above the assumed PETG yield or tensile edge estimate above the assumed crazing stress (analytical; UNVALIDATED) 117.63
+- [warning] seat-contact-regime: piece:8  press: elastic Hertz not applicable (outside Hertz validity (contact not small vs radius), elastic-plastic (p0 > 1.6 Y)); contact UNVALIDATED - needs kit B5/B6 
+- [warning] seat-contact-stress: piece:8  press: Hertz p0 above the assumed PETG yield or tensile edge estimate above the assumed crazing stress (analytical; UNVALIDATED) 107.67
+- [warning] seat-contact-regime: piece:9  press: elastic Hertz not applicable (outside Hertz validity (contact not small vs radius), elastic-plastic (p0 > 1.6 Y)); contact UNVALIDATED - needs kit B5/B6 
+- [warning] seat-contact-stress: piece:9  press: Hertz p0 above the assumed PETG yield or tensile edge estimate above the assumed crazing stress (analytical; UNVALIDATED) 104.41
+- [warning] seat-contact-regime: piece:10  press: elastic Hertz not applicable (near-flat transition, outside Hertz validity (contact not small vs radius), elastic-plastic (p0 > 1.6 Y)); contact UNVALIDATED - needs kit B5/B6 
 - [warning] seat-contact-stress: piece:10  press: Hertz p0 above the assumed PETG yield or tensile edge estimate above the assumed crazing stress (analytical; UNVALIDATED) 100.45
+- [warning] seat-contact-regime: piece:12  press: elastic Hertz not applicable (outside Hertz validity (contact not small vs radius), elastic-plastic (p0 > 1.6 Y)); contact UNVALIDATED - needs kit B5/B6 
 - [warning] seat-contact-stress: piece:12  press: Hertz p0 above the assumed PETG yield or tensile edge estimate above the assumed crazing stress (analytical; UNVALIDATED) 105.23
-- [warning] seat-contact-stress: piece:13  press: Hertz p0 above the assumed PETG yield or tensile edge estimate above the assumed crazing stress (analytical; UNVALIDATED) 120.27
+- [warning] seat-contact-regime: piece:13  press: elastic Hertz not applicable (outside Hertz validity (contact not small vs radius), elastic-plastic (p0 > 1.6 Y)); contact UNVALIDATED - needs kit B5/B6 
+- [warning] seat-contact-stress: piece:13  press: Hertz p0 above the assumed PETG yield or tensile edge estimate above the assumed crazing stress (analytical; UNVALIDATED) 121.97
+- [warning] seat-contact-regime: piece:15  press: elastic Hertz not applicable (outside Hertz validity (contact not small vs radius), elastic-plastic (p0 > 1.6 Y)); contact UNVALIDATED - needs kit B5/B6 
 - [warning] seat-contact-stress: piece:15  press: Hertz p0 above the assumed PETG yield or tensile edge estimate above the assumed crazing stress (analytical; UNVALIDATED) 108.01
+- [warning] seat-contact-regime: piece:17  press: elastic Hertz not applicable (outside Hertz validity (contact not small vs radius), elastic-plastic (p0 > 1.6 Y)); contact UNVALIDATED - needs kit B5/B6 
 - [warning] seat-contact-stress: piece:17  press: Hertz p0 above the assumed PETG yield or tensile edge estimate above the assumed crazing stress (analytical; UNVALIDATED) 107.88
-- [warning] seat-contact-stress: piece:18  press: Hertz p0 above the assumed PETG yield or tensile edge estimate above the assumed crazing stress (analytical; UNVALIDATED) 125.95
-- [warning] seat-contact-stress: piece:19  press: Hertz p0 above the assumed PETG yield or tensile edge estimate above the assumed crazing stress (analytical; UNVALIDATED) 129.9
-- [warning] seat-contact-stress: piece:20  press: Hertz p0 above the assumed PETG yield or tensile edge estimate above the assumed crazing stress (analytical; UNVALIDATED) 123.04
-- [warning] seat-contact-stress: piece:21  press: Hertz p0 above the assumed PETG yield or tensile edge estimate above the assumed crazing stress (analytical; UNVALIDATED) 114.75
-- [warning] seat-contact-stress: piece:22  press: Hertz p0 above the assumed PETG yield or tensile edge estimate above the assumed crazing stress (analytical; UNVALIDATED) 133.74
+- [warning] seat-contact-regime: piece:18  press: elastic Hertz not applicable (outside Hertz validity (contact not small vs radius), elastic-plastic (p0 > 1.6 Y)); contact UNVALIDATED - needs kit B5/B6 
+- [warning] seat-contact-stress: piece:18  press: Hertz p0 above the assumed PETG yield or tensile edge estimate above the assumed crazing stress (analytical; UNVALIDATED) 120.99
+- [warning] seat-contact-regime: piece:19  press: elastic Hertz not applicable (outside Hertz validity (contact not small vs radius), elastic-plastic (p0 > 1.6 Y)); contact UNVALIDATED - needs kit B5/B6 
+- [warning] seat-contact-stress: piece:19  press: Hertz p0 above the assumed PETG yield or tensile edge estimate above the assumed crazing stress (analytical; UNVALIDATED) 126.97
+- [warning] seat-contact-regime: piece:20  press: elastic Hertz not applicable (outside Hertz validity (contact not small vs radius), elastic-plastic (p0 > 1.6 Y)); contact UNVALIDATED - needs kit B5/B6 
+- [warning] seat-contact-stress: piece:20  press: Hertz p0 above the assumed PETG yield or tensile edge estimate above the assumed crazing stress (analytical; UNVALIDATED) 123.63
+- [warning] seat-contact-regime: piece:21  press: elastic Hertz not applicable (outside Hertz validity (contact not small vs radius), elastic-plastic (p0 > 1.6 Y)); contact UNVALIDATED - needs kit B5/B6 
+- [warning] seat-contact-stress: piece:21  press: Hertz p0 above the assumed PETG yield or tensile edge estimate above the assumed crazing stress (analytical; UNVALIDATED) 116.18
+- [warning] seat-contact-regime: piece:22  press: elastic Hertz not applicable (outside Hertz validity (contact not small vs radius), elastic-plastic (p0 > 1.6 Y)); contact UNVALIDATED - needs kit B5/B6 
+- [warning] seat-contact-stress: piece:22  press: Hertz p0 above the assumed PETG yield or tensile edge estimate above the assumed crazing stress (analytical; UNVALIDATED) 136.46
 - [warning] flat-stability: piece:3  COM outside support triangle; relies on retention while assembling 
-- [warning] flat-stability: piece:4  COM outside support triangle; relies on retention while assembling 
 - [warning] flat-stability: piece:6  COM outside support triangle; relies on retention while assembling 
 - [warning] flat-stability: piece:11  COM outside support triangle; relies on retention while assembling 
 - [warning] flat-stability: piece:12  COM outside support triangle; relies on retention while assembling 
@@ -111,7 +144,9 @@ Software verdict: **FAIL** (1 errors, 30 warnings; software gates only: nominal_
 - [warning] flat-stability: piece:19  COM outside support triangle; relies on retention while assembling 
 - [warning] flat-stability: piece:20  COM outside support triangle; relies on retention while assembling 
 - [warning] flat-stability: piece:21  COM outside support triangle; relies on retention while assembling 
-- [error] gap-too-large:    4.492
+- [warning] flat-stability: piece:22  COM outside support triangle; relies on retention while assembling 
+- [error] gap-too-large:    5.033
+- [warning] poka-yoke-partial:   some SKUs can be inserted in another SKU's base holes (worst-case radii): poka-yoke is PARTIAL - see report.poka_yoke.cross_fit_pairs 8
 
 ## Build notes
 
@@ -132,6 +167,7 @@ Software verdict: **FAIL** (1 errors, 30 warnings; software gates only: nominal_
 - {'type': 'non_coplanar', 'polygon': 'q42', 'residual': 1.684, 'action': 'best-fit plane (geometry adjusted)'}
 - {'type': 'non_coplanar', 'polygon': 'q43', 'residual': 2.594, 'action': 'split into 2'}
 - {'type': 'non_coplanar', 'polygon': 'q44', 'residual': 2.598, 'action': 'split into 2'}
+- {'type': 'tilt_limit_derived', 'tilt_max_deg': 19.9, 'reason': 'head engagement + hidden head at the thinnest sheet (P0.5)'}
 - {'type': 'merged', 'sources': ['q11', 'q11s'], 'reason': 'too small for 3 pins', 'color_changed': True, 'color_distance': 235.213, 'colors': ['#ffbe0b', '#f1faee'], 'kept_color': '#f1faee', 'area_mm2': [110.3, 617.4], 'art_residual_before_mm': [0.594, 0.095], 'art_residual_after_mm': 1.498, 'alternatives_tried': [], 'candidates': 2}
 - {'type': 'merged', 'sources': ['q33', 'q33s'], 'reason': 'too small for 3 pins', 'color_changed': True, 'color_distance': 147.631, 'colors': ['#ffbe0b', '#e63946'], 'kept_color': '#e63946', 'area_mm2': [152.6, 842.3], 'art_residual_before_mm': [0.147, 0.344], 'art_residual_after_mm': 1.118, 'alternatives_tried': [], 'candidates': 2}
 - {'type': 'merged', 'sources': ['q44/0', 'q44/1'], 'reason': 'too small for 3 pins', 'color_changed': False, 'color_distance': 0.0, 'colors': ['#a8dadc', '#a8dadc'], 'kept_color': '#a8dadc', 'area_mm2': [374.8, 566.3], 'art_residual_before_mm': [0.0, 0.0], 'art_residual_after_mm': 2.598, 'alternatives_tried': [], 'candidates': 3}
@@ -144,5 +180,5 @@ Software verdict: **FAIL** (1 errors, 30 warnings; software gates only: nominal_
 ## Export summary
 
 ```
-{'sheets': {'#f1faee': {'pieces': 4, 'sheets': 1}, '#1d3557': {'pieces': 5, 'sheets': 1}, '#a8dadc': {'pieces': 5, 'sheets': 1}, '#457b9d': {'pieces': 4, 'sheets': 1}, '#e63946': {'pieces': 4, 'sheets': 1}}, 'pins': {'H14A': 9, 'H15A': 7, 'H16A': 11, 'H12A': 4, 'H10A': 1, 'H13A': 3, 'H17A': 6, 'H19A': 13, 'H18A': 8, 'H9A': 1, 'H9B': 1, 'H11B': 1, 'H14B': 1}}
+{'sheets': {'#f1faee': {'pieces': 4, 'sheets': 1}, '#1d3557': {'pieces': 5, 'sheets': 1}, '#a8dadc': {'pieces': 5, 'sheets': 1}, '#457b9d': {'pieces': 4, 'sheets': 1}, '#e63946': {'pieces': 4, 'sheets': 1}}, 'pins': {'H14A': 11, 'H15A': 4, 'H16A': 13, 'H12A': 3, 'H10A': 2, 'H13A': 2, 'H17A': 7, 'H19A': 13, 'H18A': 8, 'H13B': 1, 'H9B': 1, 'H11B': 1}}
 ```

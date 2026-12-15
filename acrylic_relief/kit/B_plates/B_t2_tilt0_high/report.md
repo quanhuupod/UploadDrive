@@ -73,7 +73,7 @@ Software verdict: **PASS** (0 errors, 1 warnings; software gates only: nominal_g
 
 ## Build notes
 
-- {'type': 'tilt_limit_derived', 'tilt_max_deg': np.float64(8.2), 'reason': 'head engagement + hidden head at the thinnest sheet (P0.5)'}
+- {'type': 'tilt_limit_derived', 'tilt_max_deg': 8.2, 'reason': 'head engagement + hidden head at the thinnest sheet (P0.5)'}
 - {'type': 'seam_relaxation', 'edges_relaxed': 0, 'edges_widened_for_play': 0}
 
 ## Export summary

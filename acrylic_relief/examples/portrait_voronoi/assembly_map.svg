@@ -1,28 +1,28 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="640.0" height="640.0" viewBox="-5 -5 160.0 160.0" font-family="Arial">
 <rect x="0" y="0" width="150.0" height="150.0" fill="#f4f8fb" stroke="#333" stroke-width="0.3"/>
-<polygon points="23.19,28.64 33.85,38.53 49.96,31.62 44.14,0.24 0.23,0.24 0.23,28.61" fill="#783cbe" fill-opacity="0.55" stroke="#222" stroke-width="0.25"/>
-<polygon points="118.34,128.51 122.41,149.90 149.91,149.90 149.91,108.20 141.86,108.10" fill="#374b8c" fill-opacity="0.55" stroke="#222" stroke-width="0.25"/>
-<polygon points="0.10,111.82 0.10,149.89 28.74,149.89 33.84,124.09 20.53,110.46" fill="#283c78" fill-opacity="0.55" stroke="#222" stroke-width="0.25"/>
-<polygon points="149.89,25.84 149.89,0.11 112.79,0.11 111.72,16.15 124.07,30.01" fill="#c83c96" fill-opacity="0.55" stroke="#222" stroke-width="0.25"/>
-<polygon points="76.14,18.16 73.39,0.14 47.30,0.14 53.05,31.14 57.59,32.30" fill="#462d1e" fill-opacity="0.55" stroke="#222" stroke-width="0.25"/>
-<polygon points="75.57,0.25 78.40,18.78 91.20,26.13 110.13,15.56 111.15,0.25" fill="#462d1e" fill-opacity="0.55" stroke="#222" stroke-width="0.25"/>
-<polygon points="0.11,31.19 0.11,66.79 8.13,66.89 31.75,47.76 32.75,40.98 22.22,31.21" fill="#783cbe" fill-opacity="0.55" stroke="#222" stroke-width="0.25"/>
-<polygon points="149.78,63.04 149.78,27.57 124.44,31.66 119.03,49.19 131.44,63.52" fill="#c83c96" fill-opacity="0.55" stroke="#222" stroke-width="0.25"/>
-<polygon points="30.57,149.80 74.54,149.80 74.54,149.41 55.81,119.42 35.53,124.73" fill="#283c78" fill-opacity="0.55" stroke="#222" stroke-width="0.25"/>
-<polygon points="75.92,149.80 120.59,149.80 116.53,128.51 97.17,117.36 75.93,149.02" fill="#374b8c" fill-opacity="0.55" stroke="#222" stroke-width="0.25"/>
-<polygon points="117.71,87.40 142.03,106.56 149.80,106.66 149.80,65.03 131.76,65.51" fill="#c83c96" fill-opacity="0.55" stroke="#222" stroke-width="0.25"/>
-<polygon points="55.27,117.32 60.72,106.06 42.60,85.41 32.93,88.24 22.28,109.24 35.28,122.55" fill="#783cbe" fill-opacity="0.55" stroke="#222" stroke-width="0.25"/>
-<polygon points="117.14,126.90 139.71,107.32 115.85,88.52 115.07,88.64 97.53,114.72 97.84,115.79" fill="#c83c96" fill-opacity="0.55" stroke="#222" stroke-width="0.25"/>
-<polygon points="75.29,147.00 96.18,115.88 96.03,115.40 75.60,102.18 62.96,106.68 57.35,118.27" fill="#374b8c" fill-opacity="0.55" stroke="#222" stroke-width="0.25"/>
-<polygon points="92.00,28.16 92.38,46.60 98.36,51.99 117.19,48.76 122.60,31.23 110.61,17.77" fill="#462d1e" fill-opacity="0.55" stroke="#222" stroke-width="0.25"/>
-<polygon points="0.30,68.74 0.30,110.16 20.52,108.82 31.28,87.60 8.59,68.85" fill="#783cbe" fill-opacity="0.55" stroke="#222" stroke-width="0.25"/>
-<polygon points="48.81,71.13 32.38,50.14 10.39,67.95 32.45,86.19 42.10,83.35" fill="#462d1e" fill-opacity="0.55" stroke="#222" stroke-width="0.25"/>
-<polygon points="112.85,87.95 95.08,76.39 82.10,81.77 77.51,100.81 96.10,112.85" fill="#ebbea0" fill-opacity="0.55" stroke="#222" stroke-width="0.25"/>
-<polygon points="34.42,41.50 33.44,48.11 50.52,69.93 61.74,66.06 67.18,51.28 57.35,35.03 52.43,33.77" fill="#c89b82" fill-opacity="0.55" stroke="#222" stroke-width="0.25"/>
-<polygon points="114.81,86.77 115.44,86.68 129.58,64.65 117.69,50.92 98.73,54.17 95.88,74.46" fill="#462d1e" fill-opacity="0.55" stroke="#222" stroke-width="0.25"/>
-<polygon points="74.58,100.58 79.15,81.61 62.38,68.29 50.70,72.32 44.22,84.10 62.46,104.90" fill="#c89b82" fill-opacity="0.55" stroke="#222" stroke-width="0.25"/>
-<polygon points="77.65,20.86 59.84,34.44 69.43,50.27 90.48,46.62 90.10,28.02" fill="#ebbea0" fill-opacity="0.55" stroke="#222" stroke-width="0.25"/>
-<polygon points="93.78,74.17 96.69,53.49 91.14,48.50 69.27,52.29 63.98,66.65 80.41,79.71" fill="#ebbea0" fill-opacity="0.55" stroke="#222" stroke-width="0.25"/>
+<polygon points="23.57,28.14 33.79,37.62 49.32,30.95 43.65,0.35 0.32,0.35 0.32,28.11" fill="#783cbe" fill-opacity="0.55" stroke="#222" stroke-width="0.25"/>
+<polygon points="0.11,111.88 0.11,149.89 28.67,149.89 33.76,124.14 20.45,110.53" fill="#283c78" fill-opacity="0.55" stroke="#222" stroke-width="0.25"/>
+<polygon points="118.29,128.43 122.38,149.89 149.90,149.89 149.90,108.14 141.79,108.05" fill="#374b8c" fill-opacity="0.55" stroke="#222" stroke-width="0.25"/>
+<polygon points="149.89,25.80 149.89,0.13 112.87,0.13 111.80,16.12 124.13,29.96" fill="#c83c96" fill-opacity="0.55" stroke="#222" stroke-width="0.25"/>
+<polygon points="0.14,31.49 0.14,66.64 8.11,66.73 31.64,47.68 32.59,41.25 22.08,31.51" fill="#783cbe" fill-opacity="0.55" stroke="#222" stroke-width="0.25"/>
+<polygon points="149.76,62.94 149.76,27.58 124.46,31.66 119.05,49.19 131.38,63.43" fill="#c83c96" fill-opacity="0.55" stroke="#222" stroke-width="0.25"/>
+<polygon points="117.69,87.53 141.73,106.48 149.76,106.57 149.76,65.22 131.71,65.70" fill="#c83c96" fill-opacity="0.55" stroke="#222" stroke-width="0.25"/>
+<polygon points="75.83,149.79 120.54,149.79 116.49,128.55 97.18,117.43 75.84,149.24" fill="#374b8c" fill-opacity="0.55" stroke="#222" stroke-width="0.25"/>
+<polygon points="75.38,0.27 78.22,18.82 91.09,26.22 109.99,15.66 111.02,0.27" fill="#462d1e" fill-opacity="0.55" stroke="#222" stroke-width="0.25"/>
+<polygon points="30.56,149.79 74.53,149.79 74.53,149.24 55.80,119.25 35.55,124.55" fill="#283c78" fill-opacity="0.55" stroke="#222" stroke-width="0.25"/>
+<polygon points="76.18,18.37 73.39,0.14 47.67,0.14 53.46,31.40 57.68,32.48" fill="#462d1e" fill-opacity="0.55" stroke="#222" stroke-width="0.25"/>
+<polygon points="55.21,117.29 60.64,106.06 42.56,85.45 32.95,88.27 22.35,109.17 35.36,122.49" fill="#783cbe" fill-opacity="0.55" stroke="#222" stroke-width="0.25"/>
+<polygon points="117.13,126.84 139.65,107.30 115.85,88.54 115.07,88.66 97.44,114.86 97.67,115.63" fill="#c83c96" fill-opacity="0.55" stroke="#222" stroke-width="0.25"/>
+<polygon points="75.29,146.94 96.15,115.84 96.04,115.46 75.44,102.13 63.08,106.53 57.39,118.29" fill="#374b8c" fill-opacity="0.55" stroke="#222" stroke-width="0.25"/>
+<polygon points="92.06,28.19 92.44,46.50 98.44,51.90 117.18,48.69 122.54,31.32 110.55,17.86" fill="#462d1e" fill-opacity="0.55" stroke="#222" stroke-width="0.25"/>
+<polygon points="0.36,68.83 0.36,110.11 20.52,108.77 31.31,87.49 8.87,68.94" fill="#783cbe" fill-opacity="0.55" stroke="#222" stroke-width="0.25"/>
+<polygon points="48.75,71.15 32.38,50.22 10.46,67.97 32.46,86.15 42.06,83.34" fill="#462d1e" fill-opacity="0.55" stroke="#222" stroke-width="0.25"/>
+<polygon points="112.83,87.95 94.91,76.29 81.94,81.67 77.36,100.65 96.12,112.79" fill="#ebbea0" fill-opacity="0.55" stroke="#222" stroke-width="0.25"/>
+<polygon points="34.44,41.81 33.51,48.06 50.56,69.84 61.73,65.99 67.15,51.26 57.30,34.98 52.94,33.87" fill="#c89b82" fill-opacity="0.55" stroke="#222" stroke-width="0.25"/>
+<polygon points="114.79,86.73 115.39,86.64 129.53,64.62 117.71,50.97 98.62,54.24 95.79,74.37" fill="#462d1e" fill-opacity="0.55" stroke="#222" stroke-width="0.25"/>
+<polygon points="74.59,100.51 79.14,81.64 62.39,68.33 50.72,72.35 44.29,84.05 62.51,104.81" fill="#c89b82" fill-opacity="0.55" stroke="#222" stroke-width="0.25"/>
+<polygon points="77.73,20.91 59.91,34.50 69.44,50.23 90.40,46.60 90.02,27.97" fill="#ebbea0" fill-opacity="0.55" stroke="#222" stroke-width="0.25"/>
+<polygon points="93.69,74.32 96.64,53.34 91.27,48.50 69.28,52.31 64.00,66.65 80.52,79.77" fill="#ebbea0" fill-opacity="0.55" stroke="#222" stroke-width="0.25"/>
 <circle cx="84.76" cy="9.30" r="4.5" fill="none" stroke="#555" stroke-width="0.2" stroke-dasharray="0.6 0.4"/>
 <circle cx="84.76" cy="9.30" r="1.0" fill="#111"/>
 <text x="86.06" y="8.00" font-size="2.6" fill="#000">H13A</text>
@@ -31,25 +31,25 @@
 <text x="94.06" y="16.00" font-size="2.6" fill="#000">H14A</text>
 <circle cx="100.76" cy="9.30" r="4.5" fill="none" stroke="#555" stroke-width="0.2" stroke-dasharray="0.6 0.4"/>
 <circle cx="100.76" cy="9.30" r="1.0" fill="#111"/>
-<text x="102.06" y="8.00" font-size="2.6" fill="#000">H12A</text>
-<circle cx="8.50" cy="8.19" r="4.5" fill="none" stroke="#555" stroke-width="0.2" stroke-dasharray="0.6 0.4"/>
-<circle cx="8.50" cy="8.19" r="1.0" fill="#111"/>
-<text x="9.80" y="6.89" font-size="2.6" fill="#000">H8A</text>
+<text x="102.06" y="8.00" font-size="2.6" fill="#000">H13A</text>
+<circle cx="9.50" cy="9.19" r="4.5" fill="none" stroke="#555" stroke-width="0.2" stroke-dasharray="0.6 0.4"/>
+<circle cx="9.50" cy="9.19" r="1.0" fill="#111"/>
+<text x="10.80" y="7.89" font-size="2.6" fill="#000">H9A</text>
 <circle cx="23.50" cy="22.19" r="4.5" fill="none" stroke="#555" stroke-width="0.2" stroke-dasharray="0.6 0.4"/>
 <circle cx="23.50" cy="22.19" r="1.0" fill="#111"/>
 <text x="24.80" y="20.89" font-size="2.6" fill="#000">H12A</text>
-<circle cx="27.50" cy="8.19" r="4.5" fill="none" stroke="#555" stroke-width="0.2" stroke-dasharray="0.6 0.4"/>
-<circle cx="27.50" cy="8.19" r="1.0" fill="#111"/>
-<text x="28.80" y="6.89" font-size="2.6" fill="#000">H11A</text>
+<circle cx="26.50" cy="9.19" r="4.5" fill="none" stroke="#555" stroke-width="0.2" stroke-dasharray="0.6 0.4"/>
+<circle cx="26.50" cy="9.19" r="1.0" fill="#111"/>
+<text x="27.80" y="7.89" font-size="2.6" fill="#000">H11A</text>
 <circle cx="59.67" cy="21.86" r="4.5" fill="none" stroke="#555" stroke-width="0.2" stroke-dasharray="0.6 0.4"/>
 <circle cx="59.67" cy="21.86" r="1.0" fill="#111"/>
-<text x="60.97" y="20.56" font-size="2.6" fill="#000">H16B</text>
+<text x="60.97" y="20.56" font-size="2.6" fill="#000">H16A</text>
 <circle cx="67.67" cy="12.86" r="4.5" fill="none" stroke="#555" stroke-width="0.2" stroke-dasharray="0.6 0.4"/>
 <circle cx="67.67" cy="12.86" r="1.0" fill="#111"/>
-<text x="68.97" y="11.56" font-size="2.6" fill="#000">H14B</text>
+<text x="68.97" y="11.56" font-size="2.6" fill="#000">H15A</text>
 <circle cx="56.67" cy="8.86" r="4.5" fill="none" stroke="#555" stroke-width="0.2" stroke-dasharray="0.6 0.4"/>
 <circle cx="56.67" cy="8.86" r="1.0" fill="#111"/>
-<text x="57.97" y="7.56" font-size="2.6" fill="#000">H12B</text>
+<text x="57.97" y="7.56" font-size="2.6" fill="#000">H14A</text>
 <circle cx="77.78" cy="29.11" r="4.5" fill="none" stroke="#555" stroke-width="0.2" stroke-dasharray="0.6 0.4"/>
 <circle cx="77.78" cy="29.11" r="1.0" fill="#111"/>
 <text x="79.08" y="27.81" font-size="2.6" fill="#000">H18A</text>
@@ -77,12 +77,12 @@
 <circle cx="141.40" cy="8.61" r="4.5" fill="none" stroke="#555" stroke-width="0.2" stroke-dasharray="0.6 0.4"/>
 <circle cx="141.40" cy="8.61" r="1.0" fill="#111"/>
 <text x="142.70" y="7.31" font-size="2.6" fill="#000">H10A</text>
-<circle cx="8.50" cy="38.57" r="4.5" fill="none" stroke="#555" stroke-width="0.2" stroke-dasharray="0.6 0.4"/>
-<circle cx="8.50" cy="38.57" r="1.0" fill="#111"/>
-<text x="9.80" y="37.27" font-size="2.6" fill="#000">H12A</text>
-<circle cx="8.50" cy="57.57" r="4.5" fill="none" stroke="#555" stroke-width="0.2" stroke-dasharray="0.6 0.4"/>
-<circle cx="8.50" cy="57.57" r="1.0" fill="#111"/>
-<text x="9.80" y="56.27" font-size="2.6" fill="#000">H14A</text>
+<circle cx="9.50" cy="38.57" r="4.5" fill="none" stroke="#555" stroke-width="0.2" stroke-dasharray="0.6 0.4"/>
+<circle cx="9.50" cy="38.57" r="1.0" fill="#111"/>
+<text x="10.80" y="37.27" font-size="2.6" fill="#000">H12A</text>
+<circle cx="9.50" cy="57.57" r="4.5" fill="none" stroke="#555" stroke-width="0.2" stroke-dasharray="0.6 0.4"/>
+<circle cx="9.50" cy="57.57" r="1.0" fill="#111"/>
+<text x="10.80" y="56.27" font-size="2.6" fill="#000">H14A</text>
 <circle cx="25.50" cy="44.57" r="4.5" fill="none" stroke="#555" stroke-width="0.2" stroke-dasharray="0.6 0.4"/>
 <circle cx="25.50" cy="44.57" r="1.0" fill="#111"/>
 <text x="26.80" y="43.27" font-size="2.6" fill="#000">H14A</text>
@@ -98,12 +98,12 @@
 <circle cx="126.40" cy="48.22" r="4.5" fill="none" stroke="#555" stroke-width="0.2" stroke-dasharray="0.6 0.4"/>
 <circle cx="126.40" cy="48.22" r="1.0" fill="#111"/>
 <text x="127.70" y="46.92" font-size="2.6" fill="#000">H14A</text>
-<circle cx="142.40" cy="56.22" r="4.5" fill="none" stroke="#555" stroke-width="0.2" stroke-dasharray="0.6 0.4"/>
-<circle cx="142.40" cy="56.22" r="1.0" fill="#111"/>
-<text x="143.70" y="54.92" font-size="2.6" fill="#000">H14A</text>
-<circle cx="142.40" cy="36.22" r="4.5" fill="none" stroke="#555" stroke-width="0.2" stroke-dasharray="0.6 0.4"/>
-<circle cx="142.40" cy="36.22" r="1.0" fill="#111"/>
-<text x="143.70" y="34.92" font-size="2.6" fill="#000">H12A</text>
+<circle cx="141.40" cy="56.22" r="4.5" fill="none" stroke="#555" stroke-width="0.2" stroke-dasharray="0.6 0.4"/>
+<circle cx="141.40" cy="56.22" r="1.0" fill="#111"/>
+<text x="142.70" y="54.92" font-size="2.6" fill="#000">H14A</text>
+<circle cx="141.40" cy="36.22" r="4.5" fill="none" stroke="#555" stroke-width="0.2" stroke-dasharray="0.6 0.4"/>
+<circle cx="141.40" cy="36.22" r="1.0" fill="#111"/>
+<text x="142.70" y="34.92" font-size="2.6" fill="#000">H12A</text>
 <circle cx="31.43" cy="59.99" r="4.5" fill="none" stroke="#555" stroke-width="0.2" stroke-dasharray="0.6 0.4"/>
 <circle cx="31.43" cy="59.99" r="1.0" fill="#111"/>
 <text x="32.73" y="58.69" font-size="2.6" fill="#000">H16A</text>
@@ -140,21 +140,21 @@
 <circle cx="104.26" cy="60.33" r="4.5" fill="none" stroke="#555" stroke-width="0.2" stroke-dasharray="0.6 0.4"/>
 <circle cx="104.26" cy="60.33" r="1.0" fill="#111"/>
 <text x="105.56" y="59.03" font-size="2.6" fill="#000">H17A</text>
-<circle cx="141.55" cy="96.89" r="4.5" fill="none" stroke="#555" stroke-width="0.2" stroke-dasharray="0.6 0.4"/>
-<circle cx="141.55" cy="96.89" r="1.0" fill="#111"/>
-<text x="142.85" y="95.59" font-size="2.6" fill="#000">H13A</text>
-<circle cx="141.55" cy="72.89" r="4.5" fill="none" stroke="#555" stroke-width="0.2" stroke-dasharray="0.6 0.4"/>
-<circle cx="141.55" cy="72.89" r="1.0" fill="#111"/>
-<text x="142.85" y="71.59" font-size="2.6" fill="#000">H14A</text>
+<circle cx="140.55" cy="95.89" r="4.5" fill="none" stroke="#555" stroke-width="0.2" stroke-dasharray="0.6 0.4"/>
+<circle cx="140.55" cy="95.89" r="1.0" fill="#111"/>
+<text x="141.85" y="94.59" font-size="2.6" fill="#000">H13A</text>
+<circle cx="140.55" cy="72.89" r="4.5" fill="none" stroke="#555" stroke-width="0.2" stroke-dasharray="0.6 0.4"/>
+<circle cx="140.55" cy="72.89" r="1.0" fill="#111"/>
+<text x="141.85" y="71.59" font-size="2.6" fill="#000">H15A</text>
 <circle cx="127.55" cy="84.89" r="4.5" fill="none" stroke="#555" stroke-width="0.2" stroke-dasharray="0.6 0.4"/>
 <circle cx="127.55" cy="84.89" r="1.0" fill="#111"/>
 <text x="128.85" y="83.59" font-size="2.6" fill="#000">H16A</text>
-<circle cx="7.50" cy="76.47" r="4.5" fill="none" stroke="#555" stroke-width="0.2" stroke-dasharray="0.6 0.4"/>
-<circle cx="7.50" cy="76.47" r="1.0" fill="#111"/>
-<text x="8.80" y="75.17" font-size="2.6" fill="#000">H15A</text>
-<circle cx="7.50" cy="102.47" r="4.5" fill="none" stroke="#555" stroke-width="0.2" stroke-dasharray="0.6 0.4"/>
-<circle cx="7.50" cy="102.47" r="1.0" fill="#111"/>
-<text x="8.80" y="101.17" font-size="2.6" fill="#000">H14A</text>
+<circle cx="9.50" cy="78.47" r="4.5" fill="none" stroke="#555" stroke-width="0.2" stroke-dasharray="0.6 0.4"/>
+<circle cx="9.50" cy="78.47" r="1.0" fill="#111"/>
+<text x="10.80" y="77.17" font-size="2.6" fill="#000">H15A</text>
+<circle cx="9.50" cy="102.47" r="4.5" fill="none" stroke="#555" stroke-width="0.2" stroke-dasharray="0.6 0.4"/>
+<circle cx="9.50" cy="102.47" r="1.0" fill="#111"/>
+<text x="10.80" y="101.17" font-size="2.6" fill="#000">H14A</text>
 <circle cx="22.50" cy="90.47" r="4.5" fill="none" stroke="#555" stroke-width="0.2" stroke-dasharray="0.6 0.4"/>
 <circle cx="22.50" cy="90.47" r="1.0" fill="#111"/>
 <text x="23.80" y="89.17" font-size="2.6" fill="#000">H14A</text>
@@ -169,10 +169,10 @@
 <text x="54.03" y="105.85" font-size="2.6" fill="#000">H16A</text>
 <circle cx="94.32" cy="102.98" r="4.5" fill="none" stroke="#555" stroke-width="0.2" stroke-dasharray="0.6 0.4"/>
 <circle cx="94.32" cy="102.98" r="1.0" fill="#111"/>
-<text x="95.62" y="101.68" font-size="2.6" fill="#000">H15A</text>
+<text x="95.62" y="101.68" font-size="2.6" fill="#000">H16A</text>
 <circle cx="102.32" cy="89.98" r="4.5" fill="none" stroke="#555" stroke-width="0.2" stroke-dasharray="0.6 0.4"/>
 <circle cx="102.32" cy="89.98" r="1.0" fill="#111"/>
-<text x="103.62" y="88.68" font-size="2.6" fill="#000">H15A</text>
+<text x="103.62" y="88.68" font-size="2.6" fill="#000">H16A</text>
 <circle cx="87.32" cy="87.98" r="4.5" fill="none" stroke="#555" stroke-width="0.2" stroke-dasharray="0.6 0.4"/>
 <circle cx="87.32" cy="87.98" r="1.0" fill="#111"/>
 <text x="88.62" y="86.68" font-size="2.6" fill="#000">H18A</text>
@@ -188,18 +188,18 @@
 <circle cx="26.50" cy="126.50" r="4.5" fill="none" stroke="#555" stroke-width="0.2" stroke-dasharray="0.6 0.4"/>
 <circle cx="26.50" cy="126.50" r="1.0" fill="#111"/>
 <text x="27.80" y="125.20" font-size="2.6" fill="#000">H13A</text>
-<circle cx="8.50" cy="118.50" r="4.5" fill="none" stroke="#555" stroke-width="0.2" stroke-dasharray="0.6 0.4"/>
-<circle cx="8.50" cy="118.50" r="1.0" fill="#111"/>
-<text x="9.80" y="117.20" font-size="2.6" fill="#000">H12A</text>
-<circle cx="8.50" cy="141.50" r="4.5" fill="none" stroke="#555" stroke-width="0.2" stroke-dasharray="0.6 0.4"/>
-<circle cx="8.50" cy="141.50" r="1.0" fill="#111"/>
-<text x="9.80" y="140.20" font-size="2.6" fill="#000">H10A</text>
-<circle cx="39.29" cy="141.50" r="4.5" fill="none" stroke="#555" stroke-width="0.2" stroke-dasharray="0.6 0.4"/>
-<circle cx="39.29" cy="141.50" r="1.0" fill="#111"/>
-<text x="40.59" y="140.20" font-size="2.6" fill="#000">H12A</text>
-<circle cx="61.29" cy="141.50" r="4.5" fill="none" stroke="#555" stroke-width="0.2" stroke-dasharray="0.6 0.4"/>
-<circle cx="61.29" cy="141.50" r="1.0" fill="#111"/>
-<text x="62.59" y="140.20" font-size="2.6" fill="#000">H12A</text>
+<circle cx="9.50" cy="118.50" r="4.5" fill="none" stroke="#555" stroke-width="0.2" stroke-dasharray="0.6 0.4"/>
+<circle cx="9.50" cy="118.50" r="1.0" fill="#111"/>
+<text x="10.80" y="117.20" font-size="2.6" fill="#000">H12A</text>
+<circle cx="9.50" cy="140.50" r="4.5" fill="none" stroke="#555" stroke-width="0.2" stroke-dasharray="0.6 0.4"/>
+<circle cx="9.50" cy="140.50" r="1.0" fill="#111"/>
+<text x="10.80" y="139.20" font-size="2.6" fill="#000">H10A</text>
+<circle cx="40.29" cy="140.50" r="4.5" fill="none" stroke="#555" stroke-width="0.2" stroke-dasharray="0.6 0.4"/>
+<circle cx="40.29" cy="140.50" r="1.0" fill="#111"/>
+<text x="41.59" y="139.20" font-size="2.6" fill="#000">H13A</text>
+<circle cx="61.29" cy="140.50" r="4.5" fill="none" stroke="#555" stroke-width="0.2" stroke-dasharray="0.6 0.4"/>
+<circle cx="61.29" cy="140.50" r="1.0" fill="#111"/>
+<text x="62.59" y="139.20" font-size="2.6" fill="#000">H13A</text>
 <circle cx="52.29" cy="127.50" r="4.5" fill="none" stroke="#555" stroke-width="0.2" stroke-dasharray="0.6 0.4"/>
 <circle cx="52.29" cy="127.50" r="1.0" fill="#111"/>
 <text x="53.59" y="126.20" font-size="2.6" fill="#000">H14A</text>
@@ -212,69 +212,69 @@
 <circle cx="67.83" cy="112.00" r="4.5" fill="none" stroke="#555" stroke-width="0.2" stroke-dasharray="0.6 0.4"/>
 <circle cx="67.83" cy="112.00" r="1.0" fill="#111"/>
 <text x="69.13" y="110.70" font-size="2.6" fill="#000">H16A</text>
-<circle cx="88.82" cy="142.50" r="4.5" fill="none" stroke="#555" stroke-width="0.2" stroke-dasharray="0.6 0.4"/>
-<circle cx="88.82" cy="142.50" r="1.0" fill="#111"/>
-<text x="90.12" y="141.20" font-size="2.6" fill="#000">H12A</text>
-<circle cx="111.82" cy="142.50" r="4.5" fill="none" stroke="#555" stroke-width="0.2" stroke-dasharray="0.6 0.4"/>
-<circle cx="111.82" cy="142.50" r="1.0" fill="#111"/>
-<text x="113.12" y="141.20" font-size="2.6" fill="#000">H12A</text>
+<circle cx="89.82" cy="140.50" r="4.5" fill="none" stroke="#555" stroke-width="0.2" stroke-dasharray="0.6 0.4"/>
+<circle cx="89.82" cy="140.50" r="1.0" fill="#111"/>
+<text x="91.12" y="139.20" font-size="2.6" fill="#000">H12A</text>
+<circle cx="111.82" cy="140.50" r="4.5" fill="none" stroke="#555" stroke-width="0.2" stroke-dasharray="0.6 0.4"/>
+<circle cx="111.82" cy="140.50" r="1.0" fill="#111"/>
+<text x="113.12" y="139.20" font-size="2.6" fill="#000">H12A</text>
 <circle cx="99.82" cy="126.50" r="4.5" fill="none" stroke="#555" stroke-width="0.2" stroke-dasharray="0.6 0.4"/>
 <circle cx="99.82" cy="126.50" r="1.0" fill="#111"/>
 <text x="101.12" y="125.20" font-size="2.6" fill="#000">H13A</text>
-<circle cx="141.75" cy="141.50" r="4.5" fill="none" stroke="#555" stroke-width="0.2" stroke-dasharray="0.6 0.4"/>
-<circle cx="141.75" cy="141.50" r="1.0" fill="#111"/>
-<text x="143.05" y="140.20" font-size="2.6" fill="#000">H9A</text>
-<circle cx="141.75" cy="117.50" r="4.5" fill="none" stroke="#555" stroke-width="0.2" stroke-dasharray="0.6 0.4"/>
-<circle cx="141.75" cy="117.50" r="1.0" fill="#111"/>
-<text x="143.05" y="116.20" font-size="2.6" fill="#000">H11A</text>
+<circle cx="140.75" cy="140.50" r="4.5" fill="none" stroke="#555" stroke-width="0.2" stroke-dasharray="0.6 0.4"/>
+<circle cx="140.75" cy="140.50" r="1.0" fill="#111"/>
+<text x="142.05" y="139.20" font-size="2.6" fill="#000">H10A</text>
+<circle cx="140.75" cy="118.50" r="4.5" fill="none" stroke="#555" stroke-width="0.2" stroke-dasharray="0.6 0.4"/>
+<circle cx="140.75" cy="118.50" r="1.0" fill="#111"/>
+<text x="142.05" y="117.20" font-size="2.6" fill="#000">H11A</text>
 <circle cx="126.75" cy="130.50" r="4.5" fill="none" stroke="#555" stroke-width="0.2" stroke-dasharray="0.6 0.4"/>
 <circle cx="126.75" cy="130.50" r="1.0" fill="#111"/>
 <text x="128.05" y="129.20" font-size="2.6" fill="#000">H12A</text>
-<text x="93.69" y="7.91" font-size="5" font-weight="bold" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="0.3" paint-order="stroke">01</text>
-<text x="93.69" y="11.91" font-size="3" text-anchor="middle" fill="#333">step 6</text>
-<text x="23.50" y="14.43" font-size="5" font-weight="bold" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="0.3" paint-order="stroke">02</text>
-<text x="23.50" y="18.43" font-size="3" text-anchor="middle" fill="#333">step 1</text>
-<text x="61.87" y="9.15" font-size="5" font-weight="bold" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="0.3" paint-order="stroke">03</text>
-<text x="61.87" y="13.15" font-size="3" text-anchor="middle" fill="#333">step 5</text>
-<text x="76.94" y="40.53" font-size="5" font-weight="bold" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="0.3" paint-order="stroke">04</text>
-<text x="76.94" y="44.53" font-size="3" text-anchor="middle" fill="#333">step 22</text>
-<text x="106.23" y="38.92" font-size="5" font-weight="bold" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="0.3" paint-order="stroke">05</text>
-<text x="106.23" y="42.92" font-size="3" text-anchor="middle" fill="#333">step 15</text>
-<text x="131.08" y="8.13" font-size="5" font-weight="bold" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="0.3" paint-order="stroke">06</text>
-<text x="131.08" y="12.13" font-size="3" text-anchor="middle" fill="#333">step 4</text>
-<text x="10.06" y="57.28" font-size="5" font-weight="bold" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="0.3" paint-order="stroke">07</text>
-<text x="10.06" y="61.28" font-size="3" text-anchor="middle" fill="#333">step 7</text>
-<text x="53.08" y="58.67" font-size="5" font-weight="bold" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="0.3" paint-order="stroke">08</text>
-<text x="53.08" y="62.67" font-size="3" text-anchor="middle" fill="#333">step 19</text>
+<text x="93.53" y="7.97" font-size="5" font-weight="bold" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="0.3" paint-order="stroke">01</text>
+<text x="93.53" y="11.97" font-size="3" text-anchor="middle" fill="#333">step 9</text>
+<text x="23.27" y="14.23" font-size="5" font-weight="bold" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="0.3" paint-order="stroke">02</text>
+<text x="23.27" y="18.23" font-size="3" text-anchor="middle" fill="#333">step 1</text>
+<text x="62.07" y="9.26" font-size="5" font-weight="bold" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="0.3" paint-order="stroke">03</text>
+<text x="62.07" y="13.26" font-size="3" text-anchor="middle" fill="#333">step 11</text>
+<text x="76.93" y="40.55" font-size="5" font-weight="bold" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="0.3" paint-order="stroke">04</text>
+<text x="76.93" y="44.55" font-size="3" text-anchor="middle" fill="#333">step 22</text>
+<text x="106.24" y="38.91" font-size="5" font-weight="bold" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="0.3" paint-order="stroke">05</text>
+<text x="106.24" y="42.91" font-size="3" text-anchor="middle" fill="#333">step 15</text>
+<text x="131.11" y="8.12" font-size="5" font-weight="bold" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="0.3" paint-order="stroke">06</text>
+<text x="131.11" y="12.12" font-size="3" text-anchor="middle" fill="#333">step 4</text>
+<text x="10.03" y="57.16" font-size="5" font-weight="bold" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="0.3" paint-order="stroke">07</text>
+<text x="10.03" y="61.16" font-size="3" text-anchor="middle" fill="#333">step 5</text>
+<text x="53.11" y="58.62" font-size="5" font-weight="bold" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="0.3" paint-order="stroke">08</text>
+<text x="53.11" y="62.62" font-size="3" text-anchor="middle" fill="#333">step 19</text>
 <text x="135.76" y="40.42" font-size="5" font-weight="bold" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="0.3" paint-order="stroke">09</text>
-<text x="135.76" y="44.42" font-size="3" text-anchor="middle" fill="#333">step 8</text>
-<text x="29.94" y="69.54" font-size="5" font-weight="bold" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="0.3" paint-order="stroke">10</text>
-<text x="29.94" y="73.54" font-size="3" text-anchor="middle" fill="#333">step 17</text>
-<text x="64.01" y="92.34" font-size="5" font-weight="bold" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="0.3" paint-order="stroke">11</text>
-<text x="64.01" y="96.34" font-size="3" text-anchor="middle" fill="#333">step 21</text>
-<text x="81.08" y="60.07" font-size="5" font-weight="bold" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="0.3" paint-order="stroke">12</text>
-<text x="81.08" y="64.07" font-size="3" text-anchor="middle" fill="#333">step 23</text>
-<text x="111.50" y="69.56" font-size="5" font-weight="bold" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="0.3" paint-order="stroke">13</text>
-<text x="111.50" y="73.56" font-size="3" text-anchor="middle" fill="#333">step 20</text>
-<text x="137.27" y="76.45" font-size="5" font-weight="bold" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="0.3" paint-order="stroke">14</text>
-<text x="137.27" y="80.45" font-size="3" text-anchor="middle" fill="#333">step 11</text>
-<text x="13.10" y="98.21" font-size="5" font-weight="bold" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="0.3" paint-order="stroke">15</text>
-<text x="13.10" y="102.21" font-size="3" text-anchor="middle" fill="#333">step 16</text>
-<text x="40.66" y="97.15" font-size="5" font-weight="bold" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="0.3" paint-order="stroke">16</text>
-<text x="40.66" y="101.15" font-size="3" text-anchor="middle" fill="#333">step 12</text>
-<text x="93.79" y="94.38" font-size="5" font-weight="bold" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="0.3" paint-order="stroke">17</text>
-<text x="93.79" y="98.38" font-size="3" text-anchor="middle" fill="#333">step 18</text>
-<text x="117.73" y="111.02" font-size="5" font-weight="bold" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="0.3" paint-order="stroke">18</text>
-<text x="117.73" y="115.02" font-size="3" text-anchor="middle" fill="#333">step 13</text>
-<text x="15.69" y="136.99" font-size="5" font-weight="bold" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="0.3" paint-order="stroke">19</text>
-<text x="15.69" y="140.99" font-size="3" text-anchor="middle" fill="#333">step 3</text>
-<text x="49.96" y="137.07" font-size="5" font-weight="bold" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="0.3" paint-order="stroke">20</text>
-<text x="49.96" y="141.07" font-size="3" text-anchor="middle" fill="#333">step 9</text>
-<text x="75.63" y="132.63" font-size="5" font-weight="bold" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="0.3" paint-order="stroke">21</text>
-<text x="75.63" y="136.63" font-size="3" text-anchor="middle" fill="#333">step 14</text>
-<text x="100.65" y="138.77" font-size="5" font-weight="bold" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="0.3" paint-order="stroke">22</text>
-<text x="100.65" y="142.77" font-size="3" text-anchor="middle" fill="#333">step 10</text>
-<text x="135.14" y="139.20" font-size="5" font-weight="bold" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="0.3" paint-order="stroke">23</text>
-<text x="135.14" y="143.20" font-size="3" text-anchor="middle" fill="#333">step 2</text>
+<text x="135.76" y="44.42" font-size="3" text-anchor="middle" fill="#333">step 6</text>
+<text x="29.95" y="69.56" font-size="5" font-weight="bold" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="0.3" paint-order="stroke">10</text>
+<text x="29.95" y="73.56" font-size="3" text-anchor="middle" fill="#333">step 17</text>
+<text x="64.04" y="92.28" font-size="5" font-weight="bold" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="0.3" paint-order="stroke">11</text>
+<text x="64.04" y="96.28" font-size="3" text-anchor="middle" fill="#333">step 21</text>
+<text x="81.08" y="59.99" font-size="5" font-weight="bold" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="0.3" paint-order="stroke">12</text>
+<text x="81.08" y="63.99" font-size="3" text-anchor="middle" fill="#333">step 23</text>
+<text x="111.44" y="69.50" font-size="5" font-weight="bold" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="0.3" paint-order="stroke">13</text>
+<text x="111.44" y="73.50" font-size="3" text-anchor="middle" fill="#333">step 20</text>
+<text x="137.23" y="76.61" font-size="5" font-weight="bold" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="0.3" paint-order="stroke">14</text>
+<text x="137.23" y="80.61" font-size="3" text-anchor="middle" fill="#333">step 7</text>
+<text x="13.14" y="98.13" font-size="5" font-weight="bold" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="0.3" paint-order="stroke">15</text>
+<text x="13.14" y="102.13" font-size="3" text-anchor="middle" fill="#333">step 16</text>
+<text x="40.64" y="97.16" font-size="5" font-weight="bold" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="0.3" paint-order="stroke">16</text>
+<text x="40.64" y="101.16" font-size="3" text-anchor="middle" fill="#333">step 12</text>
+<text x="93.72" y="94.30" font-size="5" font-weight="bold" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="0.3" paint-order="stroke">17</text>
+<text x="93.72" y="98.30" font-size="3" text-anchor="middle" fill="#333">step 18</text>
+<text x="117.64" y="111.08" font-size="5" font-weight="bold" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="0.3" paint-order="stroke">18</text>
+<text x="117.64" y="115.08" font-size="3" text-anchor="middle" fill="#333">step 13</text>
+<text x="15.66" y="137.02" font-size="5" font-weight="bold" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="0.3" paint-order="stroke">19</text>
+<text x="15.66" y="141.02" font-size="3" text-anchor="middle" fill="#333">step 2</text>
+<text x="49.97" y="136.89" font-size="5" font-weight="bold" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="0.3" paint-order="stroke">20</text>
+<text x="49.97" y="140.89" font-size="3" text-anchor="middle" fill="#333">step 10</text>
+<text x="75.62" y="132.61" font-size="5" font-weight="bold" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="0.3" paint-order="stroke">21</text>
+<text x="75.62" y="136.61" font-size="3" text-anchor="middle" fill="#333">step 14</text>
+<text x="100.62" y="138.90" font-size="5" font-weight="bold" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="0.3" paint-order="stroke">22</text>
+<text x="100.62" y="142.90" font-size="3" text-anchor="middle" fill="#333">step 8</text>
+<text x="135.12" y="139.16" font-size="5" font-weight="bold" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="0.3" paint-order="stroke">23</text>
+<text x="135.12" y="143.16" font-size="3" text-anchor="middle" fill="#333">step 3</text>
 <text x="0" y="154.0" font-size="3">Front view. Pin code Hxx = seat height xx mm above base. Insert all pins, then place plates in step order.</text>
 </svg>

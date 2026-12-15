@@ -255,6 +255,72 @@ def effective_tilt_max(cfg: Config, lib: PinLibrary) -> float:
     return lim
 
 
+def tilt_feasible_intervals(cfg, lib: PinLibrary, tilt_err_deg: float = 0.7) -> list[tuple[float, float]]:
+    """R5-08: degrees. UNION of the exact worst-case head windows (catalogue
+    reference tilt error) intersected with [0, requested / thin-sheet limit]
+    - a per-piece PLANNING prefilter only. The final head of every pin is
+    still checked with the piece's own certified tilt error
+    (choose_head_worst, tolerance.worst_head); the product capability (25 deg,
+    contiguous from 0) is reported separately by the tilt_capability gate."""
+    lim = cfg.tilt_max_deg
+    if not lib.single:
+        return [(0.0, lim)]
+    lim = min(lim, math.degrees(lib.max_tilt_for(cfg.acrylic_t - cfg.tolerances.acrylic_t)))
+    key = (cfg.acrylic_t, lim, tilt_err_deg, id(cfg.tolerances), id(cfg.pins))
+    cache = getattr(lib, "_tilt_union_cache", None)
+    if cache is None:
+        cache = lib._tilt_union_cache = {}
+    if key in cache:
+        return cache[key]
+    from .worstcase import tilt_capability
+    cap = tilt_capability(cfg, lib, cfg.acrylic_t, tilt_err_deg, worst=True)
+    iv = sorted((max(0.0, w[0]), min(lim, w[1])) for w in cap["windows_deg"].values()
+                if w is not None and w[0] <= lim)
+    merged: list[list[float]] = []
+    for a, b in iv:
+        if merged and a <= merged[-1][1] + 1e-9:
+            merged[-1][1] = max(merged[-1][1], b)
+        else:
+            merged.append([a, b])
+    out = [(a, b) for a, b in merged if b >= a]
+    cache[key] = out
+    return out
+
+
+def project_tilt_deg(deg: float, intervals, margin: float = 1e-3) -> float:
+    """Nearest tilt (deg) inside the union of intervals (kept strictly inside
+    by margin when projected); deg itself if already feasible."""
+    if not intervals:
+        return 0.0
+    best = None
+    for a, b in intervals:
+        if a <= deg <= b:
+            return deg
+        x = min(max(deg, a + margin), max(a + margin, b - margin)) if b - a > 2 * margin else 0.5 * (a + b)
+        if best is None or abs(x - deg) < abs(best - deg):
+            best = x
+    return best
+
+
+def slope_distance(slope: float, intervals) -> float:
+    """Distance (tan units) of a slope from the feasible tilt union."""
+    if not intervals:
+        return slope
+    d = min((0.0 if math.tan(math.radians(a)) <= slope <= math.tan(math.radians(b)) + 1e-9 else
+             min(abs(slope - math.tan(math.radians(a))), abs(slope - math.tan(math.radians(b)))))
+            for a, b in intervals)
+    return d
+
+
+def plane_with_tilt(pl: Plane, deg: float) -> Plane:
+    """Same centre, height and azimuth; slope set to tan(deg)."""
+    s = pl.slope
+    if s < 1e-12:
+        return Plane(pl.cx, pl.cy, pl.zc, pl.gx, pl.gy)
+    k = math.tan(math.radians(deg)) / s
+    return Plane(pl.cx, pl.cy, pl.zc, pl.gx * k, pl.gy * k)
+
+
 def worst_tilt_max(cfg, lib: PinLibrary, tilt_err_deg: float = 0.7, step: float = 0.05) -> float:
     """Degrees: end of the CONTIGUOUS worst-case feasible range from 0 (R3 #4),
     computed from the exact head windows (R4-02, bisection, no sampling),
@@ -299,17 +365,21 @@ def solve_seats(poly_xy: np.ndarray, desired: Plane, pins_xy: list[np.ndarray], 
     t = cfg.acrylic_t
     t_min = t - cfg.tolerances.acrylic_t
     tmax = math.tan(math.radians(effective_tilt_max(cfg, lib))) + 1e-9
+    intervals = tilt_feasible_intervals(cfg, lib)
     V = np.asarray(poly_xy, float)
     zd = desired.z(V[:, 0], V[:, 1])
     cx, cy = desired.cx, desired.cy
+    art_in = desired
+    # R5-08: target = the art plane with its tilt projected onto the UNION of
+    # the feasible head windows (an 18 deg art plane may use the 3.2 head);
+    # if snapping around it cannot satisfy every limit, the contiguous-from-0
+    # target is tried as well and the better (violation, art error) wins.
+    # The art error is always measured against the plane given here (zd).
+    targets = [plane_with_tilt(desired, project_tilt_deg(math.degrees(desired.tilt), intervals))]
     if desired.slope > tmax:
-        # R4-02: the art asks for more tilt than the worst-case contiguous
-        # capability. Snap around the art plane with its slope clamped to
-        # the capability (same azimuth, same centre height); the art error
-        # is still measured against the ORIGINAL art plane (zd) and the
-        # shortfall is reported by the caller (tilt_capability gate).
-        k_s = (tmax - 1e-6) / desired.slope
-        desired = Plane(cx, cy, desired.zc, desired.gx * k_s, desired.gy * k_s)
+        targets.append(plane_with_tilt(desired, math.degrees(math.atan(tmax - 1e-6))))
+
+    state = {"best": None}
 
     def heads_for(plane, seats):
         if not lib.single:
@@ -322,11 +392,12 @@ def solve_seats(poly_xy: np.ndarray, desired: Plane, pins_xy: list[np.ndarray], 
         top = plane.z(V[:, 0], V[:, 1])
         bot3 = top - t * plane.normal[2]
         viol = 0.0
-        viol += max(0.0, plane.slope - tmax) * 100
+        viol += slope_distance(plane.slope, intervals) * 100
         viol += max(0.0, cfg.h_min - float(bot3.min()))
         viol += max(0.0, float(top.max()) - cfg.h_max)
         cost = float(np.sqrt(np.mean((top - zd) ** 2)))
-        if seats is not None and lib.single and (best is None or (round(viol, 9), round(cost, 9)) < best[0]):
+        cur = state["best"]
+        if seats is not None and lib.single and (cur is None or (round(viol, 9), round(cost, 9)) < cur[0]):
             viol += sum(1.0 for h in heads_for(plane, seats) if h is None)
         return viol, cost
 
@@ -344,6 +415,25 @@ def solve_seats(poly_xy: np.ndarray, desired: Plane, pins_xy: list[np.ndarray], 
     best = None
     evaluated = 0
     k_used = levels[0]
+    target_used = targets[0]
+    for desired in targets:
+        if best is not None and best[0][0] <= 1e-6:
+            break
+        best_before = best
+        best, evaluated, k_used = _snap_search(desired, best, evaluated, k_used, pins_xy, lib, t, cx, cy,
+                                               evaluate, levels, state)
+        if best is not best_before:
+            target_used = desired
+    if best is None:
+        raise DegenerateSupport("no valid support combination")
+    (v, c), pl, seats = best
+    return pl, seats, {"violation": v, "rms_to_art": c, "heads": heads_for(pl, seats), "k_used": k_used,
+                       "combinations": evaluated, "art_tilt_in_deg": round(math.degrees(art_in.tilt), 4),
+                       "target_tilt_deg": round(math.degrees(target_used.tilt), 4),
+                       "feasible_tilt_union_deg": [list(map(lambda x: round(x, 4), iv)) for iv in intervals]}
+
+
+def _snap_search(desired, best, evaluated, k_used, pins_xy, lib, t, cx, cy, evaluate, levels, state):
     for kk in levels:
         plane = desired
         for _outer in range(3):
@@ -368,16 +458,13 @@ def solve_seats(poly_xy: np.ndarray, desired: Plane, pins_xy: list[np.ndarray], 
                 key = (round(v, 9), round(c, 9))
                 if best is None or key < best[0]:
                     best = (key, pl, list(combo))
+                    state["best"] = best
                     k_used = kk
                     improved = True
             if not improved:
                 break
             plane = best[1]
-    if best is None:
-        raise DegenerateSupport("no valid support combination")
-    (v, c), pl, seats = best
-    return pl, seats, {"violation": v, "rms_to_art": c, "heads": heads_for(pl, seats), "k_used": k_used,
-                       "combinations": evaluated}
+    return best, evaluated, k_used
 
 
 def verify_seating(plane: Plane, pins_xy, seats, lib: PinLibrary, t: float) -> float:

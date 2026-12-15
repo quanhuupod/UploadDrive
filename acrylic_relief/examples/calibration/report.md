@@ -2,13 +2,13 @@
 
 Overall status: **FAIL: worst_case_tolerance, dimensional_accuracy, contact_mechanics, tilt_capability**
 
-Software verdict: **FAIL** (2 errors, 10 warnings; software gates only: nominal_geometry, nominal_collision, worst_case_tolerance, assembly_feasibility)
+Software verdict: **FAIL** (2 errors, 11 warnings; software gates only: nominal_geometry, nominal_collision, worst_case_tolerance, assembly_feasibility)
 
 ## Gates
 
 | gate | status | errors | warnings |
 |---|---|---|---|
-| nominal_geometry | PASS | 0 | 0 |
+| nominal_geometry | PASS | 0 | 1 |
 | nominal_collision | PASS | 0 | 0 |
 | worst_case_tolerance | FAIL | 2 | 0 |
 | assembly_feasibility | PASS | 0 | 0 |
@@ -24,12 +24,12 @@ Software verdict: **FAIL** (2 errors, 10 warnings; software gates only: nominal_
 |---|---|
 | pieces | 3 |
 | pins | 9 |
-| pin_types_used | 3 |
+| pin_types_used | 6 |
 | errors | 2 |
-| warnings | 10 |
-| tilt_deg_max | 10.5 |
-| tilt_deg_mean | 7.0 |
-| min_hole_web_mm | 4.7 |
+| warnings | 11 |
+| tilt_deg_max | 11.32 |
+| tilt_deg_mean | 7.27 |
+| min_hole_web_mm | 4.734 |
 | uncovered_area_mm2 | 3192.0 |
 | uncovered_fraction | 0.3547 |
 | widest_gap_mm | 8.776 |
@@ -42,13 +42,16 @@ Software verdict: **FAIL** (2 errors, 10 warnings; software gates only: nominal_
 
 | code | qty |
 |---|---|
-| H10A | 2 |
-| H13A | 5 |
-| H15A | 2 |
+| H10A | 1 |
+| H11A | 1 |
+| H13A | 4 |
+| H14A | 1 |
+| H15A | 1 |
+| H9A | 1 |
 
 ## Assembly order
 
-02 -> 03 -> 01
+03 -> 02 -> 01
 
 ## Verification status
 
@@ -72,17 +75,18 @@ Software verdict: **FAIL** (2 errors, 10 warnings; software gates only: nominal_
 
 ## Issues
 
+- [warning] assembly-press-lateral: piece:3  press force 20 N at 11.3 deg puts 4.00 N laterally on one pin: peak bending above the short-term screening value 31.547
 - [warning] assembly-press-lateral: piece:2  press force 20 N at 10.5 deg puts 3.71 N laterally on one pin: peak bending above the short-term screening value 31.603
-- [warning] assembly-press-lateral: piece:3  press force 20 N at 10.5 deg puts 3.71 N laterally on one pin: peak bending above the short-term screening value 31.603
 - [warning] support-loss-mechanism: piece:1  with one pin out of contact the remaining pins cannot hold the plate statically (rotation about the line through them): retention must be proven physically (kit B13) 
 - [warning] support-loss-mechanism: piece:2  with one pin out of contact the remaining pins cannot hold the plate statically (rotation about the line through them): retention must be proven physically (kit B13) 
 - [warning] seat-contact-regime: piece:2  press: elastic Hertz not applicable (outside Hertz validity (contact not small vs radius), elastic-plastic (p0 > 1.6 Y)); contact UNVALIDATED - needs kit B5/B6 
 - [warning] seat-contact-stress: piece:2  press: Hertz p0 above the assumed PETG yield or tensile edge estimate above the assumed crazing stress (analytical; UNVALIDATED) 125.71
 - [warning] support-loss-mechanism: piece:3  with one pin out of contact the remaining pins cannot hold the plate statically (rotation about the line through them): retention must be proven physically (kit B13) 
 - [warning] seat-contact-regime: piece:3  press: elastic Hertz not applicable (outside Hertz validity (contact not small vs radius), elastic-plastic (p0 > 1.6 Y)); contact UNVALIDATED - needs kit B5/B6 
-- [warning] seat-contact-stress: piece:3  press: Hertz p0 above the assumed PETG yield or tensile edge estimate above the assumed crazing stress (analytical; UNVALIDATED) 125.71
+- [warning] seat-contact-stress: piece:3  press: Hertz p0 above the assumed PETG yield or tensile edge estimate above the assumed crazing stress (analytical; UNVALIDATED) 127.56
+- [warning] flat-stability: piece:3  COM outside support triangle; relies on retention while assembling 
 - [error] tolerance-bearing_contour_ok: pin:02.2  bearing_contour_ok fails in the worst case of the tolerance profile (assumed (not measured)) 
-- [error] tolerance-bearing_contour_ok: pin:03.2  bearing_contour_ok fails in the worst case of the tolerance profile (assumed (not measured)) 
+- [error] tolerance-bearing_contour_ok: pin:03.1  bearing_contour_ok fails in the worst case of the tolerance profile (assumed (not measured)) 
 - [warning] base-hanging:   no keyholes: the hanging method is not modelled 
 
 ## Build notes
@@ -93,5 +97,5 @@ Software verdict: **FAIL** (2 errors, 10 warnings; software gates only: nominal_
 ## Export summary
 
 ```
-{'sheets': {'#2a9d8f': {'pieces': 1, 'sheets': 1}, '#e9c46a': {'pieces': 1, 'sheets': 1}, '#e76f51': {'pieces': 1, 'sheets': 1}}, 'pins': {'H13A': 5, 'H10A': 2, 'H15A': 2}}
+{'sheets': {'#2a9d8f': {'pieces': 1, 'sheets': 1}, '#e9c46a': {'pieces': 1, 'sheets': 1}, '#e76f51': {'pieces': 1, 'sheets': 1}}, 'pins': {'H13A': 4, 'H10A': 1, 'H15A': 1, 'H9A': 1, 'H14A': 1, 'H11A': 1}}
 ```

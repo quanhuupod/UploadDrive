@@ -188,7 +188,7 @@ def hole_allowances(cfg, lib: PinLibrary, pins_xy, seats, heads, roles, mode: st
 
     def r_allow(k):
         if ribs_center(cfg, lib, seats[k]):
-            return _comb([e[k], hp], mode)
+            return _comb([e[k], hp, tp.rib_centering_error], mode)
         return _comb([e[k], hp, cfg.pins.hole_clearance + lmc + tp.tol("head_d") / 2], mode)
     rA, rB = r_allow(a), r_allow(b)
     LAB = float(np.linalg.norm(P[b] - P[a]))
@@ -200,7 +200,7 @@ def hole_allowances(cfg, lib: PinLibrary, pins_xy, seats, heads, roles, mode: st
         dth = plate_tilt_error(cfg, lib, plane, P, seats)
         for k in range(len(P)):
             L3 = float(np.linalg.norm(P[k] - P[a])) / max(cos, 1e-6)
-            sig[k] = plane_change_stretch(L3, plane.tilt, dth)
+            sig[k] = plane_change_stretch(L3, plane.tilt, dth, use="stretch_holes")
     rB = rB + sig[b]
     dirAB = (P[b] - P[a]) / max(LAB, 1e-9)
     out[b]["slot_half"] = _comb([rA, e[b], hp], mode) + sig[b]

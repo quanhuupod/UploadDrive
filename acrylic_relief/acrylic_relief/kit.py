@@ -111,6 +111,18 @@ SHEETS = {
                                     "seat_height_2_mm", "seat_height_3_mm", "tilt_deg", "drift_mm", "notes"],
     "B15_batch_variation.csv": ["batch", "within_or_between", "sample", "quantity", "value", "unit",
                                 "instrument", "notes"],
+    # R5: A/B centring is NOT exact (elastic ribs) - measure the axis shift
+    "A20_rib_centre_shift.csv": ["pin_id", "role(A|B)", "hole_id", "axis_x_before_mm", "axis_y_before_mm",
+                                 "axis_x_after_mm", "axis_y_after_mm", "centre_shift_mm", "insert_force_N",
+                                 "instrument", "notes"],
+    # R5: ONE 3-pin plate coupon before any full artwork; tilt set points
+    # around the exact window boundaries 0, 12, 13.42, 18, 19.95, 25 deg
+    "B16_single_plate_coupon.csv": ["coupon", "tilt_set_deg(0|12|13.42|18|19.95|25)", "sku_A", "sku_B", "sku_C",
+                                    "seat_height_A_mm", "seat_height_B_mm", "seat_height_C_mm",
+                                    "local_flatness_A_mm", "local_flatness_B_mm", "local_flatness_C_mm",
+                                    "tilt_measured_deg", "normal_angle_error_deg", "height_error_mm",
+                                    "drift_x_mm", "drift_y_mm", "head_visible(y/n)", "engagement_ok(y/n)",
+                                    "force_direction(-Z|normal)", "notes"],
 }
 
 # physical acceptance thresholds, fixed BEFORE measuring (R2 F) - never

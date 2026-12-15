@@ -122,3 +122,11 @@ python -m acrylic_relief build data/portrait_voronoi.json --config configs/calib
   - B15: biến động trong lô và giữa các lô.
 - **Hai hướng lực ép:** A13 đo cả ép theo −Z và ép theo pháp tuyến. Mô hình R4 dùng F·tanθ (đệm không ma sát) làm giá trị sàng lọc. Đó không phải cận trên tổng quát, vì ma sát hoặc lực tay đẩy ngang có thể làm lực ngang lớn hơn.
 - **Không** dùng min/max hay ±3σ của vài mẫu làm dung sai sản xuất được đảm bảo. Bước `calibrate` chỉ tạo profile giả định có ghi nguồn, không phải chứng nhận năng lực quy trình.
+
+
+## Bổ sung R5
+
+- **A20_rib_centre_shift**: đo vị trí trục chốt A/B *trước và sau* khi ép gân. Gân đàn hồi không định tâm chính xác. Với hai lò xo đối nhau có độ dôi I: x = I(k2 − k1)/(k1 + k2); ví dụ I = 0,16, k2 = 2k1 cho x ≈ 0,053 mm. Engine dùng `tolerances.rib_centering_error` = 0 (lý tưởng). Mọi giá trị khác 0 là giả định độ nhạy, UNVALIDATED cho tới khi có số đo.
+- **B16_single_plate_coupon**: **một** tấm 3 chốt trước bất kỳ tranh hoàn chỉnh nào. Đặt góc 0 / 12 / 13,42 / 18 / 19,95 / 25° (quanh các biên cửa sổ SKU chính xác). Đo chiều cao ghế thực, flatness cục bộ tại 3 điểm tựa, góc giữa pháp tuyến thực và danh nghĩa (không phải hiệu hai góc nghiêng), drift và đầu chốt lộ. Lực theo −Z và theo pháp tuyến.
+- Ưu tiên đo: chiều cao vai lắp thực + flatness cục bộ → độ lệch tâm A/B sau khi ép gân → sai số tâm lỗ / trục chốt → chiều dài đầu + chamfer → lực–dịch chuyển + rút → độ cứng chốt → hư hại tiếp xúc + rão.
+- Không dùng min/max của vài mẫu làm dung sai bảo đảm.

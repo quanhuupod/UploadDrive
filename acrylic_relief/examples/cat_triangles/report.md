@@ -2,15 +2,15 @@
 
 Overall status: **FAIL: nominal_geometry, worst_case_tolerance, dimensional_accuracy, contact_mechanics, tilt_capability**
 
-Software verdict: **FAIL** (19 errors, 78 warnings; software gates only: nominal_geometry, nominal_collision, worst_case_tolerance, assembly_feasibility)
+Software verdict: **FAIL** (15 errors, 77 warnings; software gates only: nominal_geometry, nominal_collision, worst_case_tolerance, assembly_feasibility)
 
 ## Gates
 
 | gate | status | errors | warnings |
 |---|---|---|---|
-| nominal_geometry | FAIL | 1 | 8 |
+| nominal_geometry | FAIL | 1 | 7 |
 | nominal_collision | PASS | 0 | 0 |
-| worst_case_tolerance | FAIL | 18 | 0 |
+| worst_case_tolerance | FAIL | 14 | 0 |
 | assembly_feasibility | PASS | 0 | 1 |
 | dimensional_accuracy | FAIL | 0 | 0 |
 | mechanical_screening | PASS (screening, assumed data) | 0 | 35 |
@@ -25,14 +25,14 @@ Software verdict: **FAIL** (19 errors, 78 warnings; software gates only: nominal
 | pieces | 18 |
 | pins | 54 |
 | pin_types_used | 11 |
-| errors | 19 |
-| warnings | 78 |
-| tilt_deg_max | 10.62 |
-| tilt_deg_mean | 5.36 |
-| min_hole_web_mm | 2.518 |
-| uncovered_area_mm2 | 3533.88 |
-| uncovered_fraction | 0.1571 |
-| widest_gap_mm | 6.398 |
+| errors | 15 |
+| warnings | 77 |
+| tilt_deg_max | 11.1 |
+| tilt_deg_mean | 5.39 |
+| min_hole_web_mm | 2.531 |
+| uncovered_area_mm2 | 3227.79 |
+| uncovered_fraction | 0.1435 |
+| widest_gap_mm | 5.81 |
 | own_pin_contact_max_distance | 0.0102 |
 | software_verdict | FAIL |
 | software_verdict_scope | software gates only: nominal_geometry, nominal_collision, worst_case_tolerance, assembly_feasibility |
@@ -56,7 +56,7 @@ Software verdict: **FAIL** (19 errors, 78 warnings; software gates only: nominal
 
 ## Assembly order
 
-01 -> 05 -> 13 -> 11 -> 12 -> 07 -> 17 -> 18 -> 08 -> 14 -> 15 -> 02 -> 04 -> 06 -> 03 -> 10 -> 16 -> 09
+01 -> 05 -> 13 -> 11 -> 12 -> 07 -> 17 -> 18 -> 08 -> 02 -> 14 -> 15 -> 04 -> 06 -> 03 -> 10 -> 16 -> 09
 
 ## Verification status
 
@@ -68,7 +68,7 @@ Software verdict: **FAIL** (19 errors, 78 warnings; software gates only: nominal
 | Each plate rests on its 3 shoulders (analytic solver, fillet contact; contact location mesh-checked) | software-verified |
 | Base holes coincide with pin axes (same source data) | software-verified |
 | Assembly path exists (exact swept volumes of the vertical drop, no cycle, no fixed-pin block) | software-verified |
-| Fits / bearing (on the real hole contour) / usable head engagement / gaps in the WORST case of the tolerance profile | software-FAILED (gap-too-large, piece-piece, tolerance-bearing_contour_ok) against ASSUMED tolerances - NOT verified - needs physical prototype |
+| Fits / bearing (on the real hole contour) / usable head engagement / gaps in the WORST case of the tolerance profile | software-FAILED (gap-too-large, tolerance-bearing_contour_ok) against ASSUMED tolerances - NOT verified - needs physical prototype |
 | Contact mechanics at the shoulder (Hertz, elliptical) | UNRESOLVED blocker - analytical only - NOT verified - needs physical prototype |
 | Pin stresses (analytical, knocked-down allowable) | analytical only - NOT verified - needs physical prototype |
 | Regenerable from design.json | software-verified |
@@ -80,8 +80,7 @@ Software verdict: **FAIL** (19 errors, 78 warnings; software gates only: nominal
 
 ## Issues
 
-- [error] piece-piece: piece:8 piece:12 nominal gap < residual gap + worst-case closure 
-- [warning] assembly-press-lateral: piece:1  press force 20 N at 10.6 deg puts 3.75 N laterally on one pin: peak bending above the short-term screening value 32.003
+- [warning] assembly-press-lateral: piece:1  press force 20 N at 11.1 deg puts 3.93 N laterally on one pin: peak bending above the short-term screening value 33.61
 - [warning] assembly-press-lateral: piece:5  press force 20 N at 7.6 deg puts 2.65 N laterally on one pin: peak bending above the short-term screening value 24.03
 - [warning] assembly-press-lateral: piece:13  press force 20 N at 6.0 deg puts 2.09 N laterally on one pin: peak bending above the short-term screening value 21.703
 - [warning] assembly-press-lateral: piece:11  press force 20 N at 9.8 deg puts 3.46 N laterally on one pin: peak bending above the short-term screening value 39.025
@@ -90,9 +89,9 @@ Software verdict: **FAIL** (19 errors, 78 warnings; software gates only: nominal
 - [warning] assembly-press-lateral: piece:17  press force 20 N at 5.7 deg puts 2.00 N laterally on one pin: peak bending above the short-term screening value 27.685
 - [warning] assembly-press-lateral: piece:18  press force 20 N at 5.2 deg puts 1.81 N laterally on one pin: peak bending above the short-term screening value 23.723
 - [warning] assembly-press-lateral: piece:8  press force 20 N at 3.4 deg puts 1.18 N laterally on one pin: peak bending above the short-term screening value 15.352
+- [warning] assembly-press-lateral: piece:2  press force 20 N at 4.9 deg puts 1.73 N laterally on one pin: peak bending above the short-term screening value 22.583
 - [warning] assembly-press-lateral: piece:14  press force 20 N at 3.2 deg puts 1.13 N laterally on one pin: peak bending above the short-term screening value 15.522
 - [warning] assembly-press-lateral: piece:15  press force 20 N at 3.4 deg puts 1.18 N laterally on one pin: peak bending above the short-term screening value 15.335
-- [warning] assembly-press-lateral: piece:2  press force 20 N at 4.9 deg puts 1.73 N laterally on one pin: peak bending above the short-term screening value 22.583
 - [warning] assembly-press-lateral: piece:4  press force 20 N at 5.0 deg puts 1.74 N laterally on one pin: peak bending above the short-term screening value 23.988
 - [warning] assembly-press-lateral: piece:6  press force 20 N at 5.0 deg puts 1.76 N laterally on one pin: peak bending above the short-term screening value 25.512
 - [warning] assembly-press-lateral: piece:3  press force 20 N at 3.2 deg puts 1.11 N laterally on one pin: peak bending above the short-term screening value 14.438
@@ -100,7 +99,7 @@ Software verdict: **FAIL** (19 errors, 78 warnings; software gates only: nominal
 - [warning] assembly-press-lateral: piece:16  press force 20 N at 3.1 deg puts 1.07 N laterally on one pin: peak bending above the short-term screening value 15.393
 - [warning] support-loss-mechanism: piece:1  with one pin out of contact the remaining pins cannot hold the plate statically (rotation about the line through them): retention must be proven physically (kit B13) 
 - [warning] seat-contact-regime: piece:1  press: elastic Hertz not applicable (outside Hertz validity (contact not small vs radius), elastic-plastic (p0 > 1.6 Y)); contact UNVALIDATED - needs kit B5/B6 
-- [warning] seat-contact-stress: piece:1  press: Hertz p0 above the assumed PETG yield or tensile edge estimate above the assumed crazing stress (analytical; UNVALIDATED) 125.99
+- [warning] seat-contact-stress: piece:1  press: Hertz p0 above the assumed PETG yield or tensile edge estimate above the assumed crazing stress (analytical; UNVALIDATED) 127.09
 - [warning] support-loss-mechanism: piece:2  with one pin out of contact the remaining pins cannot hold the plate statically (rotation about the line through them): retention must be proven physically (kit B13) 
 - [warning] seat-contact-regime: piece:2  press: elastic Hertz not applicable (outside Hertz validity (contact not small vs radius), elastic-plastic (p0 > 1.6 Y)); contact UNVALIDATED - needs kit B5/B6 
 - [warning] seat-contact-stress: piece:2  press: Hertz p0 above the assumed PETG yield or tensile edge estimate above the assumed crazing stress (analytical; UNVALIDATED) 108.73
@@ -150,23 +149,19 @@ Software verdict: **FAIL** (19 errors, 78 warnings; software gates only: nominal
 - [warning] support-loss-mechanism: piece:18  with one pin out of contact the remaining pins cannot hold the plate statically (rotation about the line through them): retention must be proven physically (kit B13) 
 - [warning] seat-contact-regime: piece:18  press: elastic Hertz not applicable (outside Hertz validity (contact not small vs radius), elastic-plastic (p0 > 1.6 Y)); contact UNVALIDATED - needs kit B5/B6 
 - [warning] seat-contact-stress: piece:18  press: Hertz p0 above the assumed PETG yield or tensile edge estimate above the assumed crazing stress (analytical; UNVALIDATED) 109.73
+- [warning] flat-stability: piece:1  COM outside support triangle; relies on retention while assembling 
 - [warning] flat-stability: piece:2  COM outside support triangle; relies on retention while assembling 
 - [warning] flat-stability: piece:4  COM outside support triangle; relies on retention while assembling 
 - [warning] flat-stability: piece:5  COM outside support triangle; relies on retention while assembling 
 - [warning] flat-stability: piece:6  COM outside support triangle; relies on retention while assembling 
 - [warning] flat-stability: piece:7  COM outside support triangle; relies on retention while assembling 
-- [warning] flat-stability: piece:11  COM outside support triangle; relies on retention while assembling 
-- [warning] flat-stability: piece:12  COM outside support triangle; relies on retention while assembling 
 - [warning] flat-stability: piece:18  COM outside support triangle; relies on retention while assembling 
-- [error] tolerance-bearing_contour_ok: pin:01.2  bearing_contour_ok fails in the worst case of the tolerance profile (assumed (not measured)) 
 - [error] tolerance-bearing_contour_ok: pin:01.3  bearing_contour_ok fails in the worst case of the tolerance profile (assumed (not measured)) 
-- [error] tolerance-bearing_contour_ok: pin:02.3  bearing_contour_ok fails in the worst case of the tolerance profile (assumed (not measured)) 
 - [error] tolerance-bearing_contour_ok: pin:03.1  bearing_contour_ok fails in the worst case of the tolerance profile (assumed (not measured)) 
 - [error] tolerance-bearing_contour_ok: pin:04.2  bearing_contour_ok fails in the worst case of the tolerance profile (assumed (not measured)) 
 - [error] tolerance-bearing_contour_ok: pin:05.2  bearing_contour_ok fails in the worst case of the tolerance profile (assumed (not measured)) 
 - [error] tolerance-bearing_contour_ok: pin:06.3  bearing_contour_ok fails in the worst case of the tolerance profile (assumed (not measured)) 
 - [error] tolerance-bearing_contour_ok: pin:07.2  bearing_contour_ok fails in the worst case of the tolerance profile (assumed (not measured)) 
-- [error] tolerance-bearing_contour_ok: pin:08.2  bearing_contour_ok fails in the worst case of the tolerance profile (assumed (not measured)) 
 - [error] tolerance-bearing_contour_ok: pin:11.3  bearing_contour_ok fails in the worst case of the tolerance profile (assumed (not measured)) 
 - [error] tolerance-bearing_contour_ok: pin:12.2  bearing_contour_ok fails in the worst case of the tolerance profile (assumed (not measured)) 
 - [error] tolerance-bearing_contour_ok: pin:13.2  bearing_contour_ok fails in the worst case of the tolerance profile (assumed (not measured)) 
@@ -175,7 +170,7 @@ Software verdict: **FAIL** (19 errors, 78 warnings; software gates only: nominal
 - [error] tolerance-bearing_contour_ok: pin:16.3  bearing_contour_ok fails in the worst case of the tolerance profile (assumed (not measured)) 
 - [error] tolerance-bearing_contour_ok: pin:17.1  bearing_contour_ok fails in the worst case of the tolerance profile (assumed (not measured)) 
 - [error] tolerance-bearing_contour_ok: pin:18.3  bearing_contour_ok fails in the worst case of the tolerance profile (assumed (not measured)) 
-- [error] gap-too-large:    6.398
+- [error] gap-too-large:    5.81
 - [warning] poka-yoke-partial:   some SKUs can be inserted in another SKU's base holes (worst-case radii): poka-yoke is PARTIAL - see report.poka_yoke.cross_fit_pairs 6
 
 ## Build notes

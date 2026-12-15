@@ -27,13 +27,13 @@ Software verdict: **PASS** (0 errors, 4 warnings; software gates only: nominal_g
 | pin_types_used | 2 |
 | errors | 0 |
 | warnings | 4 |
-| tilt_deg_max | 2.16 |
-| tilt_deg_mean | 2.16 |
-| min_hole_web_mm | 4.708 |
+| tilt_deg_max | 4.32 |
+| tilt_deg_mean | 4.32 |
+| min_hole_web_mm | 4.627 |
 | uncovered_area_mm2 | 564.0 |
 | uncovered_fraction | 0.2256 |
 | widest_gap_mm | 3.513 |
-| own_pin_contact_max_distance | 0.01 |
+| own_pin_contact_max_distance | 0.0102 |
 | software_verdict | PASS |
 | software_verdict_scope | software gates only: nominal_geometry, nominal_collision, worst_case_tolerance, assembly_feasibility |
 | overall_status | FAIL: dimensional_accuracy, contact_mechanics, tilt_capability |
@@ -42,8 +42,8 @@ Software verdict: **PASS** (0 errors, 4 warnings; software gates only: nominal_g
 
 | code | qty |
 |---|---|
-| H7A | 2 |
-| H8A | 1 |
+| H6B | 2 |
+| H8B | 1 |
 
 ## Assembly order
 
@@ -72,8 +72,8 @@ Software verdict: **PASS** (0 errors, 4 warnings; software gates only: nominal_g
 ## Issues
 
 - [warning] support-loss-mechanism: piece:1  with one pin out of contact the remaining pins cannot hold the plate statically (rotation about the line through them): retention must be proven physically (kit B13) 
-- [warning] seat-contact-regime: piece:1  press: elastic Hertz not applicable (near-flat transition, outside Hertz validity (contact not small vs radius), elastic-plastic (p0 > 1.6 Y)); contact UNVALIDATED - needs kit B5/B6 
-- [warning] seat-contact-stress: piece:1  press: Hertz p0 above the assumed PETG yield or tensile edge estimate above the assumed crazing stress (analytical; UNVALIDATED) 92.99
+- [warning] seat-contact-regime: piece:1  press: elastic Hertz not applicable (outside Hertz validity (contact not small vs radius), elastic-plastic (p0 > 1.6 Y)); contact UNVALIDATED - needs kit B5/B6 
+- [warning] seat-contact-stress: piece:1  press: Hertz p0 above the assumed PETG yield or tensile edge estimate above the assumed crazing stress (analytical; UNVALIDATED) 106.02
 - [warning] base-hanging:   no keyholes: the hanging method is not modelled 
 
 ## Build notes
@@ -84,5 +84,5 @@ Software verdict: **PASS** (0 errors, 4 warnings; software gates only: nominal_g
 ## Export summary
 
 ```
-{'sheets': {'#c8c8c8': {'pieces': 1, 'sheets': 1}}, 'pins': {'H7A': 2, 'H8A': 1}}
+{'sheets': {'#c8c8c8': {'pieces': 1, 'sheets': 1}}, 'pins': {'H6B': 2, 'H8B': 1}}
 ```

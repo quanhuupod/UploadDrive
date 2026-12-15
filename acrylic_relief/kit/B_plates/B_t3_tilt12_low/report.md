@@ -29,7 +29,7 @@ Software verdict: **FAIL** (1 errors, 5 warnings; software gates only: nominal_g
 | warnings | 5 |
 | tilt_deg_max | 10.5 |
 | tilt_deg_mean | 10.5 |
-| min_hole_web_mm | 5.338 |
+| min_hole_web_mm | 5.39 |
 | uncovered_area_mm2 | 564.0 |
 | uncovered_fraction | 0.2256 |
 | widest_gap_mm | 3.513 |

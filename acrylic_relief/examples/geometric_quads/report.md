@@ -2,7 +2,7 @@
 
 Overall status: **FAIL: nominal_geometry, worst_case_tolerance, dimensional_accuracy, contact_mechanics, tilt_capability**
 
-Software verdict: **FAIL** (23 errors, 103 warnings; software gates only: nominal_geometry, nominal_collision, worst_case_tolerance, assembly_feasibility)
+Software verdict: **FAIL** (20 errors, 103 warnings; software gates only: nominal_geometry, nominal_collision, worst_case_tolerance, assembly_feasibility)
 
 ## Gates
 
@@ -10,7 +10,7 @@ Software verdict: **FAIL** (23 errors, 103 warnings; software gates only: nomina
 |---|---|---|---|
 | nominal_geometry | FAIL | 1 | 13 |
 | nominal_collision | PASS | 0 | 0 |
-| worst_case_tolerance | FAIL | 22 | 0 |
+| worst_case_tolerance | FAIL | 19 | 0 |
 | assembly_feasibility | PASS | 0 | 1 |
 | dimensional_accuracy | FAIL | 0 | 0 |
 | mechanical_screening | PASS (screening, assumed data) | 0 | 45 |
@@ -25,14 +25,14 @@ Software verdict: **FAIL** (23 errors, 103 warnings; software gates only: nomina
 | pieces | 23 |
 | pins | 69 |
 | pin_types_used | 10 |
-| errors | 23 |
+| errors | 20 |
 | warnings | 103 |
 | tilt_deg_max | 10.49 |
 | tilt_deg_mean | 6.46 |
-| min_hole_web_mm | 2.517 |
-| uncovered_area_mm2 | 4136.79 |
-| uncovered_fraction | 0.1839 |
-| widest_gap_mm | 6.079 |
+| min_hole_web_mm | 2.657 |
+| uncovered_area_mm2 | 3719.25 |
+| uncovered_fraction | 0.1653 |
+| widest_gap_mm | 5.758 |
 | own_pin_contact_max_distance | 0.0103 |
 | software_verdict | FAIL |
 | software_verdict_scope | software gates only: nominal_geometry, nominal_collision, worst_case_tolerance, assembly_feasibility |
@@ -184,11 +184,9 @@ Software verdict: **FAIL** (23 errors, 103 warnings; software gates only: nomina
 - [error] tolerance-bearing_contour_ok: pin:01.1  bearing_contour_ok fails in the worst case of the tolerance profile (assumed (not measured)) 
 - [error] tolerance-bearing_contour_ok: pin:03.2  bearing_contour_ok fails in the worst case of the tolerance profile (assumed (not measured)) 
 - [error] tolerance-bearing_contour_ok: pin:04.2  bearing_contour_ok fails in the worst case of the tolerance profile (assumed (not measured)) 
-- [error] tolerance-bearing_contour_ok: pin:05.2  bearing_contour_ok fails in the worst case of the tolerance profile (assumed (not measured)) 
 - [error] tolerance-bearing_contour_ok: pin:06.1  bearing_contour_ok fails in the worst case of the tolerance profile (assumed (not measured)) 
 - [error] tolerance-bearing_contour_ok: pin:07.2  bearing_contour_ok fails in the worst case of the tolerance profile (assumed (not measured)) 
 - [error] tolerance-bearing_contour_ok: pin:08.1  bearing_contour_ok fails in the worst case of the tolerance profile (assumed (not measured)) 
-- [error] tolerance-bearing_contour_ok: pin:09.3  bearing_contour_ok fails in the worst case of the tolerance profile (assumed (not measured)) 
 - [error] tolerance-bearing_contour_ok: pin:10.2  bearing_contour_ok fails in the worst case of the tolerance profile (assumed (not measured)) 
 - [error] tolerance-bearing_contour_ok: pin:11.1  bearing_contour_ok fails in the worst case of the tolerance profile (assumed (not measured)) 
 - [error] tolerance-bearing_contour_ok: pin:12.1  bearing_contour_ok fails in the worst case of the tolerance profile (assumed (not measured)) 
@@ -196,14 +194,13 @@ Software verdict: **FAIL** (23 errors, 103 warnings; software gates only: nomina
 - [error] tolerance-bearing_contour_ok: pin:15.2  bearing_contour_ok fails in the worst case of the tolerance profile (assumed (not measured)) 
 - [error] tolerance-bearing_contour_ok: pin:16.3  bearing_contour_ok fails in the worst case of the tolerance profile (assumed (not measured)) 
 - [error] tolerance-bearing_contour_ok: pin:17.3  bearing_contour_ok fails in the worst case of the tolerance profile (assumed (not measured)) 
-- [error] tolerance-bearing_contour_ok: pin:18.2  bearing_contour_ok fails in the worst case of the tolerance profile (assumed (not measured)) 
 - [error] tolerance-bearing_contour_ok: pin:18.3  bearing_contour_ok fails in the worst case of the tolerance profile (assumed (not measured)) 
 - [error] tolerance-bearing_contour_ok: pin:19.1  bearing_contour_ok fails in the worst case of the tolerance profile (assumed (not measured)) 
 - [error] tolerance-bearing_contour_ok: pin:20.3  bearing_contour_ok fails in the worst case of the tolerance profile (assumed (not measured)) 
 - [error] tolerance-bearing_contour_ok: pin:21.2  bearing_contour_ok fails in the worst case of the tolerance profile (assumed (not measured)) 
 - [error] tolerance-bearing_contour_ok: pin:22.3  bearing_contour_ok fails in the worst case of the tolerance profile (assumed (not measured)) 
 - [error] tolerance-bearing_contour_ok: pin:23.2  bearing_contour_ok fails in the worst case of the tolerance profile (assumed (not measured)) 
-- [error] gap-too-large:    6.079
+- [error] gap-too-large:    5.758
 - [warning] poka-yoke-partial:   some SKUs can be inserted in another SKU's base holes (worst-case radii): poka-yoke is PARTIAL - see report.poka_yoke.cross_fit_pairs 4
 
 ## Build notes

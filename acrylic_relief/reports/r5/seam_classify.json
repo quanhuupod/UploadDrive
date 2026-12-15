@@ -1,0 +1,2442 @@
+{
+ "portrait_voronoi": {
+  "pairs": 55,
+  "classes": {
+   "CERTIFIED_SAFE": 2,
+   "CERTIFIABLE": 7,
+   "BOUND_INFEASIBLE": 46,
+   "DESIGN_INFEASIBLE": 0,
+   "UNKNOWN": 0
+  },
+  "g_req_max_mm": 4.396,
+  "g_req_median_mm": 2.885,
+  "pairs_g_req_above_2p165": 53,
+  "rows": [
+   {
+    "pair": [
+     1,
+     3
+    ],
+    "g_req_mm": 4.1589,
+    "separation_3d_mm": 3.9065,
+    "visible_opening_mm": 3.5153,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     1,
+     4
+    ],
+    "g_req_mm": 4.3957,
+    "separation_3d_mm": 4.6695,
+    "visible_opening_mm": 3.188,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     1,
+     5
+    ],
+    "g_req_mm": 2.638,
+    "separation_3d_mm": 3.8156,
+    "visible_opening_mm": 3.7994,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     1,
+     6
+    ],
+    "g_req_mm": 3.8677,
+    "separation_3d_mm": 3.378,
+    "visible_opening_mm": 2.9455,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     2,
+     3
+    ],
+    "g_req_mm": 3.8383,
+    "separation_3d_mm": 5.3584,
+    "visible_opening_mm": 5.2474,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     2,
+     7
+    ],
+    "g_req_mm": 3.1395,
+    "separation_3d_mm": 4.4998,
+    "visible_opening_mm": 4.4614,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     2,
+     8
+    ],
+    "g_req_mm": 3.0593,
+    "separation_3d_mm": 4.4877,
+    "visible_opening_mm": 4.4756,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     3,
+     4
+    ],
+    "g_req_mm": 4.0382,
+    "separation_3d_mm": 4.4929,
+    "visible_opening_mm": 4.0004,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     3,
+     8
+    ],
+    "g_req_mm": 3.179,
+    "separation_3d_mm": 3.5986,
+    "visible_opening_mm": 3.5367,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     4,
+     5
+    ],
+    "g_req_mm": 2.9744,
+    "separation_3d_mm": 2.9993,
+    "visible_opening_mm": 2.9093,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     4,
+     8
+    ],
+    "g_req_mm": 3.0109,
+    "separation_3d_mm": 3.6075,
+    "visible_opening_mm": 3.508,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     4,
+     12
+    ],
+    "g_req_mm": 2.8506,
+    "separation_3d_mm": 2.3895,
+    "visible_opening_mm": 2.2563,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     5,
+     6
+    ],
+    "g_req_mm": 2.7296,
+    "separation_3d_mm": 2.9877,
+    "visible_opening_mm": 2.9326,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     5,
+     9
+    ],
+    "g_req_mm": 2.7055,
+    "separation_3d_mm": 2.9739,
+    "visible_opening_mm": 2.8871,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     5,
+     12
+    ],
+    "g_req_mm": 3.2593,
+    "separation_3d_mm": 3.3049,
+    "visible_opening_mm": 2.8123,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     5,
+     13
+    ],
+    "g_req_mm": 3.1902,
+    "separation_3d_mm": 3.4168,
+    "visible_opening_mm": 3.0913,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     6,
+     9
+    ],
+    "g_req_mm": 2.261,
+    "separation_3d_mm": 2.239,
+    "visible_opening_mm": 2.2312,
+    "class": "CERTIFIABLE"
+   },
+   {
+    "pair": [
+     7,
+     8
+    ],
+    "g_req_mm": 2.9363,
+    "separation_3d_mm": 3.2021,
+    "visible_opening_mm": 3.0853,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     7,
+     10
+    ],
+    "g_req_mm": 3.0285,
+    "separation_3d_mm": 3.8435,
+    "visible_opening_mm": 3.7091,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     7,
+     15
+    ],
+    "g_req_mm": 2.8009,
+    "separation_3d_mm": 3.1144,
+    "visible_opening_mm": 2.843,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     8,
+     10
+    ],
+    "g_req_mm": 3.0503,
+    "separation_3d_mm": 3.2416,
+    "visible_opening_mm": 3.1601,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     8,
+     11
+    ],
+    "g_req_mm": 2.6072,
+    "separation_3d_mm": 3.2917,
+    "visible_opening_mm": 3.2619,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     8,
+     12
+    ],
+    "g_req_mm": 2.8679,
+    "separation_3d_mm": 2.9597,
+    "visible_opening_mm": 2.7665,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     9,
+     13
+    ],
+    "g_req_mm": 3.0904,
+    "separation_3d_mm": 3.3124,
+    "visible_opening_mm": 2.7187,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     9,
+     14
+    ],
+    "g_req_mm": 2.3408,
+    "separation_3d_mm": 3.4169,
+    "visible_opening_mm": 3.3996,
+    "class": "CERTIFIABLE"
+   },
+   {
+    "pair": [
+     10,
+     11
+    ],
+    "g_req_mm": 2.546,
+    "separation_3d_mm": 3.1336,
+    "visible_opening_mm": 3.1036,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     10,
+     15
+    ],
+    "g_req_mm": 2.9999,
+    "separation_3d_mm": 2.7404,
+    "visible_opening_mm": 2.4375,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     10,
+     16
+    ],
+    "g_req_mm": 3.2989,
+    "separation_3d_mm": 3.6705,
+    "visible_opening_mm": 3.2594,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     11,
+     12
+    ],
+    "g_req_mm": 2.8662,
+    "separation_3d_mm": 3.1756,
+    "visible_opening_mm": 2.8425,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     11,
+     16
+    ],
+    "g_req_mm": 2.7674,
+    "separation_3d_mm": 3.0154,
+    "visible_opening_mm": 2.8766,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     11,
+     17
+    ],
+    "g_req_mm": 2.8652,
+    "separation_3d_mm": 3.8254,
+    "visible_opening_mm": 3.7638,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     11,
+     21
+    ],
+    "g_req_mm": 2.8893,
+    "separation_3d_mm": 2.9366,
+    "visible_opening_mm": 2.7084,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     12,
+     13
+    ],
+    "g_req_mm": 2.76,
+    "separation_3d_mm": 2.6721,
+    "visible_opening_mm": 2.3416,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     12,
+     17
+    ],
+    "g_req_mm": 2.8578,
+    "separation_3d_mm": 2.8545,
+    "visible_opening_mm": 2.7502,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     13,
+     14
+    ],
+    "g_req_mm": 3.2633,
+    "separation_3d_mm": 3.6586,
+    "visible_opening_mm": 2.9415,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     13,
+     17
+    ],
+    "g_req_mm": 2.5934,
+    "separation_3d_mm": 2.8705,
+    "visible_opening_mm": 2.8393,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     13,
+     18
+    ],
+    "g_req_mm": 2.0738,
+    "separation_3d_mm": 2.3002,
+    "visible_opening_mm": 2.289,
+    "class": "CERTIFIED_SAFE"
+   },
+   {
+    "pair": [
+     14,
+     18
+    ],
+    "g_req_mm": 3.0206,
+    "separation_3d_mm": 3.3223,
+    "visible_opening_mm": 3.1289,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     14,
+     23
+    ],
+    "g_req_mm": 3.021,
+    "separation_3d_mm": 2.5449,
+    "visible_opening_mm": 2.4009,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     15,
+     16
+    ],
+    "g_req_mm": 2.8054,
+    "separation_3d_mm": 2.558,
+    "visible_opening_mm": 2.2575,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     15,
+     19
+    ],
+    "g_req_mm": 2.6356,
+    "separation_3d_mm": 2.4266,
+    "visible_opening_mm": 2.2948,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     16,
+     19
+    ],
+    "g_req_mm": 2.8918,
+    "separation_3d_mm": 3.506,
+    "visible_opening_mm": 3.3237,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     16,
+     20
+    ],
+    "g_req_mm": 2.369,
+    "separation_3d_mm": 2.8051,
+    "visible_opening_mm": 2.7565,
+    "class": "CERTIFIABLE"
+   },
+   {
+    "pair": [
+     16,
+     21
+    ],
+    "g_req_mm": 1.9871,
+    "separation_3d_mm": 2.8848,
+    "visible_opening_mm": 2.8836,
+    "class": "CERTIFIABLE"
+   },
+   {
+    "pair": [
+     17,
+     18
+    ],
+    "g_req_mm": 3.1873,
+    "separation_3d_mm": 3.1771,
+    "visible_opening_mm": 2.9892,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     17,
+     21
+    ],
+    "g_req_mm": 3.5276,
+    "separation_3d_mm": 3.6441,
+    "visible_opening_mm": 2.9917,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     17,
+     22
+    ],
+    "g_req_mm": 2.917,
+    "separation_3d_mm": 6.1543,
+    "visible_opening_mm": 5.8772,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     18,
+     21
+    ],
+    "g_req_mm": 2.4427,
+    "separation_3d_mm": 2.2962,
+    "visible_opening_mm": 2.2306,
+    "class": "CERTIFIABLE"
+   },
+   {
+    "pair": [
+     18,
+     22
+    ],
+    "g_req_mm": 2.3052,
+    "separation_3d_mm": 2.7266,
+    "visible_opening_mm": 2.6569,
+    "class": "CERTIFIABLE"
+   },
+   {
+    "pair": [
+     18,
+     23
+    ],
+    "g_req_mm": 3.4538,
+    "separation_3d_mm": 3.3897,
+    "visible_opening_mm": 2.6263,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     19,
+     20
+    ],
+    "g_req_mm": 2.8853,
+    "separation_3d_mm": 2.4485,
+    "visible_opening_mm": 2.284,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     20,
+     21
+    ],
+    "g_req_mm": 2.4105,
+    "separation_3d_mm": 2.3737,
+    "visible_opening_mm": 2.289,
+    "class": "CERTIFIABLE"
+   },
+   {
+    "pair": [
+     20,
+     22
+    ],
+    "g_req_mm": 2.8669,
+    "separation_3d_mm": 1.9765,
+    "visible_opening_mm": 1.7186,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     21,
+     22
+    ],
+    "g_req_mm": 2.7761,
+    "separation_3d_mm": 2.4732,
+    "visible_opening_mm": 2.1891,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     22,
+     23
+    ],
+    "g_req_mm": 2.2604,
+    "separation_3d_mm": 2.4512,
+    "visible_opening_mm": 2.4178,
+    "class": "CERTIFIED_SAFE"
+   }
+  ],
+  "note": "g_req is sufficient, not necessary: BOUND_INFEASIBLE does not prove design infeasibility"
+ },
+ "cat_triangles": {
+  "pairs": 52,
+  "classes": {
+   "CERTIFIED_SAFE": 5,
+   "CERTIFIABLE": 22,
+   "BOUND_INFEASIBLE": 25,
+   "DESIGN_INFEASIBLE": 0,
+   "UNKNOWN": 0
+  },
+  "g_req_max_mm": 4.77,
+  "g_req_median_mm": 2.443,
+  "pairs_g_req_above_2p165": 35,
+  "rows": [
+   {
+    "pair": [
+     1,
+     2
+    ],
+    "g_req_mm": 4.2547,
+    "separation_3d_mm": 4.8245,
+    "visible_opening_mm": 4.3571,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     1,
+     3
+    ],
+    "g_req_mm": 4.2647,
+    "separation_3d_mm": 5.4015,
+    "visible_opening_mm": 4.739,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     1,
+     6
+    ],
+    "g_req_mm": 4.1772,
+    "separation_3d_mm": 5.1888,
+    "visible_opening_mm": 4.17,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     1,
+     8
+    ],
+    "g_req_mm": 3.4765,
+    "separation_3d_mm": 4.9027,
+    "visible_opening_mm": 4.8761,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     2,
+     3
+    ],
+    "g_req_mm": 2.6629,
+    "separation_3d_mm": 2.5564,
+    "visible_opening_mm": 2.5067,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     2,
+     4
+    ],
+    "g_req_mm": 2.231,
+    "separation_3d_mm": 4.1586,
+    "visible_opening_mm": 4.1583,
+    "class": "CERTIFIABLE"
+   },
+   {
+    "pair": [
+     2,
+     6
+    ],
+    "g_req_mm": 2.5685,
+    "separation_3d_mm": 3.0678,
+    "visible_opening_mm": 2.9207,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     2,
+     9
+    ],
+    "g_req_mm": 2.4407,
+    "separation_3d_mm": 3.2034,
+    "visible_opening_mm": 2.9831,
+    "class": "CERTIFIABLE"
+   },
+   {
+    "pair": [
+     2,
+     10
+    ],
+    "g_req_mm": 2.0305,
+    "separation_3d_mm": 3.3534,
+    "visible_opening_mm": 3.328,
+    "class": "CERTIFIABLE"
+   },
+   {
+    "pair": [
+     3,
+     4
+    ],
+    "g_req_mm": 2.7061,
+    "separation_3d_mm": 3.2808,
+    "visible_opening_mm": 3.2435,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     3,
+     5
+    ],
+    "g_req_mm": 3.1942,
+    "separation_3d_mm": 4.1064,
+    "visible_opening_mm": 4.0412,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     3,
+     9
+    ],
+    "g_req_mm": 1.6645,
+    "separation_3d_mm": 5.3017,
+    "visible_opening_mm": 5.3006,
+    "class": "CERTIFIABLE"
+   },
+   {
+    "pair": [
+     3,
+     10
+    ],
+    "g_req_mm": 2.3508,
+    "separation_3d_mm": 4.3479,
+    "visible_opening_mm": 4.1858,
+    "class": "CERTIFIABLE"
+   },
+   {
+    "pair": [
+     4,
+     5
+    ],
+    "g_req_mm": 4.7701,
+    "separation_3d_mm": 4.7436,
+    "visible_opening_mm": 3.7786,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     4,
+     7
+    ],
+    "g_req_mm": 2.7541,
+    "separation_3d_mm": 3.3454,
+    "visible_opening_mm": 3.2569,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     4,
+     9
+    ],
+    "g_req_mm": 2.1541,
+    "separation_3d_mm": 4.7255,
+    "visible_opening_mm": 4.6542,
+    "class": "CERTIFIABLE"
+   },
+   {
+    "pair": [
+     4,
+     10
+    ],
+    "g_req_mm": 2.3551,
+    "separation_3d_mm": 2.3974,
+    "visible_opening_mm": 2.357,
+    "class": "CERTIFIED_SAFE"
+   },
+   {
+    "pair": [
+     5,
+     7
+    ],
+    "g_req_mm": 4.297,
+    "separation_3d_mm": 3.6671,
+    "visible_opening_mm": 2.8296,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     5,
+     11
+    ],
+    "g_req_mm": 3.4216,
+    "separation_3d_mm": 4.8034,
+    "visible_opening_mm": 4.8003,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     6,
+     8
+    ],
+    "g_req_mm": 3.1155,
+    "separation_3d_mm": 2.7448,
+    "visible_opening_mm": 2.5441,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     6,
+     9
+    ],
+    "g_req_mm": 2.308,
+    "separation_3d_mm": 2.857,
+    "visible_opening_mm": 2.2992,
+    "class": "CERTIFIED_SAFE"
+   },
+   {
+    "pair": [
+     6,
+     14
+    ],
+    "g_req_mm": 2.1989,
+    "separation_3d_mm": 5.2188,
+    "visible_opening_mm": 5.1198,
+    "class": "CERTIFIABLE"
+   },
+   {
+    "pair": [
+     7,
+     10
+    ],
+    "g_req_mm": 2.5566,
+    "separation_3d_mm": 2.7713,
+    "visible_opening_mm": 2.3613,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     7,
+     11
+    ],
+    "g_req_mm": 3.351,
+    "separation_3d_mm": 3.3152,
+    "visible_opening_mm": 3.2361,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     7,
+     16
+    ],
+    "g_req_mm": 2.4188,
+    "separation_3d_mm": 5.5915,
+    "visible_opening_mm": 5.3751,
+    "class": "CERTIFIABLE"
+   },
+   {
+    "pair": [
+     7,
+     18
+    ],
+    "g_req_mm": 3.1706,
+    "separation_3d_mm": 6.0002,
+    "visible_opening_mm": 5.9711,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     8,
+     9
+    ],
+    "g_req_mm": 2.1662,
+    "separation_3d_mm": 3.8555,
+    "visible_opening_mm": 3.8309,
+    "class": "CERTIFIABLE"
+   },
+   {
+    "pair": [
+     8,
+     12
+    ],
+    "g_req_mm": 3.7944,
+    "separation_3d_mm": 4.5119,
+    "visible_opening_mm": 4.5112,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     8,
+     13
+    ],
+    "g_req_mm": 2.7082,
+    "separation_3d_mm": 5.5048,
+    "visible_opening_mm": 5.4352,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     8,
+     14
+    ],
+    "g_req_mm": 2.3045,
+    "separation_3d_mm": 5.1448,
+    "visible_opening_mm": 5.1447,
+    "class": "CERTIFIABLE"
+   },
+   {
+    "pair": [
+     9,
+     10
+    ],
+    "g_req_mm": 2.1287,
+    "separation_3d_mm": 2.3052,
+    "visible_opening_mm": 1.9305,
+    "class": "CERTIFIED_SAFE"
+   },
+   {
+    "pair": [
+     9,
+     13
+    ],
+    "g_req_mm": 1.9582,
+    "separation_3d_mm": 5.2181,
+    "visible_opening_mm": 5.0515,
+    "class": "CERTIFIABLE"
+   },
+   {
+    "pair": [
+     9,
+     14
+    ],
+    "g_req_mm": 1.7579,
+    "separation_3d_mm": 2.615,
+    "visible_opening_mm": 2.5944,
+    "class": "CERTIFIABLE"
+   },
+   {
+    "pair": [
+     9,
+     15
+    ],
+    "g_req_mm": 1.7238,
+    "separation_3d_mm": 4.4797,
+    "visible_opening_mm": 4.4633,
+    "class": "CERTIFIABLE"
+   },
+   {
+    "pair": [
+     9,
+     16
+    ],
+    "g_req_mm": 1.4667,
+    "separation_3d_mm": 3.3809,
+    "visible_opening_mm": 3.378,
+    "class": "CERTIFIABLE"
+   },
+   {
+    "pair": [
+     10,
+     11
+    ],
+    "g_req_mm": 2.8061,
+    "separation_3d_mm": 4.9186,
+    "visible_opening_mm": 4.8478,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     10,
+     14
+    ],
+    "g_req_mm": 1.9414,
+    "separation_3d_mm": 3.3446,
+    "visible_opening_mm": 3.3096,
+    "class": "CERTIFIABLE"
+   },
+   {
+    "pair": [
+     10,
+     15
+    ],
+    "g_req_mm": 1.9742,
+    "separation_3d_mm": 4.0071,
+    "visible_opening_mm": 3.9708,
+    "class": "CERTIFIABLE"
+   },
+   {
+    "pair": [
+     10,
+     16
+    ],
+    "g_req_mm": 1.8586,
+    "separation_3d_mm": 1.7854,
+    "visible_opening_mm": 1.7638,
+    "class": "CERTIFIABLE"
+   },
+   {
+    "pair": [
+     10,
+     17
+    ],
+    "g_req_mm": 1.7059,
+    "separation_3d_mm": 4.5462,
+    "visible_opening_mm": 4.5443,
+    "class": "CERTIFIABLE"
+   },
+   {
+    "pair": [
+     10,
+     18
+    ],
+    "g_req_mm": 3.7205,
+    "separation_3d_mm": 5.3505,
+    "visible_opening_mm": 4.9542,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     11,
+     18
+    ],
+    "g_req_mm": 4.7226,
+    "separation_3d_mm": 4.2293,
+    "visible_opening_mm": 4.0679,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     12,
+     13
+    ],
+    "g_req_mm": 4.0565,
+    "separation_3d_mm": 3.7782,
+    "visible_opening_mm": 3.6444,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     13,
+     14
+    ],
+    "g_req_mm": 2.5996,
+    "separation_3d_mm": 2.6897,
+    "visible_opening_mm": 2.5543,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     13,
+     15
+    ],
+    "g_req_mm": 2.4461,
+    "separation_3d_mm": 2.9396,
+    "visible_opening_mm": 2.8565,
+    "class": "CERTIFIABLE"
+   },
+   {
+    "pair": [
+     14,
+     15
+    ],
+    "g_req_mm": 2.0805,
+    "separation_3d_mm": 2.2171,
+    "visible_opening_mm": 2.2135,
+    "class": "CERTIFIED_SAFE"
+   },
+   {
+    "pair": [
+     14,
+     16
+    ],
+    "g_req_mm": 1.9035,
+    "separation_3d_mm": 3.0191,
+    "visible_opening_mm": 3.0133,
+    "class": "CERTIFIABLE"
+   },
+   {
+    "pair": [
+     15,
+     16
+    ],
+    "g_req_mm": 2.037,
+    "separation_3d_mm": 2.3802,
+    "visible_opening_mm": 2.3676,
+    "class": "CERTIFIED_SAFE"
+   },
+   {
+    "pair": [
+     15,
+     17
+    ],
+    "g_req_mm": 2.0034,
+    "separation_3d_mm": 2.8806,
+    "visible_opening_mm": 2.8801,
+    "class": "CERTIFIABLE"
+   },
+   {
+    "pair": [
+     16,
+     17
+    ],
+    "g_req_mm": 1.8889,
+    "separation_3d_mm": 2.533,
+    "visible_opening_mm": 2.5301,
+    "class": "CERTIFIABLE"
+   },
+   {
+    "pair": [
+     16,
+     18
+    ],
+    "g_req_mm": 3.9946,
+    "separation_3d_mm": 5.3183,
+    "visible_opening_mm": 4.8726,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     17,
+     18
+    ],
+    "g_req_mm": 3.3656,
+    "separation_3d_mm": 3.2106,
+    "visible_opening_mm": 3.1771,
+    "class": "BOUND_INFEASIBLE"
+   }
+  ],
+  "note": "g_req is sufficient, not necessary: BOUND_INFEASIBLE does not prove design infeasibility"
+ },
+ "geometric_quads": {
+  "pairs": 65,
+  "classes": {
+   "CERTIFIED_SAFE": 0,
+   "CERTIFIABLE": 5,
+   "BOUND_INFEASIBLE": 60,
+   "DESIGN_INFEASIBLE": 0,
+   "UNKNOWN": 0
+  },
+  "g_req_max_mm": 4.723,
+  "g_req_median_mm": 3.335,
+  "pairs_g_req_above_2p165": 63,
+  "rows": [
+   {
+    "pair": [
+     1,
+     2
+    ],
+    "g_req_mm": 2.816,
+    "separation_3d_mm": 4.3388,
+    "visible_opening_mm": 4.3144,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     1,
+     4
+    ],
+    "g_req_mm": 3.9893,
+    "separation_3d_mm": 3.4874,
+    "visible_opening_mm": 2.9177,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     1,
+     5
+    ],
+    "g_req_mm": 3.068,
+    "separation_3d_mm": 5.1798,
+    "visible_opening_mm": 4.822,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     2,
+     3
+    ],
+    "g_req_mm": 3.5937,
+    "separation_3d_mm": 4.671,
+    "visible_opening_mm": 4.5351,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     2,
+     5
+    ],
+    "g_req_mm": 3.0435,
+    "separation_3d_mm": 4.7342,
+    "visible_opening_mm": 4.5979,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     2,
+     6
+    ],
+    "g_req_mm": 3.6305,
+    "separation_3d_mm": 4.5939,
+    "visible_opening_mm": 4.2928,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     2,
+     7
+    ],
+    "g_req_mm": 3.1594,
+    "separation_3d_mm": 4.5762,
+    "visible_opening_mm": 4.5308,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     2,
+     8
+    ],
+    "g_req_mm": 3.4112,
+    "separation_3d_mm": 5.8455,
+    "visible_opening_mm": 5.7453,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     3,
+     7
+    ],
+    "g_req_mm": 3.1079,
+    "separation_3d_mm": 5.6184,
+    "visible_opening_mm": 5.6064,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     3,
+     8
+    ],
+    "g_req_mm": 3.0051,
+    "separation_3d_mm": 3.2459,
+    "visible_opening_mm": 3.2311,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     4,
+     5
+    ],
+    "g_req_mm": 3.7416,
+    "separation_3d_mm": 3.759,
+    "visible_opening_mm": 3.2247,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     4,
+     9
+    ],
+    "g_req_mm": 3.6463,
+    "separation_3d_mm": 3.1647,
+    "visible_opening_mm": 2.7851,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     4,
+     10
+    ],
+    "g_req_mm": 2.8582,
+    "separation_3d_mm": 4.2827,
+    "visible_opening_mm": 4.2523,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     5,
+     6
+    ],
+    "g_req_mm": 3.3301,
+    "separation_3d_mm": 2.7718,
+    "visible_opening_mm": 2.4762,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     5,
+     9
+    ],
+    "g_req_mm": 2.7856,
+    "separation_3d_mm": 4.1312,
+    "visible_opening_mm": 3.9059,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     5,
+     10
+    ],
+    "g_req_mm": 2.422,
+    "separation_3d_mm": 2.5643,
+    "visible_opening_mm": 2.5425,
+    "class": "CERTIFIABLE"
+   },
+   {
+    "pair": [
+     5,
+     11
+    ],
+    "g_req_mm": 3.6432,
+    "separation_3d_mm": 4.7621,
+    "visible_opening_mm": 3.6482,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     6,
+     7
+    ],
+    "g_req_mm": 3.6843,
+    "separation_3d_mm": 3.8117,
+    "visible_opening_mm": 3.5428,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     6,
+     10
+    ],
+    "g_req_mm": 2.9389,
+    "separation_3d_mm": 3.647,
+    "visible_opening_mm": 3.5314,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     6,
+     11
+    ],
+    "g_req_mm": 3.8288,
+    "separation_3d_mm": 3.0763,
+    "visible_opening_mm": 2.4879,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     6,
+     12
+    ],
+    "g_req_mm": 2.3426,
+    "separation_3d_mm": 4.6126,
+    "visible_opening_mm": 4.5932,
+    "class": "CERTIFIABLE"
+   },
+   {
+    "pair": [
+     7,
+     8
+    ],
+    "g_req_mm": 3.6126,
+    "separation_3d_mm": 3.5473,
+    "visible_opening_mm": 3.4652,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     7,
+     11
+    ],
+    "g_req_mm": 3.7762,
+    "separation_3d_mm": 4.3746,
+    "visible_opening_mm": 3.9347,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     7,
+     12
+    ],
+    "g_req_mm": 2.492,
+    "separation_3d_mm": 3.3537,
+    "visible_opening_mm": 3.3533,
+    "class": "CERTIFIABLE"
+   },
+   {
+    "pair": [
+     7,
+     13
+    ],
+    "g_req_mm": 3.5637,
+    "separation_3d_mm": 4.555,
+    "visible_opening_mm": 4.4234,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     8,
+     12
+    ],
+    "g_req_mm": 2.9889,
+    "separation_3d_mm": 4.7089,
+    "visible_opening_mm": 4.6145,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     8,
+     13
+    ],
+    "g_req_mm": 4.5167,
+    "separation_3d_mm": 3.3316,
+    "visible_opening_mm": 2.9133,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     9,
+     10
+    ],
+    "g_req_mm": 2.0727,
+    "separation_3d_mm": 2.6903,
+    "visible_opening_mm": 2.6903,
+    "class": "CERTIFIABLE"
+   },
+   {
+    "pair": [
+     9,
+     14
+    ],
+    "g_req_mm": 3.6936,
+    "separation_3d_mm": 2.7574,
+    "visible_opening_mm": 1.9933,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     9,
+     15
+    ],
+    "g_req_mm": 2.8739,
+    "separation_3d_mm": 3.8254,
+    "visible_opening_mm": 3.7134,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     10,
+     11
+    ],
+    "g_req_mm": 3.9754,
+    "separation_3d_mm": 3.7676,
+    "visible_opening_mm": 2.618,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     10,
+     14
+    ],
+    "g_req_mm": 2.1334,
+    "separation_3d_mm": 3.9421,
+    "visible_opening_mm": 3.9343,
+    "class": "CERTIFIABLE"
+   },
+   {
+    "pair": [
+     10,
+     15
+    ],
+    "g_req_mm": 3.0554,
+    "separation_3d_mm": 3.2616,
+    "visible_opening_mm": 3.1661,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     10,
+     16
+    ],
+    "g_req_mm": 3.1729,
+    "separation_3d_mm": 4.3181,
+    "visible_opening_mm": 4.0863,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     11,
+     12
+    ],
+    "g_req_mm": 2.7688,
+    "separation_3d_mm": 2.487,
+    "visible_opening_mm": 2.409,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     11,
+     15
+    ],
+    "g_req_mm": 2.993,
+    "separation_3d_mm": 4.3661,
+    "visible_opening_mm": 4.2244,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     11,
+     16
+    ],
+    "g_req_mm": 3.4073,
+    "separation_3d_mm": 2.6838,
+    "visible_opening_mm": 2.4155,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     11,
+     17
+    ],
+    "g_req_mm": 3.9927,
+    "separation_3d_mm": 4.8909,
+    "visible_opening_mm": 4.3116,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     12,
+     13
+    ],
+    "g_req_mm": 3.447,
+    "separation_3d_mm": 3.1877,
+    "visible_opening_mm": 2.9886,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     12,
+     16
+    ],
+    "g_req_mm": 3.3208,
+    "separation_3d_mm": 3.8837,
+    "visible_opening_mm": 3.4852,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     12,
+     17
+    ],
+    "g_req_mm": 3.501,
+    "separation_3d_mm": 2.6962,
+    "visible_opening_mm": 2.5402,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     12,
+     18
+    ],
+    "g_req_mm": 3.667,
+    "separation_3d_mm": 4.4315,
+    "visible_opening_mm": 4.313,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     13,
+     17
+    ],
+    "g_req_mm": 3.2317,
+    "separation_3d_mm": 4.7659,
+    "visible_opening_mm": 4.7257,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     13,
+     18
+    ],
+    "g_req_mm": 3.7781,
+    "separation_3d_mm": 3.2575,
+    "visible_opening_mm": 3.2061,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     14,
+     15
+    ],
+    "g_req_mm": 3.3275,
+    "separation_3d_mm": 2.6486,
+    "visible_opening_mm": 2.3833,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     14,
+     19
+    ],
+    "g_req_mm": 3.3793,
+    "separation_3d_mm": 3.5005,
+    "visible_opening_mm": 3.3694,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     14,
+     20
+    ],
+    "g_req_mm": 2.8601,
+    "separation_3d_mm": 4.3033,
+    "visible_opening_mm": 4.1971,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     15,
+     16
+    ],
+    "g_req_mm": 2.7773,
+    "separation_3d_mm": 3.4975,
+    "visible_opening_mm": 3.4603,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     15,
+     19
+    ],
+    "g_req_mm": 3.9436,
+    "separation_3d_mm": 4.5628,
+    "visible_opening_mm": 4.2868,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     15,
+     20
+    ],
+    "g_req_mm": 2.8092,
+    "separation_3d_mm": 3.1026,
+    "visible_opening_mm": 3.0868,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     15,
+     21
+    ],
+    "g_req_mm": 3.6261,
+    "separation_3d_mm": 4.9218,
+    "visible_opening_mm": 4.5553,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     16,
+     17
+    ],
+    "g_req_mm": 3.2801,
+    "separation_3d_mm": 3.2958,
+    "visible_opening_mm": 3.2147,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     16,
+     20
+    ],
+    "g_req_mm": 2.8089,
+    "separation_3d_mm": 4.4726,
+    "visible_opening_mm": 4.4386,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     16,
+     21
+    ],
+    "g_req_mm": 3.6801,
+    "separation_3d_mm": 3.3002,
+    "visible_opening_mm": 2.9993,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     16,
+     22
+    ],
+    "g_req_mm": 3.0008,
+    "separation_3d_mm": 4.3167,
+    "visible_opening_mm": 4.2838,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     17,
+     18
+    ],
+    "g_req_mm": 3.258,
+    "separation_3d_mm": 3.9994,
+    "visible_opening_mm": 3.9991,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     17,
+     21
+    ],
+    "g_req_mm": 3.3349,
+    "separation_3d_mm": 5.0988,
+    "visible_opening_mm": 5.0157,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     17,
+     22
+    ],
+    "g_req_mm": 4.7233,
+    "separation_3d_mm": 4.1407,
+    "visible_opening_mm": 3.5922,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     17,
+     23
+    ],
+    "g_req_mm": 4.2584,
+    "separation_3d_mm": 5.6379,
+    "visible_opening_mm": 5.1458,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     18,
+     22
+    ],
+    "g_req_mm": 4.075,
+    "separation_3d_mm": 5.6087,
+    "visible_opening_mm": 5.504,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     18,
+     23
+    ],
+    "g_req_mm": 4.3392,
+    "separation_3d_mm": 4.2788,
+    "visible_opening_mm": 4.0691,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     19,
+     20
+    ],
+    "g_req_mm": 4.7055,
+    "separation_3d_mm": 3.598,
+    "visible_opening_mm": 3.0812,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     20,
+     21
+    ],
+    "g_req_mm": 3.4573,
+    "separation_3d_mm": 3.2338,
+    "visible_opening_mm": 3.1291,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     21,
+     22
+    ],
+    "g_req_mm": 3.0203,
+    "separation_3d_mm": 3.2007,
+    "visible_opening_mm": 3.1892,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     22,
+     23
+    ],
+    "g_req_mm": 4.6929,
+    "separation_3d_mm": 3.8757,
+    "visible_opening_mm": 3.3666,
+    "class": "BOUND_INFEASIBLE"
+   }
+  ],
+  "note": "g_req is sufficient, not necessary: BOUND_INFEASIBLE does not prove design infeasibility"
+ },
+ "slivers": {
+  "pairs": 62,
+  "classes": {
+   "CERTIFIED_SAFE": 3,
+   "CERTIFIABLE": 12,
+   "BOUND_INFEASIBLE": 47,
+   "DESIGN_INFEASIBLE": 0,
+   "UNKNOWN": 0
+  },
+  "g_req_max_mm": 4.249,
+  "g_req_median_mm": 2.884,
+  "pairs_g_req_above_2p165": 55,
+  "rows": [
+   {
+    "pair": [
+     1,
+     2
+    ],
+    "g_req_mm": 3.2281,
+    "separation_3d_mm": 3.9203,
+    "visible_opening_mm": 3.3179,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     1,
+     4
+    ],
+    "g_req_mm": 2.861,
+    "separation_3d_mm": 2.6953,
+    "visible_opening_mm": 2.6525,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     1,
+     5
+    ],
+    "g_req_mm": 3.1532,
+    "separation_3d_mm": 4.7426,
+    "visible_opening_mm": 3.9571,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     2,
+     3
+    ],
+    "g_req_mm": 3.4864,
+    "separation_3d_mm": 5.5041,
+    "visible_opening_mm": 5.0619,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     2,
+     4
+    ],
+    "g_req_mm": 3.4282,
+    "separation_3d_mm": 5.4899,
+    "visible_opening_mm": 5.2548,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     2,
+     5
+    ],
+    "g_req_mm": 3.703,
+    "separation_3d_mm": 5.5423,
+    "visible_opening_mm": 3.1708,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     2,
+     6
+    ],
+    "g_req_mm": 3.9625,
+    "separation_3d_mm": 5.0572,
+    "visible_opening_mm": 3.8745,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     2,
+     7
+    ],
+    "g_req_mm": 2.2962,
+    "separation_3d_mm": 4.6,
+    "visible_opening_mm": 4.5973,
+    "class": "CERTIFIABLE"
+   },
+   {
+    "pair": [
+     3,
+     7
+    ],
+    "g_req_mm": 3.8417,
+    "separation_3d_mm": 5.9374,
+    "visible_opening_mm": 5.4457,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     3,
+     8
+    ],
+    "g_req_mm": 3.0231,
+    "separation_3d_mm": 3.3958,
+    "visible_opening_mm": 3.3027,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     4,
+     5
+    ],
+    "g_req_mm": 2.6103,
+    "separation_3d_mm": 3.2896,
+    "visible_opening_mm": 3.2875,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     4,
+     9
+    ],
+    "g_req_mm": 3.1736,
+    "separation_3d_mm": 3.3655,
+    "visible_opening_mm": 3.2808,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     4,
+     10
+    ],
+    "g_req_mm": 3.9864,
+    "separation_3d_mm": 5.7607,
+    "visible_opening_mm": 5.0489,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     5,
+     6
+    ],
+    "g_req_mm": 2.5541,
+    "separation_3d_mm": 3.4068,
+    "visible_opening_mm": 3.3784,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     5,
+     9
+    ],
+    "g_req_mm": 2.0051,
+    "separation_3d_mm": 3.4608,
+    "visible_opening_mm": 3.46,
+    "class": "CERTIFIABLE"
+   },
+   {
+    "pair": [
+     5,
+     10
+    ],
+    "g_req_mm": 3.3925,
+    "separation_3d_mm": 3.5521,
+    "visible_opening_mm": 2.4276,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     5,
+     11
+    ],
+    "g_req_mm": 2.7415,
+    "separation_3d_mm": 3.909,
+    "visible_opening_mm": 3.74,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     6,
+     7
+    ],
+    "g_req_mm": 2.606,
+    "separation_3d_mm": 2.6309,
+    "visible_opening_mm": 2.6279,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     6,
+     10
+    ],
+    "g_req_mm": 2.8953,
+    "separation_3d_mm": 4.0709,
+    "visible_opening_mm": 3.954,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     6,
+     11
+    ],
+    "g_req_mm": 3.7,
+    "separation_3d_mm": 2.9204,
+    "visible_opening_mm": 2.4584,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     6,
+     12
+    ],
+    "g_req_mm": 2.9082,
+    "separation_3d_mm": 4.9697,
+    "visible_opening_mm": 4.8709,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     7,
+     8
+    ],
+    "g_req_mm": 2.5067,
+    "separation_3d_mm": 2.532,
+    "visible_opening_mm": 2.5209,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     7,
+     11
+    ],
+    "g_req_mm": 2.2528,
+    "separation_3d_mm": 5.1327,
+    "visible_opening_mm": 5.1325,
+    "class": "CERTIFIABLE"
+   },
+   {
+    "pair": [
+     7,
+     12
+    ],
+    "g_req_mm": 2.6989,
+    "separation_3d_mm": 4.4213,
+    "visible_opening_mm": 4.3949,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     7,
+     13
+    ],
+    "g_req_mm": 2.8928,
+    "separation_3d_mm": 5.3163,
+    "visible_opening_mm": 5.3101,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     8,
+     12
+    ],
+    "g_req_mm": 3.3197,
+    "separation_3d_mm": 5.6692,
+    "visible_opening_mm": 5.1005,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     8,
+     13
+    ],
+    "g_req_mm": 3.545,
+    "separation_3d_mm": 2.8087,
+    "visible_opening_mm": 2.6553,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     9,
+     10
+    ],
+    "g_req_mm": 3.5521,
+    "separation_3d_mm": 3.8467,
+    "visible_opening_mm": 2.7464,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     9,
+     14
+    ],
+    "g_req_mm": 1.9267,
+    "separation_3d_mm": 3.4339,
+    "visible_opening_mm": 3.4317,
+    "class": "CERTIFIABLE"
+   },
+   {
+    "pair": [
+     9,
+     15
+    ],
+    "g_req_mm": 2.2541,
+    "separation_3d_mm": 4.6488,
+    "visible_opening_mm": 4.6432,
+    "class": "CERTIFIABLE"
+   },
+   {
+    "pair": [
+     10,
+     11
+    ],
+    "g_req_mm": 2.8992,
+    "separation_3d_mm": 2.6565,
+    "visible_opening_mm": 2.4897,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     10,
+     14
+    ],
+    "g_req_mm": 3.1065,
+    "separation_3d_mm": 4.5238,
+    "visible_opening_mm": 4.137,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     10,
+     15
+    ],
+    "g_req_mm": 2.1277,
+    "separation_3d_mm": 3.6163,
+    "visible_opening_mm": 3.6158,
+    "class": "CERTIFIABLE"
+   },
+   {
+    "pair": [
+     10,
+     16
+    ],
+    "g_req_mm": 2.3123,
+    "separation_3d_mm": 4.2545,
+    "visible_opening_mm": 4.1501,
+    "class": "CERTIFIABLE"
+   },
+   {
+    "pair": [
+     11,
+     12
+    ],
+    "g_req_mm": 2.6388,
+    "separation_3d_mm": 2.5365,
+    "visible_opening_mm": 2.4757,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     11,
+     15
+    ],
+    "g_req_mm": 2.8441,
+    "separation_3d_mm": 4.0201,
+    "visible_opening_mm": 3.9013,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     11,
+     16
+    ],
+    "g_req_mm": 1.5797,
+    "separation_3d_mm": 2.2132,
+    "visible_opening_mm": 2.2132,
+    "class": "CERTIFIED_SAFE"
+   },
+   {
+    "pair": [
+     11,
+     17
+    ],
+    "g_req_mm": 2.1048,
+    "separation_3d_mm": 4.0122,
+    "visible_opening_mm": 3.9964,
+    "class": "CERTIFIABLE"
+   },
+   {
+    "pair": [
+     12,
+     13
+    ],
+    "g_req_mm": 3.2085,
+    "separation_3d_mm": 3.5111,
+    "visible_opening_mm": 3.4128,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     12,
+     16
+    ],
+    "g_req_mm": 2.698,
+    "separation_3d_mm": 3.2321,
+    "visible_opening_mm": 3.0788,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     12,
+     17
+    ],
+    "g_req_mm": 2.2256,
+    "separation_3d_mm": 2.6865,
+    "visible_opening_mm": 2.6801,
+    "class": "CERTIFIABLE"
+   },
+   {
+    "pair": [
+     12,
+     18
+    ],
+    "g_req_mm": 2.8748,
+    "separation_3d_mm": 4.6355,
+    "visible_opening_mm": 4.6292,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     13,
+     17
+    ],
+    "g_req_mm": 3.2346,
+    "separation_3d_mm": 4.8475,
+    "visible_opening_mm": 4.72,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     13,
+     18
+    ],
+    "g_req_mm": 4.0332,
+    "separation_3d_mm": 3.3476,
+    "visible_opening_mm": 3.2249,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     14,
+     15
+    ],
+    "g_req_mm": 3.9792,
+    "separation_3d_mm": 2.9229,
+    "visible_opening_mm": 2.3333,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     14,
+     19
+    ],
+    "g_req_mm": 2.8315,
+    "separation_3d_mm": 3.0964,
+    "visible_opening_mm": 3.038,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     14,
+     20
+    ],
+    "g_req_mm": 2.5795,
+    "separation_3d_mm": 4.2635,
+    "visible_opening_mm": 4.2489,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     15,
+     16
+    ],
+    "g_req_mm": 3.1085,
+    "separation_3d_mm": 2.56,
+    "visible_opening_mm": 2.3482,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     15,
+     19
+    ],
+    "g_req_mm": 3.9793,
+    "separation_3d_mm": 5.106,
+    "visible_opening_mm": 4.5292,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     15,
+     20
+    ],
+    "g_req_mm": 3.1183,
+    "separation_3d_mm": 3.8485,
+    "visible_opening_mm": 3.781,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     15,
+     21
+    ],
+    "g_req_mm": 2.2452,
+    "separation_3d_mm": 5.1349,
+    "visible_opening_mm": 5.1347,
+    "class": "CERTIFIABLE"
+   },
+   {
+    "pair": [
+     16,
+     17
+    ],
+    "g_req_mm": 2.0804,
+    "separation_3d_mm": 2.4311,
+    "visible_opening_mm": 2.405,
+    "class": "CERTIFIED_SAFE"
+   },
+   {
+    "pair": [
+     16,
+     20
+    ],
+    "g_req_mm": 2.351,
+    "separation_3d_mm": 5.2082,
+    "visible_opening_mm": 5.2007,
+    "class": "CERTIFIABLE"
+   },
+   {
+    "pair": [
+     16,
+     21
+    ],
+    "g_req_mm": 2.4203,
+    "separation_3d_mm": 2.4601,
+    "visible_opening_mm": 2.4063,
+    "class": "CERTIFIED_SAFE"
+   },
+   {
+    "pair": [
+     17,
+     18
+    ],
+    "g_req_mm": 2.7491,
+    "separation_3d_mm": 3.6456,
+    "visible_opening_mm": 3.6427,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     17,
+     21
+    ],
+    "g_req_mm": 2.0944,
+    "separation_3d_mm": 2.6542,
+    "visible_opening_mm": 2.6542,
+    "class": "CERTIFIABLE"
+   },
+   {
+    "pair": [
+     17,
+     22
+    ],
+    "g_req_mm": 3.8752,
+    "separation_3d_mm": 4.8459,
+    "visible_opening_mm": 4.1563,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     18,
+     21
+    ],
+    "g_req_mm": 2.6935,
+    "separation_3d_mm": 5.3876,
+    "visible_opening_mm": 5.3876,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     18,
+     22
+    ],
+    "g_req_mm": 4.2492,
+    "separation_3d_mm": 3.6636,
+    "visible_opening_mm": 3.4158,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     19,
+     20
+    ],
+    "g_req_mm": 4.1609,
+    "separation_3d_mm": 3.4413,
+    "visible_opening_mm": 3.0734,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     20,
+     21
+    ],
+    "g_req_mm": 2.6175,
+    "separation_3d_mm": 3.0832,
+    "visible_opening_mm": 3.0814,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     21,
+     22
+    ],
+    "g_req_mm": 3.7283,
+    "separation_3d_mm": 3.2281,
+    "visible_opening_mm": 2.909,
+    "class": "BOUND_INFEASIBLE"
+   }
+  ],
+  "note": "g_req is sufficient, not necessary: BOUND_INFEASIBLE does not prove design infeasibility"
+ },
+ "calibration": {
+  "pairs": 2,
+  "classes": {
+   "CERTIFIED_SAFE": 0,
+   "CERTIFIABLE": 1,
+   "BOUND_INFEASIBLE": 1,
+   "DESIGN_INFEASIBLE": 0,
+   "UNKNOWN": 0
+  },
+  "g_req_max_mm": 3.052,
+  "g_req_median_mm": 2.755,
+  "pairs_g_req_above_2p165": 2,
+  "rows": [
+   {
+    "pair": [
+     1,
+     2
+    ],
+    "g_req_mm": 3.0524,
+    "separation_3d_mm": 6.3521,
+    "visible_opening_mm": 5.0,
+    "class": "BOUND_INFEASIBLE"
+   },
+   {
+    "pair": [
+     2,
+     3
+    ],
+    "g_req_mm": 2.4579,
+    "separation_3d_mm": 5.009,
+    "visible_opening_mm": 5.0,
+    "class": "CERTIFIABLE"
+   }
+  ],
+  "note": "g_req is sufficient, not necessary: BOUND_INFEASIBLE does not prove design infeasibility"
+ }
+}

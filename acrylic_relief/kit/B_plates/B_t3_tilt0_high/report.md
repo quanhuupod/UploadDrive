@@ -29,7 +29,7 @@ Software verdict: **PASS** (0 errors, 2 warnings; software gates only: nominal_g
 | warnings | 2 |
 | tilt_deg_max | 0.0 |
 | tilt_deg_mean | 0.0 |
-| min_hole_web_mm | 4.464 |
+| min_hole_web_mm | 4.498 |
 | uncovered_area_mm2 | 564.0 |
 | uncovered_fraction | 0.2256 |
 | widest_gap_mm | 3.513 |

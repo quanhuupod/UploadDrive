@@ -6,15 +6,17 @@ acrylic plate,2.0 mm cast acrylic #783cbe,4
 acrylic plate,2.0 mm cast acrylic #c83c96,4
 acrylic plate,2.0 mm cast acrylic #c89b82,2
 acrylic plate,2.0 mm cast acrylic #ebbea0,3
-pin,H13A,12
-pin,H14A,3
-pin,H14C,3
-pin,H15A,12
+pin,H13A,9
+pin,H14A,9
+pin,H14C,1
+pin,H15A,6
+pin,H15C,2
 pin,H16A,15
-pin,H17A,3
+pin,H17A,6
 pin,H18A,9
 pin,H19A,3
+pin,H19C,2
 pin,H20A,6
-pin,H20C,3
+pin,H20C,1
 base plate,5.0 mm clear acrylic 150x150,1
 wall screw,"head <= 7.5 mm, shank <= 3.8 mm",2

@@ -2,13 +2,13 @@
 
 Overall status: **FAIL: worst_case_tolerance, dimensional_accuracy, contact_mechanics, tilt_capability**
 
-Software verdict: **FAIL** (1 errors, 5 warnings; software gates only: nominal_geometry, nominal_collision, worst_case_tolerance, assembly_feasibility)
+Software verdict: **FAIL** (1 errors, 6 warnings; software gates only: nominal_geometry, nominal_collision, worst_case_tolerance, assembly_feasibility)
 
 ## Gates
 
 | gate | status | errors | warnings |
 |---|---|---|---|
-| nominal_geometry | PASS | 0 | 0 |
+| nominal_geometry | PASS | 0 | 1 |
 | nominal_collision | PASS | 0 | 0 |
 | worst_case_tolerance | FAIL | 1 | 0 |
 | assembly_feasibility | PASS | 0 | 0 |
@@ -26,14 +26,14 @@ Software verdict: **FAIL** (1 errors, 5 warnings; software gates only: nominal_g
 | pins | 3 |
 | pin_types_used | 3 |
 | errors | 1 |
-| warnings | 5 |
-| tilt_deg_max | 10.5 |
-| tilt_deg_mean | 10.5 |
-| min_hole_web_mm | 5.001 |
+| warnings | 6 |
+| tilt_deg_max | 11.32 |
+| tilt_deg_mean | 11.32 |
+| min_hole_web_mm | 5.697 |
 | uncovered_area_mm2 | 564.0 |
 | uncovered_fraction | 0.2256 |
 | widest_gap_mm | 3.513 |
-| own_pin_contact_max_distance | 0.0083 |
+| own_pin_contact_max_distance | 0.0085 |
 | software_verdict | FAIL |
 | software_verdict_scope | software gates only: nominal_geometry, nominal_collision, worst_case_tolerance, assembly_feasibility |
 | overall_status | FAIL: worst_case_tolerance, dimensional_accuracy, contact_mechanics, tilt_capability |
@@ -42,9 +42,9 @@ Software verdict: **FAIL** (1 errors, 5 warnings; software gates only: nominal_g
 
 | code | qty |
 |---|---|
+| H20A | 1 |
 | H22A | 1 |
 | H25A | 1 |
-| H27A | 1 |
 
 ## Assembly order
 
@@ -72,11 +72,12 @@ Software verdict: **FAIL** (1 errors, 5 warnings; software gates only: nominal_g
 
 ## Issues
 
-- [warning] assembly-press-lateral: piece:1  press force 20 N at 10.5 deg puts 3.71 N laterally on one pin: peak bending above the short-term screening value 62.435
+- [warning] assembly-press-lateral: piece:1  press force 20 N at 11.3 deg puts 4.00 N laterally on one pin: peak bending above the short-term screening value 62.082
 - [warning] support-loss-mechanism: piece:1  with one pin out of contact the remaining pins cannot hold the plate statically (rotation about the line through them): retention must be proven physically (kit B13) 
 - [warning] seat-contact-regime: piece:1  press: elastic Hertz not applicable (outside Hertz validity (contact not small vs radius), elastic-plastic (p0 > 1.6 Y)); contact UNVALIDATED - needs kit B5/B6 
-- [warning] seat-contact-stress: piece:1  press: Hertz p0 above the assumed PETG yield or tensile edge estimate above the assumed crazing stress (analytical; UNVALIDATED) 125.71
-- [error] tolerance-bearing_contour_ok: pin:01.2  bearing_contour_ok fails in the worst case of the tolerance profile (assumed (not measured)) 
+- [warning] seat-contact-stress: piece:1  press: Hertz p0 above the assumed PETG yield or tensile edge estimate above the assumed crazing stress (analytical; UNVALIDATED) 127.56
+- [warning] flat-stability: piece:1  COM outside support triangle; relies on retention while assembling 
+- [error] tolerance-bearing_contour_ok: pin:01.1  bearing_contour_ok fails in the worst case of the tolerance profile (assumed (not measured)) 
 - [warning] base-hanging:   no keyholes: the hanging method is not modelled 
 
 ## Build notes
@@ -87,5 +88,5 @@ Software verdict: **FAIL** (1 errors, 5 warnings; software gates only: nominal_g
 ## Export summary
 
 ```
-{'sheets': {'#c8c8c8': {'pieces': 1, 'sheets': 1}}, 'pins': {'H22A': 1, 'H27A': 1, 'H25A': 1}}
+{'sheets': {'#c8c8c8': {'pieces': 1, 'sheets': 1}}, 'pins': {'H20A': 1, 'H25A': 1, 'H22A': 1}}
 ```

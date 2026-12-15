@@ -116,6 +116,14 @@ class ToleranceProfile:
     # A/B crush ribs are assumed to CENTRE the pin when their worst-case
     # interference is >= 0. Rib stiffness / creep is UNVALIDATED (kit A6, B2).
     assume_rib_centering: bool = True
+    # R5-13: radial bound of the A/B axis offset from the passage centre when
+    # the ribs "centre" the head. 0.0 = IDEALISED rigid-centring baseline.
+    # Elastic ribs are not exact centring: two opposing springs with
+    # interference I give x = I (k2 - k1) / (k1 + k2) (I = 0.16, k2 = 2 k1 ->
+    # 0.053 mm). Rib stiffness is NOT measured -> any nonzero value is a
+    # sensitivity assumption, UNVALIDATED (measure the centre shift before /
+    # after insertion, kit A17 / A20).
+    rib_centering_error: float = 0.0
 
     def tol(self, name: str) -> float:
         v = getattr(self, name)

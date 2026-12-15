@@ -64,7 +64,12 @@ def split_noncoplanar(pts: np.ndarray, vh: dict, split_tol: float, depth: int = 
             + split_noncoplanar(ensure_ccw(best[2]), vh, split_tol, depth + 1))
 
 
-def art_plane(pts, vh, cfg: Config, target: dict | None = None, tilt_lim: float | None = None) -> tuple[Plane, float]:
+def art_plane(pts, vh, cfg: Config, target: dict | None = None, tilt_lim: float | None = None,
+              intervals=None, original: dict | None = None) -> tuple[Plane, float]:
+    """Art plane of a polygon. R5-08: the ORIGINAL fitted / target plane is
+    kept in `original["plane"]` (art_original); the returned plane is the
+    feasible planning target (tilt projected onto the feasible union, or
+    clamped to tilt_lim when no union is given)."""
     cx, cy = _poly_centroid(pts)
     if target:
         sl = math.tan(math.radians(float(target.get("tilt_deg", 0.0))))
@@ -73,8 +78,15 @@ def art_plane(pts, vh, cfg: Config, target: dict | None = None, tilt_lim: float 
     else:
         z = polygon_targets(pts, vh)
         pl, res = fit_plane(pts, z, cx, cy)
-    gx, gy = clamp_tilt(pl.gx, pl.gy, (cfg.tilt_max_deg if tilt_lim is None else tilt_lim) * 0.98)
-    pl = Plane(cx, cy, pl.zc, gx, gy)
+    if original is not None:
+        original["plane"] = Plane(cx, cy, pl.zc, pl.gx, pl.gy)
+    if intervals:
+        from .placement import plane_with_tilt, project_tilt_deg
+        deg = math.degrees(math.atan(pl.slope))
+        pl = plane_with_tilt(Plane(cx, cy, pl.zc, pl.gx, pl.gy), project_tilt_deg(deg, intervals, 0.02))
+    else:
+        gx, gy = clamp_tilt(pl.gx, pl.gy, (cfg.tilt_max_deg if tilt_lim is None else tilt_lim) * 0.98)
+        pl = Plane(cx, cy, pl.zc, gx, gy)
     top = pl.z(pts[:, 0], pts[:, 1])
     bot = top - cfg.acrylic_t * pl.normal[2]
     lo = cfg.h_min + 1.0 - bot.min()
@@ -118,6 +130,8 @@ class Builder:
             raise ValueError("pin library invalid: " + "; ".join(errs))
         self.notes: list[dict] = []
         self.tilt_lim = effective_tilt_max(cfg, self.lib)
+        from .placement import tilt_feasible_intervals
+        self.tilt_union = tilt_feasible_intervals(cfg, self.lib)
         self.play_inset = self._play_inset_estimate()  # placement margin only
 
     def note(self, kind, **kw):
@@ -154,7 +168,9 @@ class Builder:
             self.note("tilt_limit_derived", tilt_max_deg=round(self.tilt_lim, 2),
                       reason="head engagement + hidden head at the thinnest sheet (P0.5)")
         for it in items:
-            it["plane"], it["res"] = art_plane(it["pts"], vh, cfg, it.get("target"), self.tilt_lim)
+            it["orig"] = {}
+            it["plane"], it["res"] = art_plane(it["pts"], vh, cfg, it.get("target"), self.tilt_lim,
+                                               self.tilt_union, it["orig"])
             it["art_z"] = _art_z(it, vh)
         if cfg.merge_small:
             items = self._merge_small(items, vh, keepouts)
@@ -172,6 +188,11 @@ class Builder:
                                     plane=it["plane"], edge_offsets=[0.0] * len(it["pts"]),
                                     edge_neighbors=edge_neighbors(it["pts"], allpts, pid), source=it["source"],
                                     art_z=[float(z) for z in it["art_z"]])
+            o_pl = (it.get("orig") or {}).get("plane")
+            # stored as plain dicts so design JSON stays serialisable
+            des.meta.setdefault("art_planes", {})[str(pid)] = {
+                "original": _plane_dict(o_pl) if o_pl is not None else None,
+                "target": _plane_dict(it["plane"])}
         self._place_and_seat(des, keepouts)
         self._fix_loop(des)
         from .analysis import finalize
@@ -252,7 +273,9 @@ class Builder:
                     jt = items[j]
                     big = jt if Polygon(jt["pts"]).area >= area else it
                     new = {"pts": pts, "color": big["color"], "source": jt["source"] + it["source"]}
-                    new["plane"], new["res"] = art_plane(pts, vh, cfg, None, self.tilt_lim)
+                    new["orig"] = {}
+                    new["plane"], new["res"] = art_plane(pts, vh, cfg, None, self.tilt_lim, self.tilt_union,
+                                                         new["orig"])
                     new["art_z"] = _art_z(new, vh)
                     self.note("merged", sources=new["source"], reason="too small for %d pins" % cfg.pins_per_piece
                               if sel is None else "area below min_piece_area",
@@ -308,6 +331,7 @@ class Builder:
             p_info[p.label] = {"rms_to_art_mm": round(info["rms_to_art"], 3), "seat_error_mm": err,
                                "snap_k_used": info.get("k_used"), "snap_combinations": info.get("combinations"),
                                "placement_attempts": attempt + 1}
+            p_info[p.label].update(art_tilt_decomposition(des, p, art, info))
 
     def _assign(self, des, p, plane, sel, seats, heads=None):
         p.plane = plane
@@ -436,10 +460,39 @@ class Builder:
         des._checker = checker
 
 
+def _plane_dict(pl) -> dict:
+    return {k: float(getattr(pl, k)) for k in ("cx", "cy", "zc", "gx", "gy")}
+
+
+def art_tilt_decomposition(des, p, art_target, info) -> dict:
+    """R5-08: art_original (fitted/target plane before any clamp) ->
+    art_feasible_target (tilt projected onto the feasible union, then the
+    snapping target of solve_seats) -> manufacturing_actual (snapped plane).
+    Deviations are top-face heights at the design vertices (rms / max abs);
+    the TOTAL is always measured from art_original."""
+    from .placement import plane_with_tilt
+    V = np.asarray(p.design_poly, float)
+    rec = des.meta.get("art_planes", {})
+    od = (rec.get(str(p.id)) or rec.get(p.id) or {}).get("original")
+    orig = Plane(**od) if isinstance(od, dict) else (od or art_target)
+    tgt = art_target
+    if info.get("target_tilt_deg") is not None:
+        tgt = plane_with_tilt(art_target, info["target_tilt_deg"])
+    zo, zt, za = (pl.z(V[:, 0], V[:, 1]) for pl in (orig, tgt, p.plane))
+
+    def st(d):
+        return {"rms_mm": round(float(np.sqrt(np.mean(d ** 2))), 4), "max_abs_mm": round(float(np.max(np.abs(d))), 4)}
+    return {"art_original_tilt_deg": round(math.degrees(orig.tilt), 4),
+            "art_feasible_target_tilt_deg": round(math.degrees(tgt.tilt), 4),
+            "manufacturing_actual_tilt_deg": round(math.degrees(p.plane.tilt), 4),
+            "clamp_deviation": st(zt - zo), "solver_deviation": st(za - zt), "total_deviation_from_original": st(za - zo)}
+
+
 def _art_z(it, vh):
     """Artistic target height per vertex (target polygons: the target plane)."""
     if it.get("target"):
-        return it["plane"].z(it["pts"][:, 0], it["pts"][:, 1])
+        pl = (it.get("orig") or {}).get("plane", it["plane"])   # R5-08: art_original, not the clamped target
+        return pl.z(it["pts"][:, 0], it["pts"][:, 1])
     try:
         return polygon_targets(it["pts"], vh)
     except KeyError:

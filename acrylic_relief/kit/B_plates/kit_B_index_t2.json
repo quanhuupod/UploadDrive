@@ -33,90 +33,90 @@
   "sample": "B_t2_tilt12_low",
   "replicates": 3,
   "tilt_target": 12,
-  "tilt_built": 2.16,
+  "tilt_built": 4.32,
   "verdict": "PASS",
   "overall": "FAIL: dimensional_accuracy, contact_mechanics, tilt_capability",
   "derived_tilt_limit_deg": 2.9,
   "expected": "EXPECTED-FAIL (target 12 deg > derived limit 2.9 deg)",
   "pins": [
-   "H7A",
-   "H8A",
-   "H7A"
+   "H6B",
+   "H8B",
+   "H6B"
   ]
  },
  {
   "sample": "B_t2_tilt12_high",
   "replicates": 3,
   "tilt_target": 12,
-  "tilt_built": 0.0,
-  "verdict": "PASS",
-  "overall": "FAIL: dimensional_accuracy, tilt_capability",
+  "tilt_built": 4.32,
+  "verdict": "FAIL",
+  "overall": "FAIL: worst_case_tolerance, dimensional_accuracy, contact_mechanics, tilt_capability",
   "derived_tilt_limit_deg": 2.9,
   "expected": "EXPECTED-FAIL (target 12 deg > derived limit 2.9 deg)",
   "pins": [
-   "H26A",
-   "H26A",
-   "H26A"
+   "H25B",
+   "H27B",
+   "H25B"
   ]
  },
  {
   "sample": "B_t2_tilt24_low",
   "replicates": 3,
   "tilt_target": 24,
-  "tilt_built": 2.16,
+  "tilt_built": 4.32,
   "verdict": "PASS",
   "overall": "FAIL: dimensional_accuracy, contact_mechanics, tilt_capability",
   "derived_tilt_limit_deg": 2.9,
   "expected": "EXPECTED-FAIL (target 24 deg > derived limit 2.9 deg)",
   "pins": [
-   "H7A",
-   "H8A",
-   "H7A"
+   "H6B",
+   "H8B",
+   "H6B"
   ]
  },
  {
   "sample": "B_t2_tilt24_high",
   "replicates": 3,
   "tilt_target": 24,
-  "tilt_built": 0.0,
-  "verdict": "PASS",
-  "overall": "FAIL: dimensional_accuracy, tilt_capability",
+  "tilt_built": 4.32,
+  "verdict": "FAIL",
+  "overall": "FAIL: worst_case_tolerance, dimensional_accuracy, contact_mechanics, tilt_capability",
   "derived_tilt_limit_deg": 2.9,
   "expected": "EXPECTED-FAIL (target 24 deg > derived limit 2.9 deg)",
   "pins": [
-   "H26A",
-   "H26A",
-   "H26A"
+   "H25B",
+   "H27B",
+   "H25B"
   ]
  },
  {
   "sample": "B_t2_tilt25_low",
   "replicates": 3,
   "tilt_target": 25,
-  "tilt_built": 2.16,
+  "tilt_built": 4.32,
   "verdict": "PASS",
   "overall": "FAIL: dimensional_accuracy, contact_mechanics, tilt_capability",
   "derived_tilt_limit_deg": 2.9,
   "expected": "EXPECTED-FAIL (target 25 deg > derived limit 2.9 deg)",
   "pins": [
-   "H7A",
-   "H8A",
-   "H7A"
+   "H6B",
+   "H8B",
+   "H6B"
   ]
  },
  {
   "sample": "B_t2_tilt25_high",
   "replicates": 3,
   "tilt_target": 25,
-  "tilt_built": 0.0,
-  "verdict": "PASS",
-  "overall": "FAIL: dimensional_accuracy, tilt_capability",
+  "tilt_built": 4.32,
+  "verdict": "FAIL",
+  "overall": "FAIL: worst_case_tolerance, dimensional_accuracy, contact_mechanics, tilt_capability",
   "derived_tilt_limit_deg": 2.9,
   "expected": "EXPECTED-FAIL (target 25 deg > derived limit 2.9 deg)",
   "pins": [
-   "H26A",
-   "H26A",
-   "H26A"
+   "H25B",
+   "H27B",
+   "H25B"
   ]
  }
 ]

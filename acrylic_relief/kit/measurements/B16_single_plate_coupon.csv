@@ -1,0 +1,1 @@
+coupon,tilt_set_deg(0|12|13.42|18|19.95|25),sku_A,sku_B,sku_C,seat_height_A_mm,seat_height_B_mm,seat_height_C_mm,local_flatness_A_mm,local_flatness_B_mm,local_flatness_C_mm,tilt_measured_deg,normal_angle_error_deg,height_error_mm,drift_x_mm,drift_y_mm,head_visible(y/n),engagement_ok(y/n),force_direction(-Z|normal),notes

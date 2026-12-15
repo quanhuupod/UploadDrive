@@ -1,0 +1,88 @@
+........................................................................ [ 24%]
+........................................................................ [ 49%]
+.....FFFF............................................................... [ 74%]
+....................................F................................... [ 98%]
+...                                                                      [100%]
+=================================== FAILURES ===================================
+_______________________ test_no_errors[portrait_voronoi] _______________________
+
+design = Design(cfg=Config(canvas_w=150.0, canvas_h=150.0, acrylic_t=3.0, acrylic_density=0.00119, h_min=4.0, h_max=36.0, tilt_... 'hole_max': 1.03}, 'status': 'PARTIAL', 'shared_class_pairs': [('H9A', 'H17A'), ('H10A', 'H18A'), ('H11A', 'H19A')]}})
+
+    def test_no_errors(design):
+        s = design.report["summary"]
+        errs = [i for i in design.report["issues"] if i["severity"] == "error"]
+>       assert errs == [], errs
+E       AssertionError: [{'type': 'tolerance-bearing_contour_ok', 'a': 'pin:01.2', 'severity': 'error', 'gate': 'worst_case_tolerance', ...}, ...type': 'tolerance-bearing_contour_ok', 'a': 'pin:07.1', 'severity': 'error', 'gate': 'worst_case_tolerance', ...}, ...]
+E       assert [{'type': 'to...e', ...}, ...] == []
+E         
+E         Left contains 18 more items, first extra item: {'type': 'tolerance-bearing_contour_ok', 'a': 'pin:01.2', 'severity': 'error', 'gate': 'worst_case_tolerance', ...}
+E         Use -v to get more diff
+
+tests/test_pipeline.py:15: AssertionError
+________________________ test_no_errors[cat_triangles] _________________________
+
+design = Design(cfg=Config(canvas_w=150.0, canvas_h=150.0, acrylic_t=3.0, acrylic_density=0.00119, h_min=4.0, h_max=36.0, tilt_...'hole_max': 1.03}, 'status': 'PARTIAL', 'shared_class_pairs': [('H10A', 'H18A'), ('H11A', 'H19A'), ('H12A', 'H20A')]}})
+
+    def test_no_errors(design):
+        s = design.report["summary"]
+        errs = [i for i in design.report["issues"] if i["severity"] == "error"]
+>       assert errs == [], errs
+E       AssertionError: [{'type': 'tolerance-bearing_contour_ok', 'a': 'pin:01.3', 'severity': 'error', 'gate': 'worst_case_tolerance', ...}, ...type': 'tolerance-bearing_contour_ok', 'a': 'pin:07.2', 'severity': 'error', 'gate': 'worst_case_tolerance', ...}, ...]
+E       assert [{'type': 'to...e', ...}, ...] == []
+E         
+E         Left contains 15 more items, first extra item: {'type': 'tolerance-bearing_contour_ok', 'a': 'pin:01.3', 'severity': 'error', 'gate': 'worst_case_tolerance', ...}
+E         Use -v to get more diff
+
+tests/test_pipeline.py:15: AssertionError
+_______________________ test_no_errors[geometric_quads] ________________________
+
+design = Design(cfg=Config(canvas_w=150.0, canvas_h=150.0, acrylic_t=3.0, acrylic_density=0.00119, h_min=4.0, h_max=36.0, tilt_..., 'hole_min': 0.7, 'hole_max': 1.03}, 'status': 'PARTIAL', 'shared_class_pairs': [('H9A', 'H17A'), ('H10A', 'H18A')]}})
+
+    def test_no_errors(design):
+        s = design.report["summary"]
+        errs = [i for i in design.report["issues"] if i["severity"] == "error"]
+>       assert errs == [], errs
+E       AssertionError: [{'type': 'tolerance-bearing_contour_ok', 'a': 'pin:01.1', 'severity': 'error', 'gate': 'worst_case_tolerance', ...}, ...type': 'tolerance-bearing_contour_ok', 'a': 'pin:08.1', 'severity': 'error', 'gate': 'worst_case_tolerance', ...}, ...]
+E       assert [{'type': 'to...e', ...}, ...] == []
+E         
+E         Left contains 20 more items, first extra item: {'type': 'tolerance-bearing_contour_ok', 'a': 'pin:01.1', 'severity': 'error', 'gate': 'worst_case_tolerance', ...}
+E         Use -v to get more diff
+
+tests/test_pipeline.py:15: AssertionError
+___________________________ test_no_errors[slivers] ____________________________
+
+design = Design(cfg=Config(canvas_w=150.0, canvas_h=150.0, acrylic_t=3.0, acrylic_density=0.00119, h_min=4.0, h_max=36.0, tilt_... 'hole_min': 0.7, 'hole_max': 1.03}, 'status': 'PARTIAL', 'shared_class_pairs': [('H10A', 'H18A'), ('H11A', 'H19A')]}})
+
+    def test_no_errors(design):
+        s = design.report["summary"]
+        errs = [i for i in design.report["issues"] if i["severity"] == "error"]
+>       assert errs == [], errs
+E       AssertionError: [{'type': 'tolerance-bearing_contour_ok', 'a': 'pin:03.3', 'severity': 'error', 'gate': 'worst_case_tolerance', ...}, ...type': 'tolerance-bearing_contour_ok', 'a': 'pin:08.1', 'severity': 'error', 'gate': 'worst_case_tolerance', ...}, ...]
+E       assert [{'type': 'to...e', ...}, ...] == []
+E         
+E         Left contains 18 more items, first extra item: {'type': 'tolerance-bearing_contour_ok', 'a': 'pin:03.3', 'severity': 'error', 'gate': 'worst_case_tolerance', ...}
+E         Use -v to get more diff
+
+tests/test_pipeline.py:15: AssertionError
+______________ test_product_tilt_capability_meets_requested_25deg ______________
+
+    @product
+    def test_product_tilt_capability_meets_requested_25deg():
+        """PRODUCT ACCEPTANCE: the requested 25 deg must be reachable contiguously
+        in the worst case with the default catalogue. Currently FAILS (13.4 deg,
+        gaps) - kept failing on purpose; the requirement is not edited."""
+        c = Config()
+        cap = tilt_capability(c, PinLibrary(c.pins), 3.0, 0.7, worst=True)
+>       assert cap["meets_requested"], cap
+E       AssertionError: {'t_mm': 3.0, 'worst_case': True, 'tilt_err_deg': 0.7, 'requested_max_tilt_deg': 25.0, ...}
+E       assert False
+
+tests/test_r4.py:150: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_pipeline.py::test_no_errors[portrait_voronoi] - AssertionEr...
+FAILED tests/test_pipeline.py::test_no_errors[cat_triangles] - AssertionError...
+FAILED tests/test_pipeline.py::test_no_errors[geometric_quads] - AssertionErr...
+FAILED tests/test_pipeline.py::test_no_errors[slivers] - AssertionError: [{'t...
+FAILED tests/test_r4.py::test_product_tilt_capability_meets_requested_25deg
+5 failed, 286 passed in 813.93s (0:13:33)
+done

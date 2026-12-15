@@ -224,12 +224,16 @@ def finalize(des: Design, notes: list[dict], log=print):
     gates = release_gates(des, all_issues, tol, ld)
     sw_gates = ("nominal_geometry", "nominal_collision", "worst_case_tolerance", "assembly_feasibility")
     sw_fail = any(gates[g]["status"] == "FAIL" for g in sw_gates)
+    # R5-17: an UNKNOWN software gate (e.g. unresolved sub-threshold overlap)
+    # can never be reported as a software PASS
+    sw_unknown = [g for g in sw_gates if str(gates[g]["status"]).startswith("UNKNOWN")]
     des.report = {
         "summary": {"pieces": len(des.pieces), "pins": len(des.pins), "pin_types_used": len(codes),
                     "errors": len(errors), "warnings": len(warns),
                     "tilt_deg_max": round(max(tilts), 2), "tilt_deg_mean": round(float(np.mean(tilts)), 2),
                     "min_hole_web_mm": round(worst_web, 3), **gaps, **extra,
-                    "software_verdict": "FAIL" if (errors or sw_fail) else "PASS",
+                    "software_verdict": "FAIL" if (errors or sw_fail) else
+                    ("UNKNOWN (" + ", ".join(sw_unknown) + ")" if sw_unknown else "PASS"),
                     "software_verdict_scope": "software gates only: " + ", ".join(sw_gates),
                     "overall_status": gates["overall"]},
         "gates": gates,
@@ -341,7 +345,9 @@ def release_gates(des, issues, tol, loads) -> dict:
     g["physical_validation"] = {"status": "NOT DONE", "note": "no measured data in this repository"}
     g["production_release"] = {"status": "NOT RELEASED"}
     fails = [k for k, v in g.items() if str(v["status"]).startswith("FAIL")]
-    g["overall"] = ("FAIL: " + ", ".join(fails)) if fails else "NOT RELEASED (physical validation pending)"
+    unknown = [k for k, v in g.items() if str(v["status"]).startswith("UNKNOWN")]
+    g["overall"] = (("FAIL: " + ", ".join(fails)) if fails else
+                    ("UNKNOWN: " + ", ".join(unknown)) if unknown else "NOT RELEASED (physical validation pending)")
     return g
 
 
@@ -355,7 +361,20 @@ def art_deviation_summary(des: Design) -> dict:
     per = {k: v for k, v in per.items() if v}
     if not per:
         return {}
-    return {"max_abs_mm": max(v["max_abs_mm"] for v in per.values()),
+    sf = des.meta.get("seat_fit", {})
+    dec = {k: v for k, v in sf.items() if "total_deviation_from_original" in v}
+    tilt_dec = {}
+    if dec:
+        tilt_dec = {"clamp_rms_max_mm": max(v["clamp_deviation"]["rms_mm"] for v in dec.values()),
+                    "solver_rms_max_mm": max(v["solver_deviation"]["rms_mm"] for v in dec.values()),
+                    "total_from_original_max_abs_mm": max(v["total_deviation_from_original"]["max_abs_mm"]
+                                                          for v in dec.values()),
+                    "pieces_clamped": sum(1 for v in dec.values()
+                                          if abs(v["art_feasible_target_tilt_deg"] - v["art_original_tilt_deg"]) > 1e-3),
+                    "note": "R5-08: art_original -> art_feasible_target (clamp) -> manufacturing_actual (solver); "
+                            "total measured from art_original"}
+    return {"plane_decomposition": tilt_dec,
+            "max_abs_mm": max(v["max_abs_mm"] for v in per.values()),
             "rms_mean_mm": round(float(np.mean([v["rms_mm"] for v in per.values()])), 4),
             "max_art_nonplanarity_mm": max(v["art_nonplanarity_max_mm"] for v in per.values()),
             "pieces": {k: {kk: vv for kk, vv in v.items() if kk != "per_vertex_mm"} for k, v in per.items()}}

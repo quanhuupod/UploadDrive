@@ -1,0 +1,66 @@
+{
+ "dataset": "cat_triangles",
+ "pieces": [
+  {
+   "piece": 1,
+   "tilt_error_deg": 2.927,
+   "random_max_dir_ratio": 0.3482,
+   "adversarial_max_dir_ratio": 0.6181,
+   "adversarial_norm_ratio": 0.4224
+  },
+  {
+   "piece": 2,
+   "tilt_error_deg": 3.498,
+   "random_max_dir_ratio": 0.3899,
+   "adversarial_max_dir_ratio": 0.791,
+   "adversarial_norm_ratio": 0.6315
+  },
+  {
+   "piece": 3,
+   "tilt_error_deg": 2.12,
+   "random_max_dir_ratio": 0.5411,
+   "adversarial_max_dir_ratio": 0.7666,
+   "adversarial_norm_ratio": 0.5452
+  },
+  {
+   "piece": 4,
+   "tilt_error_deg": 4.643,
+   "random_max_dir_ratio": 0.3973,
+   "adversarial_max_dir_ratio": 0.4031,
+   "adversarial_norm_ratio": 0.337
+  },
+  {
+   "piece": 5,
+   "tilt_error_deg": 2.948,
+   "random_max_dir_ratio": 0.4008,
+   "adversarial_max_dir_ratio": 0.4341,
+   "adversarial_norm_ratio": 0.3391
+  },
+  {
+   "piece": 6,
+   "tilt_error_deg": 1.712,
+   "random_max_dir_ratio": 0.4918,
+   "adversarial_max_dir_ratio": 0.77,
+   "adversarial_norm_ratio": 0.5754
+  },
+  {
+   "piece": 7,
+   "tilt_error_deg": 1.851,
+   "random_max_dir_ratio": 0.64,
+   "adversarial_max_dir_ratio": 0.7324,
+   "adversarial_norm_ratio": 0.4975
+  },
+  {
+   "piece": 8,
+   "tilt_error_deg": 3.856,
+   "random_max_dir_ratio": 0.6115,
+   "adversarial_max_dir_ratio": 0.6838,
+   "adversarial_norm_ratio": 0.5216
+  }
+ ],
+ "status_counts": {
+  "witness": 240
+ },
+ "max_dir_ratio": 0.791,
+ "note": "R5-07: oracle runs = algorithmically independent EXACT pose reconstruction\n(oracle.PlateOracle) vs the engine bound, on random + ADVERSARIAL tolerance\nrealisations. This is evidence on the TESTED cases only, not a certified\nworst-case proof. Shared assumptions with the engine (NOT independent):\nrigid rib centring of A/B (or the same rib_centering_error), LMC hole\ngeometry, the tolerance box and its realisation variables, rigid contact.\n\nAdversarial search: from the worst random realisation, greedy single-variable\nmutations (axis-error directions on an 8-point compass, sign flips of the\nscalar errors, extreme magnitudes) accepted when the max directional ratio\noracle / engine grows. Status per realisation: 'witness' (exact feasible\npose found) or 'unknown_no_witness' (local search found none - NOT\ninfeasibility).\nUsage: PYTHONPATH=. python reports/r5/oracle_adversarial.py DATASET N_RANDOM N_PIECES N_MUT"
+}

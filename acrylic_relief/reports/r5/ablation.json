@@ -1,0 +1,4401 @@
+{
+ "note": "R5-11 ablation, two SEPARATE experiment types.\n\nA. FROZEN-GEOMETRY VALIDATION: one design per dataset, built with the default\n   (R5) model. Geometry, pins, SKUs, heads, hole contours and tolerance inputs\n   are frozen (holes are computed ONCE and passed to piece_envelope); only the\n   worst-case evaluation switches (worstcase.MODEL) change. SHA-256 hashes of\n   every frozen item are recorded before and after each step and must match.\n     E0..E6  cumulative R2 -> R4 correction groups (as in R4)\n     F_*     the full R5 model and one switch flipped at a time (each stretch\n             USE separately, R4 stretch formula, R4 remainder, no global\n             Omega, uncertified fixed point)\nB. FULL REGENERATION: the design is rebuilt with the switch flipped (hole\n   contours / slot / pin placement may change; hashes differ by design):\n     G_r5_default, G_no_stretch_in_holes, G_no_stretch_any,\n     G_rib_centering_0p053 (two-spring example, UNVALIDATED sensitivity).\n\nMetrics: tilt / height error, M / H / D, rotation bound, closure_any,\npairwise required gap (max over neighbouring pairs, R5 seam classes) and,\nfor regeneration, errors / bearing errors / widest visible opening.\nUsage: PYTHONPATH=. python reports/r5/ablation.py out.json [datasets...]",
+ "results": {
+  "portrait_voronoi": {
+   "frozen_validation": {
+    "hashes": {
+     "input_polygons": "31aad253ec2e8ced",
+     "nominal_planes": "a2917314693eceed",
+     "pin_positions": "a687ce6cbff8464c",
+     "pin_skus": "63a56879fda2a190",
+     "hole_contours": "b39bd3c5d07ec4a3",
+     "seam_geometry": "ab162625ab34f7b1",
+     "tolerance_profile": "0555ddb6ab6cae09"
+    },
+    "hashes_identical_all_steps": true,
+    "steps": {
+     "E0_R2_model": {
+      "tilt_error_deg": {
+       "max": 2.419,
+       "mean": 1.597
+      },
+      "height_error_mm": {
+       "max": 1.199,
+       "mean": 0.945
+      },
+      "M_inplane_mm": {
+       "max": 0.7922,
+       "mean": 0.6205
+      },
+      "H_vertical_mm": {
+       "max": 0.7969,
+       "mean": 0.5437
+      },
+      "D_normal_mm": {
+       "max": 0.3266,
+       "mean": 0.2836
+      },
+      "rot_max_rad": {
+       "max": 0.0347,
+       "mean": 0.0238
+      },
+      "omega_independent_bound_rad": {
+       "max": 1.5708,
+       "mean": 1.5708
+      },
+      "closure_any_mm": {
+       "max": 1.5011,
+       "mean": 1.1546
+      },
+      "pairwise_g_req_mm": {
+       "max": 2.2475,
+       "median": 1.7189
+      },
+      "seam_classes": {
+       "CERTIFIED_SAFE": 14,
+       "CERTIFIABLE": 41,
+       "BOUND_INFEASIBLE": 0
+      },
+      "visible_opening_max_mm": 5.8772
+     },
+     "E1_flatness_pm_f_per_contact": {
+      "tilt_error_deg": {
+       "max": 4.758,
+       "mean": 2.9918
+      },
+      "height_error_mm": {
+       "max": 1.87,
+       "mean": 1.4162
+      },
+      "M_inplane_mm": {
+       "max": 0.7922,
+       "mean": 0.6205
+      },
+      "H_vertical_mm": {
+       "max": 1.4671,
+       "mean": 1.0147
+      },
+      "D_normal_mm": {
+       "max": 0.4491,
+       "mean": 0.3567
+      },
+      "rot_max_rad": {
+       "max": 0.0347,
+       "mean": 0.0238
+      },
+      "omega_independent_bound_rad": {
+       "max": 1.5708,
+       "mean": 1.5708
+      },
+      "closure_any_mm": {
+       "max": 2.144,
+       "mean": 1.6048
+      },
+      "pairwise_g_req_mm": {
+       "max": 3.2281,
+       "median": 2.0399
+      },
+      "seam_classes": {
+       "CERTIFIED_SAFE": 13,
+       "CERTIFIABLE": 35,
+       "BOUND_INFEASIBLE": 7
+      },
+      "visible_opening_max_mm": 5.8772
+     },
+     "E2_xy_to_z_coupling": {
+      "tilt_error_deg": {
+       "max": 5.25,
+       "mean": 3.2422
+      },
+      "height_error_mm": {
+       "max": 2.005,
+       "mean": 1.4997
+      },
+      "M_inplane_mm": {
+       "max": 0.7922,
+       "mean": 0.6205
+      },
+      "H_vertical_mm": {
+       "max": 1.603,
+       "mean": 1.0983
+      },
+      "D_normal_mm": {
+       "max": 0.4749,
+       "mean": 0.3698
+      },
+      "rot_max_rad": {
+       "max": 0.0347,
+       "mean": 0.0238
+      },
+      "omega_independent_bound_rad": {
+       "max": 1.5708,
+       "mean": 1.5708
+      },
+      "closure_any_mm": {
+       "max": 2.2829,
+       "mean": 1.6914
+      },
+      "pairwise_g_req_mm": {
+       "max": 3.4196,
+       "median": 2.0931
+      },
+      "seam_classes": {
+       "CERTIFIED_SAFE": 13,
+       "CERTIFIABLE": 32,
+       "BOUND_INFEASIBLE": 10
+      },
+      "visible_opening_max_mm": 5.8772
+     },
+     "E3_rotation_remainder_inside_R3": {
+      "tilt_error_deg": {
+       "max": 5.25,
+       "mean": 3.2422
+      },
+      "height_error_mm": {
+       "max": 2.005,
+       "mean": 1.4997
+      },
+      "M_inplane_mm": {
+       "max": 0.8012,
+       "mean": 0.6283
+      },
+      "H_vertical_mm": {
+       "max": 1.603,
+       "mean": 1.0983
+      },
+      "D_normal_mm": {
+       "max": 0.4749,
+       "mean": 0.3698
+      },
+      "rot_max_rad": {
+       "max": 0.0354,
+       "mean": 0.0241
+      },
+      "omega_independent_bound_rad": {
+       "max": 1.5708,
+       "mean": 1.5708
+      },
+      "closure_any_mm": {
+       "max": 2.2878,
+       "mean": 1.6958
+      },
+      "pairwise_g_req_mm": {
+       "max": 3.4347,
+       "median": 2.1046
+      },
+      "seam_classes": {
+       "CERTIFIED_SAFE": 13,
+       "CERTIFIABLE": 32,
+       "BOUND_INFEASIBLE": 10
+      },
+      "visible_opening_max_mm": 5.8772
+     },
+     "E4_common_mode_not_added_again_R3": {
+      "tilt_error_deg": {
+       "max": 5.25,
+       "mean": 3.2422
+      },
+      "height_error_mm": {
+       "max": 1.805,
+       "mean": 1.2997
+      },
+      "M_inplane_mm": {
+       "max": 0.8012,
+       "mean": 0.6283
+      },
+      "H_vertical_mm": {
+       "max": 1.603,
+       "mean": 1.0983
+      },
+      "D_normal_mm": {
+       "max": 0.4749,
+       "mean": 0.3698
+      },
+      "rot_max_rad": {
+       "max": 0.0354,
+       "mean": 0.0241
+      },
+      "omega_independent_bound_rad": {
+       "max": 1.5708,
+       "mean": 1.5708
+      },
+      "closure_any_mm": {
+       "max": 2.2878,
+       "mean": 1.6958
+      },
+      "pairwise_g_req_mm": {
+       "max": 3.4347,
+       "median": 2.1046
+      },
+      "seam_classes": {
+       "CERTIFIED_SAFE": 13,
+       "CERTIFIABLE": 32,
+       "BOUND_INFEASIBLE": 10
+      },
+      "visible_opening_max_mm": 5.8772
+     },
+     "E5_independent_omega_bound_R4": {
+      "tilt_error_deg": {
+       "max": 5.25,
+       "mean": 3.2422
+      },
+      "height_error_mm": {
+       "max": 1.805,
+       "mean": 1.2997
+      },
+      "M_inplane_mm": {
+       "max": 0.7946,
+       "mean": 0.6256
+      },
+      "H_vertical_mm": {
+       "max": 1.603,
+       "mean": 1.0983
+      },
+      "D_normal_mm": {
+       "max": 0.4749,
+       "mean": 0.3698
+      },
+      "rot_max_rad": {
+       "max": 0.0331,
+       "mean": 0.0229
+      },
+      "omega_independent_bound_rad": {
+       "max": 0.0331,
+       "mean": 0.0229
+      },
+      "closure_any_mm": {
+       "max": 2.271,
+       "mean": 1.6943
+      },
+      "pairwise_g_req_mm": {
+       "max": 3.4319,
+       "median": 2.1032
+      },
+      "seam_classes": {
+       "CERTIFIED_SAFE": 13,
+       "CERTIFIABLE": 32,
+       "BOUND_INFEASIBLE": 10
+      },
+      "visible_opening_max_mm": 5.8772
+     },
+     "E6_plane_change_stretch_R4": {
+      "tilt_error_deg": {
+       "max": 5.25,
+       "mean": 3.2422
+      },
+      "height_error_mm": {
+       "max": 1.805,
+       "mean": 1.2997
+      },
+      "M_inplane_mm": {
+       "max": 1.9153,
+       "mean": 1.1962
+      },
+      "H_vertical_mm": {
+       "max": 1.603,
+       "mean": 1.0983
+      },
+      "D_normal_mm": {
+       "max": 0.4749,
+       "mean": 0.3698
+      },
+      "rot_max_rad": {
+       "max": 0.0526,
+       "mean": 0.0342
+      },
+      "omega_independent_bound_rad": {
+       "max": 0.0526,
+       "mean": 0.0342
+      },
+      "closure_any_mm": {
+       "max": 3.0694,
+       "mean": 2.0855
+      },
+      "pairwise_g_req_mm": {
+       "max": 4.8543,
+       "median": 3.1668
+      },
+      "seam_classes": {
+       "CERTIFIED_SAFE": 0,
+       "CERTIFIABLE": 2,
+       "BOUND_INFEASIBLE": 53
+      },
+      "visible_opening_max_mm": 5.8772
+     },
+     "F0_full_R5": {
+      "tilt_error_deg": {
+       "max": 5.256,
+       "mean": 3.2455
+      },
+      "height_error_mm": {
+       "max": 1.806,
+       "mean": 1.2998
+      },
+      "M_inplane_mm": {
+       "max": 1.6417,
+       "mean": 1.0343
+      },
+      "H_vertical_mm": {
+       "max": 1.6031,
+       "mean": 1.0984
+      },
+      "D_normal_mm": {
+       "max": 0.4752,
+       "mean": 0.3699
+      },
+      "rot_max_rad": {
+       "max": 0.0471,
+       "mean": 0.0309
+      },
+      "omega_independent_bound_rad": {
+       "max": 0.0471,
+       "mean": 0.0309
+      },
+      "closure_any_mm": {
+       "max": 2.8541,
+       "mean": 1.9644
+      },
+      "pairwise_g_req_mm": {
+       "max": 4.3957,
+       "median": 2.8853
+      },
+      "seam_classes": {
+       "CERTIFIED_SAFE": 2,
+       "CERTIFIABLE": 7,
+       "BOUND_INFEASIBLE": 46
+      },
+      "visible_opening_max_mm": 5.8772
+     },
+     "F1_no_stretch_support": {
+      "tilt_error_deg": {
+       "max": 5.256,
+       "mean": 3.2455
+      },
+      "height_error_mm": {
+       "max": 1.806,
+       "mean": 1.2998
+      },
+      "M_inplane_mm": {
+       "max": 1.2014,
+       "mean": 0.8159
+      },
+      "H_vertical_mm": {
+       "max": 1.6031,
+       "mean": 1.0984
+      },
+      "D_normal_mm": {
+       "max": 0.4752,
+       "mean": 0.3699
+      },
+      "rot_max_rad": {
+       "max": 0.0331,
+       "mean": 0.0229
+      },
+      "omega_independent_bound_rad": {
+       "max": 0.0331,
+       "mean": 0.0229
+      },
+      "closure_any_mm": {
+       "max": 2.5353,
+       "mean": 1.8115
+      },
+      "pairwise_g_req_mm": {
+       "max": 3.9411,
+       "median": 2.5227
+      },
+      "seam_classes": {
+       "CERTIFIED_SAFE": 7,
+       "CERTIFIABLE": 16,
+       "BOUND_INFEASIBLE": 32
+      },
+      "visible_opening_max_mm": 5.8772
+     },
+     "F2_no_stretch_vertex": {
+      "tilt_error_deg": {
+       "max": 5.256,
+       "mean": 3.2455
+      },
+      "height_error_mm": {
+       "max": 1.806,
+       "mean": 1.2998
+      },
+      "M_inplane_mm": {
+       "max": 1.2108,
+       "mean": 0.8439
+      },
+      "H_vertical_mm": {
+       "max": 1.6031,
+       "mean": 1.0984
+      },
+      "D_normal_mm": {
+       "max": 0.4752,
+       "mean": 0.3699
+      },
+      "rot_max_rad": {
+       "max": 0.0471,
+       "mean": 0.0309
+      },
+      "omega_independent_bound_rad": {
+       "max": 0.0471,
+       "mean": 0.0309
+      },
+      "closure_any_mm": {
+       "max": 2.5417,
+       "mean": 1.8302
+      },
+      "pairwise_g_req_mm": {
+       "max": 3.9925,
+       "median": 2.5807
+      },
+      "seam_classes": {
+       "CERTIFIED_SAFE": 6,
+       "CERTIFIABLE": 14,
+       "BOUND_INFEASIBLE": 35
+      },
+      "visible_opening_max_mm": 5.8772
+     },
+     "F3_no_stretch_lift_sec": {
+      "tilt_error_deg": {
+       "max": 5.256,
+       "mean": 3.2455
+      },
+      "height_error_mm": {
+       "max": 1.806,
+       "mean": 1.2998
+      },
+      "M_inplane_mm": {
+       "max": 1.6315,
+       "mean": 1.031
+      },
+      "H_vertical_mm": {
+       "max": 1.6031,
+       "mean": 1.0984
+      },
+      "D_normal_mm": {
+       "max": 0.4752,
+       "mean": 0.3699
+      },
+      "rot_max_rad": {
+       "max": 0.0471,
+       "mean": 0.0309
+      },
+      "omega_independent_bound_rad": {
+       "max": 0.0471,
+       "mean": 0.0309
+      },
+      "closure_any_mm": {
+       "max": 2.8463,
+       "mean": 1.9619
+      },
+      "pairwise_g_req_mm": {
+       "max": 4.3877,
+       "median": 2.8812
+      },
+      "seam_classes": {
+       "CERTIFIED_SAFE": 2,
+       "CERTIFIABLE": 7,
+       "BOUND_INFEASIBLE": 46
+      },
+      "visible_opening_max_mm": 5.8772
+     },
+     "F4_stretch_formula_R4": {
+      "tilt_error_deg": {
+       "max": 5.256,
+       "mean": 3.2455
+      },
+      "height_error_mm": {
+       "max": 1.806,
+       "mean": 1.2998
+      },
+      "M_inplane_mm": {
+       "max": 1.9306,
+       "mean": 1.2016
+      },
+      "H_vertical_mm": {
+       "max": 1.6031,
+       "mean": 1.0984
+      },
+      "D_normal_mm": {
+       "max": 0.4752,
+       "mean": 0.3699
+      },
+      "rot_max_rad": {
+       "max": 0.0526,
+       "mean": 0.0342
+      },
+      "omega_independent_bound_rad": {
+       "max": 0.0526,
+       "mean": 0.0342
+      },
+      "closure_any_mm": {
+       "max": 3.082,
+       "mean": 2.09
+      },
+      "pairwise_g_req_mm": {
+       "max": 4.8694,
+       "median": 3.1719
+      },
+      "seam_classes": {
+       "CERTIFIED_SAFE": 0,
+       "CERTIFIABLE": 2,
+       "BOUND_INFEASIBLE": 53
+      },
+      "visible_opening_max_mm": 5.8772
+     },
+     "F5_remainder_R4_sqrt_factor": {
+      "tilt_error_deg": {
+       "max": 5.256,
+       "mean": 3.2455
+      },
+      "height_error_mm": {
+       "max": 1.806,
+       "mean": 1.2998
+      },
+      "M_inplane_mm": {
+       "max": 1.6417,
+       "mean": 1.0343
+      },
+      "H_vertical_mm": {
+       "max": 1.6031,
+       "mean": 1.0984
+      },
+      "D_normal_mm": {
+       "max": 0.4752,
+       "mean": 0.3699
+      },
+      "rot_max_rad": {
+       "max": 0.0471,
+       "mean": 0.0309
+      },
+      "omega_independent_bound_rad": {
+       "max": 0.0471,
+       "mean": 0.0309
+      },
+      "closure_any_mm": {
+       "max": 2.8541,
+       "mean": 1.9644
+      },
+      "pairwise_g_req_mm": {
+       "max": 4.3957,
+       "median": 2.8853
+      },
+      "seam_classes": {
+       "CERTIFIED_SAFE": 2,
+       "CERTIFIABLE": 7,
+       "BOUND_INFEASIBLE": 46
+      },
+      "visible_opening_max_mm": 5.8772
+     },
+     "F6_no_global_omega": {
+      "tilt_error_deg": {
+       "max": 5.256,
+       "mean": 3.2455
+      },
+      "height_error_mm": {
+       "max": 1.806,
+       "mean": 1.2998
+      },
+      "M_inplane_mm": {
+       "max": 1.6417,
+       "mean": 1.0343
+      },
+      "H_vertical_mm": {
+       "max": 1.6031,
+       "mean": 1.0984
+      },
+      "D_normal_mm": {
+       "max": 0.4752,
+       "mean": 0.3699
+      },
+      "rot_max_rad": {
+       "max": 0.0471,
+       "mean": 0.0309
+      },
+      "omega_independent_bound_rad": {
+       "max": 0.0471,
+       "mean": 0.0309
+      },
+      "closure_any_mm": {
+       "max": 2.8541,
+       "mean": 1.9644
+      },
+      "pairwise_g_req_mm": {
+       "max": 4.3957,
+       "median": 2.8853
+      },
+      "seam_classes": {
+       "CERTIFIED_SAFE": 2,
+       "CERTIFIABLE": 7,
+       "BOUND_INFEASIBLE": 46
+      },
+      "visible_opening_max_mm": 5.8772
+     },
+     "F7_fixed_point_uncertified": {
+      "tilt_error_deg": {
+       "max": 5.25,
+       "mean": 3.2422
+      },
+      "height_error_mm": {
+       "max": 1.805,
+       "mean": 1.2997
+      },
+      "M_inplane_mm": {
+       "max": 1.6407,
+       "mean": 1.0338
+      },
+      "H_vertical_mm": {
+       "max": 1.603,
+       "mean": 1.0983
+      },
+      "D_normal_mm": {
+       "max": 0.4749,
+       "mean": 0.3698
+      },
+      "rot_max_rad": {
+       "max": 0.047,
+       "mean": 0.0308
+      },
+      "omega_independent_bound_rad": {
+       "max": 0.047,
+       "mean": 0.0308
+      },
+      "closure_any_mm": {
+       "max": 2.8531,
+       "mean": 1.9638
+      },
+      "pairwise_g_req_mm": {
+       "max": 4.3939,
+       "median": 2.8842
+      },
+      "seam_classes": {
+       "CERTIFIED_SAFE": 2,
+       "CERTIFIABLE": 7,
+       "BOUND_INFEASIBLE": 46
+      },
+      "visible_opening_max_mm": 5.8772
+     },
+     "F8_no_load_deflection": {
+      "tilt_error_deg": {
+       "max": 5.256,
+       "mean": 3.2455
+      },
+      "height_error_mm": {
+       "max": 1.806,
+       "mean": 1.2998
+      },
+      "M_inplane_mm": {
+       "max": 1.6417,
+       "mean": 1.0342
+      },
+      "H_vertical_mm": {
+       "max": 1.6031,
+       "mean": 1.0984
+      },
+      "D_normal_mm": {
+       "max": 0.4752,
+       "mean": 0.3699
+      },
+      "rot_max_rad": {
+       "max": 0.0471,
+       "mean": 0.0309
+      },
+      "omega_independent_bound_rad": {
+       "max": 0.0471,
+       "mean": 0.0309
+      },
+      "closure_any_mm": {
+       "max": 2.8541,
+       "mean": 1.9643
+      },
+      "pairwise_g_req_mm": {
+       "max": 4.3957,
+       "median": 2.8851
+      },
+      "seam_classes": {
+       "CERTIFIED_SAFE": 2,
+       "CERTIFIABLE": 7,
+       "BOUND_INFEASIBLE": 46
+      },
+      "visible_opening_max_mm": 5.8772
+     }
+    }
+   },
+   "full_regeneration": {
+    "G_r5_default": {
+     "errors": 18,
+     "widest_gap_mm": 5.567,
+     "tilt_deg_max": 10.18,
+     "bearing_errors": 17,
+     "error_types": [
+      "gap-too-large",
+      "tolerance-bearing_contour_ok"
+     ],
+     "gates": {
+      "nominal_geometry": "FAIL",
+      "nominal_collision": "PASS",
+      "worst_case_tolerance": "FAIL",
+      "assembly_feasibility": "PASS",
+      "dimensional_accuracy": "FAIL",
+      "mechanical_screening": "PASS (screening, assumed data)",
+      "contact_mechanics": "FAIL (analytical screening)",
+      "retention": "UNVALIDATED",
+      "tilt_capability": "FAIL",
+      "physical_validation": "NOT DONE",
+      "production_release": "NOT RELEASED",
+      "overall": "FAIL: nominal_geometry, worst_case_tolerance, dimensional_accuracy, contact_mechanics, tilt_capability"
+     },
+     "hashes": {
+      "input_polygons": "31aad253ec2e8ced",
+      "nominal_planes": "a2917314693eceed",
+      "pin_positions": "a687ce6cbff8464c",
+      "pin_skus": "63a56879fda2a190",
+      "hole_contours": "b39bd3c5d07ec4a3",
+      "seam_geometry": "ab162625ab34f7b1",
+      "tolerance_profile": "0555ddb6ab6cae09"
+     }
+    },
+    "G_no_stretch_in_holes": {
+     "errors": 1,
+     "widest_gap_mm": 5.555,
+     "tilt_deg_max": 10.18,
+     "bearing_errors": 0,
+     "error_types": [
+      "gap-too-large"
+     ],
+     "gates": {
+      "nominal_geometry": "FAIL",
+      "nominal_collision": "PASS",
+      "worst_case_tolerance": "PASS",
+      "assembly_feasibility": "PASS",
+      "dimensional_accuracy": "FAIL",
+      "mechanical_screening": "PASS (screening, assumed data)",
+      "contact_mechanics": "FAIL (analytical screening)",
+      "retention": "UNVALIDATED",
+      "tilt_capability": "FAIL",
+      "physical_validation": "NOT DONE",
+      "production_release": "NOT RELEASED",
+      "overall": "FAIL: nominal_geometry, dimensional_accuracy, contact_mechanics, tilt_capability"
+     },
+     "hashes": {
+      "input_polygons": "31aad253ec2e8ced",
+      "nominal_planes": "a2917314693eceed",
+      "pin_positions": "a687ce6cbff8464c",
+      "pin_skus": "63a56879fda2a190",
+      "hole_contours": "29db1fdf29e4d571",
+      "seam_geometry": "c15bd17f43564cf8",
+      "tolerance_profile": "0555ddb6ab6cae09"
+     },
+     "geometry_changed": {
+      "input_polygons": false,
+      "nominal_planes": false,
+      "pin_positions": false,
+      "pin_skus": false,
+      "hole_contours": true,
+      "seam_geometry": true,
+      "tolerance_profile": false
+     }
+    },
+    "G_no_stretch_any": {
+     "errors": 1,
+     "widest_gap_mm": 4.651,
+     "tilt_deg_max": 10.18,
+     "bearing_errors": 0,
+     "error_types": [
+      "gap-too-large"
+     ],
+     "gates": {
+      "nominal_geometry": "FAIL",
+      "nominal_collision": "PASS",
+      "worst_case_tolerance": "PASS",
+      "assembly_feasibility": "PASS",
+      "dimensional_accuracy": "FAIL",
+      "mechanical_screening": "PASS (screening, assumed data)",
+      "contact_mechanics": "FAIL (analytical screening)",
+      "retention": "UNVALIDATED",
+      "tilt_capability": "FAIL",
+      "physical_validation": "NOT DONE",
+      "production_release": "NOT RELEASED",
+      "overall": "FAIL: nominal_geometry, dimensional_accuracy, contact_mechanics, tilt_capability"
+     },
+     "hashes": {
+      "input_polygons": "31aad253ec2e8ced",
+      "nominal_planes": "a2917314693eceed",
+      "pin_positions": "a687ce6cbff8464c",
+      "pin_skus": "63a56879fda2a190",
+      "hole_contours": "29db1fdf29e4d571",
+      "seam_geometry": "c1cefe67b84c00e9",
+      "tolerance_profile": "0555ddb6ab6cae09"
+     },
+     "geometry_changed": {
+      "input_polygons": false,
+      "nominal_planes": false,
+      "pin_positions": false,
+      "pin_skus": false,
+      "hole_contours": true,
+      "seam_geometry": true,
+      "tolerance_profile": false
+     }
+    },
+    "G_rib_centering_0p053": {
+     "errors": 23,
+     "widest_gap_mm": 5.965,
+     "tilt_deg_max": 10.18,
+     "bearing_errors": 22,
+     "error_types": [
+      "gap-too-large",
+      "tolerance-bearing_contour_ok"
+     ],
+     "gates": {
+      "nominal_geometry": "FAIL",
+      "nominal_collision": "PASS",
+      "worst_case_tolerance": "FAIL",
+      "assembly_feasibility": "PASS",
+      "dimensional_accuracy": "FAIL",
+      "mechanical_screening": "PASS (screening, assumed data)",
+      "contact_mechanics": "FAIL (analytical screening)",
+      "retention": "UNVALIDATED",
+      "tilt_capability": "FAIL",
+      "physical_validation": "NOT DONE",
+      "production_release": "NOT RELEASED",
+      "overall": "FAIL: nominal_geometry, worst_case_tolerance, dimensional_accuracy, contact_mechanics, tilt_capability"
+     },
+     "hashes": {
+      "input_polygons": "31aad253ec2e8ced",
+      "nominal_planes": "a2917314693eceed",
+      "pin_positions": "a687ce6cbff8464c",
+      "pin_skus": "63a56879fda2a190",
+      "hole_contours": "ee05024af6182960",
+      "seam_geometry": "53c1114141755f87",
+      "tolerance_profile": "5537201b4df1906d"
+     },
+     "geometry_changed": {
+      "input_polygons": false,
+      "nominal_planes": false,
+      "pin_positions": false,
+      "pin_skus": false,
+      "hole_contours": true,
+      "seam_geometry": true,
+      "tolerance_profile": true
+     }
+    }
+   }
+  },
+  "cat_triangles": {
+   "frozen_validation": {
+    "hashes": {
+     "input_polygons": "5fb0b4a3e88489e1",
+     "nominal_planes": "b8b19d9b6cb69b81",
+     "pin_positions": "4cb2e1bd7c8dd205",
+     "pin_skus": "b5881e3f818354ec",
+     "hole_contours": "d4d4944ae3b49990",
+     "seam_geometry": "60c0fe211306865a",
+     "tolerance_profile": "0555ddb6ab6cae09"
+    },
+    "hashes_identical_all_steps": true,
+    "steps": {
+     "E0_R2_model": {
+      "tilt_error_deg": {
+       "max": 2.622,
+       "mean": 1.5689
+      },
+      "height_error_mm": {
+       "max": 1.298,
+       "mean": 1.0041
+      },
+      "M_inplane_mm": {
+       "max": 1.0853,
+       "mean": 0.7036
+      },
+      "H_vertical_mm": {
+       "max": 0.8959,
+       "mean": 0.6029
+      },
+      "D_normal_mm": {
+       "max": 0.3373,
+       "mean": 0.2821
+      },
+      "rot_max_rad": {
+       "max": 0.0281,
+       "mean": 0.0196
+      },
+      "omega_independent_bound_rad": {
+       "max": 1.5708,
+       "mean": 1.5708
+      },
+      "closure_any_mm": {
+       "max": 1.7233,
+       "mean": 1.2569
+      },
+      "pairwise_g_req_mm": {
+       "max": 2.5379,
+       "median": 1.6562
+      },
+      "seam_classes": {
+       "CERTIFIED_SAFE": 7,
+       "CERTIFIABLE": 44,
+       "BOUND_INFEASIBLE": 1
+      },
+      "visible_opening_max_mm": 5.9711
+     },
+     "E1_flatness_pm_f_per_contact": {
+      "tilt_error_deg": {
+       "max": 4.944,
+       "mean": 2.7194
+      },
+      "height_error_mm": {
+       "max": 2.053,
+       "mean": 1.4391
+      },
+      "M_inplane_mm": {
+       "max": 1.0853,
+       "mean": 0.7036
+      },
+      "H_vertical_mm": {
+       "max": 1.6508,
+       "mean": 1.0378
+      },
+      "D_normal_mm": {
+       "max": 0.4589,
+       "mean": 0.3424
+      },
+      "rot_max_rad": {
+       "max": 0.0281,
+       "mean": 0.0196
+      },
+      "omega_independent_bound_rad": {
+       "max": 1.5708,
+       "mean": 1.5708
+      },
+      "closure_any_mm": {
+       "max": 2.393,
+       "mean": 1.6559
+      },
+      "pairwise_g_req_mm": {
+       "max": 3.4031,
+       "median": 1.8631
+      },
+      "seam_classes": {
+       "CERTIFIED_SAFE": 7,
+       "CERTIFIABLE": 37,
+       "BOUND_INFEASIBLE": 8
+      },
+      "visible_opening_max_mm": 5.9711
+     },
+     "E2_xy_to_z_coupling": {
+      "tilt_error_deg": {
+       "max": 5.569,
+       "mean": 2.9439
+      },
+      "height_error_mm": {
+       "max": 2.191,
+       "mean": 1.5233
+      },
+      "M_inplane_mm": {
+       "max": 1.0853,
+       "mean": 0.7036
+      },
+      "H_vertical_mm": {
+       "max": 1.7897,
+       "mean": 1.1221
+      },
+      "D_normal_mm": {
+       "max": 0.4916,
+       "mean": 0.3541
+      },
+      "rot_max_rad": {
+       "max": 0.0281,
+       "mean": 0.0196
+      },
+      "omega_independent_bound_rad": {
+       "max": 1.5708,
+       "mean": 1.5708
+      },
+      "closure_any_mm": {
+       "max": 2.5333,
+       "mean": 1.7403
+      },
+      "pairwise_g_req_mm": {
+       "max": 3.5719,
+       "median": 1.8956
+      },
+      "seam_classes": {
+       "CERTIFIED_SAFE": 7,
+       "CERTIFIABLE": 37,
+       "BOUND_INFEASIBLE": 8
+      },
+      "visible_opening_max_mm": 5.9711
+     },
+     "E3_rotation_remainder_inside_R3": {
+      "tilt_error_deg": {
+       "max": 5.569,
+       "mean": 2.9439
+      },
+      "height_error_mm": {
+       "max": 2.191,
+       "mean": 1.5233
+      },
+      "M_inplane_mm": {
+       "max": 1.101,
+       "mean": 0.7112
+      },
+      "H_vertical_mm": {
+       "max": 1.7897,
+       "mean": 1.1221
+      },
+      "D_normal_mm": {
+       "max": 0.4916,
+       "mean": 0.3541
+      },
+      "rot_max_rad": {
+       "max": 0.0285,
+       "mean": 0.0199
+      },
+      "omega_independent_bound_rad": {
+       "max": 1.5708,
+       "mean": 1.5708
+      },
+      "closure_any_mm": {
+       "max": 2.5426,
+       "mean": 1.7448
+      },
+      "pairwise_g_req_mm": {
+       "max": 3.5853,
+       "median": 1.9065
+      },
+      "seam_classes": {
+       "CERTIFIED_SAFE": 7,
+       "CERTIFIABLE": 37,
+       "BOUND_INFEASIBLE": 8
+      },
+      "visible_opening_max_mm": 5.9711
+     },
+     "E4_common_mode_not_added_again_R3": {
+      "tilt_error_deg": {
+       "max": 5.569,
+       "mean": 2.9439
+      },
+      "height_error_mm": {
+       "max": 1.991,
+       "mean": 1.3233
+      },
+      "M_inplane_mm": {
+       "max": 1.101,
+       "mean": 0.7112
+      },
+      "H_vertical_mm": {
+       "max": 1.7897,
+       "mean": 1.1221
+      },
+      "D_normal_mm": {
+       "max": 0.4916,
+       "mean": 0.3541
+      },
+      "rot_max_rad": {
+       "max": 0.0285,
+       "mean": 0.0199
+      },
+      "omega_independent_bound_rad": {
+       "max": 1.5708,
+       "mean": 1.5708
+      },
+      "closure_any_mm": {
+       "max": 2.5426,
+       "mean": 1.7448
+      },
+      "pairwise_g_req_mm": {
+       "max": 3.5853,
+       "median": 1.9065
+      },
+      "seam_classes": {
+       "CERTIFIED_SAFE": 7,
+       "CERTIFIABLE": 37,
+       "BOUND_INFEASIBLE": 8
+      },
+      "visible_opening_max_mm": 5.9711
+     },
+     "E5_independent_omega_bound_R4": {
+      "tilt_error_deg": {
+       "max": 5.569,
+       "mean": 2.9439
+      },
+      "height_error_mm": {
+       "max": 1.991,
+       "mean": 1.3233
+      },
+      "M_inplane_mm": {
+       "max": 1.0403,
+       "mean": 0.7008
+      },
+      "H_vertical_mm": {
+       "max": 1.7897,
+       "mean": 1.1221
+      },
+      "D_normal_mm": {
+       "max": 0.4916,
+       "mean": 0.3541
+      },
+      "rot_max_rad": {
+       "max": 0.0257,
+       "mean": 0.0187
+      },
+      "omega_independent_bound_rad": {
+       "max": 0.0257,
+       "mean": 0.0187
+      },
+      "closure_any_mm": {
+       "max": 2.5069,
+       "mean": 1.7387
+      },
+      "pairwise_g_req_mm": {
+       "max": 3.5838,
+       "median": 1.8843
+      },
+      "seam_classes": {
+       "CERTIFIED_SAFE": 7,
+       "CERTIFIABLE": 37,
+       "BOUND_INFEASIBLE": 8
+      },
+      "visible_opening_max_mm": 5.9711
+     },
+     "E6_plane_change_stretch_R4": {
+      "tilt_error_deg": {
+       "max": 5.569,
+       "mean": 2.9439
+      },
+      "height_error_mm": {
+       "max": 1.991,
+       "mean": 1.3233
+      },
+      "M_inplane_mm": {
+       "max": 2.9475,
+       "mean": 1.3732
+      },
+      "H_vertical_mm": {
+       "max": 1.7897,
+       "mean": 1.1221
+      },
+      "D_normal_mm": {
+       "max": 0.4916,
+       "mean": 0.3541
+      },
+      "rot_max_rad": {
+       "max": 0.0532,
+       "mean": 0.0284
+      },
+      "omega_independent_bound_rad": {
+       "max": 0.0532,
+       "mean": 0.0284
+      },
+      "closure_any_mm": {
+       "max": 4.0504,
+       "mean": 2.2211
+      },
+      "pairwise_g_req_mm": {
+       "max": 5.5196,
+       "median": 2.7771
+      },
+      "seam_classes": {
+       "CERTIFIED_SAFE": 3,
+       "CERTIFIABLE": 15,
+       "BOUND_INFEASIBLE": 34
+      },
+      "visible_opening_max_mm": 5.9711
+     },
+     "F0_full_R5": {
+      "tilt_error_deg": {
+       "max": 5.575,
+       "mean": 2.947
+      },
+      "height_error_mm": {
+       "max": 1.992,
+       "mean": 1.3234
+      },
+      "M_inplane_mm": {
+       "max": 2.3008,
+       "mean": 1.1699
+      },
+      "H_vertical_mm": {
+       "max": 1.7898,
+       "mean": 1.1222
+      },
+      "D_normal_mm": {
+       "max": 0.4919,
+       "mean": 0.3543
+      },
+      "rot_max_rad": {
+       "max": 0.0439,
+       "mean": 0.0253
+      },
+      "omega_independent_bound_rad": {
+       "max": 0.0439,
+       "mean": 0.0253
+      },
+      "closure_any_mm": {
+       "max": 3.4876,
+       "mean": 2.0615
+      },
+      "pairwise_g_req_mm": {
+       "max": 4.7701,
+       "median": 2.4434
+      },
+      "seam_classes": {
+       "CERTIFIED_SAFE": 5,
+       "CERTIFIABLE": 22,
+       "BOUND_INFEASIBLE": 25
+      },
+      "visible_opening_max_mm": 5.9711
+     },
+     "F1_no_stretch_support": {
+      "tilt_error_deg": {
+       "max": 5.575,
+       "mean": 2.947
+      },
+      "height_error_mm": {
+       "max": 1.992,
+       "mean": 1.3234
+      },
+      "M_inplane_mm": {
+       "max": 1.6196,
+       "mean": 0.9249
+      },
+      "H_vertical_mm": {
+       "max": 1.7898,
+       "mean": 1.1222
+      },
+      "D_normal_mm": {
+       "max": 0.4919,
+       "mean": 0.3543
+      },
+      "rot_max_rad": {
+       "max": 0.0257,
+       "mean": 0.0187
+      },
+      "omega_independent_bound_rad": {
+       "max": 0.0257,
+       "mean": 0.0187
+      },
+      "closure_any_mm": {
+       "max": 2.9393,
+       "mean": 1.8825
+      },
+      "pairwise_g_req_mm": {
+       "max": 4.1986,
+       "median": 2.1997
+      },
+      "seam_classes": {
+       "CERTIFIED_SAFE": 7,
+       "CERTIFIABLE": 29,
+       "BOUND_INFEASIBLE": 16
+      },
+      "visible_opening_max_mm": 5.9711
+     },
+     "F2_no_stretch_vertex": {
+      "tilt_error_deg": {
+       "max": 5.575,
+       "mean": 2.947
+      },
+      "height_error_mm": {
+       "max": 1.992,
+       "mean": 1.3234
+      },
+      "M_inplane_mm": {
+       "max": 1.6389,
+       "mean": 0.9456
+      },
+      "H_vertical_mm": {
+       "max": 1.7898,
+       "mean": 1.1222
+      },
+      "D_normal_mm": {
+       "max": 0.4919,
+       "mean": 0.3543
+      },
+      "rot_max_rad": {
+       "max": 0.0439,
+       "mean": 0.0253
+      },
+      "omega_independent_bound_rad": {
+       "max": 0.0439,
+       "mean": 0.0253
+      },
+      "closure_any_mm": {
+       "max": 2.9539,
+       "mean": 1.8968
+      },
+      "pairwise_g_req_mm": {
+       "max": 4.2454,
+       "median": 2.216
+      },
+      "seam_classes": {
+       "CERTIFIED_SAFE": 7,
+       "CERTIFIABLE": 28,
+       "BOUND_INFEASIBLE": 17
+      },
+      "visible_opening_max_mm": 5.9711
+     },
+     "F3_no_stretch_lift_sec": {
+      "tilt_error_deg": {
+       "max": 5.575,
+       "mean": 2.947
+      },
+      "height_error_mm": {
+       "max": 1.992,
+       "mean": 1.3234
+      },
+      "M_inplane_mm": {
+       "max": 2.2818,
+       "mean": 1.1658
+      },
+      "H_vertical_mm": {
+       "max": 1.7898,
+       "mean": 1.1222
+      },
+      "D_normal_mm": {
+       "max": 0.4919,
+       "mean": 0.3543
+      },
+      "rot_max_rad": {
+       "max": 0.0439,
+       "mean": 0.0253
+      },
+      "omega_independent_bound_rad": {
+       "max": 0.0439,
+       "mean": 0.0253
+      },
+      "closure_any_mm": {
+       "max": 3.4715,
+       "mean": 2.0583
+      },
+      "pairwise_g_req_mm": {
+       "max": 4.7618,
+       "median": 2.4413
+      },
+      "seam_classes": {
+       "CERTIFIED_SAFE": 5,
+       "CERTIFIABLE": 22,
+       "BOUND_INFEASIBLE": 25
+      },
+      "visible_opening_max_mm": 5.9711
+     },
+     "F4_stretch_formula_R4": {
+      "tilt_error_deg": {
+       "max": 5.575,
+       "mean": 2.947
+      },
+      "height_error_mm": {
+       "max": 1.992,
+       "mean": 1.3234
+      },
+      "M_inplane_mm": {
+       "max": 2.979,
+       "mean": 1.38
+      },
+      "H_vertical_mm": {
+       "max": 1.7898,
+       "mean": 1.1222
+      },
+      "D_normal_mm": {
+       "max": 0.4919,
+       "mean": 0.3543
+      },
+      "rot_max_rad": {
+       "max": 0.0532,
+       "mean": 0.0284
+      },
+      "omega_independent_bound_rad": {
+       "max": 0.0532,
+       "mean": 0.0284
+      },
+      "closure_any_mm": {
+       "max": 4.0789,
+       "mean": 2.2268
+      },
+      "pairwise_g_req_mm": {
+       "max": 5.5505,
+       "median": 2.7846
+      },
+      "seam_classes": {
+       "CERTIFIED_SAFE": 3,
+       "CERTIFIABLE": 15,
+       "BOUND_INFEASIBLE": 34
+      },
+      "visible_opening_max_mm": 5.9711
+     },
+     "F5_remainder_R4_sqrt_factor": {
+      "tilt_error_deg": {
+       "max": 5.575,
+       "mean": 2.947
+      },
+      "height_error_mm": {
+       "max": 1.992,
+       "mean": 1.3234
+      },
+      "M_inplane_mm": {
+       "max": 2.3008,
+       "mean": 1.1699
+      },
+      "H_vertical_mm": {
+       "max": 1.7898,
+       "mean": 1.1222
+      },
+      "D_normal_mm": {
+       "max": 0.4919,
+       "mean": 0.3543
+      },
+      "rot_max_rad": {
+       "max": 0.0439,
+       "mean": 0.0253
+      },
+      "omega_independent_bound_rad": {
+       "max": 0.0439,
+       "mean": 0.0253
+      },
+      "closure_any_mm": {
+       "max": 3.4876,
+       "mean": 2.0615
+      },
+      "pairwise_g_req_mm": {
+       "max": 4.7701,
+       "median": 2.4434
+      },
+      "seam_classes": {
+       "CERTIFIED_SAFE": 5,
+       "CERTIFIABLE": 22,
+       "BOUND_INFEASIBLE": 25
+      },
+      "visible_opening_max_mm": 5.9711
+     },
+     "F6_no_global_omega": {
+      "tilt_error_deg": {
+       "max": 5.575,
+       "mean": 2.947
+      },
+      "height_error_mm": {
+       "max": 1.992,
+       "mean": 1.3234
+      },
+      "M_inplane_mm": {
+       "max": 2.3008,
+       "mean": 1.1699
+      },
+      "H_vertical_mm": {
+       "max": 1.7898,
+       "mean": 1.1222
+      },
+      "D_normal_mm": {
+       "max": 0.4919,
+       "mean": 0.3543
+      },
+      "rot_max_rad": {
+       "max": 0.0439,
+       "mean": 0.0253
+      },
+      "omega_independent_bound_rad": {
+       "max": 0.0439,
+       "mean": 0.0253
+      },
+      "closure_any_mm": {
+       "max": 3.4876,
+       "mean": 2.0615
+      },
+      "pairwise_g_req_mm": {
+       "max": 4.7701,
+       "median": 2.4434
+      },
+      "seam_classes": {
+       "CERTIFIED_SAFE": 5,
+       "CERTIFIABLE": 22,
+       "BOUND_INFEASIBLE": 25
+      },
+      "visible_opening_max_mm": 5.9711
+     },
+     "F7_fixed_point_uncertified": {
+      "tilt_error_deg": {
+       "max": 5.569,
+       "mean": 2.9439
+      },
+      "height_error_mm": {
+       "max": 1.991,
+       "mean": 1.3233
+      },
+      "M_inplane_mm": {
+       "max": 2.299,
+       "mean": 1.1692
+      },
+      "H_vertical_mm": {
+       "max": 1.7897,
+       "mean": 1.1221
+      },
+      "D_normal_mm": {
+       "max": 0.4916,
+       "mean": 0.3541
+      },
+      "rot_max_rad": {
+       "max": 0.0439,
+       "mean": 0.0253
+      },
+      "omega_independent_bound_rad": {
+       "max": 0.0439,
+       "mean": 0.0253
+      },
+      "closure_any_mm": {
+       "max": 3.4856,
+       "mean": 2.0609
+      },
+      "pairwise_g_req_mm": {
+       "max": 4.7682,
+       "median": 2.4426
+      },
+      "seam_classes": {
+       "CERTIFIED_SAFE": 5,
+       "CERTIFIABLE": 22,
+       "BOUND_INFEASIBLE": 25
+      },
+      "visible_opening_max_mm": 5.9711
+     },
+     "F8_no_load_deflection": {
+      "tilt_error_deg": {
+       "max": 5.575,
+       "mean": 2.947
+      },
+      "height_error_mm": {
+       "max": 1.992,
+       "mean": 1.3234
+      },
+      "M_inplane_mm": {
+       "max": 2.3007,
+       "mean": 1.1697
+      },
+      "H_vertical_mm": {
+       "max": 1.7898,
+       "mean": 1.1222
+      },
+      "D_normal_mm": {
+       "max": 0.4919,
+       "mean": 0.3543
+      },
+      "rot_max_rad": {
+       "max": 0.0439,
+       "mean": 0.0253
+      },
+      "omega_independent_bound_rad": {
+       "max": 0.0439,
+       "mean": 0.0253
+      },
+      "closure_any_mm": {
+       "max": 3.4875,
+       "mean": 2.0614
+      },
+      "pairwise_g_req_mm": {
+       "max": 4.7699,
+       "median": 2.4431
+      },
+      "seam_classes": {
+       "CERTIFIED_SAFE": 5,
+       "CERTIFIABLE": 22,
+       "BOUND_INFEASIBLE": 25
+      },
+      "visible_opening_max_mm": 5.9711
+     }
+    }
+   },
+   "full_regeneration": {
+    "G_r5_default": {
+     "errors": 15,
+     "widest_gap_mm": 5.81,
+     "tilt_deg_max": 11.1,
+     "bearing_errors": 14,
+     "error_types": [
+      "gap-too-large",
+      "tolerance-bearing_contour_ok"
+     ],
+     "gates": {
+      "nominal_geometry": "FAIL",
+      "nominal_collision": "PASS",
+      "worst_case_tolerance": "FAIL",
+      "assembly_feasibility": "PASS",
+      "dimensional_accuracy": "FAIL",
+      "mechanical_screening": "PASS (screening, assumed data)",
+      "contact_mechanics": "FAIL (analytical screening)",
+      "retention": "UNVALIDATED",
+      "tilt_capability": "FAIL",
+      "physical_validation": "NOT DONE",
+      "production_release": "NOT RELEASED",
+      "overall": "FAIL: nominal_geometry, worst_case_tolerance, dimensional_accuracy, contact_mechanics, tilt_capability"
+     },
+     "hashes": {
+      "input_polygons": "5fb0b4a3e88489e1",
+      "nominal_planes": "b8b19d9b6cb69b81",
+      "pin_positions": "4cb2e1bd7c8dd205",
+      "pin_skus": "b5881e3f818354ec",
+      "hole_contours": "d4d4944ae3b49990",
+      "seam_geometry": "60c0fe211306865a",
+      "tolerance_profile": "0555ddb6ab6cae09"
+     }
+    },
+    "G_no_stretch_in_holes": {
+     "errors": 1,
+     "widest_gap_mm": 5.766,
+     "tilt_deg_max": 11.1,
+     "bearing_errors": 0,
+     "error_types": [
+      "gap-too-large"
+     ],
+     "gates": {
+      "nominal_geometry": "FAIL",
+      "nominal_collision": "PASS",
+      "worst_case_tolerance": "PASS",
+      "assembly_feasibility": "PASS",
+      "dimensional_accuracy": "FAIL",
+      "mechanical_screening": "PASS (screening, assumed data)",
+      "contact_mechanics": "FAIL (analytical screening)",
+      "retention": "UNVALIDATED",
+      "tilt_capability": "FAIL",
+      "physical_validation": "NOT DONE",
+      "production_release": "NOT RELEASED",
+      "overall": "FAIL: nominal_geometry, dimensional_accuracy, contact_mechanics, tilt_capability"
+     },
+     "hashes": {
+      "input_polygons": "5fb0b4a3e88489e1",
+      "nominal_planes": "b8b19d9b6cb69b81",
+      "pin_positions": "4cb2e1bd7c8dd205",
+      "pin_skus": "b5881e3f818354ec",
+      "hole_contours": "7484048ec733a1c6",
+      "seam_geometry": "0a378c48b3c65b69",
+      "tolerance_profile": "0555ddb6ab6cae09"
+     },
+     "geometry_changed": {
+      "input_polygons": false,
+      "nominal_planes": false,
+      "pin_positions": false,
+      "pin_skus": false,
+      "hole_contours": true,
+      "seam_geometry": true,
+      "tolerance_profile": false
+     }
+    },
+    "G_no_stretch_any": {
+     "errors": 1,
+     "widest_gap_mm": 4.268,
+     "tilt_deg_max": 11.1,
+     "bearing_errors": 0,
+     "error_types": [
+      "gap-too-large"
+     ],
+     "gates": {
+      "nominal_geometry": "FAIL",
+      "nominal_collision": "PASS",
+      "worst_case_tolerance": "PASS",
+      "assembly_feasibility": "PASS",
+      "dimensional_accuracy": "FAIL",
+      "mechanical_screening": "PASS (screening, assumed data)",
+      "contact_mechanics": "FAIL (analytical screening)",
+      "retention": "UNVALIDATED",
+      "tilt_capability": "FAIL",
+      "physical_validation": "NOT DONE",
+      "production_release": "NOT RELEASED",
+      "overall": "FAIL: nominal_geometry, dimensional_accuracy, contact_mechanics, tilt_capability"
+     },
+     "hashes": {
+      "input_polygons": "5fb0b4a3e88489e1",
+      "nominal_planes": "b8b19d9b6cb69b81",
+      "pin_positions": "4cb2e1bd7c8dd205",
+      "pin_skus": "b5881e3f818354ec",
+      "hole_contours": "7484048ec733a1c6",
+      "seam_geometry": "92c672f4eaefc1a0",
+      "tolerance_profile": "0555ddb6ab6cae09"
+     },
+     "geometry_changed": {
+      "input_polygons": false,
+      "nominal_planes": false,
+      "pin_positions": false,
+      "pin_skus": false,
+      "hole_contours": true,
+      "seam_geometry": true,
+      "tolerance_profile": false
+     }
+    },
+    "G_rib_centering_0p053": {
+     "errors": 19,
+     "widest_gap_mm": 6.255,
+     "tilt_deg_max": 11.1,
+     "bearing_errors": 17,
+     "error_types": [
+      "gap-too-large",
+      "piece-piece",
+      "tolerance-bearing_contour_ok"
+     ],
+     "gates": {
+      "nominal_geometry": "FAIL",
+      "nominal_collision": "PASS",
+      "worst_case_tolerance": "FAIL",
+      "assembly_feasibility": "PASS",
+      "dimensional_accuracy": "FAIL",
+      "mechanical_screening": "PASS (screening, assumed data)",
+      "contact_mechanics": "FAIL (analytical screening)",
+      "retention": "UNVALIDATED",
+      "tilt_capability": "FAIL",
+      "physical_validation": "NOT DONE",
+      "production_release": "NOT RELEASED",
+      "overall": "FAIL: nominal_geometry, worst_case_tolerance, dimensional_accuracy, contact_mechanics, tilt_capability"
+     },
+     "hashes": {
+      "input_polygons": "5fb0b4a3e88489e1",
+      "nominal_planes": "b8b19d9b6cb69b81",
+      "pin_positions": "4cb2e1bd7c8dd205",
+      "pin_skus": "b5881e3f818354ec",
+      "hole_contours": "1b2a398d7b0c6f56",
+      "seam_geometry": "9ee235edba1ecb6f",
+      "tolerance_profile": "5537201b4df1906d"
+     },
+     "geometry_changed": {
+      "input_polygons": false,
+      "nominal_planes": false,
+      "pin_positions": false,
+      "pin_skus": false,
+      "hole_contours": true,
+      "seam_geometry": true,
+      "tolerance_profile": true
+     }
+    }
+   }
+  },
+  "geometric_quads": {
+   "frozen_validation": {
+    "hashes": {
+     "input_polygons": "c0c1ffe480757a05",
+     "nominal_planes": "d0273e1eb2673d39",
+     "pin_positions": "ee142d7247d2dd56",
+     "pin_skus": "63adb9f6588c669b",
+     "hole_contours": "dffb808a60a9af48",
+     "seam_geometry": "e923c9a648f464d1",
+     "tolerance_profile": "0555ddb6ab6cae09"
+    },
+    "hashes_identical_all_steps": true,
+    "steps": {
+     "E0_R2_model": {
+      "tilt_error_deg": {
+       "max": 2.964,
+       "mean": 1.907
+      },
+      "height_error_mm": {
+       "max": 1.516,
+       "mean": 1.0876
+      },
+      "M_inplane_mm": {
+       "max": 0.8032,
+       "mean": 0.6636
+      },
+      "H_vertical_mm": {
+       "max": 1.1138,
+       "mean": 0.6861
+      },
+      "D_normal_mm": {
+       "max": 0.3552,
+       "mean": 0.2999
+      },
+      "rot_max_rad": {
+       "max": 0.0362,
+       "mean": 0.0259
+      },
+      "omega_independent_bound_rad": {
+       "max": 1.5708,
+       "mean": 1.5708
+      },
+      "closure_any_mm": {
+       "max": 1.5739,
+       "mean": 1.3128
+      },
+      "pairwise_g_req_mm": {
+       "max": 2.3501,
+       "median": 1.8349
+      },
+      "seam_classes": {
+       "CERTIFIED_SAFE": 6,
+       "CERTIFIABLE": 59,
+       "BOUND_INFEASIBLE": 0
+      },
+      "visible_opening_max_mm": 5.7453
+     },
+     "E1_flatness_pm_f_per_contact": {
+      "tilt_error_deg": {
+       "max": 5.881,
+       "mean": 3.6189
+      },
+      "height_error_mm": {
+       "max": 2.032,
+       "mean": 1.6878
+      },
+      "M_inplane_mm": {
+       "max": 0.8032,
+       "mean": 0.6636
+      },
+      "H_vertical_mm": {
+       "max": 1.6295,
+       "mean": 1.2863
+      },
+      "D_normal_mm": {
+       "max": 0.5079,
+       "mean": 0.3895
+      },
+      "rot_max_rad": {
+       "max": 0.0362,
+       "mean": 0.0259
+      },
+      "omega_independent_bound_rad": {
+       "max": 1.5708,
+       "mean": 1.5708
+      },
+      "closure_any_mm": {
+       "max": 2.3316,
+       "mean": 1.9051
+      },
+      "pairwise_g_req_mm": {
+       "max": 3.2408,
+       "median": 2.2268
+      },
+      "seam_classes": {
+       "CERTIFIED_SAFE": 1,
+       "CERTIFIABLE": 43,
+       "BOUND_INFEASIBLE": 21
+      },
+      "visible_opening_max_mm": 5.7453
+     },
+     "E2_xy_to_z_coupling": {
+      "tilt_error_deg": {
+       "max": 6.542,
+       "mean": 3.9497
+      },
+      "height_error_mm": {
+       "max": 2.203,
+       "mean": 1.8048
+      },
+      "M_inplane_mm": {
+       "max": 0.8032,
+       "mean": 0.6636
+      },
+      "H_vertical_mm": {
+       "max": 1.8004,
+       "mean": 1.4033
+      },
+      "D_normal_mm": {
+       "max": 0.5425,
+       "mean": 0.4068
+      },
+      "rot_max_rad": {
+       "max": 0.0362,
+       "mean": 0.0259
+      },
+      "omega_independent_bound_rad": {
+       "max": 1.5708,
+       "mean": 1.5708
+      },
+      "closure_any_mm": {
+       "max": 2.5288,
+       "mean": 2.0286
+      },
+      "pairwise_g_req_mm": {
+       "max": 3.383,
+       "median": 2.2982
+      },
+      "seam_classes": {
+       "CERTIFIED_SAFE": 1,
+       "CERTIFIABLE": 41,
+       "BOUND_INFEASIBLE": 23
+      },
+      "visible_opening_max_mm": 5.7453
+     },
+     "E3_rotation_remainder_inside_R3": {
+      "tilt_error_deg": {
+       "max": 6.542,
+       "mean": 3.9497
+      },
+      "height_error_mm": {
+       "max": 2.203,
+       "mean": 1.8048
+      },
+      "M_inplane_mm": {
+       "max": 0.8176,
+       "mean": 0.6728
+      },
+      "H_vertical_mm": {
+       "max": 1.8004,
+       "mean": 1.4033
+      },
+      "D_normal_mm": {
+       "max": 0.5425,
+       "mean": 0.4068
+      },
+      "rot_max_rad": {
+       "max": 0.0368,
+       "mean": 0.0262
+      },
+      "omega_independent_bound_rad": {
+       "max": 1.5708,
+       "mean": 1.5708
+      },
+      "closure_any_mm": {
+       "max": 2.5352,
+       "mean": 2.0333
+      },
+      "pairwise_g_req_mm": {
+       "max": 3.3959,
+       "median": 2.3178
+      },
+      "seam_classes": {
+       "CERTIFIED_SAFE": 1,
+       "CERTIFIABLE": 41,
+       "BOUND_INFEASIBLE": 23
+      },
+      "visible_opening_max_mm": 5.7453
+     },
+     "E4_common_mode_not_added_again_R3": {
+      "tilt_error_deg": {
+       "max": 6.542,
+       "mean": 3.9497
+      },
+      "height_error_mm": {
+       "max": 2.003,
+       "mean": 1.6048
+      },
+      "M_inplane_mm": {
+       "max": 0.8176,
+       "mean": 0.6728
+      },
+      "H_vertical_mm": {
+       "max": 1.8004,
+       "mean": 1.4033
+      },
+      "D_normal_mm": {
+       "max": 0.5425,
+       "mean": 0.4068
+      },
+      "rot_max_rad": {
+       "max": 0.0368,
+       "mean": 0.0262
+      },
+      "omega_independent_bound_rad": {
+       "max": 1.5708,
+       "mean": 1.5708
+      },
+      "closure_any_mm": {
+       "max": 2.5352,
+       "mean": 2.0333
+      },
+      "pairwise_g_req_mm": {
+       "max": 3.3959,
+       "median": 2.3178
+      },
+      "seam_classes": {
+       "CERTIFIED_SAFE": 1,
+       "CERTIFIABLE": 41,
+       "BOUND_INFEASIBLE": 23
+      },
+      "visible_opening_max_mm": 5.7453
+     },
+     "E5_independent_omega_bound_R4": {
+      "tilt_error_deg": {
+       "max": 6.542,
+       "mean": 3.9497
+      },
+      "height_error_mm": {
+       "max": 2.003,
+       "mean": 1.6048
+      },
+      "M_inplane_mm": {
+       "max": 0.8167,
+       "mean": 0.6704
+      },
+      "H_vertical_mm": {
+       "max": 1.8004,
+       "mean": 1.4033
+      },
+      "D_normal_mm": {
+       "max": 0.5425,
+       "mean": 0.4068
+      },
+      "rot_max_rad": {
+       "max": 0.035,
+       "mean": 0.0248
+      },
+      "omega_independent_bound_rad": {
+       "max": 0.035,
+       "mean": 0.0248
+      },
+      "closure_any_mm": {
+       "max": 2.5348,
+       "mean": 2.0322
+      },
+      "pairwise_g_req_mm": {
+       "max": 3.3924,
+       "median": 2.3151
+      },
+      "seam_classes": {
+       "CERTIFIED_SAFE": 1,
+       "CERTIFIABLE": 41,
+       "BOUND_INFEASIBLE": 23
+      },
+      "visible_opening_max_mm": 5.7453
+     },
+     "E6_plane_change_stretch_R4": {
+      "tilt_error_deg": {
+       "max": 6.542,
+       "mean": 3.9497
+      },
+      "height_error_mm": {
+       "max": 2.003,
+       "mean": 1.6048
+      },
+      "M_inplane_mm": {
+       "max": 2.124,
+       "mean": 1.4371
+      },
+      "H_vertical_mm": {
+       "max": 1.8004,
+       "mean": 1.4033
+      },
+      "D_normal_mm": {
+       "max": 0.5425,
+       "mean": 0.4068
+      },
+      "rot_max_rad": {
+       "max": 0.0593,
+       "mean": 0.04
+      },
+      "omega_independent_bound_rad": {
+       "max": 0.0593,
+       "mean": 0.04
+      },
+      "closure_any_mm": {
+       "max": 3.4425,
+       "mean": 2.533
+      },
+      "pairwise_g_req_mm": {
+       "max": 5.5794,
+       "median": 3.9336
+      },
+      "seam_classes": {
+       "CERTIFIED_SAFE": 0,
+       "CERTIFIABLE": 1,
+       "BOUND_INFEASIBLE": 64
+      },
+      "visible_opening_max_mm": 5.7453
+     },
+     "F0_full_R5": {
+      "tilt_error_deg": {
+       "max": 6.548,
+       "mean": 3.9539
+      },
+      "height_error_mm": {
+       "max": 2.003,
+       "mean": 1.6048
+      },
+      "M_inplane_mm": {
+       "max": 1.7006,
+       "mean": 1.1975
+      },
+      "H_vertical_mm": {
+       "max": 1.8005,
+       "mean": 1.4034
+      },
+      "D_normal_mm": {
+       "max": 0.5429,
+       "mean": 0.407
+      },
+      "rot_max_rad": {
+       "max": 0.0484,
+       "mean": 0.0351
+      },
+      "omega_independent_bound_rad": {
+       "max": 0.0484,
+       "mean": 0.0351
+      },
+      "closure_any_mm": {
+       "max": 3.1152,
+       "mean": 2.3593
+      },
+      "pairwise_g_req_mm": {
+       "max": 4.7233,
+       "median": 3.3349
+      },
+      "seam_classes": {
+       "CERTIFIED_SAFE": 0,
+       "CERTIFIABLE": 5,
+       "BOUND_INFEASIBLE": 60
+      },
+      "visible_opening_max_mm": 5.7453
+     },
+     "F1_no_stretch_support": {
+      "tilt_error_deg": {
+       "max": 6.548,
+       "mean": 3.9539
+      },
+      "height_error_mm": {
+       "max": 2.003,
+       "mean": 1.6048
+      },
+      "M_inplane_mm": {
+       "max": 1.2255,
+       "mean": 0.9153
+      },
+      "H_vertical_mm": {
+       "max": 1.8005,
+       "mean": 1.4034
+      },
+      "D_normal_mm": {
+       "max": 0.5429,
+       "mean": 0.407
+      },
+      "rot_max_rad": {
+       "max": 0.035,
+       "mean": 0.0248
+      },
+      "omega_independent_bound_rad": {
+       "max": 0.035,
+       "mean": 0.0248
+      },
+      "closure_any_mm": {
+       "max": 2.785,
+       "mean": 2.1714
+      },
+      "pairwise_g_req_mm": {
+       "max": 4.0208,
+       "median": 2.8602
+      },
+      "seam_classes": {
+       "CERTIFIED_SAFE": 1,
+       "CERTIFIABLE": 20,
+       "BOUND_INFEASIBLE": 44
+      },
+      "visible_opening_max_mm": 5.7453
+     },
+     "F2_no_stretch_vertex": {
+      "tilt_error_deg": {
+       "max": 6.548,
+       "mean": 3.9539
+      },
+      "height_error_mm": {
+       "max": 2.003,
+       "mean": 1.6048
+      },
+      "M_inplane_mm": {
+       "max": 1.2699,
+       "mean": 0.9526
+      },
+      "H_vertical_mm": {
+       "max": 1.8005,
+       "mean": 1.4034
+      },
+      "D_normal_mm": {
+       "max": 0.5429,
+       "mean": 0.407
+      },
+      "rot_max_rad": {
+       "max": 0.0484,
+       "mean": 0.0351
+      },
+      "omega_independent_bound_rad": {
+       "max": 0.0484,
+       "mean": 0.0351
+      },
+      "closure_any_mm": {
+       "max": 2.8137,
+       "mean": 2.1947
+      },
+      "pairwise_g_req_mm": {
+       "max": 4.1078,
+       "median": 2.9217
+      },
+      "seam_classes": {
+       "CERTIFIED_SAFE": 1,
+       "CERTIFIABLE": 15,
+       "BOUND_INFEASIBLE": 49
+      },
+      "visible_opening_max_mm": 5.7453
+     },
+     "F3_no_stretch_lift_sec": {
+      "tilt_error_deg": {
+       "max": 6.548,
+       "mean": 3.9539
+      },
+      "height_error_mm": {
+       "max": 2.003,
+       "mean": 1.6048
+      },
+      "M_inplane_mm": {
+       "max": 1.6887,
+       "mean": 1.1926
+      },
+      "H_vertical_mm": {
+       "max": 1.8005,
+       "mean": 1.4034
+      },
+      "D_normal_mm": {
+       "max": 0.5429,
+       "mean": 0.407
+      },
+      "rot_max_rad": {
+       "max": 0.0484,
+       "mean": 0.0351
+      },
+      "omega_independent_bound_rad": {
+       "max": 0.0484,
+       "mean": 0.0351
+      },
+      "closure_any_mm": {
+       "max": 3.1064,
+       "mean": 2.3557
+      },
+      "pairwise_g_req_mm": {
+       "max": 4.7105,
+       "median": 3.3275
+      },
+      "seam_classes": {
+       "CERTIFIED_SAFE": 0,
+       "CERTIFIABLE": 5,
+       "BOUND_INFEASIBLE": 60
+      },
+      "visible_opening_max_mm": 5.7453
+     },
+     "F4_stretch_formula_R4": {
+      "tilt_error_deg": {
+       "max": 6.548,
+       "mean": 3.9539
+      },
+      "height_error_mm": {
+       "max": 2.003,
+       "mean": 1.6048
+      },
+      "M_inplane_mm": {
+       "max": 2.1437,
+       "mean": 1.4454
+      },
+      "H_vertical_mm": {
+       "max": 1.8005,
+       "mean": 1.4034
+      },
+      "D_normal_mm": {
+       "max": 0.5429,
+       "mean": 0.407
+      },
+      "rot_max_rad": {
+       "max": 0.0593,
+       "mean": 0.0401
+      },
+      "omega_independent_bound_rad": {
+       "max": 0.0593,
+       "mean": 0.0401
+      },
+      "closure_any_mm": {
+       "max": 3.4587,
+       "mean": 2.5396
+      },
+      "pairwise_g_req_mm": {
+       "max": 5.6052,
+       "median": 3.9404
+      },
+      "seam_classes": {
+       "CERTIFIED_SAFE": 0,
+       "CERTIFIABLE": 1,
+       "BOUND_INFEASIBLE": 64
+      },
+      "visible_opening_max_mm": 5.7453
+     },
+     "F5_remainder_R4_sqrt_factor": {
+      "tilt_error_deg": {
+       "max": 6.548,
+       "mean": 3.9539
+      },
+      "height_error_mm": {
+       "max": 2.003,
+       "mean": 1.6048
+      },
+      "M_inplane_mm": {
+       "max": 1.7006,
+       "mean": 1.1975
+      },
+      "H_vertical_mm": {
+       "max": 1.8005,
+       "mean": 1.4034
+      },
+      "D_normal_mm": {
+       "max": 0.5429,
+       "mean": 0.407
+      },
+      "rot_max_rad": {
+       "max": 0.0484,
+       "mean": 0.0351
+      },
+      "omega_independent_bound_rad": {
+       "max": 0.0484,
+       "mean": 0.0351
+      },
+      "closure_any_mm": {
+       "max": 3.1152,
+       "mean": 2.3593
+      },
+      "pairwise_g_req_mm": {
+       "max": 4.7233,
+       "median": 3.3349
+      },
+      "seam_classes": {
+       "CERTIFIED_SAFE": 0,
+       "CERTIFIABLE": 5,
+       "BOUND_INFEASIBLE": 60
+      },
+      "visible_opening_max_mm": 5.7453
+     },
+     "F6_no_global_omega": {
+      "tilt_error_deg": {
+       "max": 6.548,
+       "mean": 3.9539
+      },
+      "height_error_mm": {
+       "max": 2.003,
+       "mean": 1.6048
+      },
+      "M_inplane_mm": {
+       "max": 1.7006,
+       "mean": 1.1975
+      },
+      "H_vertical_mm": {
+       "max": 1.8005,
+       "mean": 1.4034
+      },
+      "D_normal_mm": {
+       "max": 0.5429,
+       "mean": 0.407
+      },
+      "rot_max_rad": {
+       "max": 0.0484,
+       "mean": 0.0351
+      },
+      "omega_independent_bound_rad": {
+       "max": 0.0484,
+       "mean": 0.0351
+      },
+      "closure_any_mm": {
+       "max": 3.1152,
+       "mean": 2.3593
+      },
+      "pairwise_g_req_mm": {
+       "max": 4.7233,
+       "median": 3.3349
+      },
+      "seam_classes": {
+       "CERTIFIED_SAFE": 0,
+       "CERTIFIABLE": 5,
+       "BOUND_INFEASIBLE": 60
+      },
+      "visible_opening_max_mm": 5.7453
+     },
+     "F7_fixed_point_uncertified": {
+      "tilt_error_deg": {
+       "max": 6.542,
+       "mean": 3.9497
+      },
+      "height_error_mm": {
+       "max": 2.003,
+       "mean": 1.6048
+      },
+      "M_inplane_mm": {
+       "max": 1.6995,
+       "mean": 1.1968
+      },
+      "H_vertical_mm": {
+       "max": 1.8004,
+       "mean": 1.4033
+      },
+      "D_normal_mm": {
+       "max": 0.5425,
+       "mean": 0.4068
+      },
+      "rot_max_rad": {
+       "max": 0.0484,
+       "mean": 0.0351
+      },
+      "omega_independent_bound_rad": {
+       "max": 0.0484,
+       "mean": 0.0351
+      },
+      "closure_any_mm": {
+       "max": 3.114,
+       "mean": 2.3585
+      },
+      "pairwise_g_req_mm": {
+       "max": 4.7208,
+       "median": 3.3332
+      },
+      "seam_classes": {
+       "CERTIFIED_SAFE": 0,
+       "CERTIFIABLE": 5,
+       "BOUND_INFEASIBLE": 60
+      },
+      "visible_opening_max_mm": 5.7453
+     },
+     "F8_no_load_deflection": {
+      "tilt_error_deg": {
+       "max": 6.548,
+       "mean": 3.9539
+      },
+      "height_error_mm": {
+       "max": 2.003,
+       "mean": 1.6048
+      },
+      "M_inplane_mm": {
+       "max": 1.7006,
+       "mean": 1.1974
+      },
+      "H_vertical_mm": {
+       "max": 1.8005,
+       "mean": 1.4034
+      },
+      "D_normal_mm": {
+       "max": 0.5429,
+       "mean": 0.407
+      },
+      "rot_max_rad": {
+       "max": 0.0484,
+       "mean": 0.0351
+      },
+      "omega_independent_bound_rad": {
+       "max": 0.0484,
+       "mean": 0.0351
+      },
+      "closure_any_mm": {
+       "max": 3.1152,
+       "mean": 2.3592
+      },
+      "pairwise_g_req_mm": {
+       "max": 4.7233,
+       "median": 3.3348
+      },
+      "seam_classes": {
+       "CERTIFIED_SAFE": 0,
+       "CERTIFIABLE": 5,
+       "BOUND_INFEASIBLE": 60
+      },
+      "visible_opening_max_mm": 5.7453
+     }
+    }
+   },
+   "full_regeneration": {
+    "G_r5_default": {
+     "errors": 20,
+     "widest_gap_mm": 5.758,
+     "tilt_deg_max": 10.49,
+     "bearing_errors": 19,
+     "error_types": [
+      "gap-too-large",
+      "tolerance-bearing_contour_ok"
+     ],
+     "gates": {
+      "nominal_geometry": "FAIL",
+      "nominal_collision": "PASS",
+      "worst_case_tolerance": "FAIL",
+      "assembly_feasibility": "PASS",
+      "dimensional_accuracy": "FAIL",
+      "mechanical_screening": "PASS (screening, assumed data)",
+      "contact_mechanics": "FAIL (analytical screening)",
+      "retention": "UNVALIDATED",
+      "tilt_capability": "FAIL",
+      "physical_validation": "NOT DONE",
+      "production_release": "NOT RELEASED",
+      "overall": "FAIL: nominal_geometry, worst_case_tolerance, dimensional_accuracy, contact_mechanics, tilt_capability"
+     },
+     "hashes": {
+      "input_polygons": "c0c1ffe480757a05",
+      "nominal_planes": "d0273e1eb2673d39",
+      "pin_positions": "ee142d7247d2dd56",
+      "pin_skus": "63adb9f6588c669b",
+      "hole_contours": "dffb808a60a9af48",
+      "seam_geometry": "e923c9a648f464d1",
+      "tolerance_profile": "0555ddb6ab6cae09"
+     }
+    },
+    "G_no_stretch_in_holes": {
+     "errors": 1,
+     "widest_gap_mm": 5.703,
+     "tilt_deg_max": 10.49,
+     "bearing_errors": 0,
+     "error_types": [
+      "gap-too-large"
+     ],
+     "gates": {
+      "nominal_geometry": "FAIL",
+      "nominal_collision": "PASS",
+      "worst_case_tolerance": "PASS",
+      "assembly_feasibility": "PASS",
+      "dimensional_accuracy": "FAIL",
+      "mechanical_screening": "PASS (screening, assumed data)",
+      "contact_mechanics": "FAIL (analytical screening)",
+      "retention": "UNVALIDATED",
+      "tilt_capability": "FAIL",
+      "physical_validation": "NOT DONE",
+      "production_release": "NOT RELEASED",
+      "overall": "FAIL: nominal_geometry, dimensional_accuracy, contact_mechanics, tilt_capability"
+     },
+     "hashes": {
+      "input_polygons": "c0c1ffe480757a05",
+      "nominal_planes": "d0273e1eb2673d39",
+      "pin_positions": "ee142d7247d2dd56",
+      "pin_skus": "63adb9f6588c669b",
+      "hole_contours": "e81efdf3986c5d11",
+      "seam_geometry": "4b119a474518f22b",
+      "tolerance_profile": "0555ddb6ab6cae09"
+     },
+     "geometry_changed": {
+      "input_polygons": false,
+      "nominal_planes": false,
+      "pin_positions": false,
+      "pin_skus": false,
+      "hole_contours": true,
+      "seam_geometry": true,
+      "tolerance_profile": false
+     }
+    },
+    "G_no_stretch_any": {
+     "errors": 1,
+     "widest_gap_mm": 4.716,
+     "tilt_deg_max": 10.49,
+     "bearing_errors": 0,
+     "error_types": [
+      "gap-too-large"
+     ],
+     "gates": {
+      "nominal_geometry": "FAIL",
+      "nominal_collision": "PASS",
+      "worst_case_tolerance": "PASS",
+      "assembly_feasibility": "PASS",
+      "dimensional_accuracy": "FAIL",
+      "mechanical_screening": "PASS (screening, assumed data)",
+      "contact_mechanics": "FAIL (analytical screening)",
+      "retention": "UNVALIDATED",
+      "tilt_capability": "FAIL",
+      "physical_validation": "NOT DONE",
+      "production_release": "NOT RELEASED",
+      "overall": "FAIL: nominal_geometry, dimensional_accuracy, contact_mechanics, tilt_capability"
+     },
+     "hashes": {
+      "input_polygons": "c0c1ffe480757a05",
+      "nominal_planes": "d0273e1eb2673d39",
+      "pin_positions": "ee142d7247d2dd56",
+      "pin_skus": "63adb9f6588c669b",
+      "hole_contours": "e81efdf3986c5d11",
+      "seam_geometry": "4c94e8898e4962d9",
+      "tolerance_profile": "0555ddb6ab6cae09"
+     },
+     "geometry_changed": {
+      "input_polygons": false,
+      "nominal_planes": false,
+      "pin_positions": false,
+      "pin_skus": false,
+      "hole_contours": true,
+      "seam_geometry": true,
+      "tolerance_profile": false
+     }
+    },
+    "G_rib_centering_0p053": {
+     "errors": 23,
+     "widest_gap_mm": 6.141,
+     "tilt_deg_max": 10.49,
+     "bearing_errors": 22,
+     "error_types": [
+      "gap-too-large",
+      "tolerance-bearing_contour_ok"
+     ],
+     "gates": {
+      "nominal_geometry": "FAIL",
+      "nominal_collision": "PASS",
+      "worst_case_tolerance": "FAIL",
+      "assembly_feasibility": "PASS",
+      "dimensional_accuracy": "FAIL",
+      "mechanical_screening": "PASS (screening, assumed data)",
+      "contact_mechanics": "FAIL (analytical screening)",
+      "retention": "UNVALIDATED",
+      "tilt_capability": "FAIL",
+      "physical_validation": "NOT DONE",
+      "production_release": "NOT RELEASED",
+      "overall": "FAIL: nominal_geometry, worst_case_tolerance, dimensional_accuracy, contact_mechanics, tilt_capability"
+     },
+     "hashes": {
+      "input_polygons": "c0c1ffe480757a05",
+      "nominal_planes": "d0273e1eb2673d39",
+      "pin_positions": "ee142d7247d2dd56",
+      "pin_skus": "63adb9f6588c669b",
+      "hole_contours": "7ed6db11fa234e1e",
+      "seam_geometry": "86bb83568a9fa2ff",
+      "tolerance_profile": "5537201b4df1906d"
+     },
+     "geometry_changed": {
+      "input_polygons": false,
+      "nominal_planes": false,
+      "pin_positions": false,
+      "pin_skus": false,
+      "hole_contours": true,
+      "seam_geometry": true,
+      "tolerance_profile": true
+     }
+    }
+   }
+  },
+  "slivers": {
+   "frozen_validation": {
+    "hashes": {
+     "input_polygons": "15d916cb8eb83642",
+     "nominal_planes": "ce8dd333358fc844",
+     "pin_positions": "b0e0819d1538431c",
+     "pin_skus": "15f4869e03a913ef",
+     "hole_contours": "9a542b9220449cbd",
+     "seam_geometry": "22391864cc3d2d5a",
+     "tolerance_profile": "0555ddb6ab6cae09"
+    },
+    "hashes_identical_all_steps": true,
+    "steps": {
+     "E0_R2_model": {
+      "tilt_error_deg": {
+       "max": 2.599,
+       "mean": 1.7859
+      },
+      "height_error_mm": {
+       "max": 1.516,
+       "mean": 1.0583
+      },
+      "M_inplane_mm": {
+       "max": 0.7424,
+       "mean": 0.6519
+      },
+      "H_vertical_mm": {
+       "max": 1.1163,
+       "mean": 0.6571
+      },
+      "D_normal_mm": {
+       "max": 0.3361,
+       "mean": 0.2935
+      },
+      "rot_max_rad": {
+       "max": 0.0326,
+       "mean": 0.0245
+      },
+      "omega_independent_bound_rad": {
+       "max": 1.5708,
+       "mean": 1.5708
+      },
+      "closure_any_mm": {
+       "max": 1.5551,
+       "mean": 1.2669
+      },
+      "pairwise_g_req_mm": {
+       "max": 2.5148,
+       "median": 1.7654
+      },
+      "seam_classes": {
+       "CERTIFIED_SAFE": 9,
+       "CERTIFIABLE": 52,
+       "BOUND_INFEASIBLE": 1
+      },
+      "visible_opening_max_mm": 5.4457
+     },
+     "E1_flatness_pm_f_per_contact": {
+      "tilt_error_deg": {
+       "max": 4.984,
+       "mean": 3.3217
+      },
+      "height_error_mm": {
+       "max": 1.848,
+       "mean": 1.6106
+      },
+      "M_inplane_mm": {
+       "max": 0.7424,
+       "mean": 0.6519
+      },
+      "H_vertical_mm": {
+       "max": 1.4456,
+       "mean": 1.2095
+      },
+      "D_normal_mm": {
+       "max": 0.4609,
+       "mean": 0.3739
+      },
+      "rot_max_rad": {
+       "max": 0.0326,
+       "mean": 0.0245
+      },
+      "omega_independent_bound_rad": {
+       "max": 1.5708,
+       "mean": 1.5708
+      },
+      "closure_any_mm": {
+       "max": 2.1256,
+       "mean": 1.8025
+      },
+      "pairwise_g_req_mm": {
+       "max": 3.248,
+       "median": 2.052
+      },
+      "seam_classes": {
+       "CERTIFIED_SAFE": 5,
+       "CERTIFIABLE": 41,
+       "BOUND_INFEASIBLE": 16
+      },
+      "visible_opening_max_mm": 5.4457
+     },
+     "E2_xy_to_z_coupling": {
+      "tilt_error_deg": {
+       "max": 5.525,
+       "mean": 3.592
+      },
+      "height_error_mm": {
+       "max": 2.021,
+       "mean": 1.7073
+      },
+      "M_inplane_mm": {
+       "max": 0.7424,
+       "mean": 0.6519
+      },
+      "H_vertical_mm": {
+       "max": 1.6187,
+       "mean": 1.3061
+      },
+      "D_normal_mm": {
+       "max": 0.4893,
+       "mean": 0.3881
+      },
+      "rot_max_rad": {
+       "max": 0.0326,
+       "mean": 0.0245
+      },
+      "omega_independent_bound_rad": {
+       "max": 1.5708,
+       "mean": 1.5708
+      },
+      "closure_any_mm": {
+       "max": 2.3139,
+       "mean": 1.9037
+      },
+      "pairwise_g_req_mm": {
+       "max": 3.3702,
+       "median": 2.0979
+      },
+      "seam_classes": {
+       "CERTIFIED_SAFE": 4,
+       "CERTIFIABLE": 39,
+       "BOUND_INFEASIBLE": 19
+      },
+      "visible_opening_max_mm": 5.4457
+     },
+     "E3_rotation_remainder_inside_R3": {
+      "tilt_error_deg": {
+       "max": 5.525,
+       "mean": 3.592
+      },
+      "height_error_mm": {
+       "max": 2.021,
+       "mean": 1.7073
+      },
+      "M_inplane_mm": {
+       "max": 0.7552,
+       "mean": 0.6604
+      },
+      "H_vertical_mm": {
+       "max": 1.6187,
+       "mean": 1.3061
+      },
+      "D_normal_mm": {
+       "max": 0.4893,
+       "mean": 0.3881
+      },
+      "rot_max_rad": {
+       "max": 0.0332,
+       "mean": 0.0248
+      },
+      "omega_independent_bound_rad": {
+       "max": 1.5708,
+       "mean": 1.5708
+      },
+      "closure_any_mm": {
+       "max": 2.3181,
+       "mean": 1.9081
+      },
+      "pairwise_g_req_mm": {
+       "max": 3.3879,
+       "median": 2.1163
+      },
+      "seam_classes": {
+       "CERTIFIED_SAFE": 4,
+       "CERTIFIABLE": 39,
+       "BOUND_INFEASIBLE": 19
+      },
+      "visible_opening_max_mm": 5.4457
+     },
+     "E4_common_mode_not_added_again_R3": {
+      "tilt_error_deg": {
+       "max": 5.525,
+       "mean": 3.592
+      },
+      "height_error_mm": {
+       "max": 1.821,
+       "mean": 1.5073
+      },
+      "M_inplane_mm": {
+       "max": 0.7552,
+       "mean": 0.6604
+      },
+      "H_vertical_mm": {
+       "max": 1.6187,
+       "mean": 1.3061
+      },
+      "D_normal_mm": {
+       "max": 0.4893,
+       "mean": 0.3881
+      },
+      "rot_max_rad": {
+       "max": 0.0332,
+       "mean": 0.0248
+      },
+      "omega_independent_bound_rad": {
+       "max": 1.5708,
+       "mean": 1.5708
+      },
+      "closure_any_mm": {
+       "max": 2.3181,
+       "mean": 1.9081
+      },
+      "pairwise_g_req_mm": {
+       "max": 3.3879,
+       "median": 2.1163
+      },
+      "seam_classes": {
+       "CERTIFIED_SAFE": 4,
+       "CERTIFIABLE": 39,
+       "BOUND_INFEASIBLE": 19
+      },
+      "visible_opening_max_mm": 5.4457
+     },
+     "E5_independent_omega_bound_R4": {
+      "tilt_error_deg": {
+       "max": 5.525,
+       "mean": 3.592
+      },
+      "height_error_mm": {
+       "max": 1.821,
+       "mean": 1.5073
+      },
+      "M_inplane_mm": {
+       "max": 0.7525,
+       "mean": 0.6573
+      },
+      "H_vertical_mm": {
+       "max": 1.6187,
+       "mean": 1.3061
+      },
+      "D_normal_mm": {
+       "max": 0.4893,
+       "mean": 0.3881
+      },
+      "rot_max_rad": {
+       "max": 0.0322,
+       "mean": 0.0236
+      },
+      "omega_independent_bound_rad": {
+       "max": 0.0322,
+       "mean": 0.0236
+      },
+      "closure_any_mm": {
+       "max": 2.312,
+       "mean": 1.9065
+      },
+      "pairwise_g_req_mm": {
+       "max": 3.3865,
+       "median": 2.1029
+      },
+      "seam_classes": {
+       "CERTIFIED_SAFE": 4,
+       "CERTIFIABLE": 39,
+       "BOUND_INFEASIBLE": 19
+      },
+      "visible_opening_max_mm": 5.4457
+     },
+     "E6_plane_change_stretch_R4": {
+      "tilt_error_deg": {
+       "max": 5.525,
+       "mean": 3.592
+      },
+      "height_error_mm": {
+       "max": 1.821,
+       "mean": 1.5073
+      },
+      "M_inplane_mm": {
+       "max": 1.9338,
+       "mean": 1.2884
+      },
+      "H_vertical_mm": {
+       "max": 1.6187,
+       "mean": 1.3061
+      },
+      "D_normal_mm": {
+       "max": 0.4893,
+       "mean": 0.3881
+      },
+      "rot_max_rad": {
+       "max": 0.0534,
+       "mean": 0.0358
+      },
+      "omega_independent_bound_rad": {
+       "max": 0.0534,
+       "mean": 0.0358
+      },
+      "closure_any_mm": {
+       "max": 3.186,
+       "mean": 2.3163
+      },
+      "pairwise_g_req_mm": {
+       "max": 4.8923,
+       "median": 3.3065
+      },
+      "seam_classes": {
+       "CERTIFIED_SAFE": 2,
+       "CERTIFIABLE": 5,
+       "BOUND_INFEASIBLE": 55
+      },
+      "visible_opening_max_mm": 5.4457
+     },
+     "F0_full_R5": {
+      "tilt_error_deg": {
+       "max": 5.531,
+       "mean": 3.5957
+      },
+      "height_error_mm": {
+       "max": 1.821,
+       "mean": 1.5074
+      },
+      "M_inplane_mm": {
+       "max": 1.5299,
+       "mean": 1.0808
+      },
+      "H_vertical_mm": {
+       "max": 1.6188,
+       "mean": 1.3061
+      },
+      "D_normal_mm": {
+       "max": 0.4896,
+       "mean": 0.3883
+      },
+      "rot_max_rad": {
+       "max": 0.0443,
+       "mean": 0.0317
+      },
+      "omega_independent_bound_rad": {
+       "max": 0.0443,
+       "mean": 0.0317
+      },
+      "closure_any_mm": {
+       "max": 2.873,
+       "mean": 2.1711
+      },
+      "pairwise_g_req_mm": {
+       "max": 4.2492,
+       "median": 2.8838
+      },
+      "seam_classes": {
+       "CERTIFIED_SAFE": 3,
+       "CERTIFIABLE": 12,
+       "BOUND_INFEASIBLE": 47
+      },
+      "visible_opening_max_mm": 5.4457
+     },
+     "F1_no_stretch_support": {
+      "tilt_error_deg": {
+       "max": 5.531,
+       "mean": 3.5957
+      },
+      "height_error_mm": {
+       "max": 1.821,
+       "mean": 1.5074
+      },
+      "M_inplane_mm": {
+       "max": 1.079,
+       "mean": 0.8559
+      },
+      "H_vertical_mm": {
+       "max": 1.6188,
+       "mean": 1.3061
+      },
+      "D_normal_mm": {
+       "max": 0.4896,
+       "mean": 0.3883
+      },
+      "rot_max_rad": {
+       "max": 0.0322,
+       "mean": 0.0236
+      },
+      "omega_independent_bound_rad": {
+       "max": 0.0322,
+       "mean": 0.0236
+      },
+      "closure_any_mm": {
+       "max": 2.5605,
+       "mean": 2.021
+      },
+      "pairwise_g_req_mm": {
+       "max": 3.718,
+       "median": 2.4971
+      },
+      "seam_classes": {
+       "CERTIFIED_SAFE": 4,
+       "CERTIFIABLE": 27,
+       "BOUND_INFEASIBLE": 31
+      },
+      "visible_opening_max_mm": 5.4457
+     },
+     "F2_no_stretch_vertex": {
+      "tilt_error_deg": {
+       "max": 5.531,
+       "mean": 3.5957
+      },
+      "height_error_mm": {
+       "max": 1.821,
+       "mean": 1.5074
+      },
+      "M_inplane_mm": {
+       "max": 1.0902,
+       "mean": 0.8823
+      },
+      "H_vertical_mm": {
+       "max": 1.6188,
+       "mean": 1.3061
+      },
+      "D_normal_mm": {
+       "max": 0.4896,
+       "mean": 0.3883
+      },
+      "rot_max_rad": {
+       "max": 0.0443,
+       "mean": 0.0317
+      },
+      "omega_independent_bound_rad": {
+       "max": 0.0443,
+       "mean": 0.0317
+      },
+      "closure_any_mm": {
+       "max": 2.5677,
+       "mean": 2.0376
+      },
+      "pairwise_g_req_mm": {
+       "max": 3.7562,
+       "median": 2.5463
+      },
+      "seam_classes": {
+       "CERTIFIED_SAFE": 4,
+       "CERTIFIABLE": 25,
+       "BOUND_INFEASIBLE": 33
+      },
+      "visible_opening_max_mm": 5.4457
+     },
+     "F3_no_stretch_lift_sec": {
+      "tilt_error_deg": {
+       "max": 5.531,
+       "mean": 3.5957
+      },
+      "height_error_mm": {
+       "max": 1.821,
+       "mean": 1.5074
+      },
+      "M_inplane_mm": {
+       "max": 1.5167,
+       "mean": 1.0769
+      },
+      "H_vertical_mm": {
+       "max": 1.6188,
+       "mean": 1.3061
+      },
+      "D_normal_mm": {
+       "max": 0.4896,
+       "mean": 0.3883
+      },
+      "rot_max_rad": {
+       "max": 0.0443,
+       "mean": 0.0317
+      },
+      "omega_independent_bound_rad": {
+       "max": 0.0443,
+       "mean": 0.0317
+      },
+      "closure_any_mm": {
+       "max": 2.8632,
+       "mean": 2.1683
+      },
+      "pairwise_g_req_mm": {
+       "max": 4.2294,
+       "median": 2.8689
+      },
+      "seam_classes": {
+       "CERTIFIED_SAFE": 3,
+       "CERTIFIABLE": 13,
+       "BOUND_INFEASIBLE": 46
+      },
+      "visible_opening_max_mm": 5.4457
+     },
+     "F4_stretch_formula_R4": {
+      "tilt_error_deg": {
+       "max": 5.531,
+       "mean": 3.5957
+      },
+      "height_error_mm": {
+       "max": 1.821,
+       "mean": 1.5074
+      },
+      "M_inplane_mm": {
+       "max": 1.9551,
+       "mean": 1.2948
+      },
+      "H_vertical_mm": {
+       "max": 1.6188,
+       "mean": 1.3061
+      },
+      "D_normal_mm": {
+       "max": 0.4896,
+       "mean": 0.3883
+      },
+      "rot_max_rad": {
+       "max": 0.0535,
+       "mean": 0.0358
+      },
+      "omega_independent_bound_rad": {
+       "max": 0.0535,
+       "mean": 0.0358
+      },
+      "closure_any_mm": {
+       "max": 3.2035,
+       "mean": 2.3215
+      },
+      "pairwise_g_req_mm": {
+       "max": 4.9243,
+       "median": 3.3292
+      },
+      "seam_classes": {
+       "CERTIFIED_SAFE": 2,
+       "CERTIFIABLE": 5,
+       "BOUND_INFEASIBLE": 55
+      },
+      "visible_opening_max_mm": 5.4457
+     },
+     "F5_remainder_R4_sqrt_factor": {
+      "tilt_error_deg": {
+       "max": 5.531,
+       "mean": 3.5957
+      },
+      "height_error_mm": {
+       "max": 1.821,
+       "mean": 1.5074
+      },
+      "M_inplane_mm": {
+       "max": 1.5299,
+       "mean": 1.0808
+      },
+      "H_vertical_mm": {
+       "max": 1.6188,
+       "mean": 1.3061
+      },
+      "D_normal_mm": {
+       "max": 0.4896,
+       "mean": 0.3883
+      },
+      "rot_max_rad": {
+       "max": 0.0443,
+       "mean": 0.0317
+      },
+      "omega_independent_bound_rad": {
+       "max": 0.0443,
+       "mean": 0.0317
+      },
+      "closure_any_mm": {
+       "max": 2.873,
+       "mean": 2.1711
+      },
+      "pairwise_g_req_mm": {
+       "max": 4.2492,
+       "median": 2.8838
+      },
+      "seam_classes": {
+       "CERTIFIED_SAFE": 3,
+       "CERTIFIABLE": 12,
+       "BOUND_INFEASIBLE": 47
+      },
+      "visible_opening_max_mm": 5.4457
+     },
+     "F6_no_global_omega": {
+      "tilt_error_deg": {
+       "max": 5.531,
+       "mean": 3.5957
+      },
+      "height_error_mm": {
+       "max": 1.821,
+       "mean": 1.5074
+      },
+      "M_inplane_mm": {
+       "max": 1.5299,
+       "mean": 1.0808
+      },
+      "H_vertical_mm": {
+       "max": 1.6188,
+       "mean": 1.3061
+      },
+      "D_normal_mm": {
+       "max": 0.4896,
+       "mean": 0.3883
+      },
+      "rot_max_rad": {
+       "max": 0.0443,
+       "mean": 0.0317
+      },
+      "omega_independent_bound_rad": {
+       "max": 0.0443,
+       "mean": 0.0317
+      },
+      "closure_any_mm": {
+       "max": 2.873,
+       "mean": 2.1711
+      },
+      "pairwise_g_req_mm": {
+       "max": 4.2492,
+       "median": 2.8838
+      },
+      "seam_classes": {
+       "CERTIFIED_SAFE": 3,
+       "CERTIFIABLE": 12,
+       "BOUND_INFEASIBLE": 47
+      },
+      "visible_opening_max_mm": 5.4457
+     },
+     "F7_fixed_point_uncertified": {
+      "tilt_error_deg": {
+       "max": 5.525,
+       "mean": 3.592
+      },
+      "height_error_mm": {
+       "max": 1.821,
+       "mean": 1.5073
+      },
+      "M_inplane_mm": {
+       "max": 1.5287,
+       "mean": 1.0802
+      },
+      "H_vertical_mm": {
+       "max": 1.6187,
+       "mean": 1.3061
+      },
+      "D_normal_mm": {
+       "max": 0.4893,
+       "mean": 0.3881
+      },
+      "rot_max_rad": {
+       "max": 0.0443,
+       "mean": 0.0317
+      },
+      "omega_independent_bound_rad": {
+       "max": 0.0443,
+       "mean": 0.0317
+      },
+      "closure_any_mm": {
+       "max": 2.8717,
+       "mean": 2.1705
+      },
+      "pairwise_g_req_mm": {
+       "max": 4.247,
+       "median": 2.8822
+      },
+      "seam_classes": {
+       "CERTIFIED_SAFE": 3,
+       "CERTIFIABLE": 12,
+       "BOUND_INFEASIBLE": 47
+      },
+      "visible_opening_max_mm": 5.4457
+     },
+     "F8_no_load_deflection": {
+      "tilt_error_deg": {
+       "max": 5.531,
+       "mean": 3.5957
+      },
+      "height_error_mm": {
+       "max": 1.821,
+       "mean": 1.5074
+      },
+      "M_inplane_mm": {
+       "max": 1.5298,
+       "mean": 1.0807
+      },
+      "H_vertical_mm": {
+       "max": 1.6188,
+       "mean": 1.3061
+      },
+      "D_normal_mm": {
+       "max": 0.4896,
+       "mean": 0.3883
+      },
+      "rot_max_rad": {
+       "max": 0.0443,
+       "mean": 0.0317
+      },
+      "omega_independent_bound_rad": {
+       "max": 0.0443,
+       "mean": 0.0317
+      },
+      "closure_any_mm": {
+       "max": 2.8729,
+       "mean": 2.1711
+      },
+      "pairwise_g_req_mm": {
+       "max": 4.2491,
+       "median": 2.8836
+      },
+      "seam_classes": {
+       "CERTIFIED_SAFE": 3,
+       "CERTIFIABLE": 12,
+       "BOUND_INFEASIBLE": 47
+      },
+      "visible_opening_max_mm": 5.4457
+     }
+    }
+   },
+   "full_regeneration": {
+    "G_r5_default": {
+     "errors": 18,
+     "widest_gap_mm": 5.968,
+     "tilt_deg_max": 9.96,
+     "bearing_errors": 17,
+     "error_types": [
+      "gap-too-large",
+      "tolerance-bearing_contour_ok"
+     ],
+     "gates": {
+      "nominal_geometry": "FAIL",
+      "nominal_collision": "PASS",
+      "worst_case_tolerance": "FAIL",
+      "assembly_feasibility": "PASS",
+      "dimensional_accuracy": "FAIL",
+      "mechanical_screening": "PASS (screening, assumed data)",
+      "contact_mechanics": "FAIL (analytical screening)",
+      "retention": "UNVALIDATED",
+      "tilt_capability": "FAIL",
+      "physical_validation": "NOT DONE",
+      "production_release": "NOT RELEASED",
+      "overall": "FAIL: nominal_geometry, worst_case_tolerance, dimensional_accuracy, contact_mechanics, tilt_capability"
+     },
+     "hashes": {
+      "input_polygons": "15d916cb8eb83642",
+      "nominal_planes": "ce8dd333358fc844",
+      "pin_positions": "b0e0819d1538431c",
+      "pin_skus": "15f4869e03a913ef",
+      "hole_contours": "9a542b9220449cbd",
+      "seam_geometry": "22391864cc3d2d5a",
+      "tolerance_profile": "0555ddb6ab6cae09"
+     }
+    },
+    "G_no_stretch_in_holes": {
+     "errors": 1,
+     "widest_gap_mm": 5.942,
+     "tilt_deg_max": 9.96,
+     "bearing_errors": 0,
+     "error_types": [
+      "gap-too-large"
+     ],
+     "gates": {
+      "nominal_geometry": "FAIL",
+      "nominal_collision": "PASS",
+      "worst_case_tolerance": "PASS",
+      "assembly_feasibility": "PASS",
+      "dimensional_accuracy": "FAIL",
+      "mechanical_screening": "PASS (screening, assumed data)",
+      "contact_mechanics": "FAIL (analytical screening)",
+      "retention": "UNVALIDATED",
+      "tilt_capability": "FAIL",
+      "physical_validation": "NOT DONE",
+      "production_release": "NOT RELEASED",
+      "overall": "FAIL: nominal_geometry, dimensional_accuracy, contact_mechanics, tilt_capability"
+     },
+     "hashes": {
+      "input_polygons": "15d916cb8eb83642",
+      "nominal_planes": "ce8dd333358fc844",
+      "pin_positions": "b0e0819d1538431c",
+      "pin_skus": "15f4869e03a913ef",
+      "hole_contours": "c6ee55a9cc3e4c90",
+      "seam_geometry": "8f1726912636956c",
+      "tolerance_profile": "0555ddb6ab6cae09"
+     },
+     "geometry_changed": {
+      "input_polygons": false,
+      "nominal_planes": false,
+      "pin_positions": false,
+      "pin_skus": false,
+      "hole_contours": true,
+      "seam_geometry": true,
+      "tolerance_profile": false
+     }
+    },
+    "G_no_stretch_any": {
+     "errors": 1,
+     "widest_gap_mm": 5.2,
+     "tilt_deg_max": 9.96,
+     "bearing_errors": 0,
+     "error_types": [
+      "gap-too-large"
+     ],
+     "gates": {
+      "nominal_geometry": "FAIL",
+      "nominal_collision": "PASS",
+      "worst_case_tolerance": "PASS",
+      "assembly_feasibility": "PASS",
+      "dimensional_accuracy": "FAIL",
+      "mechanical_screening": "PASS (screening, assumed data)",
+      "contact_mechanics": "FAIL (analytical screening)",
+      "retention": "UNVALIDATED",
+      "tilt_capability": "FAIL",
+      "physical_validation": "NOT DONE",
+      "production_release": "NOT RELEASED",
+      "overall": "FAIL: nominal_geometry, dimensional_accuracy, contact_mechanics, tilt_capability"
+     },
+     "hashes": {
+      "input_polygons": "15d916cb8eb83642",
+      "nominal_planes": "ce8dd333358fc844",
+      "pin_positions": "b0e0819d1538431c",
+      "pin_skus": "15f4869e03a913ef",
+      "hole_contours": "c6ee55a9cc3e4c90",
+      "seam_geometry": "629c071535ed6f04",
+      "tolerance_profile": "0555ddb6ab6cae09"
+     },
+     "geometry_changed": {
+      "input_polygons": false,
+      "nominal_planes": false,
+      "pin_positions": false,
+      "pin_skus": false,
+      "hole_contours": true,
+      "seam_geometry": true,
+      "tolerance_profile": false
+     }
+    },
+    "G_rib_centering_0p053": {
+     "errors": 19,
+     "widest_gap_mm": 5.864,
+     "tilt_deg_max": 9.96,
+     "bearing_errors": 18,
+     "error_types": [
+      "gap-too-large",
+      "tolerance-bearing_contour_ok"
+     ],
+     "gates": {
+      "nominal_geometry": "FAIL",
+      "nominal_collision": "PASS",
+      "worst_case_tolerance": "FAIL",
+      "assembly_feasibility": "PASS",
+      "dimensional_accuracy": "FAIL",
+      "mechanical_screening": "PASS (screening, assumed data)",
+      "contact_mechanics": "FAIL (analytical screening)",
+      "retention": "UNVALIDATED",
+      "tilt_capability": "FAIL",
+      "physical_validation": "NOT DONE",
+      "production_release": "NOT RELEASED",
+      "overall": "FAIL: nominal_geometry, worst_case_tolerance, dimensional_accuracy, contact_mechanics, tilt_capability"
+     },
+     "hashes": {
+      "input_polygons": "15d916cb8eb83642",
+      "nominal_planes": "ce8dd333358fc844",
+      "pin_positions": "b0e0819d1538431c",
+      "pin_skus": "15f4869e03a913ef",
+      "hole_contours": "77286428cc3c25a9",
+      "seam_geometry": "ef748d2fc01b18bf",
+      "tolerance_profile": "5537201b4df1906d"
+     },
+     "geometry_changed": {
+      "input_polygons": false,
+      "nominal_planes": false,
+      "pin_positions": false,
+      "pin_skus": false,
+      "hole_contours": true,
+      "seam_geometry": true,
+      "tolerance_profile": true
+     }
+    }
+   }
+  },
+  "calibration": {
+   "frozen_validation": {
+    "hashes": {
+     "input_polygons": "28642ac29bdaec16",
+     "nominal_planes": "d13b2daef99e09c1",
+     "pin_positions": "60e6f6d1fc22f7c0",
+     "pin_skus": "bd7f620abeeb7143",
+     "hole_contours": "c7a14ee01215e816",
+     "seam_geometry": "28642ac29bdaec16",
+     "tolerance_profile": "0555ddb6ab6cae09"
+    },
+    "hashes_identical_all_steps": true,
+    "steps": {
+     "E0_R2_model": {
+      "tilt_error_deg": {
+       "max": 1.118,
+       "mean": 1.0227
+      },
+      "height_error_mm": {
+       "max": 1.135,
+       "mean": 1.0777
+      },
+      "M_inplane_mm": {
+       "max": 0.5864,
+       "mean": 0.5645
+      },
+      "H_vertical_mm": {
+       "max": 0.7307,
+       "mean": 0.6751
+      },
+      "D_normal_mm": {
+       "max": 0.2585,
+       "mean": 0.2535
+      },
+      "rot_max_rad": {
+       "max": 0.0146,
+       "mean": 0.0137
+      },
+      "omega_independent_bound_rad": {
+       "max": 1.5708,
+       "mean": 1.5708
+      },
+      "closure_any_mm": {
+       "max": 1.2812,
+       "mean": 1.1887
+      },
+      "pairwise_g_req_mm": {
+       "max": 2.0307,
+       "median": 1.6755
+      },
+      "seam_classes": {
+       "CERTIFIED_SAFE": 0,
+       "CERTIFIABLE": 2,
+       "BOUND_INFEASIBLE": 0
+      },
+      "visible_opening_max_mm": 5.0
+     },
+     "E1_flatness_pm_f_per_contact": {
+      "tilt_error_deg": {
+       "max": 1.768,
+       "mean": 1.6003
+      },
+      "height_error_mm": {
+       "max": 1.559,
+       "mean": 1.4583
+      },
+      "M_inplane_mm": {
+       "max": 0.5864,
+       "mean": 0.5645
+      },
+      "H_vertical_mm": {
+       "max": 1.1546,
+       "mean": 1.0556
+      },
+      "D_normal_mm": {
+       "max": 0.2925,
+       "mean": 0.2838
+      },
+      "rot_max_rad": {
+       "max": 0.0146,
+       "mean": 0.0137
+      },
+      "omega_independent_bound_rad": {
+       "max": 1.5708,
+       "mean": 1.5708
+      },
+      "closure_any_mm": {
+       "max": 1.6862,
+       "mean": 1.5438
+      },
+      "pairwise_g_req_mm": {
+       "max": 2.5081,
+       "median": 1.9404
+      },
+      "seam_classes": {
+       "CERTIFIED_SAFE": 0,
+       "CERTIFIABLE": 1,
+       "BOUND_INFEASIBLE": 1
+      },
+      "visible_opening_max_mm": 5.0
+     },
+     "E2_xy_to_z_coupling": {
+      "tilt_error_deg": {
+       "max": 1.941,
+       "mean": 1.7177
+      },
+      "height_error_mm": {
+       "max": 1.675,
+       "mean": 1.5363
+      },
+      "M_inplane_mm": {
+       "max": 0.5864,
+       "mean": 0.5645
+      },
+      "H_vertical_mm": {
+       "max": 1.2712,
+       "mean": 1.1339
+      },
+      "D_normal_mm": {
+       "max": 0.3016,
+       "mean": 0.2899
+      },
+      "rot_max_rad": {
+       "max": 0.0146,
+       "mean": 0.0137
+      },
+      "omega_independent_bound_rad": {
+       "max": 1.5708,
+       "mean": 1.5708
+      },
+      "closure_any_mm": {
+       "max": 1.8023,
+       "mean": 1.6215
+      },
+      "pairwise_g_req_mm": {
+       "max": 2.5869,
+       "median": 1.987
+      },
+      "seam_classes": {
+       "CERTIFIED_SAFE": 0,
+       "CERTIFIABLE": 1,
+       "BOUND_INFEASIBLE": 1
+      },
+      "visible_opening_max_mm": 5.0
+     },
+     "E3_rotation_remainder_inside_R3": {
+      "tilt_error_deg": {
+       "max": 1.941,
+       "mean": 1.7177
+      },
+      "height_error_mm": {
+       "max": 1.675,
+       "mean": 1.5363
+      },
+      "M_inplane_mm": {
+       "max": 0.5909,
+       "mean": 0.5685
+      },
+      "H_vertical_mm": {
+       "max": 1.2712,
+       "mean": 1.1339
+      },
+      "D_normal_mm": {
+       "max": 0.3016,
+       "mean": 0.2899
+      },
+      "rot_max_rad": {
+       "max": 0.0147,
+       "mean": 0.0138
+      },
+      "omega_independent_bound_rad": {
+       "max": 1.5708,
+       "mean": 1.5708
+      },
+      "closure_any_mm": {
+       "max": 1.8048,
+       "mean": 1.6237
+      },
+      "pairwise_g_req_mm": {
+       "max": 2.5928,
+       "median": 1.9943
+      },
+      "seam_classes": {
+       "CERTIFIED_SAFE": 0,
+       "CERTIFIABLE": 1,
+       "BOUND_INFEASIBLE": 1
+      },
+      "visible_opening_max_mm": 5.0
+     },
+     "E4_common_mode_not_added_again_R3": {
+      "tilt_error_deg": {
+       "max": 1.941,
+       "mean": 1.7177
+      },
+      "height_error_mm": {
+       "max": 1.475,
+       "mean": 1.3363
+      },
+      "M_inplane_mm": {
+       "max": 0.5909,
+       "mean": 0.5685
+      },
+      "H_vertical_mm": {
+       "max": 1.2712,
+       "mean": 1.1339
+      },
+      "D_normal_mm": {
+       "max": 0.3016,
+       "mean": 0.2899
+      },
+      "rot_max_rad": {
+       "max": 0.0147,
+       "mean": 0.0138
+      },
+      "omega_independent_bound_rad": {
+       "max": 1.5708,
+       "mean": 1.5708
+      },
+      "closure_any_mm": {
+       "max": 1.8048,
+       "mean": 1.6237
+      },
+      "pairwise_g_req_mm": {
+       "max": 2.5928,
+       "median": 1.9943
+      },
+      "seam_classes": {
+       "CERTIFIED_SAFE": 0,
+       "CERTIFIABLE": 1,
+       "BOUND_INFEASIBLE": 1
+      },
+      "visible_opening_max_mm": 5.0
+     },
+     "E5_independent_omega_bound_R4": {
+      "tilt_error_deg": {
+       "max": 1.941,
+       "mean": 1.7177
+      },
+      "height_error_mm": {
+       "max": 1.475,
+       "mean": 1.3363
+      },
+      "M_inplane_mm": {
+       "max": 0.5904,
+       "mean": 0.568
+      },
+      "H_vertical_mm": {
+       "max": 1.2712,
+       "mean": 1.1339
+      },
+      "D_normal_mm": {
+       "max": 0.3016,
+       "mean": 0.2899
+      },
+      "rot_max_rad": {
+       "max": 0.0143,
+       "mean": 0.0133
+      },
+      "omega_independent_bound_rad": {
+       "max": 0.0143,
+       "mean": 0.0133
+      },
+      "closure_any_mm": {
+       "max": 1.8046,
+       "mean": 1.6234
+      },
+      "pairwise_g_req_mm": {
+       "max": 2.5919,
+       "median": 1.9931
+      },
+      "seam_classes": {
+       "CERTIFIED_SAFE": 0,
+       "CERTIFIABLE": 1,
+       "BOUND_INFEASIBLE": 1
+      },
+      "visible_opening_max_mm": 5.0
+     },
+     "E6_plane_change_stretch_R4": {
+      "tilt_error_deg": {
+       "max": 1.941,
+       "mean": 1.7177
+      },
+      "height_error_mm": {
+       "max": 1.475,
+       "mean": 1.3363
+      },
+      "M_inplane_mm": {
+       "max": 1.2337,
+       "mean": 0.9958
+      },
+      "H_vertical_mm": {
+       "max": 1.2712,
+       "mean": 1.1339
+      },
+      "D_normal_mm": {
+       "max": 0.3016,
+       "mean": 0.2899
+      },
+      "rot_max_rad": {
+       "max": 0.0227,
+       "mean": 0.0188
+      },
+      "omega_independent_bound_rad": {
+       "max": 0.0227,
+       "mean": 0.0188
+      },
+      "closure_any_mm": {
+       "max": 2.2389,
+       "mean": 1.9069
+      },
+      "pairwise_g_req_mm": {
+       "max": 3.1494,
+       "median": 2.8788
+      },
+      "seam_classes": {
+       "CERTIFIED_SAFE": 0,
+       "CERTIFIABLE": 0,
+       "BOUND_INFEASIBLE": 2
+      },
+      "visible_opening_max_mm": 5.0
+     },
+     "F0_full_R5": {
+      "tilt_error_deg": {
+       "max": 1.943,
+       "mean": 1.7197
+      },
+      "height_error_mm": {
+       "max": 1.475,
+       "mean": 1.3363
+      },
+      "M_inplane_mm": {
+       "max": 1.1545,
+       "mean": 0.9298
+      },
+      "H_vertical_mm": {
+       "max": 1.2712,
+       "mean": 1.134
+      },
+      "D_normal_mm": {
+       "max": 0.3017,
+       "mean": 0.29
+      },
+      "rot_max_rad": {
+       "max": 0.0215,
+       "mean": 0.0179
+      },
+      "omega_independent_bound_rad": {
+       "max": 0.0215,
+       "mean": 0.0179
+      },
+      "closure_any_mm": {
+       "max": 2.1791,
+       "mean": 1.8608
+      },
+      "pairwise_g_req_mm": {
+       "max": 3.0524,
+       "median": 2.7551
+      },
+      "seam_classes": {
+       "CERTIFIED_SAFE": 0,
+       "CERTIFIABLE": 1,
+       "BOUND_INFEASIBLE": 1
+      },
+      "visible_opening_max_mm": 5.0
+     },
+     "F1_no_stretch_support": {
+      "tilt_error_deg": {
+       "max": 1.943,
+       "mean": 1.7197
+      },
+      "height_error_mm": {
+       "max": 1.475,
+       "mean": 1.3363
+      },
+      "M_inplane_mm": {
+       "max": 0.8518,
+       "mean": 0.7338
+      },
+      "H_vertical_mm": {
+       "max": 1.2712,
+       "mean": 1.134
+      },
+      "D_normal_mm": {
+       "max": 0.3017,
+       "mean": 0.29
+      },
+      "rot_max_rad": {
+       "max": 0.0143,
+       "mean": 0.0133
+      },
+      "omega_independent_bound_rad": {
+       "max": 0.0143,
+       "mean": 0.0133
+      },
+      "closure_any_mm": {
+       "max": 1.9649,
+       "mean": 1.7241
+      },
+      "pairwise_g_req_mm": {
+       "max": 2.8178,
+       "median": 2.3505
+      },
+      "seam_classes": {
+       "CERTIFIED_SAFE": 0,
+       "CERTIFIABLE": 1,
+       "BOUND_INFEASIBLE": 1
+      },
+      "visible_opening_max_mm": 5.0
+     },
+     "F2_no_stretch_vertex": {
+      "tilt_error_deg": {
+       "max": 1.943,
+       "mean": 1.7197
+      },
+      "height_error_mm": {
+       "max": 1.475,
+       "mean": 1.3363
+      },
+      "M_inplane_mm": {
+       "max": 0.8931,
+       "mean": 0.7639
+      },
+      "H_vertical_mm": {
+       "max": 1.2712,
+       "mean": 1.134
+      },
+      "D_normal_mm": {
+       "max": 0.3017,
+       "mean": 0.29
+      },
+      "rot_max_rad": {
+       "max": 0.0215,
+       "mean": 0.0179
+      },
+      "omega_independent_bound_rad": {
+       "max": 0.0215,
+       "mean": 0.0179
+      },
+      "closure_any_mm": {
+       "max": 1.9925,
+       "mean": 1.744
+      },
+      "pairwise_g_req_mm": {
+       "max": 2.858,
+       "median": 2.4146
+      },
+      "seam_classes": {
+       "CERTIFIED_SAFE": 0,
+       "CERTIFIABLE": 1,
+       "BOUND_INFEASIBLE": 1
+      },
+      "visible_opening_max_mm": 5.0
+     },
+     "F3_no_stretch_lift_sec": {
+      "tilt_error_deg": {
+       "max": 1.943,
+       "mean": 1.7197
+      },
+      "height_error_mm": {
+       "max": 1.475,
+       "mean": 1.3363
+      },
+      "M_inplane_mm": {
+       "max": 1.1475,
+       "mean": 0.9257
+      },
+      "H_vertical_mm": {
+       "max": 1.2712,
+       "mean": 1.134
+      },
+      "D_normal_mm": {
+       "max": 0.3017,
+       "mean": 0.29
+      },
+      "rot_max_rad": {
+       "max": 0.0215,
+       "mean": 0.0179
+      },
+      "omega_independent_bound_rad": {
+       "max": 0.0215,
+       "mean": 0.0179
+      },
+      "closure_any_mm": {
+       "max": 2.1738,
+       "mean": 1.8578
+      },
+      "pairwise_g_req_mm": {
+       "max": 3.0481,
+       "median": 2.7469
+      },
+      "seam_classes": {
+       "CERTIFIED_SAFE": 0,
+       "CERTIFIABLE": 1,
+       "BOUND_INFEASIBLE": 1
+      },
+      "visible_opening_max_mm": 5.0
+     },
+     "F4_stretch_formula_R4": {
+      "tilt_error_deg": {
+       "max": 1.943,
+       "mean": 1.7197
+      },
+      "height_error_mm": {
+       "max": 1.475,
+       "mean": 1.3363
+      },
+      "M_inplane_mm": {
+       "max": 1.2426,
+       "mean": 1.001
+      },
+      "H_vertical_mm": {
+       "max": 1.2712,
+       "mean": 1.134
+      },
+      "D_normal_mm": {
+       "max": 0.3017,
+       "mean": 0.29
+      },
+      "rot_max_rad": {
+       "max": 0.0227,
+       "mean": 0.0188
+      },
+      "omega_independent_bound_rad": {
+       "max": 0.0227,
+       "mean": 0.0188
+      },
+      "closure_any_mm": {
+       "max": 2.2458,
+       "mean": 1.911
+      },
+      "pairwise_g_req_mm": {
+       "max": 3.1553,
+       "median": 2.8895
+      },
+      "seam_classes": {
+       "CERTIFIED_SAFE": 0,
+       "CERTIFIABLE": 0,
+       "BOUND_INFEASIBLE": 2
+      },
+      "visible_opening_max_mm": 5.0
+     },
+     "F5_remainder_R4_sqrt_factor": {
+      "tilt_error_deg": {
+       "max": 1.943,
+       "mean": 1.7197
+      },
+      "height_error_mm": {
+       "max": 1.475,
+       "mean": 1.3363
+      },
+      "M_inplane_mm": {
+       "max": 1.1545,
+       "mean": 0.9298
+      },
+      "H_vertical_mm": {
+       "max": 1.2712,
+       "mean": 1.134
+      },
+      "D_normal_mm": {
+       "max": 0.3017,
+       "mean": 0.29
+      },
+      "rot_max_rad": {
+       "max": 0.0215,
+       "mean": 0.0179
+      },
+      "omega_independent_bound_rad": {
+       "max": 0.0215,
+       "mean": 0.0179
+      },
+      "closure_any_mm": {
+       "max": 2.1791,
+       "mean": 1.8608
+      },
+      "pairwise_g_req_mm": {
+       "max": 3.0524,
+       "median": 2.7551
+      },
+      "seam_classes": {
+       "CERTIFIED_SAFE": 0,
+       "CERTIFIABLE": 1,
+       "BOUND_INFEASIBLE": 1
+      },
+      "visible_opening_max_mm": 5.0
+     },
+     "F6_no_global_omega": {
+      "tilt_error_deg": {
+       "max": 1.943,
+       "mean": 1.7197
+      },
+      "height_error_mm": {
+       "max": 1.475,
+       "mean": 1.3363
+      },
+      "M_inplane_mm": {
+       "max": 1.1545,
+       "mean": 0.9298
+      },
+      "H_vertical_mm": {
+       "max": 1.2712,
+       "mean": 1.134
+      },
+      "D_normal_mm": {
+       "max": 0.3017,
+       "mean": 0.29
+      },
+      "rot_max_rad": {
+       "max": 0.0215,
+       "mean": 0.0179
+      },
+      "omega_independent_bound_rad": {
+       "max": 0.0215,
+       "mean": 0.0179
+      },
+      "closure_any_mm": {
+       "max": 2.1791,
+       "mean": 1.8608
+      },
+      "pairwise_g_req_mm": {
+       "max": 3.0524,
+       "median": 2.7551
+      },
+      "seam_classes": {
+       "CERTIFIED_SAFE": 0,
+       "CERTIFIABLE": 1,
+       "BOUND_INFEASIBLE": 1
+      },
+      "visible_opening_max_mm": 5.0
+     },
+     "F7_fixed_point_uncertified": {
+      "tilt_error_deg": {
+       "max": 1.941,
+       "mean": 1.7177
+      },
+      "height_error_mm": {
+       "max": 1.475,
+       "mean": 1.3363
+      },
+      "M_inplane_mm": {
+       "max": 1.1538,
+       "mean": 0.9293
+      },
+      "H_vertical_mm": {
+       "max": 1.2712,
+       "mean": 1.1339
+      },
+      "D_normal_mm": {
+       "max": 0.3016,
+       "mean": 0.2899
+      },
+      "rot_max_rad": {
+       "max": 0.0215,
+       "mean": 0.0179
+      },
+      "omega_independent_bound_rad": {
+       "max": 0.0215,
+       "mean": 0.0179
+      },
+      "closure_any_mm": {
+       "max": 2.1784,
+       "mean": 1.8603
+      },
+      "pairwise_g_req_mm": {
+       "max": 3.0516,
+       "median": 2.7541
+      },
+      "seam_classes": {
+       "CERTIFIED_SAFE": 0,
+       "CERTIFIABLE": 1,
+       "BOUND_INFEASIBLE": 1
+      },
+      "visible_opening_max_mm": 5.0
+     },
+     "F8_no_load_deflection": {
+      "tilt_error_deg": {
+       "max": 1.943,
+       "mean": 1.7197
+      },
+      "height_error_mm": {
+       "max": 1.475,
+       "mean": 1.3363
+      },
+      "M_inplane_mm": {
+       "max": 1.1543,
+       "mean": 0.9296
+      },
+      "H_vertical_mm": {
+       "max": 1.2712,
+       "mean": 1.134
+      },
+      "D_normal_mm": {
+       "max": 0.3017,
+       "mean": 0.29
+      },
+      "rot_max_rad": {
+       "max": 0.0215,
+       "mean": 0.0179
+      },
+      "omega_independent_bound_rad": {
+       "max": 0.0215,
+       "mean": 0.0179
+      },
+      "closure_any_mm": {
+       "max": 2.1789,
+       "mean": 1.8607
+      },
+      "pairwise_g_req_mm": {
+       "max": 3.0521,
+       "median": 2.7548
+      },
+      "seam_classes": {
+       "CERTIFIED_SAFE": 0,
+       "CERTIFIABLE": 1,
+       "BOUND_INFEASIBLE": 1
+      },
+      "visible_opening_max_mm": 5.0
+     }
+    }
+   },
+   "full_regeneration": {
+    "G_r5_default": {
+     "errors": 3,
+     "widest_gap_mm": 8.776,
+     "tilt_deg_max": 11.31,
+     "bearing_errors": 2,
+     "error_types": [
+      "gap-too-large",
+      "tolerance-bearing_contour_ok"
+     ],
+     "gates": {
+      "nominal_geometry": "FAIL",
+      "nominal_collision": "PASS",
+      "worst_case_tolerance": "FAIL",
+      "assembly_feasibility": "PASS",
+      "dimensional_accuracy": "FAIL",
+      "mechanical_screening": "PASS (screening, assumed data)",
+      "contact_mechanics": "FAIL (analytical screening)",
+      "retention": "UNVALIDATED",
+      "tilt_capability": "FAIL",
+      "physical_validation": "NOT DONE",
+      "production_release": "NOT RELEASED",
+      "overall": "FAIL: nominal_geometry, worst_case_tolerance, dimensional_accuracy, contact_mechanics, tilt_capability"
+     },
+     "hashes": {
+      "input_polygons": "28642ac29bdaec16",
+      "nominal_planes": "d13b2daef99e09c1",
+      "pin_positions": "60e6f6d1fc22f7c0",
+      "pin_skus": "bd7f620abeeb7143",
+      "hole_contours": "c7a14ee01215e816",
+      "seam_geometry": "28642ac29bdaec16",
+      "tolerance_profile": "0555ddb6ab6cae09"
+     }
+    },
+    "G_no_stretch_in_holes": {
+     "errors": 1,
+     "widest_gap_mm": 8.776,
+     "tilt_deg_max": 11.31,
+     "bearing_errors": 0,
+     "error_types": [
+      "gap-too-large"
+     ],
+     "gates": {
+      "nominal_geometry": "FAIL",
+      "nominal_collision": "PASS",
+      "worst_case_tolerance": "PASS",
+      "assembly_feasibility": "PASS",
+      "dimensional_accuracy": "FAIL",
+      "mechanical_screening": "PASS (screening, assumed data)",
+      "contact_mechanics": "FAIL (analytical screening)",
+      "retention": "UNVALIDATED",
+      "tilt_capability": "FAIL",
+      "physical_validation": "NOT DONE",
+      "production_release": "NOT RELEASED",
+      "overall": "FAIL: nominal_geometry, dimensional_accuracy, contact_mechanics, tilt_capability"
+     },
+     "hashes": {
+      "input_polygons": "28642ac29bdaec16",
+      "nominal_planes": "d13b2daef99e09c1",
+      "pin_positions": "60e6f6d1fc22f7c0",
+      "pin_skus": "bd7f620abeeb7143",
+      "hole_contours": "c7103bab575ff332",
+      "seam_geometry": "28642ac29bdaec16",
+      "tolerance_profile": "0555ddb6ab6cae09"
+     },
+     "geometry_changed": {
+      "input_polygons": false,
+      "nominal_planes": false,
+      "pin_positions": false,
+      "pin_skus": false,
+      "hole_contours": true,
+      "seam_geometry": false,
+      "tolerance_profile": false
+     }
+    },
+    "G_no_stretch_any": {
+     "errors": 1,
+     "widest_gap_mm": 8.776,
+     "tilt_deg_max": 11.31,
+     "bearing_errors": 0,
+     "error_types": [
+      "gap-too-large"
+     ],
+     "gates": {
+      "nominal_geometry": "FAIL",
+      "nominal_collision": "PASS",
+      "worst_case_tolerance": "PASS",
+      "assembly_feasibility": "PASS",
+      "dimensional_accuracy": "FAIL",
+      "mechanical_screening": "PASS (screening, assumed data)",
+      "contact_mechanics": "FAIL (analytical screening)",
+      "retention": "UNVALIDATED",
+      "tilt_capability": "FAIL",
+      "physical_validation": "NOT DONE",
+      "production_release": "NOT RELEASED",
+      "overall": "FAIL: nominal_geometry, dimensional_accuracy, contact_mechanics, tilt_capability"
+     },
+     "hashes": {
+      "input_polygons": "28642ac29bdaec16",
+      "nominal_planes": "d13b2daef99e09c1",
+      "pin_positions": "60e6f6d1fc22f7c0",
+      "pin_skus": "bd7f620abeeb7143",
+      "hole_contours": "c7103bab575ff332",
+      "seam_geometry": "28642ac29bdaec16",
+      "tolerance_profile": "0555ddb6ab6cae09"
+     },
+     "geometry_changed": {
+      "input_polygons": false,
+      "nominal_planes": false,
+      "pin_positions": false,
+      "pin_skus": false,
+      "hole_contours": true,
+      "seam_geometry": false,
+      "tolerance_profile": false
+     }
+    },
+    "G_rib_centering_0p053": {
+     "errors": 3,
+     "widest_gap_mm": 8.776,
+     "tilt_deg_max": 11.31,
+     "bearing_errors": 2,
+     "error_types": [
+      "gap-too-large",
+      "tolerance-bearing_contour_ok"
+     ],
+     "gates": {
+      "nominal_geometry": "FAIL",
+      "nominal_collision": "PASS",
+      "worst_case_tolerance": "FAIL",
+      "assembly_feasibility": "PASS",
+      "dimensional_accuracy": "FAIL",
+      "mechanical_screening": "PASS (screening, assumed data)",
+      "contact_mechanics": "FAIL (analytical screening)",
+      "retention": "UNVALIDATED",
+      "tilt_capability": "FAIL",
+      "physical_validation": "NOT DONE",
+      "production_release": "NOT RELEASED",
+      "overall": "FAIL: nominal_geometry, worst_case_tolerance, dimensional_accuracy, contact_mechanics, tilt_capability"
+     },
+     "hashes": {
+      "input_polygons": "28642ac29bdaec16",
+      "nominal_planes": "d13b2daef99e09c1",
+      "pin_positions": "60e6f6d1fc22f7c0",
+      "pin_skus": "bd7f620abeeb7143",
+      "hole_contours": "2d405741016df87c",
+      "seam_geometry": "28642ac29bdaec16",
+      "tolerance_profile": "5537201b4df1906d"
+     },
+     "geometry_changed": {
+      "input_polygons": false,
+      "nominal_planes": false,
+      "pin_positions": false,
+      "pin_skus": false,
+      "hole_contours": true,
+      "seam_geometry": false,
+      "tolerance_profile": true
+     }
+    }
+   }
+  }
+ }
+}

@@ -187,6 +187,11 @@ class PlateOracle:
                 from shapely.ops import polylabel
                 r_in = pas.exterior.distance(polylabel(pas, 1e-4))
                 Kxy = pas.buffer(-(r_in - 2e-4), 8).convex_hull
+                if tp.rib_centering_error > 0:   # R5-13 bounded centring error
+                    fit = pas.buffer(-(self.rh[q.id] - (tp.tol("head_d") / 2 if lmc else 0.0)), 16)
+                    Kxy = Kxy.buffer(tp.rib_centering_error, 16)
+                    if not fit.is_empty:
+                        Kxy = Kxy.intersection(fit)
             else:
                 rh = self.rh[q.id] - (tp.tol("head_d") / 2 if lmc else 0.0)
                 Kxy = pas.buffer(-rh, 16)
@@ -236,29 +241,37 @@ class PlateOracle:
             lo, hi = (lo, m) if ok(m) else (m, hi)
         return hi
 
-    def exact_pose(self, r, Nn, d, w_max, lmc=True, n_w=61, tol=2e-5):
-        """Exact pose for rigidly-centred heads, where the feasible set is a
+    def exact_pose(self, r, Nn, d, w_max, lmc=True, n_w=121, tol=2e-5, starts=3):
+        """Pose for rigidly-centred heads, where the feasible set can be a
         single rotation w* (A on a point, B on a line): minimise the
-        violation over w (grid + bounded Brent), accept if <= tol mm."""
+        violation s(w) over w (grid, then bounded Brent from the `starts`
+        best grid minima). Returns ((w, pp), v) with an EXACT WITNESS when
+        v <= tol mm, else (None, v). R5-07: None means 'no witness found by
+        this LOCAL search' = UNKNOWN, never geometric infeasibility."""
         from scipy.optimize import minimize_scalar
+
         def f(w):
             pp = self.pose_problem(r, Nn, d, w, lmc, slack=True)
             return math.inf if pp is None else self._violation(pp["sets"])
         ws = np.linspace(-w_max, w_max, n_w)
-        vs = [f(w) for w in ws]
-        k = int(np.argmin(vs))
-        a, b = ws[max(k - 1, 0)], ws[min(k + 1, n_w - 1)]
-        res = minimize_scalar(f, bounds=(a, b), method="bounded", options={"xatol": 1e-9})
-        w, v = (float(res.x), float(res.fun)) if res.fun < vs[k] else (float(ws[k]), float(vs[k]))
-        if v > tol:
-            return None, v
-        pp = self.pose_problem(r, Nn, d, w, lmc, slack=True)
+        vs = np.array([f(w) for w in ws])
+        loc = [k for k in range(n_w) if vs[k] <= vs[max(k - 1, 0)] and vs[k] <= vs[min(k + 1, n_w - 1)]]
+        loc = sorted(loc, key=lambda k: vs[k])[:starts] or [int(np.argmin(vs))]
+        w_best, v_best = float(ws[loc[0]]), float(vs[loc[0]])
+        for k in loc:
+            a, b = ws[max(k - 1, 0)], ws[min(k + 1, n_w - 1)]
+            res = minimize_scalar(f, bounds=(a, b), method="bounded", options={"xatol": 1e-9})
+            if res.fun < v_best:
+                w_best, v_best = float(res.x), float(res.fun)
+        if v_best > tol:
+            return None, v_best
+        pp = self.pose_problem(r, Nn, d, w_best, lmc, slack=True)
         acc = None
         for P in pp["sets"]:
-            Q = P.buffer(v + 1e-7, 32)
+            Q = P.buffer(v_best + 1e-7, 32)
             acc = Q if acc is None else acc.intersection(Q)
         pp["feas"] = acc
-        return (w, pp), v
+        return (w_best, pp), v_best
 
     def max_displacement(self, r, dirs_fn, w_max=0.03, n_w=121, lmc=True):
         """max over feasible poses of n . d(p) for every plate vertex p (top
@@ -302,11 +315,14 @@ class PlateOracle:
                     best = np.maximum(best, D @ np.asarray(dirs).T)
                     bnorm = np.maximum(bnorm, np.linalg.norm(D, axis=1))
         ok = len(feasible_w) > 0
+        # R5-07: "feasible" = an exact witness pose exists (grid point or
+        # exact_pose); otherwise UNKNOWN (local search), not "infeasible"
+        status = "witness" if ok else "unknown_no_witness"
         edge = ok and (max(abs(min(feasible_w)), abs(max(feasible_w))) >= w_max * 0.999)
         return {"feasible": ok, "max_proj": best, "max_norm": bnorm, "plane_residual": res,
                 "N_actual": Nn, "w_range": (min(feasible_w), max(feasible_w)) if ok else None,
                 "w_grid_step": 2 * w_max / (n_w - 1), "w_hit_grid_edge": bool(edge),
-                "exact_violation_mm": exact_v}
+                "exact_violation_mm": exact_v, "status": status}
 
 
 def default_dirs(N):

@@ -1,0 +1,1 @@
+pin_id,role(A|B),hole_id,axis_x_before_mm,axis_y_before_mm,axis_x_after_mm,axis_y_after_mm,centre_shift_mm,insert_force_N,instrument,notes

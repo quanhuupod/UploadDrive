@@ -1,0 +1,9 @@
+{'piece': 1, 'tilt_error_deg': 2.927, 'random_max_dir_ratio': 0.3482, 'adversarial_max_dir_ratio': 0.6181, 'adversarial_norm_ratio': 0.4224} {'witness': 30} 433
+{'piece': 2, 'tilt_error_deg': 3.498, 'random_max_dir_ratio': 0.3899, 'adversarial_max_dir_ratio': 0.791, 'adversarial_norm_ratio': 0.6315} {'witness': 60} 620
+{'piece': 3, 'tilt_error_deg': 2.12, 'random_max_dir_ratio': 0.5411, 'adversarial_max_dir_ratio': 0.7666, 'adversarial_norm_ratio': 0.5452} {'witness': 90} 803
+{'piece': 4, 'tilt_error_deg': 4.643, 'random_max_dir_ratio': 0.3973, 'adversarial_max_dir_ratio': 0.4031, 'adversarial_norm_ratio': 0.337} {'witness': 120} 999
+{'piece': 5, 'tilt_error_deg': 2.948, 'random_max_dir_ratio': 0.4008, 'adversarial_max_dir_ratio': 0.4341, 'adversarial_norm_ratio': 0.3391} {'witness': 150} 1229
+{'piece': 6, 'tilt_error_deg': 1.712, 'random_max_dir_ratio': 0.4918, 'adversarial_max_dir_ratio': 0.77, 'adversarial_norm_ratio': 0.5754} {'witness': 180} 1777
+{'piece': 7, 'tilt_error_deg': 1.851, 'random_max_dir_ratio': 0.64, 'adversarial_max_dir_ratio': 0.7324, 'adversarial_norm_ratio': 0.4975} {'witness': 210} 2352
+{'piece': 8, 'tilt_error_deg': 3.856, 'random_max_dir_ratio': 0.6115, 'adversarial_max_dir_ratio': 0.6838, 'adversarial_norm_ratio': 0.5216} {'witness': 240} 2798
+SUMMARY cat_triangles 0.791 {'witness': 240}

@@ -27,6 +27,8 @@ verification status and the physical test plan.
 > Round-3 review (flatness / XY-to-Z model, contiguous tilt limit, Ø9 engagement table, pose-polytope remainder, 6-equation equilibrium, vertical press tool, full-SKU poka-yoke): [`docs/R3_FIX_REPORT.md`](docs/R3_FIX_REPORT.md) - supersedes R2 where they differ. Overall status: **not released**.
 >
 > Round-4 review (both engagement/hiding thresholds independent, exact tilt windows and contiguous capability from 0, independent rotation bound, plane-change stretch, stiffness screening cases, unresolved thin overlaps, press-force models, keys with explicit radial budget, ablation E0-E6): [`docs/R4_FIX_REPORT.md`](docs/R4_FIX_REPORT.md) - supersedes R3 where they differ. Overall status: **not released**.
+>
+> Round-5 review (Rodrigues plane-change stretch, certified fixed point, global rotation bound, art original/target/actual decomposition with tilt-window union, rank-based mechanisms, seam classes, frozen vs regenerated ablation with hashes): [`docs/R5_FIX_REPORT.md`](docs/R5_FIX_REPORT.md) - supersedes R4 where they differ. Overall status: **not released**.
 
 ## Install & run
 

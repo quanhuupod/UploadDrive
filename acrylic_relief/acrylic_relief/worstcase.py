@@ -77,46 +77,107 @@ MODEL = {
     "common_mode_extra": False,  # R2: + base_flatness added again to height
     "load_deflection": True,     # wall-hung pin deflection in M
     "plane_change_stretch": True,  # R4-N1: XY stretch of plate points when the plane changes
+    # R5-01/02: each USE of the stretch can be switched separately (ablation);
+    # holes (slot B / need C) change the geometry -> regeneration experiment
+    "stretch_formula": "r5",     # "r4": L(sin d sin(t+d) + 1 - cos d) | "r5": Rodrigues L(1 - cos d + sin d sin t)
+    "stretch_support": True,     # inflate the A/B pose constraints
+    "stretch_vertex": True,      # add to the in-plane motion M of every vertex
+    "stretch_holes": True,       # widen slot B / need C (tolerance.hole_allowances)
+    "remainder": "r5",           # "r4": (w^2 r/2) sqrt(1 + w^2/9) | "r5": w^2 r / 2 (Taylor integral)
+    "omega_global": True,        # R5-05: global |w| bound 2 asin(.) before the asin branch
+    "fixed_point_certified": True,  # R5-04: strict supersolution instead of plain iteration
+    "stretch_lift_sec": True,    # R5-02: stretch (XY) lifted into the actual plane: x sec(tilt + d)
 }
 
 
-def plane_change_stretch(L: float, tilt: float, dtheta: float) -> float:
-    """R4-N1: when the plate plane rotates by beta (|beta| <= dtheta, the
-    worst tilt change) about an axis lying in the plate, a plate chord c of
-    length L changes its XY projection by
-        |XY((R_beta - I) c)| <= L (sin(dtheta) sin(tilt + dtheta) + 1 - cos(dtheta))
-    (the first-order part beta x c is along the plate normal, whose XY part
-    has magnitude sin(tilt'); the second-order part is (1 - cos) L).
-    Pins are vertical and fixed in XY, so this stretch must be absorbed by
-    the hole clearances / slot and it moves plate points horizontally."""
+def plane_change_stretch(L: float, tilt: float, dtheta: float, use: str | None = None) -> float:
+    """XY displacement bound of a plate chord of length L when the plate
+    plane turns from the nominal normal N to an actual normal N' with
+    angle(N, N') <= dtheta (the ANGLE BETWEEN NORMALS, tilt_height_error,
+    not a difference of scalar tilts).
+
+    R5-01 proof (Rodrigues). The actual plate frame is R U, R V with R the
+    minimal rotation N -> N' (axis k = N x N' / |N x N'| lies IN the nominal
+    plane, angle delta <= dtheta); the in-plane rotation w and translation
+    are separate pose variables. For a unit u in the plate plane:
+        (R - I) u = sin(delta) (k x u) - (1 - cos delta) u_perp
+    with u_perp = u - k (k.u), |u_perp| = s <= 1, and k x u = +-s N (k, u in
+    the plane). |XY(N)| = sin(tilt), |XY(u_perp)| <= s, so
+        |XY((R - I) L u)| <= L s (sin(delta) sin(tilt) + 1 - cos(delta))
+                          <= L (1 - cos(dtheta) + sin(dtheta) sin(tilt))
+    (increasing in delta). Benchmark L = 20, tilt 20, dtheta 5 deg: 0.672 mm
+    (exact along the slope 0.668; R4 formula sin(tilt + dtheta): 0.813).
+    Oracle: tests/test_r5.py (exact rotations, random axes and normals)."""
     if not MODEL["plane_change_stretch"]:
         return 0.0
-    return L * (math.sin(dtheta) * math.sin(tilt + dtheta) + 1.0 - math.cos(dtheta))
+    if use is not None and not MODEL.get(use, True):
+        return 0.0
+    if MODEL["stretch_formula"] == "r4":
+        return L * (math.sin(dtheta) * math.sin(tilt + dtheta) + 1.0 - math.cos(dtheta))
+    return L * (1.0 - math.cos(dtheta) + math.sin(dtheta) * math.sin(tilt))
+
+
+def certified_supersolution(f, x0: float = 0.0, iters: int = 60, rel: float = 1e-3, abs_: float = 1e-4,
+                            x_max: float | None = None):
+    """R5-04: upper bound U of the physical solution of x <= f(x) (f
+    increasing), certified by a STRICT supersolution f(U) < U.
+
+    Why it is an upper bound: the realised quantity x(lam) depends
+    continuously on the tolerance scale lam in [0, 1] (x(0) = 0 < U) and
+    satisfies x(lam) <= f_lam(x(lam)) <= f(x(lam)) (f_lam increasing in lam).
+    x(lam) = U would need U <= f(U) - impossible - so x(lam) < U for all
+    lam. A plain iteration from below may stop UNDER the fixed point
+    (1D benchmark q = (a + d q)/L), so the iterate is only a starting guess.
+    Returns (U, info); raises ArithmeticError when no strict supersolution
+    is found below x_max (numerical failure, NOT 'no physical solution')."""
+    x = x0
+    for _ in range(iters):
+        xn = f(x)
+        if xn <= x:
+            break
+        x = xn
+    U = max(x, x0) * (1 + rel) + abs_
+    for k in range(60):
+        if x_max is not None and U > x_max:
+            break
+        fu = f(U)
+        if fu < U:
+            return U, {"f_U": fu, "iterate": x, "certified": True, "inflations": k}
+        U = max(fu, U) * (1 + rel) + abs_
+    raise ArithmeticError("no strict supersolution found: fixed point not certified (numerical)")
 
 
 def tilt_error_fixed_point(cfg, lib, plane, pins_xy, seat_zs, verts_xy, iters: int = 8):
-    """R4-03: (tilt error deg, height error mm, dz list) with every
-    slope-dependent seat term evaluated at the largest ACTUAL slope
-    tan(tilt + tilt_error). The terms are increasing in the slope and the
-    tilt error is increasing in dz, so the iteration is monotone; it stops
-    when it no longer grows (or after iters, then one more safety step).
-    Thus the actual slope used by the reconstruction never exceeds the slope
-    at which dz was evaluated (affine model applied on its valid domain)."""
+    """R4-03 / R5-04: (tilt error deg, height error mm, dz list) with every
+    slope-dependent seat term evaluated at the actual slope
+    tan(tilt + tilt_error). f(te) = tilt error with dz at tan(tilt + te) is
+    increasing in te; the returned te is a CERTIFIED strict supersolution
+    f(te) < te (certified_supersolution), so dz/he are evaluated at a slope
+    that is not smaller than the realised one."""
     xy = [np.asarray(v, float) for v in pins_xy]
     span = max((np.linalg.norm(a - b) for a, b in itertools.combinations(xy, 2)), default=0.0)
 
     class _Q:
         pass
-    te = 0.0
-    for _ in range(iters):
+
+    def at(te):
         s_max = math.tan(min(plane.tilt + math.radians(te), math.radians(89.0)))
         dz = [seat_dz_worst(cfg, lib, plane, _Q(), span, seat_z=z, slope=s_max) for z in seat_zs]
-        te_new, he = tilt_height_error(plane, xy, dz, verts_xy)
-        if te_new <= te + 1e-9:
-            te = max(te, te_new)
-            break
-        te = te_new
-    return te, he, dz
+        t2, he = tilt_height_error(plane, xy, dz, verts_xy)
+        return t2, he, dz
+
+    if not MODEL["fixed_point_certified"]:
+        te = 0.0
+        for _ in range(iters):
+            te_new, he, dz = at(te)
+            if te_new <= te + 1e-9:
+                te = max(te, te_new)
+                break
+            te = te_new
+        return te, he, dz
+    U, _ = certified_supersolution(lambda te: at(te)[0], 0.0, x_max=89.0 - math.degrees(plane.tilt))
+    _, he, dz = at(U)
+    return U, he, dz
 
 
 def plate_tilt_error(cfg, lib, plane, pins_xy, seats) -> float:
@@ -237,7 +298,7 @@ def pin_constraint(des, p, q, hole, normals, include_errors=True):
     E = pin_pos_error(tp, des.pin_top(q)) + tp.hole_pos if include_errors else 0.0
     tess = 0.002  # circumscribed cut polygon / sampling allowance
     if ribs_center(cfg, lib, seat) and q.role in ("A", "B", "U"):
-        c = 0.0
+        c = tp.rib_centering_error   # R5-13: 0 = idealised rigid centring
         centred = True
     else:
         c = hole["rho"] + _hole_lmc(tp) - rh_lmc
@@ -281,7 +342,7 @@ def piece_envelope(des, p, holes=None, roles_only=("A", "B"), load_deflection: f
         sup, cen = pin_constraint(des, p, q, holes[q.id], normals)
         # R4-N1: the pin positions in the plate (holes) move in XY by the
         # plane-change stretch relative to o -> inflate the support
-        sig = plane_change_stretch(float(np.linalg.norm(r3 - o)), plane.tilt, dth)
+        sig = plane_change_stretch(float(np.linalg.norm(r3 - o)), plane.tilt, dth, use="stretch_support")
         sup = (lambda n, sup=sup, sig=sig: sup(n) + sig)
         centred[q.id] = cen
         cons.append((pm.J(r3)[:2], sup, float(np.linalg.norm(r3 - o))))
@@ -295,11 +356,34 @@ def piece_envelope(des, p, holes=None, roles_only=("A", "B"), load_deflection: f
     #     -> Omega = min over pairs of asin(min(1, .)).  No linearisation and
     #     no use of the linear polytope itself.
     # (2) the exact pin displacement differs from the linear J x by
-    #     r sqrt((1 - cos w)^2 + (w - sin w)^2) <= (w^2 r / 2) sqrt(1 + w^2/9)
-    #     <= (Omega^2 r / 2) sqrt(1 + Omega^2 / 9): every actual pose satisfies
+    #     r sqrt((1 - cos w)^2 + (w - sin w)^2) <= w^2 r / 2 <= Omega^2 r / 2
+    #     (Taylor integral, R5-06): every actual pose satisfies
     #     the linear constraints with that inflation -> outer polytope.
-    Omega = math.pi / 2
-    if MODEL["omega_independent"] and len(cons) >= 2:
+    # R5-05 (0) GLOBAL bound on the whole principal interval [-pi, pi], from
+    #     the chord itself (no small-angle branch): the XY difference of the
+    #     two hole displacements is XY((R(w) - I) c), |.| >= cos(tilt) |(R(w)
+    #     - I) c| = cos(tilt) 2 L |sin(w / 2)| (XY projection of a vector of
+    #     the plate plane shrinks by at most cos(tilt)), and it lies in
+    #     K_i (+) (-K_j), so  2 L cos(tilt) |sin(w/2)| <= c_i + c_j  with
+    #     c = max_n h(n):   |w| <= 2 asin((c_i + c_j) / (2 L cos tilt)).
+    #     The directional asin branch (1) is used ONLY when this proves
+    #     |w| <= pi / 2 (|sin w| <= k does NOT imply |w| <= asin k on [-pi, pi]).
+    Omega_global = math.pi
+    if MODEL["omega_global"] and len(cons) >= 2:
+        for a_ in range(len(cons)):
+            for b_ in range(a_ + 1, len(cons)):
+                L3 = float(np.linalg.norm(plane.lift(np.array([use[a_].xy]))[0]
+                                          - plane.lift(np.array([use[b_].xy]))[0]))
+                if L3 < 1e-9:
+                    continue
+                ci = max(cons[a_][1](n) for n in normals)
+                cj = max(cons[b_][1](n) for n in normals)
+                arg = (ci + cj) / (2 * L3 * plane.cos)
+                if arg < 1.0:
+                    Omega_global = min(Omega_global, 2 * math.asin(arg))
+    Omega = min(math.pi / 2, Omega_global) if MODEL["omega_global"] else math.pi / 2
+    directional_ok = (not MODEL["omega_global"]) or Omega_global <= math.pi / 2
+    if MODEL["omega_independent"] and len(cons) >= 2 and directional_ok:
         Rm = np.array([[0.0, -1.0], [1.0, 0.0]])
         for (Ji, si, _), (Jj, sj, _), qi, qj in [(cons[a], cons[b], use[a], use[b])
                                                   for a in range(len(cons)) for b in range(a + 1, len(cons))]:
@@ -340,7 +424,11 @@ def piece_envelope(des, p, holes=None, roles_only=("A", "B"), load_deflection: f
             if w_new <= w_infl + 1e-12:
                 break
             w_infl = w_new
-    infl = lambda r: w_infl ** 2 * r / 2 * math.sqrt(1 + w_infl ** 2 / 9)  # noqa: E731
+    # R5-06: Taylor integral remainder |R(w) r - r - w J r| <= w^2 r / 2 (exact:
+    # r sqrt((1-cos w)^2 + (w-sin w)^2), never larger); R4 used an extra
+    # sqrt(1 + w^2/9) factor (valid, looser - kept only for the ablation)
+    rem_f = (lambda w: math.sqrt(1 + w ** 2 / 9)) if MODEL["remainder"] == "r4" else (lambda w: 1.0)
+    infl = lambda r: w_infl ** 2 * r / 2 * rem_f(w_infl)  # noqa: E731
     rows = [_support_rows(Jxy, (lambda n, sup=sup, e=infl(r): sup(n) + e), normals)
             for Jxy, sup, r in cons]
     w_box = min(0.3, Omega + 1e-9)
@@ -353,10 +441,18 @@ def piece_envelope(des, p, holes=None, roles_only=("A", "B"), load_deflection: f
     w_max = float(np.max(np.abs(X[:, 2])))
     rmax = float(np.max(np.linalg.norm(Vall - o, axis=1)))
     # R4-N1: plate points also move horizontally by the plane-change stretch
-    sig_v = np.array([plane_change_stretch(float(np.linalg.norm(v - o)), plane.tilt, dth) for v in Vall])
-    nrm = nrm + sig_v[:, None]
-    M = (float(nrm.max()) + w_max ** 2 * rmax / 2 * math.sqrt(1 + w_max ** 2 / 9)
-         + (load_deflection if MODEL["load_deflection"] else 0.0))
+    # R5-02: material point = O' + R_min R_w (p - o) + (a, b). Its in-plane
+    # vector (actual plane) is R_min(pose) [length = pose 3D norm] plus the
+    # lift of XY((R_min - I)(p - o)) into the actual plane; that XY part is
+    # bounded by the stretch (XY length), its lift by stretch * sec(tilt').
+    # The Eulerian height change h (H) is measured at the nominal XY, so
+    # d = (dxy, g' dxy) + h e_z exactly: no double count with H.
+    sec_a = 1.0 / math.cos(min(plane.tilt + dth, math.radians(89.0))) if MODEL["stretch_lift_sec"] else 1.0
+    sig_v = np.array([plane_change_stretch(float(np.linalg.norm(v - o)), plane.tilt, dth, use="stretch_vertex")
+                      for v in Vall])
+    nrm = nrm + sec_a * sig_v[:, None]
+    M = (float(nrm.max()) + w_max ** 2 * rmax / 2 * rem_f(w_max)
+         + sec_a * (load_deflection if MODEL["load_deflection"] else 0.0))
     # out-of-plane: dz, tilt_err, h_err computed above ----------------------
     # R3 #3: flatness is inside dz (independent +- f per contact): no
     # separate common-mode term (it would be counted twice)
@@ -368,6 +464,8 @@ def piece_envelope(des, p, holes=None, roles_only=("A", "B"), load_deflection: f
             "rot_max_rad": round(w_max, 6), "pose_vertices": int(len(X)), "unbounded": hit,
             "rotation_remainder_in_constraints_rad": round(w_infl, 8),
             "omega_independent_bound_rad": round(Omega, 8),
+            "omega_global_bound_rad": round(Omega_global, 8),
+            "omega_directional_branch_used": bool(directional_ok),
             "outer_approximation": "48 exact support half-planes per pin -> SUPERSET of the feasible "
                                    "poses: valid for maxima (play, closure), never used as a fit proof",
             "ribs_centre": centred, "tilt_error_deg": round(tilt_err, 3),

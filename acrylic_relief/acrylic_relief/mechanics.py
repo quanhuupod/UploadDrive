@@ -300,8 +300,22 @@ def wall_reactions_stiffness(pins_xyz, com, W: float, k_lat, k_ax) -> dict:
         K6 += B.T @ Ki @ B                        # virtual work: [F; M] = K6 u
     c = np.asarray(com, float)
     rhs = np.concatenate([[0.0, W, 0.0], np.cross(c, [0.0, W, 0.0])])
-    if np.linalg.cond(K6) > 1e12:
-        raise np.linalg.LinAlgError("mechanism: stiffness matrix singular")
+    # R5-14: decide from the ACTUAL stiffness matrix (rank / eigenvalues),
+    # not from the number of pins. Units are mixed (N/mm, N mm/rad): scale to
+    # unit diagonal before the rank test.
+    dsc = 1.0 / np.sqrt(np.maximum(np.diag(K6), 1e-300))
+    Ks = K6 * np.outer(dsc, dsc)
+    ev, evec = np.linalg.eigh(Ks)
+    rank = int(np.sum(ev > 1e-10 * max(ev.max(), 1e-300)))
+    if rank < 6:
+        null = evec[:, ev <= 1e-10 * max(ev.max(), 1e-300)]
+        load_on_null = float(np.max(np.abs(null.T @ (rhs * dsc)))) / max(np.linalg.norm(rhs * dsc), 1e-300)
+        err = np.linalg.LinAlgError(
+            f"mechanism: stiffness matrix rank {rank}/6 (scaled eigenvalues {np.round(ev, 12).tolist()}); "
+            f"load component on the null space {load_on_null:.3g} "
+            + ("-> load NOT equilibrated" if load_on_null > 1e-9 else "-> load equilibrated, neutral mode"))
+        err.rank, err.eigenvalues, err.load_on_null = rank, ev.tolist(), load_on_null
+        raise err
     u = np.linalg.solve(K6, rhs)
     F = []
     for r, a, b in zip(P, kl, ka):
@@ -314,7 +328,8 @@ def wall_reactions_stiffness(pins_xyz, com, W: float, k_lat, k_ax) -> dict:
     res = [float(np.sum(X)), float(np.sum(S) - W), float(np.sum(N)),
            float(np.sum(y * N - z * S) + W * zc), float(np.sum(z * X - x * N)),
            float(np.sum(x * S - y * X) - W * xc)]
-    return {"X": X, "S": S, "N": N, "residuals": res, "u": u, "case": "stiffness"}
+    return {"X": X, "S": S, "N": N, "residuals": res, "u": u, "case": "stiffness",
+            "rank": rank, "scaled_eigenvalues": ev.tolist()}
 
 
 def stiffness_cases(des, p, pins, zl) -> dict:
@@ -399,8 +414,11 @@ def piece_mechanics(des, p) -> tuple[dict, list[dict]]:
             if max(abs(v) for v in r_["residuals"]) > 1e-6 * max(W, 1e-9) + 1e-9:
                 raise np.linalg.LinAlgError("residual")
             reac["k_" + name] = r_
-        except np.linalg.LinAlgError:
-            mechanisms.append(name)
+        except np.linalg.LinAlgError as ex:
+            mechanisms.append({"case": name, "rank": getattr(ex, "rank", None),
+                               "load_on_null_space": getattr(ex, "load_on_null", None),
+                               "model": "point springs (no moment transmitted by a pin): a real pin with "
+                                        "moment stiffness may not be a mechanism - UNVALIDATED (kit B13)"})
     res["stiffness_mechanisms"] = mechanisms
     res["reaction_cases_status"] = ("SCREENING cases (shear shares, equal / pin-geometry / 27x-ratio "
                                     "stiffness, loss of one pin); not a certified worst case: clearance, "

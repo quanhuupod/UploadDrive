@@ -138,7 +138,8 @@ def _start_build(req: dict) -> str:
     if req.get("no3d"):
         cmd.append("--no-3d")
     jid = uuid.uuid4().hex[:10]
-    job = {"id": jid, "run": name, "cmd": cmd, "log": "", "status": "running", "rc": None,
+    head = f"Tranh: {os.path.relpath(inp, ROOT)}\nCấu hình: {os.path.relpath(cp, ROOT) if cfg else 'mặc định'}\n\n"
+    job = {"id": jid, "run": name, "cmd": cmd, "log": head, "status": "running", "rc": None,
            "start": time.time(), "end": None}
     with _LOCK:
         JOBS[jid] = job
@@ -428,7 +429,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 async function api(u,o){const r=await fetch(u,o);const j=await r.json();if(!r.ok)throw new Error(j.error||r.status);return j}
 function fill(sel,items,keep,blank){const v=keep??sel.value;sel.innerHTML=(blank?`<option value="">${blank}</option>`:'')+items.map(x=>`<option>${esc(x)}</option>`).join('');if(v&&items.includes(v))sel.value=v}
 async function refresh(selectRun){const s=await api('/api/state');
-  fill($('input'),s.inputs,null);fill($('config'),s.configs,null,'mặc định');fill($('depth_map'),s.depth_maps,null,'không dùng');
+  fill($('input'),s.inputs,null,'— chọn file tranh —');fill($('config'),s.configs,null,'mặc định');fill($('depth_map'),s.depth_maps,null,'không dùng');
   if(!$('config').dataset.init){$('config').dataset.init=1;if(s.configs.includes('configs/prototype_150.json'))$('config').value='configs/prototype_150.json'}
   const rs=$('runs');rs.innerHTML=s.runs.map(r=>`<option>${esc(r.name)}</option>`).join('')||'<option value="">(chưa có)</option>';
   const want=selectRun||cur||(s.runs[0]&&s.runs[0].name);if(want){rs.value=want;await showRun(want)}}
@@ -436,18 +437,22 @@ let img=null;
 async function upload(f){try{const j=await api('/api/upload',{method:'POST',headers:{'X-Filename':encodeURIComponent(f.name)},body:await f.arrayBuffer()});
   await refresh();const isImg=/\.(png|jpe?g)$/i.test(j.path);
   if(!$('name').value||isImg)$('name').value=f.name.replace(/\.[^.]+$/,'');
-  if(isImg){img=j.path;$('imgbox').hidden=false;$('imgname').textContent=f.name;$('lp_prev').innerHTML='Bấm “Chia tấm” để biến ảnh thành các tấm acrylic.'}
+  if(isImg){img=j.path;$('input').value='';$('imgbox').hidden=false;$('imgname').textContent=f.name;$('lp_prev').innerHTML='Bấm “Chia tấm” để biến ảnh thành các tấm acrylic.'}
   else $('input').value=j.path;}catch(e){alert('Tải file lỗi: '+e.message)}}
-$('lp_go').onclick=async()=>{if(!img)return;$('lp_go').disabled=true;$('lp_prev').textContent='Đang chia…';
+async function split(){if(!img)return null;$('lp_go').disabled=true;$('lp_prev').textContent='Đang chia…';
   try{const j=await api('/api/lowpoly',{method:'POST',body:JSON.stringify({image:img,pieces:$('lp_pieces').value,size:$('lp_size').value,merge:$('lp_merge').value,seed:$('lp_seed').value})});
-    await refresh();$('input').value=j.path;
-    $('lp_prev').innerHTML=`<div style="margin:8px 0">${j.count} đa giác, ${j.canvas.width.toFixed(0)}×${j.canvas.height.toFixed(0)} mm. Đã chọn làm file tranh — bấm “Tạo thiết kế”.</div><div style="border:1px solid var(--line);border-radius:6px;overflow:hidden;line-height:0">${j.svg.replace(/width="[^"]*mm" height="[^"]*mm"/,'width="100%"')}</div><div style="margin-top:4px">Phần mềm sẽ tự gộp tấm quá nhỏ khi tạo thiết kế. Tăng/giảm “Số tấm” hoặc đổi “Biến thể” rồi chia lại nếu chưa ưng.</div>`}
-  catch(e){$('lp_prev').textContent=e.message}finally{$('lp_go').disabled=false}};
+    await refresh();$('input').value=j.path;split.done=j.path;
+    $('lp_prev').innerHTML=`<div style="margin:8px 0">${j.count} đa giác, ${j.canvas.width.toFixed(0)}×${j.canvas.height.toFixed(0)} mm. Đã chọn làm file tranh — bấm “Tạo thiết kế”.</div><div style="border:1px solid var(--line);border-radius:6px;overflow:hidden;line-height:0">${j.svg.replace(/width="[^"]*mm" height="[^"]*mm"/,'width="100%"')}</div><div style="margin-top:4px">Phần mềm sẽ tự gộp tấm quá nhỏ khi tạo thiết kế. Tăng/giảm “Số tấm” hoặc đổi “Biến thể” rồi chia lại nếu chưa ưng.</div>`;
+    return j.path}
+  catch(e){$('lp_prev').textContent=e.message;return null}finally{$('lp_go').disabled=false}}
+$('lp_go').onclick=()=>split();
 $('lp_dm').onclick=()=>{if(img){$('depth_map').value=img;alert('Đã chọn ảnh làm depth map (trắng = gần). Vẫn cần một file tranh để chia tấm.')}};
 const drop=$('drop');drop.onclick=()=>$('file').click();$('file').onchange=e=>e.target.files[0]&&upload(e.target.files[0]);
 drop.ondragover=e=>{e.preventDefault();drop.classList.add('hot')};drop.ondragleave=()=>drop.classList.remove('hot');
 drop.ondrop=e=>{e.preventDefault();drop.classList.remove('hot');e.dataTransfer.files[0]&&upload(e.dataTransfer.files[0])};
-$('go').onclick=async()=>{const b={};for(const k of['input','config','name','acrylic_t','retention','top_min','top_max','method','seed','depth_map','kerf','size','extra'])b[k]=$(k).value;b.no3d=$('no3d').checked;
+$('go').onclick=async()=>{
+  if(img&&!$('input').value){$('jobinfo').textContent='Chưa chia ảnh — đang tự chia tấm trước…';if(!await split())return alert('Chia ảnh lỗi, xem khung “Ảnh → tranh low-poly”')}
+  const b={};for(const k of['input','config','name','acrylic_t','retention','top_min','top_max','method','seed','depth_map','kerf','size','extra'])b[k]=$(k).value;b.no3d=$('no3d').checked;
   if(!b.input)return alert('Chưa chọn file tranh');
   try{const j=await api('/api/build',{method:'POST',body:JSON.stringify(b)});$('go').disabled=true;$('log').hidden=false;$('log').textContent='Đang chạy…';poll(j.job)}catch(e){alert(e.message)}};
 function poll(id){clearTimeout(timer);api('/api/job/'+id).then(async j=>{$('log').textContent=j.log||'Đang chạy…';$('log').scrollTop=1e9;

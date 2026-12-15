@@ -50,3 +50,17 @@ def test_no_path_traversal(url):
     assert st == 404
     assert gui._inside(gui.OUT, "../README.md") is None
     assert gui._safe_name("../../x y") == "x_y"
+
+
+def test_page_script_parses(tmp_path):
+    """The embedded page script must be valid JavaScript (checked with node when available)."""
+    import shutil
+    import subprocess
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("node not installed")
+    js = gui.PAGE.split("<script>")[1].split("</script>")[0]
+    f = tmp_path / "page.js"
+    f.write_text(js, encoding="utf-8")
+    r = subprocess.run([node, "--check", str(f)], capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr

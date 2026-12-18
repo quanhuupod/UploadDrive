@@ -29,7 +29,20 @@ Trang quản trị: http://localhost:5173/admin. Ở chế độ dev, mật kh�
   Tên in hiện xem trước ngay trên ảnh sản phẩm.
 - Giỏ hàng lưu ở server, combo tự áp dụng (mua nhiều giảm %, hoặc trọn bộ giá cố định), mã giảm giá,
   miễn phí giao hàng theo ngưỡng.
-- Thanh toán COD hoặc **chuyển khoản qua QR SePay**. Đơn tự chuyển sang "đã thanh toán" khi webhook SePay báo có tiền.
+- **Trang thanh toán**:
+  - Khách chưa đăng nhập chỉ **chuyển khoản toàn bộ**. Khách đã đăng nhập chọn **trả trước 50%** (phần còn lại trả
+    khi nhận hàng) hoặc chuyển khoản toàn bộ. COD tắt mặc định, bật được trong admin (chỉ khách đã đăng nhập,
+    có hạn mức đơn và tổng thu hộ).
+  - Chọn **tỉnh → phường/xã** (34 tỉnh, 3.321 phường/xã theo đơn vị hành chính 2 cấp), tìm không dấu.
+  - Sổ địa chỉ, email bắt buộc, "tặng cho ai", ngày sinh, ghi chú, dự kiến ngày nhận.
+  - Món mua kèm, chọn mã giảm giá từ danh sách, chọn số xu muốn dùng (có mức tối thiểu).
+  - **Ưu đãi chuyển khoản toàn bộ** (mặc định giảm 5%, tối đa 50.000đ), không dùng chung với mã giảm giá: khách chọn 1,
+    có nhãn "Lợi hơn". Có popup nhắc ưu đãi khi khách chọn trả trước.
+  - Hộp "Xem lại" trước khi xác nhận, đồng ý điều khoản (bắt buộc), đồng ý dùng ảnh và nhận email (tuỳ chọn),
+    captcha Cloudflare Turnstile (khi đặt key).
+  - Trên mobile có thanh mục "Địa chỉ · Thanh toán · Đơn hàng" và thanh đặt hàng cố định ở dưới.
+- Thanh toán qua **QR SePay**: mã QR đúng số tiền cần chuyển ngay (toàn bộ hoặc tiền cọc). Webhook cộng dồn số tiền nhận:
+  đủ cọc thì đơn thành "Đã nhận tiền cọc", đủ tổng thì "Đã thanh toán đủ".
 - Tra cứu đơn bằng mã đơn và số điện thoại.
 - Tài khoản bằng số điện thoại: tích **xu** khi đơn hoàn thành, dùng xu giảm tối đa 50% đơn sau.
 - **Studio**: kéo thả chữ, ảnh, sticker lên sản phẩm, rồi đặt in ngay. Mẫu được chia sẻ hiện ở trang Cộng đồng
@@ -56,6 +69,7 @@ Chép `.env.example` thành `.env`, hoặc đặt trực tiếp trên server:
 | `ADMIN_PASSWORD` | Mật khẩu vào `/admin` (**bắt buộc** khi chạy thật) |
 | `SESSION_SECRET` | Chuỗi bí mật dài, ngẫu nhiên, dùng để ký cookie |
 | `SEPAY_WEBHOOK_KEY` | API key webhook SePay |
+| `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | Captcha Cloudflare Turnstile ở trang thanh toán (bỏ trống thì tắt) |
 | `DATABASE_PATH` | File SQLite (mặc định `./data/shop.db`) |
 | `UPLOAD_DIR` | Thư mục lưu ảnh tải lên (mặc định `./uploads`) |
 | `PORT` | Cổng chạy server (mặc định 3000) |
@@ -66,8 +80,14 @@ Chép `.env.example` thành `.env`, hoặc đặt trực tiếp trên server:
 2. Trên my.sepay.vn, vào **Tích hợp Webhooks**, rồi thêm webhook:
    - URL: `https://<tên-miền>/api/sepay-webhook`
    - Kiểu chứng thực: **API Key**, với giá trị trùng `SEPAY_WEBHOOK_KEY`
-3. Khách chuyển khoản với nội dung là mã đơn (`MQxxxxxxx`). Khi SePay gọi webhook, đơn tự chuyển sang
-   "Đã thanh toán", và trang đơn hàng của khách tự cập nhật.
+3. Khách chuyển khoản với nội dung là mã đơn (`MQxxxxxxx`). Khi SePay gọi webhook, số tiền được cộng vào đơn:
+   đơn trả trước đủ tiền cọc chuyển sang "Đã nhận tiền cọc", đủ tổng tiền thì "Đã thanh toán đủ".
+   Trang đơn hàng của khách tự cập nhật.
+
+Các mức của trang thanh toán (% trả trước, ưu đãi CK, COD, xu tối thiểu, món mua kèm, số ngày làm quà) sửa ở
+`/admin/settings`, mục **Trang thanh toán**.
+
+Dữ liệu phường/xã (`app/data/wards.json`) lấy từ gói npm `vietnam-address-database` (giấy phép MIT).
 
 ## Chạy thật (production)
 

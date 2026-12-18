@@ -27,17 +27,28 @@ export async function action({ request }: Route.ActionArgs) {
   const text = `${body.code || ""} ${body.content || ""} ${body.description || ""}`.toUpperCase();
   const m = text.match(/MQ[A-Z0-9]{7}/);
   if (!m) return { success: true, matched: false };
-  const order = get<{ id: number; total: number; payment_status: string }>("SELECT id, total, payment_status FROM orders WHERE code = ?", m[0]);
-  if (!order || order.payment_status === "paid") return { success: true, matched: !!order };
-  if (Number(body.transferAmount) >= order.total) {
-    tx(() => {
-      run("UPDATE orders SET payment_status = 'paid', paid_at = datetime('now'), status = CASE WHEN status = 'new' THEN 'confirmed' ELSE status END WHERE id = ?", order.id);
-    });
-    return { success: true, matched: true, paid: true };
-  }
-  // chuyển thiếu: ghi chú lại để admin xử lý
-  run("UPDATE orders SET note = note || ? WHERE id = ?", `\n[Hệ thống] Nhận ${body.transferAmount}đ, thiếu so với tổng đơn.`, order.id);
-  return { success: true, matched: true, paid: false };
+  const order = get<{ id: number; total: number; payment: string; pay_now: number; paid_amount: number; payment_status: string }>(
+    "SELECT id, total, payment, pay_now, paid_amount, payment_status FROM orders WHERE code = ?",
+    m[0],
+  );
+  if (!order) return { success: true, matched: false };
+  const amount = Math.max(0, Math.round(Number(body.transferAmount) || 0));
+  if (!amount) return { success: true, matched: true };
+  const paid = order.paid_amount + amount;
+  // Đủ toàn bộ → paid; đơn trả trước đủ tiền cọc → partial (còn lại thu khi giao)
+  const status = paid >= order.total ? "paid" : order.payment === "deposit" && paid >= order.pay_now ? "partial" : order.payment_status;
+  tx(() => {
+    run(
+      `UPDATE orders SET paid_amount = ?, payment_status = ?,
+         paid_at = CASE WHEN ? IN ('paid', 'partial') AND paid_at IS NULL THEN datetime('now') ELSE paid_at END,
+         status = CASE WHEN ? IN ('paid', 'partial') AND status = 'new' THEN 'confirmed' ELSE status END
+       WHERE id = ?`,
+      paid, status, status, status, order.id,
+    );
+    if (status === order.payment_status && status !== "paid")
+      run("UPDATE orders SET note = note || ? WHERE id = ?", `\n[Hệ thống] Nhận ${amount.toLocaleString("vi-VN")}đ (tổng đã nhận ${paid.toLocaleString("vi-VN")}đ), chưa đủ số cần chuyển.`, order.id);
+  });
+  return { success: true, matched: true, paid: status === "paid", partial: status === "partial" };
 }
 
 export const loader = () => data({ ok: true, hint: "POST only" });

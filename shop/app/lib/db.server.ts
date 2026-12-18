@@ -98,7 +98,35 @@ function migrate(db: DatabaseSync) {
   CREATE TABLE IF NOT EXISTS payment_events (id TEXT PRIMARY KEY, payload TEXT, created_at TEXT DEFAULT (datetime('now')));
   CREATE INDEX IF NOT EXISTS idx_products_cat ON products(category_id);
   CREATE INDEX IF NOT EXISTS idx_orders_phone ON orders(phone);
+  CREATE TABLE IF NOT EXISTS addresses (
+    id INTEGER PRIMARY KEY, customer_id INTEGER NOT NULL REFERENCES customers(id) ON DELETE CASCADE,
+    name TEXT NOT NULL, phone TEXT NOT NULL, province TEXT NOT NULL, ward TEXT NOT NULL,
+    address TEXT NOT NULL, is_default INTEGER DEFAULT 0, created_at TEXT DEFAULT (datetime('now')));
+  CREATE INDEX IF NOT EXISTS idx_addresses_customer ON addresses(customer_id);
   `);
+  // Cột thêm sau (DB cũ vẫn nâng cấp được)
+  addColumns(db, "orders", {
+    ward: "TEXT DEFAULT ''",
+    recipient_type: "TEXT DEFAULT ''",
+    birth_date: "TEXT DEFAULT ''",
+    addons: "TEXT DEFAULT '[]'",
+    pay_now: "INTEGER DEFAULT 0",
+    paid_amount: "INTEGER DEFAULT 0",
+    consent_media: "INTEGER DEFAULT 0",
+    consent_marketing: "INTEGER DEFAULT 0",
+  });
+  addColumns(db, "customers", {
+    email: "TEXT DEFAULT ''",
+    birth_date: "TEXT DEFAULT ''",
+    marketing_opt_in: "INTEGER DEFAULT 0",
+  });
+}
+
+function addColumns(db: DatabaseSync, table: string, cols: Record<string, string>) {
+  const have = new Set((db.prepare(`PRAGMA table_info(${table})`).all() as { name: string }[]).map((c) => c.name));
+  for (const [name, def] of Object.entries(cols)) {
+    if (!have.has(name)) db.exec(`ALTER TABLE ${table} ADD COLUMN ${name} ${def}`);
+  }
 }
 
 export function all<T = any>(sql: string, ...params: any[]): T[] {

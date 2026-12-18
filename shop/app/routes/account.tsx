@@ -1,5 +1,8 @@
-import { Form, Link, redirect } from "react-router";
-import { Coins, LogOut, Package } from "lucide-react";
+import { data, Form, Link, redirect, useNavigation } from "react-router";
+import { useEffect, useState } from "react";
+import { Coins, LogOut, MapPin, Package, Pencil, Plus, Star, Trash2 } from "lucide-react";
+import { deleteAddress, listAddresses, readAddress, saveAddress, setDefaultAddress, validateAddress, type Address } from "~/lib/addresses.server";
+import { ProvinceWardFields } from "~/components/address-fields";
 import type { Route } from "./+types/account";
 import { all, run } from "~/lib/db.server";
 import { getBrand, type OrderRow } from "~/lib/models.server";
@@ -18,6 +21,7 @@ export async function loader({ request }: Route.LoaderArgs) {
     orders: all<OrderRow>("SELECT * FROM orders WHERE customer_id = ? ORDER BY id DESC LIMIT 50", customer.id),
     xuLog: all<{ delta: number; reason: string; created_at: string }>("SELECT delta, reason, created_at FROM xu_log WHERE customer_id = ? ORDER BY id DESC LIMIT 30", customer.id),
     xuValue: getBrand().xuValue,
+    addresses: listAddresses(customer.id),
   };
 }
 
@@ -25,12 +29,23 @@ export async function action({ request }: Route.ActionArgs) {
   const customer = await getCustomer(request);
   if (!customer) throw redirect("/login");
   const form = await request.formData();
+  const intent = form.get("intent");
+  const id = Number(form.get("id")) || undefined;
+  if (intent === "addr-save") {
+    const a = readAddress(form);
+    const errors = validateAddress(a);
+    if (Object.keys(errors).length) return data({ addrErrors: errors }, { status: 400 });
+    if (!saveAddress(customer.id, a, { id, makeDefault: form.get("is_default") === "1" })) return data({ addrErrors: { name: "Sổ địa chỉ tối đa 20 địa chỉ" } }, { status: 400 });
+    return { addrSaved: Date.now() };
+  }
+  if (intent === "addr-delete" && id) { deleteAddress(customer.id, id); return { ok: true }; }
+  if (intent === "addr-default" && id) { setDefaultAddress(customer.id, id); return { ok: true }; }
   run("UPDATE customers SET name = ? WHERE id = ?", String(form.get("name") || "").trim().slice(0, 80), customer.id);
   return { ok: true };
 }
 
-export default function Account({ loaderData }: Route.ComponentProps) {
-  const { customer, orders, xuLog, xuValue } = loaderData;
+export default function Account({ loaderData, actionData }: Route.ComponentProps) {
+  const { customer, orders, xuLog, xuValue, addresses } = loaderData;
   return (
     <div className="container-x">
       <Breadcrumb items={[{ label: "Tài khoản" }]} />
@@ -66,6 +81,7 @@ export default function Account({ loaderData }: Route.ComponentProps) {
           </div>
         </aside>
         <section>
+          <AddressBook addresses={addresses} actionData={actionData as any} />
           <h1 className="section-title mb-4">Đơn hàng của bạn</h1>
           {!orders.length && <p className="text-black/50">Bạn chưa có đơn hàng nào. <Link to="/products" className="text-brand-600 underline">Mua sắm ngay</Link></p>}
           <div className="grid gap-3">
@@ -85,6 +101,68 @@ export default function Account({ loaderData }: Route.ComponentProps) {
           </div>
         </section>
       </div>
+    </div>
+  );
+}
+
+function AddressBook({ addresses, actionData }: { addresses: Address[]; actionData?: { addrErrors?: Record<string, string>; addrSaved?: number } }) {
+  const [editing, setEditing] = useState<Address | "new" | null>(null);
+  const [province, setProvince] = useState("");
+  const [ward, setWard] = useState("");
+  const nav = useNavigation();
+  useEffect(() => { if (actionData?.addrSaved) setEditing(null); }, [actionData?.addrSaved]);
+  const open = (a: Address | "new") => {
+    setEditing(a);
+    setProvince(a === "new" ? "" : a.province);
+    setWard(a === "new" ? "" : a.ward);
+  };
+  const errors = actionData?.addrErrors;
+  const cur = editing && editing !== "new" ? editing : null;
+  return (
+    <div className="card mb-8 p-5">
+      <div className="mb-3 flex items-center justify-between gap-2">
+        <h2 className="flex items-center gap-2 text-lg font-bold"><MapPin className="size-5 text-brand-500" /> Sổ địa chỉ</h2>
+        {!editing && <button type="button" onClick={() => open("new")} className="btn-outline !py-1.5 text-sm"><Plus className="size-4" /> Thêm địa chỉ mới</button>}
+      </div>
+      {!addresses.length && !editing && <p className="text-sm text-black/50">Chưa có địa chỉ nào. Địa chỉ bạn lưu khi thanh toán sẽ hiện ở đây.</p>}
+      {!editing && (
+        <ul className="grid gap-2">
+          {addresses.map((a) => (
+            <li key={a.id} className="flex flex-wrap items-start gap-3 rounded-2xl p-3 ring-1 ring-black/5">
+              <div className="min-w-0 flex-1 text-sm">
+                <div className="font-semibold">{a.name} · {a.phone} {a.is_default ? <span className="ml-1 rounded-full bg-brand-50 px-2 py-0.5 text-[11px] font-bold text-brand-600">Mặc định</span> : null}</div>
+                <div className="text-black/60">{a.address}, {a.ward}, {a.province}</div>
+              </div>
+              <div className="flex gap-1">
+                {!a.is_default && (
+                  <Form method="post"><input type="hidden" name="id" value={a.id} /><button name="intent" value="addr-default" className="btn-ghost !p-2" title="Đặt làm mặc định" aria-label="Đặt làm mặc định"><Star className="size-4" /></button></Form>
+                )}
+                <button type="button" onClick={() => open(a)} className="btn-ghost !p-2" title="Sửa địa chỉ" aria-label="Sửa địa chỉ"><Pencil className="size-4" /></button>
+                <Form method="post" onSubmit={(e) => { if (!confirm("Xoá địa chỉ này?")) e.preventDefault(); }}>
+                  <input type="hidden" name="id" value={a.id} />
+                  <button name="intent" value="addr-delete" className="btn-ghost !p-2 text-red-600" title="Xoá" aria-label="Xoá địa chỉ"><Trash2 className="size-4" /></button>
+                </Form>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+      {editing && (
+        <Form method="post" className="grid gap-3 sm:grid-cols-2">
+          <input type="hidden" name="intent" value="addr-save" />
+          {cur && <input type="hidden" name="id" value={cur.id} />}
+          <h3 className="font-semibold sm:col-span-2">{cur ? "Sửa địa chỉ" : "Thêm địa chỉ mới"}</h3>
+          <div><label className="label">Họ và tên *</label><input name="name" defaultValue={cur?.name} required className="input" />{errors?.name && <p className="mt-1 text-xs text-red-600">{errors.name}</p>}</div>
+          <div><label className="label">Số điện thoại *</label><input name="phone" defaultValue={cur?.phone} required inputMode="tel" className="input" />{errors?.phone && <p className="mt-1 text-xs text-red-600">{errors.phone}</p>}</div>
+          <ProvinceWardFields province={province} ward={ward} onProvince={setProvince} onWard={setWard} errors={errors} prefix="" />
+          <div className="sm:col-span-2"><label className="label">Địa chỉ chi tiết (số nhà, tên đường) *</label><input name="address" defaultValue={cur?.address} required className="input" />{errors?.address && <p className="mt-1 text-xs text-red-600">{errors.address}</p>}</div>
+          <label className="flex items-center gap-2 text-sm sm:col-span-2"><input type="checkbox" name="is_default" value="1" defaultChecked={!!cur?.is_default} className="size-4 accent-brand-500" /> Đặt làm địa chỉ mặc định</label>
+          <div className="flex gap-2 sm:col-span-2">
+            <button className="btn-primary" disabled={nav.state !== "idle"}>{nav.state !== "idle" ? "Đang lưu..." : cur ? "Lưu thay đổi" : "Thêm địa chỉ"}</button>
+            <button type="button" onClick={() => setEditing(null)} className="btn-ghost">Huỷ</button>
+          </div>
+        </Form>
+      )}
     </div>
   );
 }

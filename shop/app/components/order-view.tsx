@@ -1,4 +1,5 @@
 import type { OrderItem, OrderRow } from "~/lib/models.server";
+import { paymentLabel, paymentStatusLabel } from "~/lib/shared";
 import { cn, formatDate, productImage, vnd } from "~/lib/format";
 
 const steps: OrderRow["status"][] = ["new", "confirmed", "making", "shipping", "done"];
@@ -23,6 +24,7 @@ export function OrderStatus({ status }: { status: OrderRow["status"] }) {
 
 export function OrderDetails({ order, items }: { order: OrderRow; items: OrderItem[] }) {
   const detail = JSON.parse(order.discount_detail || "[]") as { label: string; amount: number }[];
+  const addons = JSON.parse(order.addons || "[]") as { id: string; name: string; price: number; qty: number }[];
   return (
     <div className="grid gap-4">
       <div className="grid gap-2">
@@ -48,14 +50,24 @@ export function OrderDetails({ order, items }: { order: OrderRow; items: OrderIt
       <dl className="grid gap-1.5 rounded-2xl bg-white p-4 text-sm ring-1 ring-black/5">
         <div className="flex justify-between"><dt className="text-black/60">Tạm tính</dt><dd>{vnd(order.subtotal)}</dd></div>
         {detail.map((d) => <div key={d.label} className="flex justify-between text-mint-600"><dt>{d.label}</dt><dd>-{vnd(d.amount)}</dd></div>)}
+        {addons.map((a) => <div key={a.id} className="flex justify-between"><dt className="text-black/60">{a.name} (mua kèm)</dt><dd>{vnd(a.price * a.qty)}</dd></div>)}
         <div className="flex justify-between"><dt className="text-black/60">Giao hàng</dt><dd>{order.shipping ? vnd(order.shipping) : "Miễn phí"}</dd></div>
         <div className="flex justify-between border-t border-black/5 pt-2 text-base font-bold"><dt>Tổng</dt><dd className="text-brand-600">{vnd(order.total)}</dd></div>
+        {order.payment === "deposit" && (
+          <>
+            <div className="flex justify-between"><dt className="text-black/60">Chuyển trước</dt><dd>{vnd(order.pay_now)}</dd></div>
+            <div className="flex justify-between"><dt className="text-black/60">Trả khi nhận hàng</dt><dd>{vnd(Math.max(0, order.total - Math.max(order.paid_amount, order.pay_now)))}</dd></div>
+          </>
+        )}
+        {order.paid_amount > 0 && <div className="flex justify-between text-mint-600"><dt>Đã nhận</dt><dd>{vnd(order.paid_amount)}</dd></div>}
       </dl>
       <div className="rounded-2xl bg-white p-4 text-sm ring-1 ring-black/5">
         <div className="font-semibold">{order.name} · {order.phone}</div>
-        <div className="text-black/60">{order.address}, {order.province}</div>
+        <div className="text-black/60">{[order.address, order.ward, order.province].filter(Boolean).join(", ")}</div>
+        {order.email && <div className="text-black/60">{order.email}</div>}
+        {order.recipient_type && <div className="mt-1 text-black/60">Quà tặng: {order.recipient_type}</div>}
         {order.note && <div className="mt-1 text-black/60">Ghi chú: {order.note}</div>}
-        <div className="mt-1 text-xs text-black/40">Đặt ngày {formatDate(order.created_at)} · {order.payment === "cod" ? "Thanh toán khi nhận hàng" : "Chuyển khoản"} · {order.payment_status === "paid" ? "Đã thanh toán" : "Chưa thanh toán"}</div>
+        <div className="mt-1 text-xs text-black/40">Đặt ngày {formatDate(order.created_at)} · {paymentLabel[order.payment] || order.payment} · {paymentStatusLabel[order.payment_status] || order.payment_status}</div>
       </div>
     </div>
   );

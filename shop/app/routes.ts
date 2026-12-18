@@ -40,6 +40,7 @@ export default [
   route("api/design-like", "routes/api.design-like.ts"),
   route("api/order-status/:code", "routes/api.order-status.ts"),
   route("api/sepay-webhook", "routes/api.sepay-webhook.ts"),
+  route("api/wards", "routes/api.wards.ts"),
   route("uploads/*", "routes/uploads.ts"),
   route("sitemap.xml", "routes/sitemap.ts"),
   route("robots.txt", "routes/robots.ts"),

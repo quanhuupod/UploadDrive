@@ -20,7 +20,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   return {
     today: rev(1), week: rev(7), month: rev(30),
     byStatus: all<{ status: OrderRow["status"]; n: number }>("SELECT status, COUNT(*) AS n FROM orders GROUP BY status"),
-    unpaidBank: get<{ n: number }>("SELECT COUNT(*) AS n FROM orders WHERE payment = 'bank' AND payment_status = 'pending' AND status != 'cancelled'")!.n,
+    unpaidBank: get<{ n: number }>("SELECT COUNT(*) AS n FROM orders WHERE payment IN ('bank', 'deposit') AND payment_status = 'pending' AND status != 'cancelled'")!.n,
     top: all<{ name: string; slug: string; sold: number }>("SELECT name, slug, sold FROM products ORDER BY sold DESC LIMIT 8"),
     recent: all<OrderRow>("SELECT * FROM orders ORDER BY id DESC LIMIT 10"),
     daily,
@@ -82,7 +82,7 @@ export default function Dashboard({ loaderData: d }: Route.ComponentProps) {
                   <td><Link to={`/admin/orders/${o.code}`} className="font-semibold text-brand-600">{o.code}</Link></td>
                   <td>{o.name}<div className="text-xs text-black/50">{o.phone}</div></td>
                   <td>{vnd(o.total)}</td>
-                  <td>{orderStatusLabel[o.status]}{o.payment === "bank" && <div className="text-xs">{o.payment_status === "paid" ? "✅ Đã CK" : "⏳ Chờ CK"}</div>}</td>
+                  <td>{orderStatusLabel[o.status]}{o.payment !== "cod" && <div className="text-xs">{o.payment_status === "paid" ? "✅ Đã CK" : o.payment_status === "partial" ? "🟡 Đã cọc" : "⏳ Chờ CK"}</div>}</td>
                   <td>{formatDate(o.created_at)}</td>
                 </tr>
               ))}

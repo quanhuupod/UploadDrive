@@ -15,7 +15,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   const params: any[] = [];
   const status = sp.get("status");
   if (status && status in orderStatusLabel) { where.push("status = ?"); params.push(status); }
-  if (sp.get("unpaid") === "1") where.push("payment = 'bank' AND payment_status = 'pending'");
+  if (sp.get("unpaid") === "1") where.push("payment IN ('bank', 'deposit') AND payment_status = 'pending' AND status != 'cancelled'");
   const q = sp.get("q")?.trim();
   if (q) { where.push("(code LIKE ? OR phone LIKE ? OR name LIKE ?)"); params.push(`%${q.toUpperCase()}%`, `%${q}%`, `%${q}%`); }
   const w = where.length ? `WHERE ${where.join(" AND ")}` : "";
@@ -51,7 +51,7 @@ export default function Orders({ loaderData: d }: Route.ComponentProps) {
                   <td>{o.name}<div className="text-xs text-black/50">{o.phone} · {o.province}</div></td>
                   <td className="max-w-xs text-xs">{items.map((i) => `${i.qty}× ${i.name}`).join(", ")}</td>
                   <td className="font-semibold">{vnd(o.total)}</td>
-                  <td className="text-xs">{o.payment === "cod" ? "COD" : o.payment_status === "paid" ? "✅ CK" : "⏳ CK"}</td>
+                  <td className="text-xs">{o.payment === "cod" ? "COD" : `${o.payment_status === "paid" ? "✅" : o.payment_status === "partial" ? "🟡" : "⏳"} ${o.payment === "deposit" ? "Cọc" : "CK"}`}</td>
                   <td>{orderStatusLabel[o.status]}</td>
                   <td className="text-xs">{formatDate(o.created_at)}</td>
                 </tr>

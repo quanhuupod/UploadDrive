@@ -168,6 +168,8 @@ function MobileGroup({ title, items }: { title: string; items: { to: string; lab
 }
 
 function MobileNav({ cartCount }: { cartCount: number }) {
+  const { pathname } = useLocation();
+  if (pathname.startsWith("/checkout")) return null; // trang thanh toán có thanh đặt hàng riêng
   const items = [
     { to: "/", label: "Trang chủ", icon: Home, end: true },
     { to: "/products", label: "Sản phẩm", icon: LayoutGrid },

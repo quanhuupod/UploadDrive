@@ -1,5 +1,5 @@
 import { all, get, run, json } from "./db.server";
-import { brandDefaults, type Brand } from "~/config/brand";
+import { brandDefaults, type Addon, type Brand } from "~/config/brand";
 import { extraPriceOf } from "./shared";
 
 /* ---------------- Settings ---------------- */
@@ -22,6 +22,11 @@ export function getBrand(): Brand {
     ...saved,
     bank: { ...brandDefaults.bank, ...(saved.bank || {}) },
     analytics: { ...brandDefaults.analytics, ...(saved.analytics || {}) },
+    checkout: {
+      ...brandDefaults.checkout,
+      ...(saved.checkout || {}),
+      prepaidOffer: { ...brandDefaults.checkout.prepaidOffer, ...(saved.checkout?.prepaidOffer || {}) },
+    },
   };
 }
 
@@ -355,25 +360,54 @@ export type PricedLine = CartItem & {
   lineTotal: number;
 };
 
+export type PaymentMethod = "bank" | "deposit" | "cod";
+
 export type Pricing = {
   lines: PricedLine[];
   subtotal: number;
   combo: { name: string; amount: number } | null;
+  /** mã giảm giá đang được áp dụng (null nếu không có hoặc đang nhường cho ưu đãi CK trước) */
   voucher: { code: string; amount: number } | null;
   voucherError: string | null;
+  /** khách có mã nhưng chọn ưu đãi CK trước thay vì mã */
+  voucherSuspended: { code: string; amount: number } | null;
+  /** ưu đãi chuyển khoản toàn bộ: amount = mức giảm nếu chọn CK toàn bộ */
+  prepaid: { amount: number; applied: boolean; percent: number };
+  addons: (Addon & { qty: number })[];
+  addonsTotal: number;
   shipping: number;
+  shippingPending: boolean;
   xuUsed: number;
   xuDiscount: number;
+  /** số xu tối đa dùng được cho đơn này (0 = không dùng được) */
+  xuMax: number;
+  xuMin: number;
   total: number;
+  payment: PaymentMethod;
+  /** số tiền phải chuyển khoản ngay */
+  payNow: number;
+  /** số tiền thu khi nhận hàng */
+  payLater: number;
   qty: number;
 };
 
+export type PriceOptions = {
+  voucher?: string | null;
+  xu?: number;
+  xuBalance?: number;
+  addons?: string[];
+  payment?: PaymentMethod;
+  /** khi vừa có mã vừa có ưu đãi CK trước: khách chọn cái nào */
+  pick?: "offer" | "coupon" | null;
+  /** chưa chọn địa chỉ → chưa tính phí ship */
+  shippingPending?: boolean;
+};
 
-export function priceCart(
-  items: CartItem[],
-  opts: { voucher?: string | null; xu?: number; xuBalance?: number } = {},
-): Pricing {
+export const roundUpThousand = (n: number) => Math.ceil(n / 1000) * 1000;
+
+export function priceCart(items: CartItem[], opts: PriceOptions = {}): Pricing {
   const brand = getBrand();
+  const cfg = brand.checkout;
   const products = new Map(getProductsByIds([...new Set(items.map((i) => i.productId))]).map((p) => [p.id, p]));
   const lines: PricedLine[] = [];
   for (const it of items) {
@@ -405,32 +439,78 @@ export function priceCart(
     if (amount > 0 && (!combo || amount > combo.amount)) combo = { name: c.name, amount };
   }
 
-  let afterCombo = subtotal - (combo?.amount || 0);
+  const afterCombo = subtotal - (combo?.amount || 0);
   let voucher: Pricing["voucher"] = null;
   let voucherError: string | null = null;
   if (opts.voucher) {
     const v = findVoucher(opts.voucher);
     if (!v) voucherError = "Mã giảm giá không hợp lệ hoặc đã hết hạn";
     else if (afterCombo < v.min_order) voucherError = `Đơn tối thiểu ${v.min_order.toLocaleString("vi-VN")}đ để dùng mã này`;
-    else {
-      let amount = v.type === "percent" ? Math.round((afterCombo * v.value) / 100) : v.value;
-      if (v.max_discount) amount = Math.min(amount, v.max_discount);
-      amount = Math.min(amount, afterCombo);
-      voucher = { code: v.code, amount };
-    }
+    else voucher = { code: v.code, amount: voucherAmount(v, afterCombo) };
   }
-  const afterVoucher = afterCombo - (voucher?.amount || 0);
-  const shipping = !lines.length || afterVoucher >= brand.freeShipFrom ? 0 : brand.shippingFee;
 
-  // Xu: tối đa 50% giá trị hàng
-  let xuUsed = 0;
-  if (opts.xu && opts.xuBalance) {
-    const maxXu = Math.floor((afterVoucher * 0.5) / brand.xuValue);
-    xuUsed = Math.max(0, Math.min(opts.xu, opts.xuBalance, maxXu));
+  // Ưu đãi chuyển khoản toàn bộ (không cộng dồn với mã giảm giá)
+  const payment: PaymentMethod = opts.payment || "bank";
+  const offer = cfg.prepaidOffer;
+  const offerAmount =
+    lines.length && offer.enabled && offer.percent > 0 && afterCombo >= offer.minOrder
+      ? Math.min(Math.round((afterCombo * offer.percent) / 100), offer.maxAmount || Infinity, afterCombo)
+      : 0;
+  let offerApplied = !!opts.payment && payment === "bank" && offerAmount > 0;
+  let voucherSuspended: Pricing["voucherSuspended"] = null;
+  if (offerApplied && voucher) {
+    const pick = opts.pick || (offerAmount >= voucher.amount ? "offer" : "coupon");
+    if (pick === "offer") {
+      voucherSuspended = voucher;
+      voucher = null;
+    } else offerApplied = false;
   }
+  const afterDiscount = afterCombo - (voucher?.amount || 0) - (offerApplied ? offerAmount : 0);
+
+  const addonIds = new Set(opts.addons || []);
+  const addons = cfg.addons.filter((a) => addonIds.has(a.id)).map((a) => ({ ...a, qty: 1 }));
+  const addonsTotal = lines.length ? addons.reduce((s, a) => s + a.price * a.qty, 0) : 0;
+
+  const shippingPending = !!opts.shippingPending;
+  const shipping = !lines.length || shippingPending || afterDiscount >= brand.freeShipFrom ? 0 : brand.shippingFee;
+
+  // Xu: tối đa 50% giá trị hàng, tối thiểu cfg.xuMinUse xu
+  const xuMin = Math.max(1, cfg.xuMinUse || 1);
+  const xuCap = Math.floor((afterDiscount * 0.5) / brand.xuValue);
+  const xuMax = (opts.xuBalance || 0) >= xuMin && xuCap >= xuMin ? Math.min(opts.xuBalance || 0, xuCap) : 0;
+  const xuUsed = opts.xu && xuMax ? Math.max(xuMin, Math.min(opts.xu, xuMax)) : 0;
   const xuDiscount = xuUsed * brand.xuValue;
-  const total = Math.max(0, afterVoucher - xuDiscount + shipping);
-  return { lines, subtotal, combo, voucher, voucherError, shipping, xuUsed, xuDiscount, total, qty };
+
+  const total = Math.max(0, afterDiscount + addonsTotal - xuDiscount + shipping);
+  const payNow =
+    payment === "cod" ? 0 : payment === "deposit" ? Math.min(total, roundUpThousand((total * cfg.depositPercent) / 100)) : total;
+
+  return {
+    lines, subtotal, combo, voucher, voucherError, voucherSuspended,
+    prepaid: { amount: offerAmount, applied: offerApplied, percent: offer.percent },
+    addons: lines.length ? addons : [], addonsTotal, shipping, shippingPending,
+    xuUsed, xuDiscount, xuMax, xuMin, total, payment, payNow, payLater: total - payNow, qty,
+  };
+}
+
+function voucherAmount(v: Voucher, base: number) {
+  let amount = v.type === "percent" ? Math.round((base * v.value) / 100) : v.value;
+  if (v.max_discount) amount = Math.min(amount, v.max_discount);
+  return Math.min(amount, base);
+}
+
+/** Mã giảm giá đang chạy, kèm việc đơn hiện tại đã đủ điều kiện chưa (cho ô chọn mã) */
+export function voucherSuggestions(base: number) {
+  return all<Voucher>(
+    "SELECT * FROM vouchers WHERE active = 1 AND uses_left != 0 AND (expires_at IS NULL OR expires_at > ?) ORDER BY min_order, code LIMIT 12",
+    nowIso(),
+  ).map((v) => ({
+    code: v.code,
+    label: v.type === "percent" ? `Giảm ${v.value}%${v.max_discount ? ` (tối đa ${v.max_discount.toLocaleString("vi-VN")}đ)` : ""}` : `Giảm ${v.value.toLocaleString("vi-VN")}đ`,
+    minOrder: v.min_order,
+    shortfall: Math.max(0, v.min_order - base),
+    discount: base >= v.min_order ? voucherAmount(v, base) : 0,
+  }));
 }
 
 /* ---------------- Reviews ---------------- */
@@ -555,8 +635,17 @@ export type OrderRow = {
   xu_earned: number;
   shipping: number;
   total: number;
-  payment: "cod" | "bank";
-  payment_status: "pending" | "paid" | "refunded";
+  ward: string;
+  recipient_type: string;
+  birth_date: string;
+  addons: string;
+  pay_now: number;
+  paid_amount: number;
+  consent_media: number;
+  consent_marketing: number;
+  payment: PaymentMethod;
+  /** partial = đã nhận tiền cọc, phần còn lại thu khi giao */
+  payment_status: "pending" | "partial" | "paid" | "refunded";
   status: "new" | "confirmed" | "making" | "shipping" | "done" | "cancelled";
   created_at: string;
   paid_at: string | null;

@@ -56,7 +56,7 @@ export default function Cart({ loaderData, actionData }: Route.ComponentProps) {
       <Breadcrumb items={[{ label: "Giỏ hàng" }]} />
       <h1 className="section-title mb-6">Giỏ hàng ({pricing.qty})</h1>
       <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
-        <div className="grid gap-3">
+        <div className="grid content-start gap-3">
           {remain > 0 ? (
             <div className="flex items-center gap-2 rounded-2xl bg-brand-50 px-4 py-3 text-sm">
               <Truck className="size-4 text-brand-500" /> Mua thêm <b>{vnd(remain)}</b> để được miễn phí giao hàng

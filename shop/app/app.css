@@ -17,6 +17,8 @@
   --font-sans: "Be Vietnam Pro", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Baloo 2", "Be Vietnam Pro", ui-sans-serif, sans-serif;
   --radius-card: 1.25rem;
+  --animate-marquee: marquee 40s linear infinite;
+  @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 }
 
 @layer base {

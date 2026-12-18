@@ -59,7 +59,7 @@ export default function Cart({ loaderData, actionData }: Route.ComponentProps) {
         <div className="grid content-start gap-3">
           {remain > 0 ? (
             <div className="flex items-center gap-2 rounded-2xl bg-brand-50 px-4 py-3 text-sm">
-              <Truck className="size-4 text-brand-500" /> Mua thêm <b>{vnd(remain)}</b> để được miễn phí giao hàng
+              <Truck className="size-4 shrink-0 text-brand-500" /> <span>Mua thêm <b>{vnd(remain)}</b> để được miễn phí giao hàng</span>
             </div>
           ) : (
             <div className="flex items-center gap-2 rounded-2xl bg-mint-100 px-4 py-3 text-sm text-mint-600"><Truck className="size-4" /> Đơn của bạn được miễn phí giao hàng 🎉</div>

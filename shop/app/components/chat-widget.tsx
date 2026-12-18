@@ -1,9 +1,14 @@
 import { useState } from "react";
+import { useLocation } from "react-router";
+import { cn } from "~/lib/format";
 import { MessageCircle, Phone, X } from "lucide-react";
 import type { Brand } from "~/config/brand";
 
 export function ChatWidget({ brand }: { brand: Brand }) {
   const [open, setOpen] = useState(false);
+  const { pathname } = useLocation();
+  // Trang có thanh nút cố định ở đáy → ẩn nút chat trên mobile để không che nút mua
+  const busyBottom = /^\/(p\/|studio|cart|checkout|photobooth)/.test(pathname);
   const links = [
     brand.zalo && { href: `https://zalo.me/${brand.zalo.replace(/\D/g, "")}`, label: "Chat Zalo", color: "bg-[#0068ff]", icon: <span className="text-xs font-black">Zalo</span> },
     brand.messenger && { href: `https://m.me/${brand.messenger}`, label: "Messenger", color: "bg-[#a033ff]", icon: <MessageCircle className="size-5" /> },
@@ -11,7 +16,7 @@ export function ChatWidget({ brand }: { brand: Brand }) {
   ].filter(Boolean) as { href: string; label: string; color: string; icon: React.ReactNode }[];
   if (!links.length) return null;
   return (
-    <div className="fixed bottom-36 right-3 z-30 flex flex-col items-end gap-2 sm:bottom-6 sm:right-6">
+    <div className={cn("fixed bottom-20 right-3 z-30 flex-col items-end gap-2 sm:bottom-6 sm:right-6", busyBottom ? "hidden sm:flex" : "flex")}>
       {open &&
         links.map((l) => (
           <a key={l.href} href={l.href} target="_blank" rel="noreferrer" className="flex items-center gap-2">

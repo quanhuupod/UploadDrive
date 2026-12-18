@@ -213,10 +213,10 @@ export default function ProductPage({ loaderData, actionData }: Route.ComponentP
               </div>
             </div>
             <div className="fixed inset-x-0 bottom-16 z-20 flex gap-2 border-t border-black/5 bg-white p-3 sm:static sm:border-0 sm:bg-transparent sm:p-0">
-              <button name="intent" value="cart" className="btn-outline flex-1 !py-3" disabled={busy}>
+              <button name="intent" value="cart" className="btn-outline flex-1 whitespace-nowrap !px-3 !py-3" disabled={busy}>
                 {busy ? <Loader2 className="size-4 animate-spin" /> : <ShoppingBag className="size-4" />} Thêm vào giỏ
               </button>
-              <button name="intent" value="buy" className="btn-primary flex-1 !py-3" disabled={busy}>Mua ngay</button>
+              <button name="intent" value="buy" className="btn-primary flex-1 whitespace-nowrap !px-3 !py-3" disabled={busy}>Mua ngay</button>
               <button type="button" onClick={() => wish.toggle(p.id)} className="btn-ghost !px-3 ring-1 ring-black/10" aria-label="Yêu thích">
                 <span className={wish.has(p.id) ? "text-brand-500" : ""}>{wish.has(p.id) ? "♥" : "♡"}</span>
               </button>

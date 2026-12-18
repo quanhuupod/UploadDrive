@@ -71,6 +71,8 @@ export default function Studio({ loaderData: { products, selected } }: Route.Com
 
   const onPointerDown = (e: React.PointerEvent, id: string) => {
     e.stopPropagation();
+    e.preventDefault(); // không bôi đen chữ trên trang khi kéo
+    window.getSelection()?.removeAllRanges();
     const rect = stage.current!.getBoundingClientRect();
     const l = layers.find((x) => x.id === id)!;
     drag.current = { id, dx: (e.clientX - rect.left) / rect.width - l.x, dy: (e.clientY - rect.top) / rect.height - l.y };
@@ -177,12 +179,12 @@ export default function Studio({ loaderData: { products, selected } }: Route.Com
   const working = busy || saveFetcher.state !== "idle" || cartFetcher.state !== "idle";
 
   return (
-    <div className="container-x py-6">
+    <div className="container-x select-none py-6">
       <h1 className="section-title">Studio thiết kế</h1>
       <p className="text-black/60">Chọn sản phẩm, thêm chữ, ảnh, sticker rồi kéo thả cho vừa ý. Bấm “Đặt in” để thêm thiết kế vào giỏ.</p>
-      <div className="mt-6 grid gap-6 lg:grid-cols-[260px_1fr_300px]">
+      <div className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-4 sm:mt-6 sm:gap-6 lg:grid-cols-[260px_minmax(0,1fr)_300px]">
         {/* Chọn sản phẩm */}
-        <aside className="card h-fit p-3 lg:max-h-[70vh] lg:overflow-y-auto">
+        <aside className="card order-1 h-fit p-3 lg:order-none lg:max-h-[70vh] lg:overflow-y-auto">
           <h2 className="mb-2 px-1 text-sm font-semibold">Sản phẩm</h2>
           <div className="no-scrollbar flex gap-2 overflow-x-auto lg:grid">
             {products.map((p) => (
@@ -196,7 +198,7 @@ export default function Studio({ loaderData: { products, selected } }: Route.Com
         </aside>
 
         {/* Khung thiết kế */}
-        <div>
+        <div className="order-3 lg:order-none">
           <div
             ref={stage}
             className="@container relative mx-auto aspect-square w-full max-w-[600px] touch-none select-none overflow-hidden rounded-3xl bg-white shadow-inner ring-1 ring-black/10"
@@ -226,14 +228,15 @@ export default function Studio({ loaderData: { products, selected } }: Route.Com
               </div>
             ))}
             {!layers.length && (
-              <div className="pointer-events-none absolute inset-x-0 bottom-6 text-center text-sm text-black/40">Thêm chữ, ảnh hoặc sticker từ bảng bên phải</div>
+              <div className="pointer-events-none absolute inset-x-0 bottom-6 text-center text-sm text-black/40">Bấm Thêm chữ, Thêm ảnh hoặc Sticker để bắt đầu</div>
             )}
           </div>
         </div>
 
         {/* Công cụ */}
-        <aside className="grid h-fit gap-4">
-          <div className="card grid grid-cols-3 gap-2 p-3">
+        {/* Trên mobile: "contents" để nút công cụ nằm trên khung, phần chỉnh sửa nằm dưới */}
+        <aside className="contents lg:grid lg:h-fit lg:gap-4">
+          <div className="card sticky top-[5.75rem] z-10 order-2 grid grid-cols-3 gap-2 p-2 sm:p-3 lg:static lg:order-none">
             <button className="btn-ghost w-full flex-col !gap-1 !rounded-2xl !px-1 !py-3 text-xs ring-1 ring-black/10" onClick={() => add({ type: "text", text: "Tên của bạn", font: "Pacifico", color: "#3a2c28", scale: 0.09, stroke: true })}>
               <Type className="size-5" />Thêm chữ
             </button>
@@ -273,7 +276,7 @@ export default function Studio({ loaderData: { products, selected } }: Route.Com
           </div>
 
           {cur ? (
-            <div className="card grid gap-3 p-4 text-sm">
+            <div className="card order-4 grid gap-3 p-4 text-sm lg:order-none">
               {cur.type === "text" && (
                 <>
                   <input value={cur.text} onChange={(e) => update({ text: e.target.value.slice(0, 40) })} className="input" />
@@ -300,10 +303,10 @@ export default function Studio({ loaderData: { products, selected } }: Route.Com
               </div>
             </div>
           ) : (
-            <div className="card p-4 text-sm text-black/50">Chọn một lớp trong khung để chỉnh sửa.</div>
+            <div className="card order-4 p-4 text-sm text-black/50 lg:order-none">Chọn một lớp trong khung để chỉnh sửa.</div>
           )}
 
-          <div className="card grid gap-2 p-4">
+          <div className="card order-5 grid gap-2 p-4 lg:order-none">
             {selected && <div className="flex justify-between text-sm"><span className="line-clamp-1">{selected.name}</span><b className="text-brand-600">{vnd(selected.finalPrice)}</b></div>}
             <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={share} onChange={(e) => setShare(e.target.checked)} className="accent-brand-500" /><Share2 className="size-4" /> Chia sẻ lên trang Cộng đồng</label>
             <button className="btn-primary !py-3" disabled={!selected || !layers.length || working} onClick={() => saveDesign("cart")}>

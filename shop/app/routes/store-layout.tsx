@@ -57,9 +57,9 @@ function Header({ data }: { data: Route.ComponentProps["loaderData"] }) {
   const loc = useLocation();
   useEffect(() => setOpen(false), [loc.pathname, loc.search]);
   return (
-    <header className="sticky top-0 z-30 bg-cream/95 backdrop-blur">
+    <header className="sticky top-0 z-30 bg-cream">
       {brand.announcement && (
-        <div className="bg-brand-500 px-4 py-1.5 text-center text-xs font-medium text-white">{brand.announcement}</div>
+        <div className="truncate bg-brand-500 px-4 py-1.5 text-center text-xs font-medium text-white">{brand.announcement}</div>
       )}
       <div className="container-x flex items-center gap-3 py-3">
         <button className="btn-ghost !p-2 lg:hidden" onClick={() => setOpen(true)} aria-label="Mở menu">

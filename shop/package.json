@@ -1,0 +1,33 @@
+{
+  "name": "mam-qua-shop",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "dev": "react-router dev",
+    "build": "react-router build",
+    "start": "react-router-serve ./build/server/index.js",
+    "typecheck": "react-router typegen && tsc",
+    "seed": "node --experimental-strip-types scripts/seed.ts"
+  },
+  "dependencies": {
+    "@react-router/node": "7.18.8",
+    "@react-router/serve": "7.18.8",
+    "isbot": "^5.1.0",
+    "lucide-react": "^1.94.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "react-router": "7.18.8"
+  },
+  "devDependencies": {
+    "@react-router/dev": "7.18.8",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^22.10.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^5.9.0",
+    "vite": "^6.4.6",
+    "vite-tsconfig-paths": "^5.1.4"
+  }
+}

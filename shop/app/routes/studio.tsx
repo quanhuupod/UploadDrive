@@ -1,0 +1,319 @@
+import { Link, useFetcher, useNavigate } from "react-router";
+import { useEffect, useRef, useState } from "react";
+import {
+  ArrowUp, Download, ImagePlus, Loader2, RotateCw, Share2, ShoppingBag, Smile, Trash2, Type,
+} from "lucide-react";
+import type { Route } from "./+types/studio";
+import { getProduct, listProducts } from "~/lib/models.server";
+import { cn, productImage, vnd } from "~/lib/format";
+
+export const meta: Route.MetaFunction = () => [{ title: "Studio thiết kế quà tặng" }];
+
+export async function loader({ request }: Route.LoaderArgs) {
+  const slug = new URL(request.url).searchParams.get("product");
+  const products = listProducts({ perPage: 100 }).items.filter((p) => p.studio);
+  const selected = (slug && getProduct(slug)) || products[0] || null;
+  return { products, selected };
+}
+
+type Layer = {
+  id: string;
+  type: "text" | "image" | "emoji";
+  x: number; // tâm, 0..1
+  y: number;
+  scale: number; // cỡ chữ / chiều rộng ảnh so với khung
+  rotate: number;
+  text?: string;
+  font?: string;
+  color?: string;
+  stroke?: boolean;
+  src?: string;
+};
+
+const FONTS = ["Pacifico", "Dancing Script", "Lobster", "Baloo 2", "Patrick Hand", "Be Vietnam Pro"];
+const COLORS = ["#3a2c28", "#ffffff", "#ef6a3f", "#e94e77", "#f6c445", "#2f8f6b", "#2563eb", "#7c3aed"];
+const STICKERS = ["💖", "🎂", "🌸", "⭐", "🎁", "🐱", "🐶", "🌈", "🎄", "🧧", "🎓", "☕", "🍀", "🦋", "👑", "😘"];
+const uid = () => Math.random().toString(36).slice(2, 9);
+
+export default function Studio({ loaderData: { products, selected } }: Route.ComponentProps) {
+  const navigate = useNavigate();
+  const [layers, setLayers] = useState<Layer[]>([]);
+  const [active, setActive] = useState<string | null>(null);
+  const [bg, setBg] = useState<string>(selected ? productImage(selected.images) : "");
+  const [share, setShare] = useState(false);
+  const stage = useRef<HTMLDivElement>(null);
+  const drag = useRef<{ id: string; dx: number; dy: number } | null>(null);
+  const saveFetcher = useFetcher<{ url?: string; error?: string }>();
+  const cartFetcher = useFetcher<{ added?: boolean; errors?: Record<string, string> }>();
+  const [busy, setBusy] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => setBg(selected ? productImage(selected.images) : ""), [selected?.id]);
+  // phím Delete để xoá lớp đang chọn
+  useEffect(() => {
+    const on = (e: KeyboardEvent) => {
+      if ((e.key === "Delete" || e.key === "Backspace") && active && !(e.target instanceof HTMLInputElement)) {
+        setLayers((ls) => ls.filter((l) => l.id !== active));
+        setActive(null);
+      }
+    };
+    window.addEventListener("keydown", on);
+    return () => window.removeEventListener("keydown", on);
+  }, [active]);
+
+  const cur = layers.find((l) => l.id === active);
+  const update = (patch: Partial<Layer>) => setLayers((ls) => ls.map((l) => (l.id === active ? { ...l, ...patch } : l)));
+  const add = (l: Omit<Layer, "id" | "x" | "y" | "rotate">) => {
+    const id = uid();
+    setLayers((ls) => [...ls, { id, x: 0.5, y: 0.5, rotate: 0, ...l }]);
+    setActive(id);
+  };
+
+  const onPointerDown = (e: React.PointerEvent, id: string) => {
+    e.stopPropagation();
+    const rect = stage.current!.getBoundingClientRect();
+    const l = layers.find((x) => x.id === id)!;
+    drag.current = { id, dx: (e.clientX - rect.left) / rect.width - l.x, dy: (e.clientY - rect.top) / rect.height - l.y };
+    setActive(id);
+    (e.target as HTMLElement).setPointerCapture(e.pointerId);
+  };
+  const onPointerMove = (e: React.PointerEvent) => {
+    if (!drag.current) return;
+    const rect = stage.current!.getBoundingClientRect();
+    const { id, dx, dy } = drag.current;
+    const x = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width - dx));
+    const y = Math.min(1, Math.max(0, (e.clientY - rect.top) / rect.height - dy));
+    setLayers((ls) => ls.map((l) => (l.id === id ? { ...l, x, y } : l)));
+  };
+
+  async function render(): Promise<string> {
+    const W = 1000;
+    const c = document.createElement("canvas");
+    c.width = c.height = W;
+    const ctx = c.getContext("2d")!;
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(0, 0, W, W);
+    const load = (src: string) =>
+      new Promise<HTMLImageElement>((res, rej) => {
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        img.onload = () => res(img);
+        img.onerror = rej;
+        img.src = src;
+      });
+    if (bg) {
+      const img = await load(bg).catch(() => null);
+      if (img) {
+        const s = Math.max(W / img.width, W / img.height);
+        ctx.drawImage(img, (W - img.width * s) / 2, (W - img.height * s) / 2, img.width * s, img.height * s);
+      }
+    }
+    await Promise.all(layers.filter((l) => l.type === "text").map((l) => document.fonts.load(`40px "${l.font}"`)));
+    for (const l of layers) {
+      ctx.save();
+      ctx.translate(l.x * W, l.y * W);
+      ctx.rotate((l.rotate * Math.PI) / 180);
+      if (l.type === "image" && l.src) {
+        const img = await load(l.src);
+        const w = l.scale * W;
+        const h = (img.height / img.width) * w;
+        ctx.drawImage(img, -w / 2, -h / 2, w, h);
+      } else {
+        const size = l.scale * W;
+        ctx.font = l.type === "emoji" ? `${size}px serif` : `${size}px "${l.font}"`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        if (l.stroke && l.type === "text") {
+          ctx.lineWidth = size / 8;
+          ctx.strokeStyle = "#fff";
+          ctx.lineJoin = "round";
+          ctx.strokeText(l.text || "", 0, 0);
+        }
+        ctx.fillStyle = l.color || "#000";
+        ctx.fillText(l.text || "", 0, 0);
+      }
+      ctx.restore();
+    }
+    return c.toDataURL("image/png");
+  }
+
+  async function saveDesign(then: "cart" | "download") {
+    setBusy(true);
+    setActive(null);
+    try {
+      const dataUrl = await render();
+      if (then === "download") {
+        const a = document.createElement("a");
+        a.href = dataUrl;
+        a.download = "thiet-ke.png";
+        a.click();
+        return;
+      }
+      const fd = new FormData();
+      fd.set("image", dataUrl);
+      if (selected) fd.set("productId", String(selected.id));
+      fd.set("public", share ? "1" : "0");
+      saveFetcher.submit(fd, { method: "post", action: "/api/design" });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  // Sau khi lưu ảnh thiết kế → thêm vào giỏ
+  useEffect(() => {
+    if (saveFetcher.data?.url && selected) {
+      const fd = new FormData();
+      fd.set("intent", "cart");
+      fd.set("qty", "1");
+      fd.set("design", saveFetcher.data.url);
+      cartFetcher.submit(fd, { method: "post", action: `/p/${selected.slug}` });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [saveFetcher.data]);
+  useEffect(() => {
+    if (cartFetcher.data?.added) navigate("/cart");
+  }, [cartFetcher.data, navigate]);
+
+  const working = busy || saveFetcher.state !== "idle" || cartFetcher.state !== "idle";
+
+  return (
+    <div className="container-x py-6">
+      <h1 className="section-title">Studio thiết kế</h1>
+      <p className="text-black/60">Chọn sản phẩm, thêm chữ, ảnh, sticker rồi kéo thả cho vừa ý. Bấm “Đặt in” để thêm thiết kế vào giỏ.</p>
+      <div className="mt-6 grid gap-6 lg:grid-cols-[260px_1fr_300px]">
+        {/* Chọn sản phẩm */}
+        <aside className="card h-fit p-3 lg:max-h-[70vh] lg:overflow-y-auto">
+          <h2 className="mb-2 px-1 text-sm font-semibold">Sản phẩm</h2>
+          <div className="no-scrollbar flex gap-2 overflow-x-auto lg:grid">
+            {products.map((p) => (
+              <Link key={p.id} to={`/studio?product=${p.slug}`} preventScrollReset className={cn("flex w-40 shrink-0 items-center gap-2 rounded-xl p-2 lg:w-auto", selected?.id === p.id ? "bg-brand-50 ring-2 ring-brand-400" : "hover:bg-black/5")}>
+                <img src={productImage(p.images)} alt="" className="size-12 rounded-lg object-cover" />
+                <div className="min-w-0 text-xs"><div className="line-clamp-2 font-medium">{p.name}</div><div className="text-brand-600">{vnd(p.finalPrice)}</div></div>
+              </Link>
+            ))}
+            {!products.length && <p className="p-2 text-sm text-black/50">Chưa có sản phẩm hỗ trợ Studio (bật “Studio” trong admin).</p>}
+          </div>
+        </aside>
+
+        {/* Khung thiết kế */}
+        <div>
+          <div
+            ref={stage}
+            className="@container relative mx-auto aspect-square w-full max-w-[600px] touch-none select-none overflow-hidden rounded-3xl bg-white shadow-inner ring-1 ring-black/10"
+            onPointerMove={onPointerMove}
+            onPointerUp={() => (drag.current = null)}
+            onPointerDown={() => setActive(null)}
+          >
+            {bg && <img src={bg} alt="" className="pointer-events-none absolute inset-0 size-full object-cover" draggable={false} />}
+            {layers.map((l) => (
+              <div
+                key={l.id}
+                onPointerDown={(e) => onPointerDown(e, l.id)}
+                className={cn("absolute cursor-move whitespace-nowrap", active === l.id && "outline-2 outline-offset-4 outline-dashed outline-brand-500")}
+                style={{
+                  left: `${l.x * 100}%`,
+                  top: `${l.y * 100}%`,
+                  transform: `translate(-50%, -50%) rotate(${l.rotate}deg)`,
+                  fontFamily: l.type === "text" ? `"${l.font}"` : undefined,
+                  fontSize: l.type !== "image" ? `${l.scale * 100}cqw` : undefined,
+                  color: l.color,
+                  lineHeight: 1,
+                  WebkitTextStroke: l.stroke ? `${l.scale * 100 / 16}cqw #fff` : undefined,
+                  paintOrder: "stroke fill",
+                }}
+              >
+                {l.type === "image" ? <img src={l.src} alt="" draggable={false} style={{ width: `${l.scale * 100}cqw` }} /> : l.text}
+              </div>
+            ))}
+            {!layers.length && (
+              <div className="pointer-events-none absolute inset-x-0 bottom-6 text-center text-sm text-black/40">Thêm chữ, ảnh hoặc sticker từ bảng bên phải</div>
+            )}
+          </div>
+        </div>
+
+        {/* Công cụ */}
+        <aside className="grid h-fit gap-4">
+          <div className="card grid grid-cols-3 gap-2 p-3">
+            <button className="btn-ghost w-full flex-col !gap-1 !rounded-2xl !px-1 !py-3 text-xs ring-1 ring-black/10" onClick={() => add({ type: "text", text: "Tên của bạn", font: "Pacifico", color: "#3a2c28", scale: 0.09, stroke: true })}>
+              <Type className="size-5" />Thêm chữ
+            </button>
+            <button className="btn-ghost w-full flex-col !gap-1 !rounded-2xl !px-1 !py-3 text-xs ring-1 ring-black/10" onClick={() => fileRef.current?.click()}>
+              <ImagePlus className="size-5" />Thêm ảnh
+            </button>
+            <details className="relative">
+              <summary className="btn-ghost w-full cursor-pointer list-none flex-col !gap-1 !rounded-2xl !px-1 !py-3 text-xs ring-1 ring-black/10"><Smile className="size-5" />Sticker</summary>
+              <div className="absolute right-0 z-10 mt-2 grid w-56 grid-cols-4 gap-1 rounded-2xl bg-white p-2 shadow-xl ring-1 ring-black/10">
+                {STICKERS.map((s) => <button key={s} className="rounded-lg p-1 text-2xl hover:bg-black/5" onClick={(e) => { add({ type: "emoji", text: s, scale: 0.12 }); e.currentTarget.closest("details")?.removeAttribute("open"); }}>{s}</button>)}
+              </div>
+            </details>
+            <input
+              ref={fileRef}
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={(e) => {
+                const f = e.target.files?.[0];
+                if (!f) return;
+                // thu nhỏ ảnh trước khi đưa vào khung để file thiết kế không quá nặng
+                const img = new Image();
+                img.onload = () => {
+                  const max = 1200;
+                  const s = Math.min(1, max / Math.max(img.width, img.height));
+                  const c = document.createElement("canvas");
+                  c.width = img.width * s;
+                  c.height = img.height * s;
+                  c.getContext("2d")!.drawImage(img, 0, 0, c.width, c.height);
+                  add({ type: "image", src: c.toDataURL("image/jpeg", 0.9), scale: 0.5 });
+                  URL.revokeObjectURL(img.src);
+                };
+                img.src = URL.createObjectURL(f);
+                e.target.value = "";
+              }}
+            />
+          </div>
+
+          {cur ? (
+            <div className="card grid gap-3 p-4 text-sm">
+              {cur.type === "text" && (
+                <>
+                  <input value={cur.text} onChange={(e) => update({ text: e.target.value.slice(0, 40) })} className="input" />
+                  <div className="grid grid-cols-3 gap-1">
+                    {FONTS.map((f) => (
+                      <button key={f} onClick={() => update({ font: f })} className={cn("rounded-lg py-1.5 text-base ring-1", cur.font === f ? "ring-2 ring-brand-500" : "ring-black/10")} style={{ fontFamily: `"${f}"` }}>Abc</button>
+                    ))}
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {COLORS.map((c) => <button key={c} onClick={() => update({ color: c })} aria-label={c} className={cn("size-7 rounded-full ring-2 ring-offset-1", cur.color === c ? "ring-brand-500" : "ring-black/10")} style={{ background: c }} />)}
+                  </div>
+                  <label className="flex items-center gap-2"><input type="checkbox" checked={!!cur.stroke} onChange={(e) => update({ stroke: e.target.checked })} className="accent-brand-500" /> Viền trắng</label>
+                </>
+              )}
+              <label className="grid gap-1">Kích thước
+                <input type="range" min={0.03} max={cur.type === "image" ? 1 : 0.3} step={0.005} value={cur.scale} onChange={(e) => update({ scale: Number(e.target.value) })} className="accent-brand-500" />
+              </label>
+              <label className="grid gap-1"><span className="flex items-center gap-1"><RotateCw className="size-3.5" /> Xoay ({cur.rotate}°)</span>
+                <input type="range" min={-180} max={180} value={cur.rotate} onChange={(e) => update({ rotate: Number(e.target.value) })} className="accent-brand-500" />
+              </label>
+              <div className="flex gap-2">
+                <button className="btn-ghost flex-1 ring-1 ring-black/10" onClick={() => setLayers((ls) => [...ls.filter((l) => l.id !== cur.id), cur])}><ArrowUp className="size-4" /> Lên trên</button>
+                <button className="btn-ghost flex-1 text-red-600 ring-1 ring-red-200" onClick={() => { setLayers((ls) => ls.filter((l) => l.id !== cur.id)); setActive(null); }}><Trash2 className="size-4" /> Xoá</button>
+              </div>
+            </div>
+          ) : (
+            <div className="card p-4 text-sm text-black/50">Chọn một lớp trong khung để chỉnh sửa.</div>
+          )}
+
+          <div className="card grid gap-2 p-4">
+            {selected && <div className="flex justify-between text-sm"><span className="line-clamp-1">{selected.name}</span><b className="text-brand-600">{vnd(selected.finalPrice)}</b></div>}
+            <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={share} onChange={(e) => setShare(e.target.checked)} className="accent-brand-500" /><Share2 className="size-4" /> Chia sẻ lên trang Cộng đồng</label>
+            <button className="btn-primary !py-3" disabled={!selected || !layers.length || working} onClick={() => saveDesign("cart")}>
+              {working ? <Loader2 className="size-4 animate-spin" /> : <ShoppingBag className="size-4" />} Đặt in thiết kế này
+            </button>
+            <button className="btn-ghost ring-1 ring-black/10" disabled={!layers.length || working} onClick={() => saveDesign("download")}><Download className="size-4" /> Tải ảnh xem trước</button>
+            {(saveFetcher.data?.error || cartFetcher.data?.errors) && <p className="text-xs text-red-600">{saveFetcher.data?.error || "Không thêm được vào giỏ, thử lại nhé."}</p>}
+          </div>
+        </aside>
+      </div>
+    </div>
+  );
+}

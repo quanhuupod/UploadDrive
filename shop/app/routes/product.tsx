@@ -200,7 +200,7 @@ export default function ProductPage({ loaderData, actionData }: Route.ComponentP
             </div>
           )}
           {designing ? (
-            <StudioDesigner ref={designer} image={productImage(p.images)} printArea={p.printArea} printPx={p.printPx} onState={setDState} />
+            <StudioDesigner ref={designer} image={productImage(p.images)} printArea={p.printArea} printPx={p.printPx} tools={p.studioTools} onState={setDState} />
           ) : (
           <>
           <div className="relative aspect-square overflow-hidden rounded-3xl bg-brand-50">

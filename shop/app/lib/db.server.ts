@@ -118,6 +118,7 @@ function migrate(db: DatabaseSync) {
   addColumns(db, "products", {
     print_area: "TEXT DEFAULT ''",
     print_px: "INTEGER DEFAULT 2400",
+    studio_tools: "TEXT DEFAULT ''",
   });
   addColumns(db, "designs", {
     print_image: "TEXT DEFAULT ''",

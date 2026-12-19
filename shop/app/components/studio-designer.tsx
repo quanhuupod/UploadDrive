@@ -1,7 +1,7 @@
 import { useEffect, useImperativeHandle, useRef, useState, type Ref } from "react";
 import { AlertTriangle, ArrowUp, Download, ImagePlus, RotateCw, Share2, Smile, Trash2, Type } from "lucide-react";
 import { cn } from "~/lib/format";
-import { DEFAULT_PRINT_AREA, DEFAULT_PRINT_PX, type PrintArea } from "~/lib/shared";
+import { DEFAULT_PRINT_AREA, DEFAULT_PRINT_PX, DEFAULT_STUDIO_TOOLS, fontsOf, stickersOf, type PrintArea, type StudioTools } from "~/lib/shared";
 
 type Layer = {
   id: string;
@@ -24,23 +24,26 @@ export type DesignerHandle = {
   upload: (productId: number) => Promise<string>;
 };
 
-const FONTS = ["Pacifico", "Dancing Script", "Lobster", "Baloo 2", "Patrick Hand", "Be Vietnam Pro"];
 const COLORS = ["#3a2c28", "#ffffff", "#ef6a3f", "#e94e77", "#f6c445", "#2f8f6b", "#2563eb", "#7c3aed"];
-const STICKERS = ["💖", "🎂", "🌸", "⭐", "🎁", "🐱", "🐶", "🌈", "🎄", "🧧", "🎓", "☕", "🍀", "🦋", "👑", "😘"];
 const uid = () => Math.random().toString(36).slice(2, 9);
 
 /** Khung tự thiết kế trên trang sản phẩm: chữ, ảnh, sticker trong vùng in của sản phẩm. */
 export function StudioDesigner({
-  image, printArea, printPx, onState, ref,
+  image, printArea, printPx, tools: toolsProp, onState, ref,
 }: {
   image: string;
   printArea?: PrintArea;
   printPx?: number;
+  /** công cụ admin bật cho sản phẩm này */
+  tools?: StudioTools;
   onState?: (s: DesignerState) => void;
   ref?: Ref<DesignerHandle>;
 }) {
   const area = printArea ?? DEFAULT_PRINT_AREA;
   const px = printPx ?? DEFAULT_PRINT_PX;
+  const tools = toolsProp ?? DEFAULT_STUDIO_TOOLS;
+  const FONTS = fontsOf(tools);
+  const STICKERS = stickersOf(tools);
   const [layers, setLayers] = useState<Layer[]>([]);
   const [active, setActive] = useState<string | null>(null);
   const [outside, setOutside] = useState<string[]>([]);
@@ -96,7 +99,11 @@ export function StudioDesigner({
     return () => { cancelled = true; };
   }, [layers, area.x, area.y, area.w, area.h]);
 
+  const imageCount = layers.filter((l) => l.type === "image").length;
+  const full = layers.length >= tools.maxLayers;
+  const imagesFull = imageCount >= tools.maxImages;
   const add = (l: Omit<Layer, "id" | "x" | "y" | "rotate">) => {
+    if (full || (l.type === "image" && imagesFull)) return;
     const id = uid();
     setLayers((ls) => [...ls, { id, x: area.x + area.w / 2, y: area.y + area.h / 2, rotate: 0, ...l }]);
     setActive(id);
@@ -223,6 +230,8 @@ export function StudioDesigner({
     a.click();
   }
 
+  const toolCount = [tools.text, tools.image, tools.sticker].filter(Boolean).length;
+  const hint = [tools.text && "chữ", tools.image && "ảnh", tools.sticker && "sticker"].filter(Boolean).join(", ").replace(/, ([^,]*)$/, " hoặc $1").replace(/^./, (c) => "Thêm " + c);
   const tool = "btn-ghost w-full flex-col !gap-1 !rounded-2xl !px-1 !py-3 text-xs ring-1 ring-black/10";
   return (
     <div className="grid select-none gap-3">
@@ -264,19 +273,24 @@ export function StudioDesigner({
           </div>
         ))}
         {!layers.length && (
-          <div className="pointer-events-none absolute inset-x-0 bottom-4 px-4 text-center text-sm text-black/50">Thêm chữ, ảnh hoặc sticker rồi kéo vào trong khung nét đứt</div>
+          <div className="pointer-events-none absolute inset-x-0 bottom-4 px-4 text-center text-sm text-black/50">{hint} rồi kéo vào trong khung nét đứt</div>
         )}
       </div>
 
-      <div className="grid grid-cols-3 gap-2">
-        <button type="button" className={tool} onClick={() => add({ type: "text", text: "Tên của bạn", font: "Pacifico", color: "#3a2c28", scale: 0.09, stroke: true })}>
-          <Type className="size-5" />Thêm chữ
-        </button>
-        <button type="button" className={tool} onClick={() => fileRef.current?.click()}>
-          <ImagePlus className="size-5" />Thêm ảnh
-        </button>
+      <div className={cn("grid gap-2", toolCount === 1 ? "grid-cols-1" : toolCount === 2 ? "grid-cols-2" : "grid-cols-3")}>
+        {tools.text && (
+          <button type="button" className={tool} disabled={full} onClick={() => add({ type: "text", text: "Tên của bạn", font: FONTS[0], color: "#3a2c28", scale: 0.09, stroke: true })}>
+            <Type className="size-5" />Thêm chữ
+          </button>
+        )}
+        {tools.image && (
+          <button type="button" className={tool} disabled={full || imagesFull} onClick={() => fileRef.current?.click()}>
+            <ImagePlus className="size-5" />Thêm ảnh{tools.maxImages > 1 && <span className="text-[10px] text-black/45">{imageCount}/{tools.maxImages}</span>}
+          </button>
+        )}
         {/* Bảng sticker mở lên trên (đè lên khung) để không bị thanh mua hàng ở đáy màn hình che */}
-        <details className="relative">
+        {tools.sticker && (
+        <details className={cn("relative", full && "pointer-events-none opacity-50")}>
           <summary className={cn(tool, "cursor-pointer list-none")}><Smile className="size-5" />Sticker</summary>
           <div className="absolute right-0 bottom-full z-20 mb-2 grid w-56 grid-cols-4 gap-1 rounded-2xl bg-white p-2 shadow-xl ring-1 ring-black/10">
             {STICKERS.map((s) => (
@@ -284,6 +298,7 @@ export function StudioDesigner({
             ))}
           </div>
         </details>
+        )}
         <input
           ref={fileRef}
           type="file"
@@ -345,6 +360,11 @@ export function StudioDesigner({
         <p className="flex gap-2 rounded-xl bg-red-50 p-2.5 text-xs text-red-700">
           <AlertTriangle className="size-4 shrink-0" />
           Có {outside.length} lớp nằm ngoài vùng in (viền đỏ). Kéo vào trong khung nét đứt hoặc thu nhỏ lại để in được đầy đủ.
+        </p>
+      )}
+      {(full || (tools.image && imagesFull && !tools.text && !tools.sticker)) && (
+        <p className="rounded-xl bg-amber-50 p-2.5 text-xs text-amber-800">
+          {full ? `Sản phẩm này cho tối đa ${tools.maxLayers} lớp. Xoá bớt lớp nếu muốn thêm.` : `Sản phẩm này cho tối đa ${tools.maxImages} ảnh.`}
         </p>
       )}
       {layers.length > 0 && (

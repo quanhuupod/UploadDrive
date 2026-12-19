@@ -76,3 +76,59 @@ export function clampPrintPx(v: unknown) {
   const n = Math.round(Number(v) || DEFAULT_PRINT_PX);
   return Math.min(4000, Math.max(600, n));
 }
+
+/* ---------- Công cụ thiết kế theo từng sản phẩm (admin quyết định) ---------- */
+export const STUDIO_FONTS = ["Pacifico", "Dancing Script", "Lobster", "Baloo 2", "Patrick Hand", "Be Vietnam Pro"];
+export const DEFAULT_STICKERS = ["💖", "🎂", "🌸", "⭐", "🎁", "🐱", "🐶", "🌈", "🎄", "🧧", "🎓", "☕", "🍀", "🦋", "👑", "😘"];
+
+export type StudioTools = {
+  /** cho thêm chữ */
+  text: boolean;
+  /** cho tải ảnh lên */
+  image: boolean;
+  /** cho chèn sticker */
+  sticker: boolean;
+  /** font được dùng (rỗng = tất cả) */
+  fonts: string[];
+  /** bộ sticker riêng (rỗng = bộ mặc định) */
+  stickers: string[];
+  /** tối đa bao nhiêu ảnh khách tải lên */
+  maxImages: number;
+  /** tối đa bao nhiêu lớp (chữ + ảnh + sticker) */
+  maxLayers: number;
+};
+export const DEFAULT_STUDIO_TOOLS: StudioTools = { text: true, image: true, sticker: true, fonts: [], stickers: [], maxImages: 3, maxLayers: 12 };
+
+const clampInt = (v: unknown, min: number, max: number, d: number) => {
+  const n = Math.round(Number(v));
+  return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : d;
+};
+
+/** Tách chuỗi sticker admin nhập ("💖 🎂, 🌸") thành từng emoji / ký tự hiển thị. */
+export function splitStickers(raw: string): string[] {
+  const seg = typeof Intl !== "undefined" && "Segmenter" in Intl ? new Intl.Segmenter(undefined, { granularity: "grapheme" }) : null;
+  const parts = seg ? [...seg.segment(raw)].map((s) => s.segment) : Array.from(raw);
+  return [...new Set(parts.filter((s) => s.trim() && !/^[,;\s]$/.test(s)))].slice(0, 40);
+}
+
+export function parseStudioTools(raw: unknown): StudioTools {
+  let t: Partial<StudioTools> = {};
+  try { t = typeof raw === "string" ? (raw ? JSON.parse(raw) : {}) : ((raw as StudioTools) || {}); } catch { t = {}; }
+  const d = DEFAULT_STUDIO_TOOLS;
+  const out: StudioTools = {
+    text: t.text ?? d.text,
+    image: t.image ?? d.image,
+    sticker: t.sticker ?? d.sticker,
+    fonts: Array.isArray(t.fonts) ? t.fonts.filter((f) => STUDIO_FONTS.includes(f)) : [],
+    stickers: Array.isArray(t.stickers) ? t.stickers.filter((s) => typeof s === "string" && s.trim()).map((s) => s.slice(0, 16)).slice(0, 40) : [],
+    maxImages: clampInt(t.maxImages, 1, 6, d.maxImages),
+    maxLayers: clampInt(t.maxLayers, 1, 30, d.maxLayers),
+  };
+  out.text = !!out.text; out.image = !!out.image; out.sticker = !!out.sticker;
+  return out;
+}
+
+/** Font khách được chọn cho sản phẩm này */
+export const fontsOf = (t: StudioTools) => (t.fonts.length ? t.fonts : STUDIO_FONTS);
+/** Sticker khách được chọn cho sản phẩm này */
+export const stickersOf = (t: StudioTools) => (t.stickers.length ? t.stickers : DEFAULT_STICKERS);

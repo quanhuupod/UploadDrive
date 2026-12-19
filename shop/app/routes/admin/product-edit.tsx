@@ -7,7 +7,7 @@ import { getProduct, listCategories, listCollections, listOccasions, type Person
 import { requireAdmin } from "~/lib/session.server";
 import { ErrorMsg, Flash, ImagesField, PageHead, SaveBar } from "~/components/admin-ui";
 import { productImage, slugify } from "~/lib/format";
-import { clampPrintPx, DEFAULT_PRINT_PX, parsePrintArea, type PrintArea } from "~/lib/shared";
+import { clampPrintPx, DEFAULT_PRINT_PX, DEFAULT_STICKERS, parsePrintArea, parseStudioTools, splitStickers, STUDIO_FONTS, type PrintArea, type StudioTools } from "~/lib/shared";
 
 export async function loader({ request, params }: Route.LoaderArgs) {
   await requireAdmin(request);
@@ -56,13 +56,25 @@ export async function action({ request, params }: Route.ActionArgs) {
     })),
     clampPrintPx(s("print_px")),
   ];
+  const tools = parseStudioTools({
+    text: !!f.get("tool_text"), image: !!f.get("tool_image"), sticker: !!f.get("tool_sticker"),
+    fonts: f.getAll("tool_fonts").map(String),
+    stickers: splitStickers(s("tool_stickers")),
+    maxImages: s("tool_max_images"), maxLayers: s("tool_max_layers"),
+  });
+  if (f.get("studio") && !tools.text && !tools.image && !tools.sticker) {
+    return { error: "Bật ít nhất một công cụ thiết kế (chữ, ảnh hoặc sticker), hoặc tắt \"Cho phép tự thiết kế\"" };
+  }
+  // chọn đủ tất cả font = không giới hạn
+  if (tools.fonts.length === STUDIO_FONTS.length) tools.fonts = [];
+  values.push(JSON.stringify(tools));
   const collections = f.getAll("collections").map(Number);
   const newId = tx(() => {
     let pid = id;
     if (pid) {
-      run(`UPDATE products SET name=?, slug=?, short=?, description=?, price=?, compare_price=?, images=?, category_id=?, tags=?, occasions=?, personalization=?, studio=?, active=?, featured=?, print_area=?, print_px=? WHERE id=?`, ...values, pid);
+      run(`UPDATE products SET name=?, slug=?, short=?, description=?, price=?, compare_price=?, images=?, category_id=?, tags=?, occasions=?, personalization=?, studio=?, active=?, featured=?, print_area=?, print_px=?, studio_tools=? WHERE id=?`, ...values, pid);
     } else {
-      pid = Number(run(`INSERT INTO products (name, slug, short, description, price, compare_price, images, category_id, tags, occasions, personalization, studio, active, featured, print_area, print_px) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`, ...values).lastInsertRowid);
+      pid = Number(run(`INSERT INTO products (name, slug, short, description, price, compare_price, images, category_id, tags, occasions, personalization, studio, active, featured, print_area, print_px, studio_tools) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`, ...values).lastInsertRowid);
     }
     run("DELETE FROM collection_products WHERE product_id = ?", pid);
     for (const c of collections) run("INSERT INTO collection_products (collection_id, product_id) VALUES (?, ?)", c, pid);
@@ -100,8 +112,9 @@ export default function ProductEdit({ loaderData: d, actionData }: Route.Compone
             <label><span className="label">Giá gốc (gạch ngang)</span><input name="compare_price" type="number" min={0} defaultValue={p?.comparePrice || ""} className="input" /></label>
             <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="active" defaultChecked={p ? p.active : true} className="accent-brand-500" /> Đang bán</label>
             <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="featured" defaultChecked={p?.featured} className="accent-brand-500" /> Nổi bật</label>
-            <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="studio" defaultChecked={p?.studio} className="accent-brand-500" /> Cho phép thiết kế trong Studio</label>
+            <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="studio" defaultChecked={p?.studio} className="accent-brand-500" /> Cho phép khách tự thiết kế</label>
           </div>
+          <StudioToolsEditor initial={p?.studioTools} />
           <PrintAreaEditor image={productImage(p?.images || [])} initial={p?.printArea} initialPx={p?.printPx} />
           <div className="card grid gap-3 p-4">
             <label><span className="label">Danh mục</span>
@@ -220,6 +233,54 @@ function PrintAreaEditor({ image, initial, initialPx }: { image: string; initial
       <label><span className="label">Bề ngang file in (px)</span>
         <input name="print_px" type="number" min={600} max={4000} step={100} defaultValue={clampPrintPx(initialPx ?? DEFAULT_PRINT_PX)} className="input" />
         <span className="mt-1 block text-xs text-black/50">Chiều cao tự tính theo tỉ lệ khung. VD 2400px ≈ 20cm ở 300 dpi.</span>
+      </label>
+    </div>
+  );
+}
+
+/** Admin chọn khách được thêm gì vào sản phẩm này: chữ, ảnh, sticker (và giới hạn). */
+function StudioToolsEditor({ initial }: { initial?: StudioTools }) {
+  const t = parseStudioTools(initial);
+  const [on, setOn] = useState({ text: t.text, image: t.image, sticker: t.sticker });
+  const chk = "accent-brand-500";
+  return (
+    <div className="card grid gap-3 p-4">
+      <div>
+        <span className="label !mb-0">Khách được thêm gì khi tự thiết kế</span>
+        <p className="text-xs text-black/50">Chỉ những công cụ được bật mới hiện trên trang sản phẩm.</p>
+      </div>
+      <div className="grid gap-2 text-sm">
+        <label className="flex items-center gap-2"><input type="checkbox" name="tool_text" checked={on.text} onChange={(e) => setOn((o) => ({ ...o, text: e.target.checked }))} className={chk} /> Chữ</label>
+        {on.text && (
+          <div className="ml-6 grid gap-1">
+            <span className="text-xs text-black/60">Font được dùng (bỏ hết = dùng tất cả)</span>
+            <div className="flex flex-wrap gap-x-3 gap-y-1">
+              {STUDIO_FONTS.map((f) => (
+                <label key={f} className="flex items-center gap-1.5 text-sm" style={{ fontFamily: `"${f}"` }}>
+                  <input type="checkbox" name="tool_fonts" value={f} defaultChecked={!t.fonts.length || t.fonts.includes(f)} className={chk} />{f}
+                </label>
+              ))}
+            </div>
+          </div>
+        )}
+        <label className="flex items-center gap-2"><input type="checkbox" name="tool_image" checked={on.image} onChange={(e) => setOn((o) => ({ ...o, image: e.target.checked }))} className={chk} /> Ảnh khách tải lên</label>
+        {on.image && (
+          <label className="ml-6 flex items-center gap-2 text-xs text-black/60">Tối đa
+            <input name="tool_max_images" type="number" min={1} max={6} defaultValue={t.maxImages} className="input !w-16 !px-2 !py-1" /> ảnh
+          </label>
+        )}
+        <label className="flex items-center gap-2"><input type="checkbox" name="tool_sticker" checked={on.sticker} onChange={(e) => setOn((o) => ({ ...o, sticker: e.target.checked }))} className={chk} /> Sticker</label>
+        {on.sticker && (
+          <label className="ml-6 grid gap-1 text-xs text-black/60">Bộ sticker riêng (để trống = bộ mặc định)
+            <input name="tool_stickers" defaultValue={t.stickers.join(" ")} placeholder={DEFAULT_STICKERS.join(" ")} className="input !py-1.5 text-base" />
+          </label>
+        )}
+        {!on.text && t.fonts.map((f) => <input key={f} type="hidden" name="tool_fonts" value={f} />)}
+        {!on.image && <input type="hidden" name="tool_max_images" value={t.maxImages} />}
+        {!on.sticker && <input type="hidden" name="tool_stickers" value={t.stickers.join(" ")} />}
+      </div>
+      <label className="flex items-center gap-2 text-sm">Tối đa
+        <input name="tool_max_layers" type="number" min={1} max={30} defaultValue={t.maxLayers} className="input !w-16 !px-2 !py-1" /> lớp trên một thiết kế
       </label>
     </div>
   );

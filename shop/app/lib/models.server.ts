@@ -1,6 +1,6 @@
 import { all, get, run, json } from "./db.server";
 import { brandDefaults, type Addon, type Brand } from "~/config/brand";
-import { clampPrintPx, extraPriceOf, parsePrintArea, type PrintArea } from "./shared";
+import { clampPrintPx, extraPriceOf, parsePrintArea, parseStudioTools, type StudioTools, type PrintArea } from "./shared";
 
 /* ---------------- Settings ---------------- */
 
@@ -64,6 +64,8 @@ export type Product = {
   printArea: PrintArea;
   /** bề ngang file in (px) */
   printPx: number;
+  /** công cụ khách được dùng khi tự thiết kế (admin chọn) */
+  studioTools: StudioTools;
   active: boolean;
   featured: boolean;
   sold: number;
@@ -133,6 +135,7 @@ function mapProduct(r: any, flash: Map<number, FlashSale>): Product {
     studio: !!r.studio,
     printArea: parsePrintArea(r.print_area),
     printPx: clampPrintPx(r.print_px),
+    studioTools: parseStudioTools(r.studio_tools),
     active: !!r.active,
     featured: !!r.featured,
     sold: r.sold,

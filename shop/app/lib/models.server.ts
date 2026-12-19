@@ -1,6 +1,6 @@
 import { all, get, run, json } from "./db.server";
 import { brandDefaults, type Addon, type Brand } from "~/config/brand";
-import { extraPriceOf } from "./shared";
+import { clampPrintPx, extraPriceOf, parsePrintArea, type PrintArea } from "./shared";
 
 /* ---------------- Settings ---------------- */
 
@@ -60,6 +60,10 @@ export type Product = {
   occasions: string[];
   personalization: PersonalizationField[];
   studio: boolean;
+  /** vùng in trong Studio (tỉ lệ 0..1 của khung vuông) */
+  printArea: PrintArea;
+  /** bề ngang file in (px) */
+  printPx: number;
   active: boolean;
   featured: boolean;
   sold: number;
@@ -127,6 +131,8 @@ function mapProduct(r: any, flash: Map<number, FlashSale>): Product {
     occasions: json<string[]>(r.occasions, []),
     personalization: json<PersonalizationField[]>(r.personalization, []),
     studio: !!r.studio,
+    printArea: parsePrintArea(r.print_area),
+    printPx: clampPrintPx(r.print_px),
     active: !!r.active,
     featured: !!r.featured,
     sold: r.sold,
@@ -606,7 +612,16 @@ export const getHomeSections = () => getSetting<HomeSection[]>("home_sections", 
 
 /* ---------------- Designs (Studio / Photobooth) ---------------- */
 
-export type Design = { id: number; product_id: number | null; name: string; image: string; likes: number; public: number; created_at: string; product_slug?: string; product_name?: string };
+export type Design = { id: number; product_id: number | null; name: string; image: string; likes: number; public: number; created_at: string; product_slug?: string; product_name?: string; print_image?: string; print_size?: string; assets?: string };
+
+/** File để in của thiết kế Studio: file in nền trong suốt + ảnh gốc khách tải lên. */
+export type DesignFiles = { print: string; printSize: string; assets: string[] };
+export function designFilesFor(images: string[]): Record<string, DesignFiles> {
+  const urls = [...new Set(images.filter(Boolean))];
+  if (!urls.length) return {};
+  const rows = all<Design>(`SELECT image, print_image, print_size, assets FROM designs WHERE image IN (${urls.map(() => "?").join(",")})`, ...urls);
+  return Object.fromEntries(rows.map((r) => [r.image, { print: r.print_image || "", printSize: r.print_size || "", assets: json<string[]>(r.assets, []) }]));
+}
 export const listPublicDesigns = (limit = 24) =>
   all<Design>(
     `SELECT d.*, p.slug AS product_slug, p.name AS product_name FROM designs d LEFT JOIN products p ON p.id = d.product_id

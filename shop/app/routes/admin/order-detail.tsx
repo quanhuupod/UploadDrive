@@ -1,7 +1,8 @@
 import { data, Form } from "react-router";
 import type { Route } from "./+types/order-detail";
 import { run } from "~/lib/db.server";
-import { getOrderByCode, type OrderItem, type OrderRow } from "~/lib/models.server";
+import { designFilesFor, getOrderByCode, type OrderItem, type OrderRow } from "~/lib/models.server";
+import { DesignFilesLinks } from "~/components/design-files";
 import { orderStatusLabel, paymentLabel, paymentStatusLabel } from "~/lib/shared";
 import { requireAdmin } from "~/lib/session.server";
 import { creditXuIfDone, refundXuIfCancelled } from "~/lib/orders.server";
@@ -12,7 +13,8 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   await requireAdmin(request);
   const order = getOrderByCode(params.code);
   if (!order) throw data(null, { status: 404 });
-  return { order, items: JSON.parse(order.items) as OrderItem[] };
+  const items = JSON.parse(order.items) as OrderItem[];
+  return { order, items, designFiles: designFilesFor(items.map((i) => i.design || "")) };
 }
 
 export async function action({ request, params }: Route.ActionArgs) {
@@ -35,7 +37,7 @@ export async function action({ request, params }: Route.ActionArgs) {
   return { msg: "Đã cập nhật đơn hàng" };
 }
 
-export default function OrderDetail({ loaderData: { order, items }, actionData }: Route.ComponentProps) {
+export default function OrderDetail({ loaderData: { order, items, designFiles }, actionData }: Route.ComponentProps) {
   return (
     <>
       <PageHead title={`Đơn ${order.code}`}>
@@ -44,7 +46,24 @@ export default function OrderDetail({ loaderData: { order, items }, actionData }
       </PageHead>
       <Flash msg={actionData?.msg} />
       <div className="grid gap-4 lg:grid-cols-[1fr_340px]">
-        <OrderDetails order={order} items={items} />
+        <div className="grid h-fit gap-4">
+          <OrderDetails order={order} items={items} />
+          {items.some((i) => i.design) && (
+            <div className="card grid gap-3 p-4">
+              <h2 className="font-semibold">File thiết kế Studio để in</h2>
+              {items.filter((i) => i.design).map((it, i) => (
+                <div key={i} className="flex gap-3">
+                  <img src={it.design} alt="" className="size-20 rounded-xl object-cover ring-1 ring-black/5" />
+                  <div className="grid content-start gap-1.5 text-sm">
+                    <div className="font-medium">{it.name} × {it.qty}</div>
+                    <DesignFilesLinks files={designFiles[it.design!]} mockup={it.design!} />
+                  </div>
+                </div>
+              ))}
+              <p className="text-xs text-black/50">File in: nền trong suốt, chỉ gồm phần trong vùng in, dùng ảnh gốc khách tải lên.</p>
+            </div>
+          )}
+        </div>
         <Form method="post" className="card grid h-fit gap-3 p-4">
           <label><span className="label">Trạng thái</span>
             <select name="status" defaultValue={order.status} className="input">

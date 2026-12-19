@@ -54,3 +54,25 @@ export function deliveryEstimate(province: string, shopProvince: string, product
 /** So khớp không dấu cho ô tìm kiếm */
 export const foldVi = (s: string) =>
   s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase();
+
+/** Vùng in của sản phẩm trong Studio, tính theo tỉ lệ 0..1 của khung vuông. */
+export type PrintArea = { x: number; y: number; w: number; h: number };
+export const DEFAULT_PRINT_AREA: PrintArea = { x: 0.1, y: 0.1, w: 0.8, h: 0.8 };
+export const DEFAULT_PRINT_PX = 2400;
+
+export function parsePrintArea(raw: unknown): PrintArea {
+  let a: Partial<PrintArea> = {};
+  try { a = typeof raw === "string" ? (raw ? JSON.parse(raw) : {}) : ((raw as PrintArea) || {}); } catch { a = {}; }
+  const n = (v: unknown, d: number) => (typeof v === "number" && Number.isFinite(v) ? v : d);
+  const x = Math.min(0.95, Math.max(0, n(a.x, DEFAULT_PRINT_AREA.x)));
+  const y = Math.min(0.95, Math.max(0, n(a.y, DEFAULT_PRINT_AREA.y)));
+  const w = Math.min(1 - x, Math.max(0.05, n(a.w, DEFAULT_PRINT_AREA.w)));
+  const h = Math.min(1 - y, Math.max(0.05, n(a.h, DEFAULT_PRINT_AREA.h)));
+  return { x, y, w, h };
+}
+
+/** Kích thước file in (px) theo cạnh ngang của vùng in. */
+export function clampPrintPx(v: unknown) {
+  const n = Math.round(Number(v) || DEFAULT_PRINT_PX);
+  return Math.min(4000, Math.max(600, n));
+}

@@ -13,10 +13,10 @@ const ALLOWED: Record<string, string> = {
 export const MAX_UPLOAD = 8 * 1024 * 1024;
 
 /** Lưu file ảnh vào public/uploads/<folder>/ và trả về URL công khai. */
-export async function saveImage(file: File, folder = "misc"): Promise<string> {
+export async function saveImage(file: File, folder = "misc", maxBytes = MAX_UPLOAD): Promise<string> {
   const ext = ALLOWED[file.type];
   if (!ext) throw new Error("Chỉ nhận ảnh JPG, PNG, WEBP hoặc GIF");
-  if (file.size > MAX_UPLOAD) throw new Error("Ảnh tối đa 8MB");
+  if (file.size > maxBytes) throw new Error(`Ảnh tối đa ${Math.round(maxBytes / 1024 / 1024)}MB`);
   const buf = Buffer.from(await file.arrayBuffer());
   if (!looksLikeImage(buf)) throw new Error("File không phải ảnh hợp lệ");
   const safeFolder = folder.replace(/[^a-z0-9-]/gi, "") || "misc";

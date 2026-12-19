@@ -1,12 +1,13 @@
 import { data, Form, redirect } from "react-router";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import type { Route } from "./+types/product-edit";
 import { all, get, run, tx } from "~/lib/db.server";
 import { getProduct, listCategories, listCollections, listOccasions, type PersonalizationField } from "~/lib/models.server";
 import { requireAdmin } from "~/lib/session.server";
 import { ErrorMsg, Flash, ImagesField, PageHead, SaveBar } from "~/components/admin-ui";
-import { slugify } from "~/lib/format";
+import { productImage, slugify } from "~/lib/format";
+import { clampPrintPx, DEFAULT_PRINT_PX, parsePrintArea, type PrintArea } from "~/lib/shared";
 
 export async function loader({ request, params }: Route.LoaderArgs) {
   await requireAdmin(request);
@@ -50,14 +51,18 @@ export async function action({ request, params }: Route.ActionArgs) {
     name, slug, s("short"), s("description"), price, Math.round(Number(s("compare_price")) || 0), s("images") || "[]",
     Number(s("category_id")) || null, JSON.stringify(tags), JSON.stringify(f.getAll("occasions").map(String)),
     JSON.stringify(personalization), f.get("studio") ? 1 : 0, f.get("active") ? 1 : 0, f.get("featured") ? 1 : 0,
+    JSON.stringify(parsePrintArea({
+      x: Number(s("print_x")) / 100, y: Number(s("print_y")) / 100, w: Number(s("print_w")) / 100, h: Number(s("print_h")) / 100,
+    })),
+    clampPrintPx(s("print_px")),
   ];
   const collections = f.getAll("collections").map(Number);
   const newId = tx(() => {
     let pid = id;
     if (pid) {
-      run(`UPDATE products SET name=?, slug=?, short=?, description=?, price=?, compare_price=?, images=?, category_id=?, tags=?, occasions=?, personalization=?, studio=?, active=?, featured=? WHERE id=?`, ...values, pid);
+      run(`UPDATE products SET name=?, slug=?, short=?, description=?, price=?, compare_price=?, images=?, category_id=?, tags=?, occasions=?, personalization=?, studio=?, active=?, featured=?, print_area=?, print_px=? WHERE id=?`, ...values, pid);
     } else {
-      pid = Number(run(`INSERT INTO products (name, slug, short, description, price, compare_price, images, category_id, tags, occasions, personalization, studio, active, featured) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)`, ...values).lastInsertRowid);
+      pid = Number(run(`INSERT INTO products (name, slug, short, description, price, compare_price, images, category_id, tags, occasions, personalization, studio, active, featured, print_area, print_px) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`, ...values).lastInsertRowid);
     }
     run("DELETE FROM collection_products WHERE product_id = ?", pid);
     for (const c of collections) run("INSERT INTO collection_products (collection_id, product_id) VALUES (?, ?)", c, pid);
@@ -97,6 +102,7 @@ export default function ProductEdit({ loaderData: d, actionData }: Route.Compone
             <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="featured" defaultChecked={p?.featured} className="accent-brand-500" /> Nổi bật</label>
             <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="studio" defaultChecked={p?.studio} className="accent-brand-500" /> Cho phép thiết kế trong Studio</label>
           </div>
+          <PrintAreaEditor image={productImage(p?.images || [])} initial={p?.printArea} initialPx={p?.printPx} />
           <div className="card grid gap-3 p-4">
             <label><span className="label">Danh mục</span>
               <select name="category_id" defaultValue={p?.categoryId ?? ""} className="input">
@@ -166,6 +172,55 @@ function PersonalizationEditor({ initial }: { initial: PersonalizationField[] })
         ))}
         {!fields.length && <p className="text-sm text-black/40">Chưa có trường nào — sản phẩm bán như hàng thường.</p>}
       </div>
+    </div>
+  );
+}
+
+/** Vùng in trong Studio: kéo chuột trên ảnh để vẽ khung, hoặc nhập số %. */
+function PrintAreaEditor({ image, initial, initialPx }: { image: string; initial?: PrintArea; initialPx?: number }) {
+  const [a, setA] = useState<PrintArea>(parsePrintArea(initial));
+  const box = useRef<HTMLDivElement>(null);
+  const start = useRef<{ x: number; y: number } | null>(null);
+  const pct = (v: number) => Math.round(v * 1000) / 10;
+  const at = (e: React.PointerEvent) => {
+    const r = box.current!.getBoundingClientRect();
+    return { x: Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), y: Math.min(1, Math.max(0, (e.clientY - r.top) / r.height)) };
+  };
+  const set = (k: keyof PrintArea, v: string) => setA((o) => parsePrintArea({ ...o, [k]: (Number(v) || 0) / 100 }));
+  return (
+    <div className="card grid gap-3 p-4">
+      <div>
+        <span className="label !mb-0">Vùng in trong Studio</span>
+        <p className="text-xs text-black/50">Kéo chuột trên ảnh để vẽ khung phần in được (VD: thân cốc, không gồm quai). Khách chỉ đặt được chữ/ảnh trong khung này; file in xuất đúng phần trong khung.</p>
+      </div>
+      <div
+        ref={box}
+        className="relative aspect-square w-full touch-none overflow-hidden rounded-xl bg-black/5 select-none"
+        onPointerDown={(e) => { (e.target as HTMLElement).setPointerCapture(e.pointerId); start.current = at(e); }}
+        onPointerMove={(e) => {
+          if (!start.current) return;
+          const p = at(e), s = start.current;
+          setA(parsePrintArea({ x: Math.min(s.x, p.x), y: Math.min(s.y, p.y), w: Math.abs(p.x - s.x), h: Math.abs(p.y - s.y) }));
+        }}
+        onPointerUp={() => (start.current = null)}
+      >
+        <img src={image} alt="" className="pointer-events-none size-full object-cover" draggable={false} />
+        <div
+          className="pointer-events-none absolute rounded-md border-2 border-dashed border-brand-500 shadow-[0_0_0_9999px_rgba(255,255,255,.55)]"
+          style={{ left: `${a.x * 100}%`, top: `${a.y * 100}%`, width: `${a.w * 100}%`, height: `${a.h * 100}%` }}
+        />
+      </div>
+      <div className="grid grid-cols-4 gap-2 text-xs">
+        {([["x", "Trái %"], ["y", "Trên %"], ["w", "Rộng %"], ["h", "Cao %"]] as const).map(([k, l]) => (
+          <label key={k}><span className="mb-0.5 block text-black/60">{l}</span>
+            <input name={`print_${k}`} type="number" step="0.1" min={0} max={100} value={pct(a[k])} onChange={(e) => set(k, e.target.value)} className="input !px-2 !py-1.5" />
+          </label>
+        ))}
+      </div>
+      <label><span className="label">Bề ngang file in (px)</span>
+        <input name="print_px" type="number" min={600} max={4000} step={100} defaultValue={clampPrintPx(initialPx ?? DEFAULT_PRINT_PX)} className="input" />
+        <span className="mt-1 block text-xs text-black/50">Chiều cao tự tính theo tỉ lệ khung. VD 2400px ≈ 20cm ở 300 dpi.</span>
+      </label>
     </div>
   );
 }

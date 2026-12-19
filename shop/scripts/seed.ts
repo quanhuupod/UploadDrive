@@ -102,6 +102,9 @@ tx(() => {
       ).lastInsertRowid,
     );
     pid.push(id);
+    // Vùng in mẫu theo loại sản phẩm (admin chỉnh lại theo ảnh thật)
+    const area = ({ mug: { x: 0.2, y: 0.3, w: 0.44, h: 0.42 }, keychain: { x: 0.22, y: 0.22, w: 0.56, h: 0.56 }, frame: { x: 0.18, y: 0.18, w: 0.64, h: 0.64 } } as Record<string, object>)[img];
+    if (studio && area) run("UPDATE products SET print_area = ? WHERE id = ?", J(area), id);
     for (const c of cols || []) run("INSERT INTO collection_products (collection_id, product_id, sort) VALUES (?,?,?)", colId[c], id, i);
   });
 

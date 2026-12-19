@@ -1,11 +1,12 @@
 import { Link, useFetcher, useNavigate } from "react-router";
 import { useEffect, useRef, useState } from "react";
 import {
-  ArrowUp, Download, ImagePlus, Loader2, RotateCw, Share2, ShoppingBag, Smile, Trash2, Type,
+  AlertTriangle, ArrowUp, Download, ImagePlus, Loader2, RotateCw, Share2, ShoppingBag, Smile, Trash2, Type,
 } from "lucide-react";
 import type { Route } from "./+types/studio";
 import { getProduct, listProducts } from "~/lib/models.server";
 import { cn, productImage, vnd } from "~/lib/format";
+import { DEFAULT_PRINT_AREA, DEFAULT_PRINT_PX } from "~/lib/shared";
 
 export const meta: Route.MetaFunction = () => [{ title: "Studio thiết kế quà tặng" }];
 
@@ -27,7 +28,8 @@ type Layer = {
   font?: string;
   color?: string;
   stroke?: boolean;
-  src?: string;
+  src?: string; // ảnh đã thu nhỏ để hiển thị
+  asset?: string; // khoá tới ảnh gốc (File) để dựng file in và gửi cho shop
 };
 
 const FONTS = ["Pacifico", "Dancing Script", "Lobster", "Baloo 2", "Patrick Hand", "Be Vietnam Pro"];
@@ -47,6 +49,12 @@ export default function Studio({ loaderData: { products, selected } }: Route.Com
   const cartFetcher = useFetcher<{ added?: boolean; errors?: Record<string, string> }>();
   const [busy, setBusy] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+  // Ảnh gốc khách tải lên (giữ nguyên chất lượng để in)
+  const originals = useRef(new Map<string, { file: File; url: string }>());
+  useEffect(() => () => originals.current.forEach((o) => URL.revokeObjectURL(o.url)), []);
+  const area = selected?.printArea ?? DEFAULT_PRINT_AREA;
+  const printPx = selected?.printPx ?? DEFAULT_PRINT_PX;
+  const [outside, setOutside] = useState<string[]>([]);
 
   useEffect(() => setBg(selected ? productImage(selected.images) : ""), [selected?.id]);
   // phím Delete để xoá lớp đang chọn
@@ -63,27 +71,36 @@ export default function Studio({ loaderData: { products, selected } }: Route.Com
 
   const cur = layers.find((l) => l.id === active);
   const update = (patch: Partial<Layer>) => setLayers((ls) => ls.map((l) => (l.id === active ? { ...l, ...patch } : l)));
-  // Chữ dài hơn khung sẽ bị cắt mất khi in → tự thu nhỏ để vừa 92% bề ngang khung
+  // Lớp to hơn vùng in → tự thu nhỏ cho vừa; lớp lòi ra ngoài vùng in → đánh dấu để khách kéo vào
   useEffect(() => {
     let cancelled = false;
     (document.fonts?.ready ?? Promise.resolve()).then(() => {
       const box = stage.current;
       if (cancelled || !box) return;
-      const max = box.clientWidth * 0.92;
+      const W = box.clientWidth;
+      const maxW = area.w * W * 0.96, maxH = area.h * W * 0.96;
       const fix: Record<string, number> = {};
       for (const l of layers) {
-        if (l.type === "image") continue;
         const el = box.querySelector<HTMLElement>(`[data-layer="${l.id}"]`);
-        if (el && el.offsetWidth > max * 1.01) fix[l.id] = Math.max(0.02, (l.scale * max) / el.offsetWidth);
+        if (!el || !el.offsetWidth) continue;
+        const k = Math.min(maxW / el.offsetWidth, maxH / el.offsetHeight);
+        if (k < 0.99) fix[l.id] = Math.max(0.02, l.scale * k);
       }
-      if (Object.keys(fix).length) setLayers((ls) => ls.map((l) => (fix[l.id] ? { ...l, scale: fix[l.id] } : l)));
+      if (Object.keys(fix).length) { setLayers((ls) => ls.map((l) => (fix[l.id] ? { ...l, scale: fix[l.id] } : l))); return; }
+      const b = box.getBoundingClientRect();
+      const ax = b.left + area.x * W, ay = b.top + area.y * W, ax2 = ax + area.w * W, ay2 = ay + area.h * W;
+      const out = layers.filter((l) => {
+        const r = box.querySelector<HTMLElement>(`[data-layer="${l.id}"]`)?.getBoundingClientRect();
+        return r && (r.left < ax - 1 || r.top < ay - 1 || r.right > ax2 + 1 || r.bottom > ay2 + 1);
+      }).map((l) => l.id);
+      setOutside((o) => (o.join() === out.join() ? o : out));
     });
     return () => { cancelled = true; };
-  }, [layers]);
+  }, [layers, area.x, area.y, area.w, area.h]);
 
   const add = (l: Omit<Layer, "id" | "x" | "y" | "rotate">) => {
     const id = uid();
-    setLayers((ls) => [...ls, { id, x: 0.5, y: 0.5, rotate: 0, ...l }]);
+    setLayers((ls) => [...ls, { id, x: area.x + area.w / 2, y: area.y + area.h / 2, rotate: 0, ...l }]);
     setActive(id);
   };
 
@@ -106,40 +123,31 @@ export default function Studio({ loaderData: { products, selected } }: Route.Com
     setLayers((ls) => ls.map((l) => (l.id === id ? { ...l, x, y } : l)));
   };
 
-  async function render(): Promise<string> {
-    const W = 1000;
-    const c = document.createElement("canvas");
-    c.width = c.height = W;
-    const ctx = c.getContext("2d")!;
-    ctx.fillStyle = "#fff";
-    ctx.fillRect(0, 0, W, W);
-    const load = (src: string) =>
-      new Promise<HTMLImageElement>((res, rej) => {
-        const img = new Image();
-        img.crossOrigin = "anonymous";
-        img.onload = () => res(img);
-        img.onerror = rej;
-        img.src = src;
-      });
-    if (bg) {
-      const img = await load(bg).catch(() => null);
-      if (img) {
-        const s = Math.max(W / img.width, W / img.height);
-        ctx.drawImage(img, (W - img.width * s) / 2, (W - img.height * s) / 2, img.width * s, img.height * s);
-      }
-    }
+  const load = (src: string) =>
+    new Promise<HTMLImageElement>((res, rej) => {
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      img.onload = () => res(img);
+      img.onerror = rej;
+      img.src = src;
+    });
+  const toBlob = (c: HTMLCanvasElement) => new Promise<Blob>((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error("Không tạo được ảnh"))), "image/png"));
+
+  /** Vẽ các lớp lên canvas. k = số px cho 1 đơn vị khung (khung rộng 1), (ox, oy) = góc trên trái phần cần vẽ. */
+  async function drawLayers(ctx: CanvasRenderingContext2D, k: number, ox: number, oy: number, hiRes: boolean) {
     await Promise.all(layers.filter((l) => l.type === "text").map((l) => document.fonts.load(`40px "${l.font}"`)));
     for (const l of layers) {
       ctx.save();
-      ctx.translate(l.x * W, l.y * W);
+      ctx.translate((l.x - ox) * k, (l.y - oy) * k);
       ctx.rotate((l.rotate * Math.PI) / 180);
       if (l.type === "image" && l.src) {
-        const img = await load(l.src);
-        const w = l.scale * W;
+        const orig = hiRes && l.asset ? originals.current.get(l.asset)?.url : undefined;
+        const img = await load(orig || l.src);
+        const w = l.scale * k;
         const h = (img.height / img.width) * w;
         ctx.drawImage(img, -w / 2, -h / 2, w, h);
       } else {
-        const size = l.scale * W;
+        const size = l.scale * k;
         ctx.font = l.type === "emoji" ? `${size}px serif` : `${size}px "${l.font}"`;
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
@@ -154,26 +162,65 @@ export default function Studio({ loaderData: { products, selected } }: Route.Com
       }
       ctx.restore();
     }
-    return c.toDataURL("image/png");
+  }
+
+  /** Ảnh xem trước: thiết kế đặt trên ảnh sản phẩm, 1000×1000. */
+  async function renderMockup() {
+    const W = 1000;
+    const c = document.createElement("canvas");
+    c.width = c.height = W;
+    const ctx = c.getContext("2d")!;
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(0, 0, W, W);
+    if (bg) {
+      const img = await load(bg).catch(() => null);
+      if (img) {
+        const s = Math.max(W / img.width, W / img.height);
+        ctx.drawImage(img, (W - img.width * s) / 2, (W - img.height * s) / 2, img.width * s, img.height * s);
+      }
+    }
+    await drawLayers(ctx, W, 0, 0, false);
+    return c;
+  }
+
+  /** File in: chỉ phần trong vùng in, nền trong suốt, độ phân giải cao, dùng ảnh gốc. */
+  async function renderPrint() {
+    let PW = printPx;
+    let PH = Math.round((PW * area.h) / area.w);
+    if (PH > 6000) { PW = Math.round((PW * 6000) / PH); PH = 6000; }
+    const c = document.createElement("canvas");
+    c.width = PW;
+    c.height = PH;
+    await drawLayers(c.getContext("2d")!, PW / area.w, area.x, area.y, true);
+    return { blob: await toBlob(c), size: `${PW}x${PH}` };
   }
 
   async function saveDesign(then: "cart" | "download") {
     setBusy(true);
     setActive(null);
     try {
-      const dataUrl = await render();
+      const mockup = await renderMockup();
       if (then === "download") {
         const a = document.createElement("a");
-        a.href = dataUrl;
+        a.href = mockup.toDataURL("image/png");
         a.download = "thiet-ke.png";
         a.click();
         return;
       }
+      const print = await renderPrint();
       const fd = new FormData();
-      fd.set("image", dataUrl);
+      fd.set("mockup", new File([await toBlob(mockup)], "mockup.png", { type: "image/png" }));
+      fd.set("print", new File([print.blob], "print.png", { type: "image/png" }));
+      fd.set("printSize", print.size);
+      // ảnh gốc theo thứ tự lớp; layers ghi lại vị trí để shop dựng lại nếu cần
+      const keys = layers.filter((l) => l.asset && originals.current.has(l.asset)).map((l) => l.asset!);
+      for (const k of keys) fd.append("asset", originals.current.get(k)!.file);
+      fd.set("layers", JSON.stringify(layers.map(({ src, asset, ...l }) => ({ ...l, asset: asset ? keys.indexOf(asset) : undefined }))));
       if (selected) fd.set("productId", String(selected.id));
       fd.set("public", share ? "1" : "0");
-      saveFetcher.submit(fd, { method: "post", action: "/api/design" });
+      saveFetcher.submit(fd, { method: "post", action: "/api/design", encType: "multipart/form-data" });
+    } catch (e) {
+      alert("Không tạo được file thiết kế: " + (e as Error).message);
     } finally {
       setBusy(false);
     }
@@ -225,12 +272,20 @@ export default function Studio({ loaderData: { products, selected } }: Route.Com
             onPointerDown={() => setActive(null)}
           >
             {bg && <img src={bg} alt="" className="pointer-events-none absolute inset-0 size-full object-cover" draggable={false} />}
+            {/* Vùng in: ngoài khung làm mờ */}
+            <div
+              aria-hidden
+              className={cn("pointer-events-none absolute rounded-lg border-2 border-dashed shadow-[0_0_0_9999px_rgba(255,255,255,.45)]", outside.length ? "border-red-500" : "border-brand-500/80")}
+              style={{ left: `${area.x * 100}%`, top: `${area.y * 100}%`, width: `${area.w * 100}%`, height: `${area.h * 100}%` }}
+            >
+              <span className={cn("absolute -top-px left-2 -translate-y-full rounded-t-md px-1.5 py-0.5 text-[10px] font-bold text-white", outside.length ? "bg-red-500" : "bg-brand-500/90")}>Vùng in</span>
+            </div>
             {layers.map((l) => (
               <div
                 key={l.id}
                 data-layer={l.id}
                 onPointerDown={(e) => onPointerDown(e, l.id)}
-                className={cn("absolute cursor-move whitespace-nowrap", active === l.id && "outline-2 outline-offset-4 outline-dashed outline-brand-500")}
+                className={cn("absolute cursor-move whitespace-nowrap", active === l.id && "outline-2 outline-offset-4 outline-dashed outline-brand-500", outside.includes(l.id) && "outline-2 outline-offset-4 outline-red-500")}
                 style={{
                   left: `${l.x * 100}%`,
                   top: `${l.y * 100}%`,
@@ -297,9 +352,11 @@ export default function Studio({ loaderData: { products, selected } }: Route.Com
                   c.width = img.width * s;
                   c.height = img.height * s;
                   c.getContext("2d")!.drawImage(img, 0, 0, c.width, c.height);
-                  add({ type: "image", src: c.toDataURL("image/jpeg", 0.9), scale: 0.5 });
-                  URL.revokeObjectURL(img.src);
+                  const asset = uid();
+                  originals.current.set(asset, { file: f, url: img.src }); // giữ ảnh gốc cho file in
+                  add({ type: "image", src: c.toDataURL("image/jpeg", 0.9), scale: 0.5, asset });
                 };
+                img.onerror = () => { URL.revokeObjectURL(img.src); alert("Không đọc được ảnh này, thử ảnh JPG hoặc PNG nhé."); };
                 img.src = URL.createObjectURL(f);
                 e.target.value = "";
               }}
@@ -340,7 +397,13 @@ export default function Studio({ loaderData: { products, selected } }: Route.Com
           <div className="card order-5 grid gap-2 p-4 lg:order-none">
             {selected && <div className="flex justify-between gap-3 text-sm"><span className="min-w-0">{selected.name}</span><b className="text-brand-600">{vnd(selected.finalPrice)}</b></div>}
             <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={share} onChange={(e) => setShare(e.target.checked)} className="accent-brand-500" /><Share2 className="size-4" /> Chia sẻ lên trang Cộng đồng</label>
-            <button className="btn-primary !py-3" disabled={!selected || !layers.length || working} onClick={() => saveDesign("cart")}>
+            {outside.length > 0 && (
+              <p className="flex gap-2 rounded-xl bg-red-50 p-2.5 text-xs text-red-700">
+                <AlertTriangle className="size-4 shrink-0" />
+                Có {outside.length} lớp nằm ngoài vùng in (viền đỏ). Kéo vào trong khung nét đứt hoặc thu nhỏ lại để in được đầy đủ.
+              </p>
+            )}
+            <button className="btn-primary !py-3" disabled={!selected || !layers.length || working || outside.length > 0} onClick={() => saveDesign("cart")}>
               {working ? <Loader2 className="size-4 animate-spin" /> : <ShoppingBag className="size-4" />} Đặt in thiết kế này
             </button>
             <button className="btn-ghost ring-1 ring-black/10" disabled={!layers.length || working} onClick={() => saveDesign("download")}><Download className="size-4" /> Tải ảnh xem trước</button>

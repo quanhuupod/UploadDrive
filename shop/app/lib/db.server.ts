@@ -115,6 +115,16 @@ function migrate(db: DatabaseSync) {
     consent_media: "INTEGER DEFAULT 0",
     consent_marketing: "INTEGER DEFAULT 0",
   });
+  addColumns(db, "products", {
+    print_area: "TEXT DEFAULT ''",
+    print_px: "INTEGER DEFAULT 2400",
+  });
+  addColumns(db, "designs", {
+    print_image: "TEXT DEFAULT ''",
+    print_size: "TEXT DEFAULT ''",
+    assets: "TEXT DEFAULT '[]'",
+    layers: "TEXT DEFAULT '[]'",
+  });
   addColumns(db, "customers", {
     email: "TEXT DEFAULT ''",
     birth_date: "TEXT DEFAULT ''",

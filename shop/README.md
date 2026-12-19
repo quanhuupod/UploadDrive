@@ -56,6 +56,10 @@ Trang quản trị: http://localhost:5173/admin. Ở chế độ dev, mật kh�
 **Quản trị (`/admin`)**
 - Tổng quan doanh thu, đơn hàng (lọc, tìm, đổi trạng thái, xác nhận thanh toán).
 - Sản phẩm: nhiều ảnh, kéo đổi thứ tự, trình tạo trường cá nhân hoá, bật Studio.
+- Studio cho từng sản phẩm: vẽ **vùng in** trên ảnh sản phẩm (kéo chuột hoặc nhập %) và chọn bề ngang file in (px).
+  Khách chỉ đặt in được khi mọi lớp nằm trong vùng in. Mỗi thiết kế lưu 3 thứ: ảnh xem trước, **file in PNG nền trong suốt**
+  (chỉ phần trong vùng in, dựng từ ảnh gốc), và **ảnh gốc** khách tải lên. Tải ở chi tiết đơn hoặc trang Thiết kế
+  (thư mục `uploads/print/` và `uploads/originals/`).
 - Danh mục, bộ sưu tập, dịp tặng, flash sale, combo, mã giảm giá.
 - Duyệt đánh giá và thiết kế của khách; cộng hoặc trừ xu cho khách.
 - Blog, trang chính sách, FAQ, cửa hàng, thông tin shop, bố cục trang chủ.

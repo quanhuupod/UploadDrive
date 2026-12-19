@@ -1,3 +1,4 @@
+import "./env.server.ts";
 import crypto from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";

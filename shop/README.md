@@ -69,7 +69,7 @@ Trang quản trị: http://localhost:5173/admin. Ở chế độ dev, mật kh�
 
 ## Biến môi trường
 
-Chép `.env.example` thành `.env`, hoặc đặt trực tiếp trên server:
+Chép `.env.example` thành `.env` (web tự đọc khi khởi động), hoặc đặt trực tiếp trên server. Biến đặt sẵn trong môi trường được ưu tiên hơn `.env`:
 
 | Biến | Ý nghĩa |
 | --- | --- |

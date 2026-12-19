@@ -9,9 +9,11 @@ import { createShopMcp } from "~/lib/mcp.server";
  * MCP_READONLY=1 → chỉ cho các công cụ đọc.
  */
 function authorized(request: Request) {
-  const token = process.env.MCP_TOKEN || "";
+  const token = (process.env.MCP_TOKEN || "").trim();
   if (token.length < 24) return "disabled" as const;
-  const got = (request.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
+  const header = request.headers.get("authorization") || "";
+  if (!/^Bearer\s+\S/i.test(header)) return "missing" as const;
+  const got = header.replace(/^Bearer\s+/i, "").trim();
   const a = crypto.createHash("sha256").update(got).digest();
   const b = crypto.createHash("sha256").update(token).digest();
   return crypto.timingSafeEqual(a, b) ? ("ok" as const) : ("denied" as const);
@@ -20,8 +22,11 @@ function authorized(request: Request) {
 async function handle(request: Request) {
   const auth = authorized(request);
   if (auth === "disabled") return Response.json({ error: "MCP chưa bật: đặt MCP_TOKEN (≥ 24 ký tự) rồi khởi động lại web" }, { status: 503 });
-  if (auth === "denied") {
-    return Response.json({ error: "Sai hoặc thiếu token" }, { status: 401, headers: { "WWW-Authenticate": 'Bearer realm="mcp"' } });
+  if (auth !== "ok") {
+    const error = auth === "missing"
+      ? "Thiếu token: không có header Authorization: Bearer <token>. Với Codex, kiểm tra biến MAMQUA_MCP_TOKEN đã có trong môi trường mở Codex chưa."
+      : "Sai token: token gửi lên không khớp MCP_TOKEN của web. So 4 ký tự cuối ở /admin/mcp.";
+    return Response.json({ error }, { status: 401, headers: { "WWW-Authenticate": 'Bearer realm="mcp"' } });
   }
   const siteUrl = (process.env.SITE_URL || new URL(request.url).origin).replace(/\/$/, "");
   const server = createShopMcp({ readOnly: process.env.MCP_READONLY === "1", siteUrl });

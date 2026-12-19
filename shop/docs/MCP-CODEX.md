@@ -5,12 +5,14 @@ xem đơn, sửa sản phẩm, duyệt mẫu thiết kế... bằng câu lệnh 
 
 ## 1. Bật MCP trên web
 
-Tạo token ngẫu nhiên (≥ 24 ký tự) và đặt vào biến môi trường `MCP_TOKEN`, rồi khởi động lại web:
+Tạo token ngẫu nhiên (≥ 24 ký tự) một lần, ghi vào `shop/.env` (hoặc biến môi trường `MCP_TOKEN`), rồi khởi động lại web:
 
 ```bash
-openssl rand -hex 24          # ví dụ: 3f9c...e1
+cd shop
+echo "MCP_TOKEN=$(openssl rand -hex 24)" >> .env
+grep MCP_TOKEN .env           # xem token để dán cho Codex
 # chạy thử ở máy
-MCP_TOKEN=<token> npm run dev
+npm run dev
 # chạy thật
 MCP_TOKEN=<token> SITE_URL=https://<tên-miền> ADMIN_PASSWORD=... SESSION_SECRET=... npm start
 ```
@@ -43,6 +45,30 @@ bearer_token_env_var = "MAMQUA_MCP_TOKEN"
 ```
 
 Muốn bỏ: `codex mcp remove mamqua`.
+
+## Lỗi 401 "Thiếu token" / "Sai token"
+
+Web đã chạy nhưng token Codex gửi lên không khớp. Kiểm tra theo thứ tự:
+
+1. **Token của web cố định chưa?** Ghi vào file `shop/.env` (web tự đọc file này khi khởi động), rồi chạy lại `npm run dev`:
+   ```bash
+   echo "MCP_TOKEN=$(openssl rand -hex 24)" >> .env
+   ```
+   Đừng tạo token mới bằng `$(openssl rand ...)` mỗi lần chạy web, vì token bên Codex sẽ thành sai.
+2. **So 4 ký tự cuối.** Vào `/admin/mcp`, ô Trạng thái ghi `Token: …abcd (48 ký tự)`. Trong terminal mở Codex chạy:
+   ```bash
+   echo "…${MAMQUA_MCP_TOKEN: -4} (${#MAMQUA_MCP_TOKEN} ký tự)"
+   ```
+   Hai kết quả phải giống nhau. Kết quả trống là Codex không thấy biến:
+   biến chỉ có trong terminal đã `export`, còn Codex app / IDE không đọc `~/.zshrc`.
+   Lưu ý `codex mcp list` vẫn hiện `Bearer token` kể cả khi biến chưa có.
+3. **Cách chắc ăn nhất (chạy ở máy):** ghi token thẳng vào `~/.codex/config.toml` thay cho biến môi trường:
+   ```toml
+   [mcp_servers.mamqua]
+   url = "http://localhost:5173/mcp"
+   http_headers = { Authorization = "Bearer <token trong MCP_TOKEN>" }
+   ```
+   File này chỉ nằm trên máy bạn; đừng chia sẻ hay commit.
 
 ## Xem trong admin
 

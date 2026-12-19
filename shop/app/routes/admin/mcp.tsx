@@ -14,13 +14,15 @@ export const meta = () => [{ title: "MCP / Codex | Quản trị" }];
 
 export async function loader({ request }: Route.LoaderArgs) {
   await requireAdmin(request);
-  const token = process.env.MCP_TOKEN || "";
+  const token = (process.env.MCP_TOKEN || "").trim();
   const site = (process.env.SITE_URL || new URL(request.url).origin).replace(/\/$/, "");
   const tool = new URL(request.url).searchParams.get("tool") || "";
   return {
     enabled: token.length >= 24,
     tokenTooShort: token.length > 0 && token.length < 24,
     readOnly: process.env.MCP_READONLY === "1",
+    // chỉ 4 ký tự cuối để đối chiếu với token bên Codex, không lộ token
+    tokenHint: token.length >= 24 ? `…${token.slice(-4)} (${token.length} ký tự)` : "",
     url: `${site}/mcp`,
     siteUrlSet: !!process.env.SITE_URL,
     tools: describeTools(),
@@ -83,6 +85,7 @@ export default function AdminMcp({ loaderData: d, actionData }: Route.ComponentP
               Tạo bằng <code className="rounded bg-black/5 px-1">openssl rand -hex 24</code>, đặt vào biến môi trường <code className="rounded bg-black/5 px-1">MCP_TOKEN</code> rồi khởi động lại web.
             </p>
           )}
+          {d.enabled && <p className="mt-2 text-xs text-black/60">Token: <code className="rounded bg-black/5 px-1">{d.tokenHint}</code></p>}
           {d.enabled && !d.readOnly && <p className="mt-2 text-xs text-black/60">Codex xem và sửa được. Đặt <code className="rounded bg-black/5 px-1">MCP_READONLY=1</code> nếu chỉ muốn cho xem.</p>}
         </div>
         <div className="card p-4">
@@ -104,6 +107,15 @@ export default function AdminMcp({ loaderData: d, actionData }: Route.ComponentP
         <div className="flex items-center gap-2 font-semibold"><Bot className="size-5 text-brand-500" /> Kết nối Codex</div>
         <p className="text-sm text-black/60">Chạy trong terminal trên máy có Codex. Token là giá trị <code className="rounded bg-black/5 px-1">MCP_TOKEN</code> đặt cho web (trang này không hiện token để tránh lộ).</p>
         <CopyBlock text={codex} />
+        <details className="text-sm">
+          <summary className="cursor-pointer text-black/60">Bị lỗi 401 “Thiếu / Sai token”?</summary>
+          <div className="mt-2 grid gap-2 text-xs text-black/70">
+            <p>So 4 ký tự cuối: trong terminal mở Codex chạy lệnh dưới, kết quả phải trùng <code className="rounded bg-black/5 px-1">{d.tokenHint || "…"}</code>. Trống = Codex không thấy biến (mở Codex từ terminal khác, hoặc từ app / IDE không đọc ~/.zshrc).</p>
+            <CopyBlock text={`echo "…\${MAMQUA_MCP_TOKEN: -4} (\${#MAMQUA_MCP_TOKEN} ký tự)"`} />
+            <p>Không muốn dùng biến môi trường: ghi thẳng token vào ~/.codex/config.toml (file chỉ nằm trên máy bạn, đừng chia sẻ):</p>
+            <CopyBlock text={`[mcp_servers.mamqua]\nurl = "${d.url}"\nhttp_headers = { Authorization = "Bearer <token trong MCP_TOKEN>" }`} />
+          </div>
+        </details>
         <details className="text-sm">
           <summary className="cursor-pointer text-black/60">Hoặc sửa tay file ~/.codex/config.toml</summary>
           <div className="mt-2"><CopyBlock text={toml} /></div>

@@ -1,3 +1,4 @@
+import "./env.server.ts";
 import { createCookieSessionStorage, redirect } from "react-router";
 import crypto from "node:crypto";
 import { get, run, json } from "./db.server";

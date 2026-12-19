@@ -190,7 +190,7 @@ export default function Studio({ loaderData: { products, selected } }: Route.Com
             {products.map((p) => (
               <Link key={p.id} to={`/studio?product=${p.slug}`} preventScrollReset className={cn("flex w-40 shrink-0 items-center gap-2 rounded-xl p-2 lg:w-auto", selected?.id === p.id ? "bg-brand-50 ring-2 ring-brand-400" : "hover:bg-black/5")}>
                 <img src={productImage(p.images)} alt="" className="size-12 rounded-lg object-cover" />
-                <div className="min-w-0 text-xs"><div className="line-clamp-2 font-medium">{p.name}</div><div className="text-brand-600">{vnd(p.finalPrice)}</div></div>
+                <div className="min-w-0 text-xs"><div className="font-medium break-words">{p.name}</div><div className="text-brand-600">{vnd(p.finalPrice)}</div></div>
               </Link>
             ))}
             {!products.length && <p className="p-2 text-sm text-black/50">Chưa có sản phẩm hỗ trợ Studio (bật “Studio” trong admin).</p>}
@@ -307,7 +307,7 @@ export default function Studio({ loaderData: { products, selected } }: Route.Com
           )}
 
           <div className="card order-5 grid gap-2 p-4 lg:order-none">
-            {selected && <div className="flex justify-between text-sm"><span className="line-clamp-1">{selected.name}</span><b className="text-brand-600">{vnd(selected.finalPrice)}</b></div>}
+            {selected && <div className="flex justify-between gap-3 text-sm"><span className="min-w-0">{selected.name}</span><b className="text-brand-600">{vnd(selected.finalPrice)}</b></div>}
             <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={share} onChange={(e) => setShare(e.target.checked)} className="accent-brand-500" /><Share2 className="size-4" /> Chia sẻ lên trang Cộng đồng</label>
             <button className="btn-primary !py-3" disabled={!selected || !layers.length || working} onClick={() => saveDesign("cart")}>
               {working ? <Loader2 className="size-4 animate-spin" /> : <ShoppingBag className="size-4" />} Đặt in thiết kế này

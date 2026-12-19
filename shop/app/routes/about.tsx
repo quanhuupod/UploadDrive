@@ -146,7 +146,7 @@ function Hero({ brand }: { brand: string }) {
 
       <div className="container-x relative max-w-5xl py-20 text-center sm:py-28">
         <span data-rv="" className="chip"><Sparkles className="size-3.5" /> Về {brand} · Chuyện của tụi mình</span>
-        <h1 data-rv="1" className="mx-auto mt-6 max-w-3xl font-display text-5xl leading-[1.05] font-extrabold sm:text-7xl">
+        <h1 data-rv="1" className="mx-auto mt-6 max-w-3xl font-display text-5xl leading-[1.15] font-extrabold sm:text-7xl">
           Được tặng quà thì{" "}
           <span className="relative inline-block text-brand-500">
             sướng.
@@ -337,8 +337,8 @@ function ChapterThree() {
             {yours.map((y, i) => (
               <li key={y.k} className="flex items-end gap-2">
                 <span className="shrink-0 text-black/60">{y.k}</span>
-                <span className="relative min-h-7 flex-1 border-b-2 border-dashed border-ink">
-                  <span data-rv="" style={{ transitionDelay: `${0.5 + i * 0.3}s` }} className="absolute bottom-0.5 left-2 font-display text-lg font-bold whitespace-nowrap text-brand-700">{y.v}</span>
+                <span className="min-h-7 min-w-0 flex-1 border-b-2 border-dashed border-ink pb-0.5 pl-2">
+                  <span data-rv="" style={{ transitionDelay: `${0.5 + i * 0.3}s` }} className="block font-display text-lg leading-snug font-bold text-brand-700">{y.v}</span>
                 </span>
               </li>
             ))}

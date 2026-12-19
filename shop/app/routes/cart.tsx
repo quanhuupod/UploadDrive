@@ -91,7 +91,7 @@ function Line({ l }: { l: Route.ComponentProps["loaderData"]["pricing"]["lines"]
           {Object.entries(l.options).map(([k, v]) => (
             <div key={k} className="flex gap-1">
               <dt>{labels[k]?.label || k}:</dt>
-              <dd className="truncate font-medium text-ink">
+              <dd className="min-w-0 font-medium break-words text-ink">
                 {labels[k]?.type === "image" ? <a href={v} target="_blank" rel="noreferrer" className="underline">xem ảnh</a> : labels[k]?.type === "color" ? <span className="inline-block size-3 rounded-full align-middle ring-1 ring-black/10" style={{ background: v }} /> : v}
               </dd>
             </div>

@@ -50,10 +50,10 @@ export function Listing({
   return (
     <div className="container-x">
       <Breadcrumb items={crumbs} />
-      <div className={cn("mb-6 overflow-hidden rounded-3xl", image ? "relative bg-ink text-white" : "")}>
+      <div className={cn("mb-6 rounded-3xl", image ? "relative overflow-hidden bg-ink text-white" : "")}>
         {image && <img src={image} alt="" className="absolute inset-0 size-full object-cover opacity-40" />}
         <div className={cn("relative", image && "p-6 sm:p-10")}>
-          <h1 className="font-display text-3xl font-extrabold sm:text-4xl">{title}</h1>
+          <h1 className="font-display text-3xl font-extrabold leading-tight sm:text-4xl">{title}</h1>
           {description && <p className={cn("mt-2 max-w-2xl", image ? "text-white/80" : "text-black/60")}>{description}</p>}
         </div>
       </div>

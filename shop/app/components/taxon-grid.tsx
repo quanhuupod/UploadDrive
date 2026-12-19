@@ -12,10 +12,10 @@ export function TaxonGrid({ title, description, items, base }: { title: string; 
         {items.map((t) => (
           <Link key={t.id} to={`${base}/${t.slug}`} className="group relative aspect-[4/5] overflow-hidden rounded-3xl bg-brand-50">
             <img src={t.image || "/placeholder/product.svg"} alt={t.name} loading="lazy" className="size-full object-cover transition group-hover:scale-105" />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20" />
             <div className="absolute inset-x-4 bottom-4 text-white">
               <div className="font-display text-xl font-bold">{t.name}</div>
-              {t.description && <div className="line-clamp-2 text-xs text-white/80">{t.description}</div>}
+              {t.description && <div className="text-xs leading-snug text-white/85">{t.description}</div>}
             </div>
           </Link>
         ))}

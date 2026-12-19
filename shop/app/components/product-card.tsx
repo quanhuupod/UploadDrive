@@ -32,7 +32,7 @@ export function ProductCard({ p, className }: { p: Product; className?: string }
         <Heart className={cn("size-4", liked ? "fill-brand-500 text-brand-500" : "text-black/50")} />
       </button>
       <div className="flex flex-1 flex-col gap-1 p-3">
-        <Link to={`/p/${p.slug}`} className="line-clamp-2 text-sm font-medium leading-snug hover:text-brand-600">{p.name}</Link>
+        <Link to={`/p/${p.slug}`} title={p.name} className="text-sm font-medium leading-snug hover:text-brand-600">{p.name}</Link>
         <div className="mt-auto flex flex-wrap items-baseline gap-x-2 pt-1">
           <span className="font-bold text-brand-600">{vnd(p.finalPrice)}</span>
           {compare > p.finalPrice && <span className="text-xs text-black/40 line-through">{vnd(compare)}</span>}

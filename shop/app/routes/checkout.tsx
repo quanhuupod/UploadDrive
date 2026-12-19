@@ -359,7 +359,7 @@ export default function Checkout({ loaderData, actionData }: Route.ComponentProp
                     <div className="min-w-0 flex-1 text-sm">
                       <div className="line-clamp-2 font-medium">{l.product.name}</div>
                       {l.design && <div className="text-xs text-brand-600">Thiết kế riêng từ Studio</div>}
-                      {opts.length > 0 && <div className="truncate text-xs text-black/50">{opts.join(" · ")}</div>}
+                      {opts.length > 0 && <div className="text-xs break-words text-black/50">{opts.join(" · ")}</div>}
                     </div>
                     <div className="text-sm font-semibold whitespace-nowrap">{vnd(l.lineTotal)}</div>
                   </li>

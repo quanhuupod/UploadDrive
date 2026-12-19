@@ -548,7 +548,7 @@ function FinalCta() {
         <i key={k.c} aria-hidden style={{ animationDelay: k.d, animationDuration: "6s" }} className={cn("absolute size-3.5 rounded-[3px] border-2 border-cream/80 motion-safe:animate-bob", k.c)} />
       ))}
       <div className="container-x relative max-w-3xl">
-        <h2 data-rv="" className="font-display text-4xl leading-tight font-extrabold sm:text-5xl">Một món quà nhỏ, cho một người chẳng nhỏ chút nào.</h2>
+        <h2 data-rv="" className="font-display text-4xl text-white leading-tight font-extrabold sm:text-5xl">Một món quà nhỏ, cho một người chẳng nhỏ chút nào.</h2>
         <div data-rv="2" className="mt-8 flex flex-wrap justify-center gap-3">
           <Link to="/studio" className="btn-primary px-7 py-3 text-base transition hover:-translate-y-0.5">Bắt đầu làm quà <ArrowRight className="size-4" /></Link>
           <Link to="/products" className="btn border border-white/30 px-7 py-3 text-base text-white hover:bg-white/10">Xem sản phẩm</Link>

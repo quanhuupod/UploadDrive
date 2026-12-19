@@ -179,7 +179,18 @@ export default function ProductPage({ loaderData, actionData }: Route.ComponentP
     }, 200);
     return () => { alive = false; clearTimeout(t); };
   }, [hasPreview, galleryOff, optsSig]);
-  const dock = hasPreview && galleryOff && !dockHidden;
+  // Chỉ ghim khi khách đang thao tác ở khối cá nhân hoá (đã chạm/nhập vào và khối đó còn trên màn hình)
+  const panelRef = useRef<HTMLDivElement>(null);
+  const [touched, setTouched] = useState(false);
+  const [panelOn, setPanelOn] = useState(false);
+  useEffect(() => {
+    const el = panelRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => setPanelOn(e.isIntersecting), { rootMargin: "-40% 0px 0px 0px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  const dock = hasPreview && touched && panelOn && galleryOff && !dockHidden;
   const dockScroll = useRef<HTMLDivElement>(null);
   useEffect(() => {
     // phóng to/thu nhỏ quanh tâm ảnh
@@ -314,7 +325,7 @@ export default function ProductPage({ loaderData, actionData }: Route.ComponentP
 
           <Form method="post" onSubmit={onSubmit} className={cn("mt-6 grid gap-4", dock && "max-sm:[&_input]:scroll-mt-[calc(var(--header-h)+min(34vh,280px)+1rem)] max-sm:[&_textarea]:scroll-mt-[calc(var(--header-h)+min(34vh,280px)+1rem)]")}>
             {p.personalization.length > 0 && (
-              <div className="grid gap-4 rounded-3xl bg-sky-50 p-4 ring-1 ring-sky-100 sm:p-5">
+              <div ref={panelRef} onFocusCapture={() => setTouched(true)} onPointerDownCapture={() => setTouched(true)} className="grid gap-4 rounded-3xl bg-sky-50 p-4 ring-1 ring-sky-100 sm:p-5">
                 <div className="flex items-start gap-3">
                   <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-white text-brand-500 shadow-sm"><Sparkles className="size-4" /></span>
                   <div>

@@ -1,6 +1,6 @@
 import { data, Form, Link, redirect, useFetcher, useNavigation, useSubmit } from "react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Check, Eye, ImagePlus, Loader2, Minus, Plus, RefreshCw, ShieldCheck, ShoppingBag, Sparkles, Truck, Zap } from "lucide-react";
+import { Check, Eye, ImagePlus, Loader2, Minus, Plus, RefreshCw, ShieldCheck, ShoppingBag, Sparkles, Truck, X, Zap } from "lucide-react";
 import crypto from "node:crypto";
 import type { Route } from "./+types/product";
 import {
@@ -164,17 +164,28 @@ export default function ProductPage({ loaderData, actionData }: Route.ComponentP
     io.observe(el);
     return () => io.disconnect();
   }, [hasPreview]);
-  // Khung xem trước thu nhỏ (mobile): cập nhật theo nội dung khách nhập khi ảnh lớn đã khuất
+  // Mobile: khi ảnh lớn đã khuất, ghim ảnh xem trước ở trên cùng (dưới header), cập nhật theo nội dung khách nhập.
+  // Bấm × để ẩn; nhập/chọn gì mới thì hiện lại. +/− để phóng to xem chi tiết.
   const [mini, setMini] = useState("");
+  const [dockHidden, setDockHidden] = useState(false);
+  const [zoom, setZoom] = useState(1);
   const optsSig = JSON.stringify(opts);
+  useEffect(() => { setDockHidden(false); }, [optsSig]);
   useEffect(() => {
     if (!hasPreview || !galleryOff) return;
     let alive = true;
     const t = setTimeout(() => {
-      preview.current?.snapshot(320).then((u) => alive && setMini(u)).catch(() => {});
-    }, 250);
+      preview.current?.snapshot(640).then((u) => alive && setMini(u)).catch(() => {});
+    }, 200);
     return () => { alive = false; clearTimeout(t); };
   }, [hasPreview, galleryOff, optsSig]);
+  const dock = hasPreview && galleryOff && !dockHidden;
+  const dockScroll = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    // phóng to/thu nhỏ quanh tâm ảnh
+    const el = dockScroll.current;
+    if (el) el.scrollTo({ left: (el.scrollWidth - el.clientWidth) / 2, top: (el.scrollHeight - el.clientHeight) / 2 });
+  }, [zoom]);
   const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     if (!hasPreview) return; // không có gì để xem trước → gửi form như bình thường
     // còn thiếu ô bắt buộc → để server báo lỗi, chưa cần dựng file in
@@ -301,7 +312,7 @@ export default function ProductPage({ loaderData, actionData }: Route.ComponentP
           </div>
           {p.short && <p className="mt-4 text-black/70">{p.short}</p>}
 
-          <Form method="post" onSubmit={onSubmit} className="mt-6 grid gap-4">
+          <Form method="post" onSubmit={onSubmit} className={cn("mt-6 grid gap-4", dock && "max-sm:[&_input]:scroll-mt-[calc(var(--header-h)+min(34vh,280px)+1rem)] max-sm:[&_textarea]:scroll-mt-[calc(var(--header-h)+min(34vh,280px)+1rem)]")}>
             {p.personalization.length > 0 && (
               <div className="grid gap-4 rounded-3xl bg-sky-50 p-4 ring-1 ring-sky-100 sm:p-5">
                 <div className="flex items-start gap-3">
@@ -328,16 +339,26 @@ export default function ProductPage({ loaderData, actionData }: Route.ComponentP
                 <button type="button" className="p-2.5" onClick={() => setQty(Math.min(99, qty + 1))} aria-label="Tăng"><Plus className="size-4" /></button>
               </div>
             </div>
-            {hasPreview && galleryOff && (
-              <button
-                type="button"
-                onClick={() => { setView("preview"); galleryRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }); }}
-                aria-label="Xem ảnh xem trước lớn"
-                className="fixed bottom-[8.5rem] right-3 z-20 w-24 overflow-hidden rounded-2xl bg-white shadow-xl ring-2 ring-brand-300 sm:hidden"
-              >
-                {mini ? <img src={mini} alt="Ảnh xem trước" className="aspect-square w-full object-cover" /> : <span className="grid aspect-square w-full place-items-center bg-sky-50"><Loader2 className="size-5 animate-spin text-brand-500" /></span>}
-                <span className="flex items-center justify-center gap-1 bg-ink py-1 text-[10px] font-bold text-white"><Eye className="size-3" /> Xem lớn</span>
-              </button>
+            {dock && (
+              <div className="fixed inset-x-0 top-[var(--header-h)] z-20 border-b border-line bg-white shadow-lg shadow-black/5 sm:hidden">
+                <div ref={dockScroll} className="no-scrollbar relative mx-auto h-[min(34vh,280px)] overflow-auto overscroll-contain">
+                  <div className="flex min-h-full min-w-full items-center justify-center p-2" style={{ width: `${zoom * 100}%`, height: `${zoom * 100}%` }}>
+                    {mini ? (
+                      <img src={mini} alt="Ảnh xem trước" className="aspect-square h-full max-w-none rounded-2xl object-contain" />
+                    ) : (
+                      <Loader2 className="size-6 animate-spin text-brand-500" />
+                    )}
+                  </div>
+                </div>
+                <button type="button" onClick={() => { setDockHidden(true); setZoom(1); }} aria-label="Ẩn ảnh xem trước"
+                  className="absolute right-2 top-2 grid size-8 place-items-center rounded-full bg-white/90 text-black/60 shadow ring-1 ring-black/5"><X className="size-4" /></button>
+                <div className="absolute bottom-2 right-2 grid overflow-hidden rounded-xl bg-white shadow ring-1 ring-black/5">
+                  <button type="button" onClick={() => setZoom((z) => Math.min(3, z + 0.5))} disabled={zoom >= 3} aria-label="Phóng to" className="grid size-8 place-items-center border-b border-black/5 disabled:opacity-30"><Plus className="size-4" /></button>
+                  <button type="button" onClick={() => setZoom((z) => Math.max(1, z - 0.5))} disabled={zoom <= 1} aria-label="Thu nhỏ" className="grid size-8 place-items-center disabled:opacity-30"><Minus className="size-4" /></button>
+                </div>
+                <button type="button" onClick={() => { setView("preview"); galleryRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }); }}
+                  className="absolute bottom-2 left-2 flex items-center gap-1 rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-semibold text-ink shadow ring-1 ring-black/5"><Eye className="size-3.5" /> Chỉnh vị trí</button>
+              </div>
             )}
             <div className="fixed inset-x-0 bottom-16 z-20 flex gap-2 border-t border-black/5 bg-white p-3 sm:static sm:border-0 sm:bg-transparent sm:p-0">
               <button name="intent" value="cart" className="btn-outline flex-1 whitespace-nowrap !px-3 !py-3" disabled={working}>

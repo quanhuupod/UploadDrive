@@ -1,9 +1,8 @@
 import { Link } from "react-router";
-import { Heart, Zap } from "lucide-react";
+import { Heart, Star, Zap } from "lucide-react";
 import type { Product } from "~/lib/models.server";
 import { cn, discountPercent, productImage, vnd } from "~/lib/format";
 import { useLocalList, WISHLIST_KEY } from "./local-list";
-import { Stars } from "./stars";
 
 export function ProductCard({ p, className, query = "" }: { p: Product; className?: string; query?: string }) {
   const wish = useLocalList(WISHLIST_KEY);
@@ -33,14 +32,17 @@ export function ProductCard({ p, className, query = "" }: { p: Product; classNam
       </button>
       <div className="flex flex-1 flex-col gap-1 px-1 pt-3">
         <Link to={`/p/${p.slug}${query}`} title={p.name} className="line-clamp-2 text-[13px] font-semibold leading-snug text-ink-dark hover:text-brand-600">{p.name}</Link>
-        <div className="mt-auto flex flex-wrap items-baseline gap-x-2 pt-1">
+        <div className="mt-auto flex flex-wrap items-baseline gap-x-1.5 pt-0.5">
           <span className="font-display text-[17px] font-extrabold text-ink">{vnd(p.finalPrice)}</span>
           {compare > p.finalPrice && <span className="text-xs text-black/40 line-through">{vnd(compare)}</span>}
         </div>
-        <div className="flex items-center gap-1.5 text-xs text-black/50">
-          {p.ratingCount > 0 && <><Stars value={p.rating} size={12} /><span>({p.ratingCount})</span></>}
-          {p.sold > 0 && <span className="ml-auto">Đã bán {p.sold >= 1000 ? `${(p.sold / 1000).toFixed(1)}k` : p.sold}</span>}
-        </div>
+        {(p.ratingCount > 0 || p.sold > 0) && (
+          <div className="flex items-center gap-1 whitespace-nowrap text-[11px] leading-none text-black/45">
+            {p.ratingCount > 0 && <><Star className="size-3 fill-amber-400 text-amber-400" /><span className="font-semibold text-black/60">{Number(p.rating).toFixed(1)}</span></>}
+            {p.ratingCount > 0 && p.sold > 0 && <span className="text-black/20">|</span>}
+            {p.sold > 0 && <span>Đã bán {p.sold >= 1000 ? `${(p.sold / 1000).toFixed(1)}k` : p.sold}</span>}
+          </div>
+        )}
       </div>
     </div>
   );

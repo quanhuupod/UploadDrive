@@ -89,3 +89,6 @@
 @media (prefers-reduced-motion: reduce) {
   .rv-on [data-rv] { opacity: 1; transform: none; transition: none; }
 }
+
+/* Chiều cao header dính; JS cập nhật số đo thật (xem store-layout.tsx) */
+:root { --header-h: 6.5rem; }

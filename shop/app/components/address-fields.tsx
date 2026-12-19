@@ -35,6 +35,12 @@ export function Combobox({
     document.addEventListener("mousedown", close);
     return () => document.removeEventListener("mousedown", close);
   }, [open]);
+  // Mobile: thanh "Đặt hàng" cố định ở đáy sẽ che phần dưới danh sách → cuộn ô chọn lên gần đầu màn hình
+  useEffect(() => {
+    if (!open || !box.current) return;
+    const r = box.current.getBoundingClientRect();
+    if (r.bottom + 330 > window.innerHeight - 90) box.current.scrollIntoView({ block: "start", behavior: "smooth" });
+  }, [open]);
   useEffect(() => setActive(0), [q, open]);
   useEffect(() => {
     list.current?.children[active]?.scrollIntoView({ block: "nearest" });
@@ -47,7 +53,7 @@ export function Combobox({
   };
 
   return (
-    <div ref={box} className="relative">
+    <div ref={box} className="relative scroll-mt-[calc(var(--header-h)+3.5rem)]">
       <input type="hidden" name={name} value={value} />
       <button
         id={id}
@@ -81,7 +87,7 @@ export function Combobox({
               aria-label="Tìm kiếm"
             />
           </div>
-          <ul ref={list} id={listId} role="listbox" className="max-h-64 overflow-y-auto py-1 text-sm">
+          <ul ref={list} id={listId} role="listbox" className="max-h-[min(16rem,40dvh)] overflow-y-auto py-1 text-sm">
             {value && (
               <li>
                 <button type="button" onClick={() => pick("")} className="flex w-full items-center gap-2 px-3 py-2 text-black/50 hover:bg-black/5">

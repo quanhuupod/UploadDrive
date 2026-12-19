@@ -236,7 +236,7 @@ export default function Studio({ loaderData: { products, selected } }: Route.Com
         {/* Công cụ */}
         {/* Trên mobile: "contents" để nút công cụ nằm trên khung, phần chỉnh sửa nằm dưới */}
         <aside className="contents lg:grid lg:h-fit lg:gap-4">
-          <div className="card sticky top-[5.75rem] z-10 order-2 grid grid-cols-3 gap-2 p-2 sm:p-3 lg:static lg:order-none">
+          <div className="card sticky top-[calc(var(--header-h)+0.5rem)] z-10 order-2 grid grid-cols-3 gap-2 p-2 sm:p-3 lg:static lg:order-none">
             <button className="btn-ghost w-full flex-col !gap-1 !rounded-2xl !px-1 !py-3 text-xs ring-1 ring-black/10" onClick={() => add({ type: "text", text: "Tên của bạn", font: "Pacifico", color: "#3a2c28", scale: 0.09, stroke: true })}>
               <Type className="size-5" />Thêm chữ
             </button>

@@ -1,5 +1,6 @@
 import { Form, Link, NavLink, Outlet, useLocation, useRouteLoaderData } from "react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   ChevronDown, Gift, Heart, Home, LayoutGrid, Mail, MapPin, Menu, Palette, Phone,
   Search, ShoppingBag, Truck, User, X,
@@ -59,8 +60,20 @@ function Header({ data }: { data: Route.ComponentProps["loaderData"] }) {
   const [open, setOpen] = useState(false);
   const loc = useLocation();
   useEffect(() => setOpen(false), [loc.pathname, loc.search]);
+  // Đo chiều cao header thật (thanh thông báo có thể xuống 2 dòng trên mobile)
+  // để các thanh dính bên dưới (tab thanh toán, thanh công cụ Studio…) không bị header che.
+  const ref = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const set = () => document.documentElement.style.setProperty("--header-h", `${el.offsetHeight}px`);
+    set();
+    const ro = new ResizeObserver(set);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
   return (
-    <header className="sticky top-0 z-30 bg-cream">
+    <header ref={ref} className="sticky top-0 z-30 bg-cream">
       {brand.announcement && (
         <div className="bg-brand-500 px-4 py-1.5 text-center text-xs leading-snug font-medium text-balance text-white">{brand.announcement}</div>
       )}
@@ -109,7 +122,8 @@ function Header({ data }: { data: Route.ComponentProps["loaderData"] }) {
           </Link>
         </div>
       </nav>
-      {open && (
+      {/* Gắn thẳng vào <body>: nằm trong header (sticky z-30) thì thanh điều hướng dưới đáy và nút chat sẽ đè lên menu */}
+      {open && createPortal(
         <div className="fixed inset-0 z-50 lg:hidden">
           <div className="absolute inset-0 bg-black/40" onClick={() => setOpen(false)} />
           <aside className="absolute inset-y-0 left-0 w-[85%] max-w-sm overflow-y-auto bg-white p-5">
@@ -126,7 +140,8 @@ function Header({ data }: { data: Route.ComponentProps["loaderData"] }) {
               ))}
             </div>
           </aside>
-        </div>
+        </div>,
+        document.body,
       )}
     </header>
   );

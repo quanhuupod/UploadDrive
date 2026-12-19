@@ -93,7 +93,7 @@ export default function About({ loaderData: { brand, html } }: Route.ComponentPr
 function Chapter({ no, label, title, children, tone = "cream", id }: { no: string; label: string; title: React.ReactNode; children: React.ReactNode; tone?: "cream" | "white" | "brand" | "mint"; id?: string }) {
   const bg = { cream: "bg-cream", white: "bg-white", brand: "bg-brand-50", mint: "bg-mint-100/60" }[tone];
   return (
-    <section id={id} className={cn(bg, "scroll-mt-20 py-16 sm:py-24")}>
+    <section id={id} className={cn(bg, "scroll-mt-[var(--header-h)] py-16 sm:py-24")}>
       <div className="container-x max-w-5xl">
         <p data-rv="" className="flex items-center gap-3 text-xs font-bold uppercase tracking-[.2em] text-brand-600">
           <span className="h-0.5 w-8 rounded bg-current" /> Chương {no} · {label}

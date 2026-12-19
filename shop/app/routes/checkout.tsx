@@ -236,7 +236,7 @@ export default function Checkout({ loaderData, actionData }: Route.ComponentProp
 
         <div className="grid content-start gap-5">
           {/* ---------- Địa chỉ ---------- */}
-          <section id="dia-chi" className="card scroll-mt-36 grid gap-4 p-5 sm:grid-cols-2 sm:p-6">
+          <section id="dia-chi" className="card scroll-mt-[calc(var(--header-h)+3.5rem)] grid gap-4 p-5 sm:grid-cols-2 sm:p-6">
             <h2 className="flex items-center gap-2 text-lg font-bold sm:col-span-2"><MapPin className="size-5 text-brand-500" /> Thông tin nhận hàng</h2>
             {!customer && (
               <p className="rounded-xl bg-brand-50 px-3 py-2 text-sm sm:col-span-2">
@@ -296,7 +296,7 @@ export default function Checkout({ loaderData, actionData }: Route.ComponentProp
           </section>
 
           {/* ---------- Thanh toán ---------- */}
-          <section id="thanh-toan" className="card scroll-mt-36 grid gap-3 p-5 sm:p-6">
+          <section id="thanh-toan" className="card scroll-mt-[calc(var(--header-h)+3.5rem)] grid gap-3 p-5 sm:p-6">
             <h2 className="flex items-center gap-2 text-lg font-bold"><Wallet className="size-5 text-brand-500" /> Hình thức thanh toán</h2>
             <PayOption
               value="bank" current={payment} onChange={choosePayment} icon={<Landmark className="size-5" />}
@@ -342,7 +342,7 @@ export default function Checkout({ loaderData, actionData }: Route.ComponentProp
         </div>
 
         {/* ---------- Đơn hàng ---------- */}
-        <aside id="don-hang" className="scroll-mt-36 lg:sticky lg:top-32 lg:h-fit">
+        <aside id="don-hang" className="scroll-mt-[calc(var(--header-h)+3.5rem)] lg:sticky lg:top-[calc(var(--header-h)+1rem)] lg:h-fit">
           <div className="card p-5 sm:p-6">
             <h2 className="flex items-center gap-2 text-lg font-bold"><Package className="size-5 text-brand-500" /> Đơn hàng ({p.qty})</h2>
             <ul className="mt-4 grid max-h-80 gap-3 overflow-y-auto pr-1">
@@ -721,7 +721,7 @@ function MobileTabs() {
     return () => io.disconnect();
   }, []);
   return (
-    <nav aria-label="Các mục thanh toán" className="sticky top-[5.25rem] z-20 -mx-4 mb-4 flex gap-1 border-b border-black/5 bg-cream/95 px-4 py-2 backdrop-blur sm:-mx-6 sm:px-6 lg:hidden">
+    <nav aria-label="Các mục thanh toán" className="sticky top-[var(--header-h)] z-20 -mx-4 mb-4 flex gap-1 border-b border-black/5 bg-cream/95 px-4 py-2 backdrop-blur sm:-mx-6 sm:px-6 lg:hidden">
       {TABS.map((t, i) => (
         <a key={t.id} href={`#${t.id}`} className={cn("flex flex-1 items-center justify-center gap-1.5 rounded-full py-1.5 text-sm font-semibold transition", active === t.id ? "bg-ink text-white" : "text-black/50")}>
           <span className={cn("grid size-5 place-items-center rounded-full text-[11px]", active === t.id ? "bg-white text-ink" : "bg-black/10")}>{i + 1}</span>

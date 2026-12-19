@@ -19,7 +19,7 @@ export function Summary({
         <Form method="post" action="/cart" className="mt-4 flex gap-2" preventScrollReset>
           <div className="relative flex-1">
             <Tag className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-black/40" />
-            <input name="code" defaultValue={voucher || ""} placeholder="Mã giảm giá" className="input !pl-9 uppercase" />
+            <input name="code" defaultValue={voucher || ""} placeholder="Nhập mã giảm giá" className="input !pl-9 uppercase placeholder:normal-case" />
           </div>
           <button name="intent" value="voucher" className="btn-dark">Áp dụng</button>
         </Form>

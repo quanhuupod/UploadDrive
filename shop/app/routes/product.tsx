@@ -164,6 +164,17 @@ export default function ProductPage({ loaderData, actionData }: Route.ComponentP
     io.observe(el);
     return () => io.disconnect();
   }, [hasPreview]);
+  // Khung xem trước thu nhỏ (mobile): cập nhật theo nội dung khách nhập khi ảnh lớn đã khuất
+  const [mini, setMini] = useState("");
+  const optsSig = JSON.stringify(opts);
+  useEffect(() => {
+    if (!hasPreview || !galleryOff) return;
+    let alive = true;
+    const t = setTimeout(() => {
+      preview.current?.snapshot(320).then((u) => alive && setMini(u)).catch(() => {});
+    }, 250);
+    return () => { alive = false; clearTimeout(t); };
+  }, [hasPreview, galleryOff, optsSig]);
   const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     if (!hasPreview) return; // không có gì để xem trước → gửi form như bình thường
     // còn thiếu ô bắt buộc → để server báo lỗi, chưa cần dựng file in
@@ -321,9 +332,11 @@ export default function ProductPage({ loaderData, actionData }: Route.ComponentP
               <button
                 type="button"
                 onClick={() => { setView("preview"); galleryRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }); }}
-                className="fixed bottom-[8.75rem] left-1/2 z-20 flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-ink px-4 py-2 text-sm font-semibold text-white shadow-lg sm:hidden"
+                aria-label="Xem ảnh xem trước lớn"
+                className="fixed bottom-[8.5rem] right-3 z-20 w-24 overflow-hidden rounded-2xl bg-white shadow-xl ring-2 ring-brand-300 sm:hidden"
               >
-                <Eye className="size-4" /> Xem ảnh xem trước
+                {mini ? <img src={mini} alt="Ảnh xem trước" className="aspect-square w-full object-cover" /> : <span className="grid aspect-square w-full place-items-center bg-sky-50"><Loader2 className="size-5 animate-spin text-brand-500" /></span>}
+                <span className="flex items-center justify-center gap-1 bg-ink py-1 text-[10px] font-bold text-white"><Eye className="size-3" /> Xem lớn</span>
               </button>
             )}
             <div className="fixed inset-x-0 bottom-16 z-20 flex gap-2 border-t border-black/5 bg-white p-3 sm:static sm:border-0 sm:bg-transparent sm:p-0">

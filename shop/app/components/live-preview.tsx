@@ -16,6 +16,8 @@ export type PreviewState = { count: number; outside: number };
 export type PreviewHandle = {
   /** Dựng ảnh xem trước + file in, tải lên server, trả về URL ảnh xem trước để gắn vào giỏ. */
   upload: (productId: number) => Promise<string>;
+  /** Ảnh nhỏ của bản xem trước hiện tại (data URL) — dùng cho khung xem trước thu nhỏ trên mobile. */
+  snapshot: (size?: number) => Promise<string>;
 };
 
 type Pos = { x: number; y: number; scale: number; rotate: number; base?: string };
@@ -207,6 +209,13 @@ export function LivePreview({
   }
 
   useImperativeHandle(ref, () => ({
+    async snapshot(size = 320) {
+      const big = await renderMockup();
+      const c = document.createElement("canvas");
+      c.width = c.height = size;
+      c.getContext("2d")!.drawImage(big, 0, 0, size, size);
+      return c.toDataURL("image/jpeg", 0.85);
+    },
     async upload(productId: number) {
       setActive(null);
       const mockup = await renderMockup();

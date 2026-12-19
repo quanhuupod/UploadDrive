@@ -26,9 +26,25 @@ function orderSummary(o: OrderRow) {
   };
 }
 
-export type McpOptions = { readOnly?: boolean; siteUrl?: string };
+export type McpOptions = { readOnly?: boolean; siteUrl?: string; log?: boolean };
+export type McpToolInfo = { name: string; title: string; description: string; write: boolean; destructive: boolean };
 
-export function createShopMcp({ readOnly = false, siteUrl = "" }: McpOptions = {}) {
+/** Ghi lại mỗi lần agent gọi công cụ (xem ở /admin/mcp); giữ 1000 dòng gần nhất. */
+function logCall(tool: string, args: unknown, ok: boolean, result: string, ms: number) {
+  try {
+    run("INSERT INTO mcp_log (tool, args, ok, result, ms) VALUES (?, ?, ?, ?, ?)", tool, JSON.stringify(args ?? {}).slice(0, 1000), ok ? 1 : 0, result.slice(0, 300), ms);
+    run("DELETE FROM mcp_log WHERE id <= (SELECT MAX(id) - 1000 FROM mcp_log)");
+  } catch { /* không để lỗi ghi log làm hỏng lệnh */ }
+}
+
+/** Danh sách công cụ (cho trang admin). */
+export function describeTools(): McpToolInfo[] {
+  const out: McpToolInfo[] = [];
+  createShopMcp({ log: false, collect: out });
+  return out;
+}
+
+export function createShopMcp({ readOnly = false, siteUrl = "", log = true, collect }: McpOptions & { collect?: McpToolInfo[] } = {}) {
   const server = new McpServer(
     { name: "mam-qua-shop", version: "1.0.0" },
     {
@@ -39,6 +55,25 @@ export function createShopMcp({ readOnly = false, siteUrl = "" }: McpOptions = {
         (readOnly ? " Máy chủ đang ở chế độ CHỈ ĐỌC." : ""),
     },
   );
+  // Bọc registerTool: ghi nhật ký mỗi lần gọi + gom danh sách công cụ
+  const register = server.registerTool.bind(server);
+  (server as any).registerTool = (name: string, cfg: any, cb: (...a: any[]) => any) => {
+    collect?.push({
+      name, title: cfg.title || name, description: cfg.description || "",
+      write: !cfg.annotations?.readOnlyHint, destructive: !!cfg.annotations?.destructiveHint,
+    });
+    return register(name, cfg, async (...a: any[]) => {
+      const t0 = Date.now();
+      try {
+        const r = await cb(...a);
+        if (log) logCall(name, a[0], !r?.isError, r?.isError ? String(r.content?.[0]?.text || "") : "", Date.now() - t0);
+        return r;
+      } catch (e) {
+        if (log) logCall(name, a[0], false, (e as Error).message, Date.now() - t0);
+        throw e;
+      }
+    });
+  };
   const abs = (u: string) => (u && u.startsWith("/") && siteUrl ? siteUrl + u : u);
   const RO = { readOnlyHint: true, openWorldHint: false } as const;
 

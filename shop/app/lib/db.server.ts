@@ -103,6 +103,9 @@ function migrate(db: DatabaseSync) {
     name TEXT NOT NULL, phone TEXT NOT NULL, province TEXT NOT NULL, ward TEXT NOT NULL,
     address TEXT NOT NULL, is_default INTEGER DEFAULT 0, created_at TEXT DEFAULT (datetime('now')));
   CREATE INDEX IF NOT EXISTS idx_addresses_customer ON addresses(customer_id);
+  CREATE TABLE IF NOT EXISTS mcp_log (
+    id INTEGER PRIMARY KEY, tool TEXT NOT NULL, args TEXT DEFAULT '', ok INTEGER DEFAULT 1,
+    result TEXT DEFAULT '', ms INTEGER DEFAULT 0, created_at TEXT DEFAULT (datetime('now')));
   `);
   // Cột thêm sau (DB cũ vẫn nâng cấp được)
   addColumns(db, "orders", {

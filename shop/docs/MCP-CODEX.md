@@ -44,6 +44,15 @@ bearer_token_env_var = "MAMQUA_MCP_TOKEN"
 
 Muốn bỏ: `codex mcp remove mamqua`.
 
+## Xem trong admin
+
+Vào **Admin → MCP / Codex** (`/admin/mcp`):
+
+- Trạng thái MCP (bật / tắt / chỉ đọc), địa chỉ kết nối, lệnh `codex mcp add` có sẵn để chép.
+- Danh sách công cụ Codex được dùng, đánh dấu Chỉ xem / Sửa / Sửa-xoá.
+- **Nhật ký**: mỗi lần Codex gọi công cụ (thời gian, công cụ, tham số, kết quả, lỗi), lọc theo công cụ, xoá nhật ký.
+  Giữ 1000 lượt gần nhất. Trang này không hiện token.
+
 ## 3. Hỏi Codex
 
 Mở `codex` rồi gõ, ví dụ:

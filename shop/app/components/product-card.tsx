@@ -1,5 +1,5 @@
 import { Link } from "react-router";
-import { Heart, Star, Zap } from "lucide-react";
+import { Heart, Zap } from "lucide-react";
 import type { Product } from "~/lib/models.server";
 import { cn, discountPercent, productImage, vnd } from "~/lib/format";
 import { useLocalList, WISHLIST_KEY } from "./local-list";
@@ -36,13 +36,6 @@ export function ProductCard({ p, className, query = "" }: { p: Product; classNam
           <span className="font-display text-[17px] font-extrabold text-ink">{vnd(p.finalPrice)}</span>
           {compare > p.finalPrice && <span className="text-xs text-black/40 line-through">{vnd(compare)}</span>}
         </div>
-        {(p.ratingCount > 0 || p.sold > 0) && (
-          <div className="flex items-center gap-1 whitespace-nowrap text-[11px] leading-none text-black/45">
-            {p.ratingCount > 0 && <><Star className="size-3 fill-amber-400 text-amber-400" /><span className="font-semibold text-black/60">{Number(p.rating).toFixed(1)}</span></>}
-            {p.ratingCount > 0 && p.sold > 0 && <span className="text-black/20">|</span>}
-            {p.sold > 0 && <span>Đã bán {p.sold >= 1000 ? `${(p.sold / 1000).toFixed(1)}k` : p.sold}</span>}
-          </div>
-        )}
       </div>
     </div>
   );

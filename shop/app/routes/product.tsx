@@ -345,7 +345,7 @@ export default function ProductPage({ loaderData, actionData }: Route.ComponentP
             )}
           </Form>
 
-          <div className="mt-6 grid grid-cols-3 gap-2 text-center text-[11px] leading-snug text-black/65 sm:text-xs">
+          <div className="mt-4 grid grid-cols-3 gap-2 text-center text-[11px] leading-snug text-black/65 sm:text-xs">
             {[
               { icon: Truck, t: "Freeship", d: `Đơn từ ${vnd(freeShipFrom)}` },
               { icon: ShieldCheck, t: "Duyệt mẫu", d: "Gửi qua Zalo trước khi làm" },
@@ -362,8 +362,8 @@ export default function ProductPage({ loaderData, actionData }: Route.ComponentP
       </div>
 
       {p.description && (
-        <section className="mt-12 rounded-3xl bg-sky-50 p-5 ring-1 ring-sky-100 sm:p-8">
-          <h2 className="section-title mb-4"><TwoTone text="Mô tả sản phẩm" /></h2>
+        <section className="mt-5 rounded-3xl bg-sky-50 p-4 sm:mt-8 ring-1 ring-sky-100 sm:p-8">
+          <h2 className="section-title mb-3"><TwoTone text="Mô tả sản phẩm" /></h2>
           <div className="prose-shop max-w-3xl" dangerouslySetInnerHTML={{ __html: p.description }} />
         </section>
       )}
@@ -371,7 +371,7 @@ export default function ProductPage({ loaderData, actionData }: Route.ComponentP
       <Reviews reviews={reviews} actionData={actionData} reviewer={loaderData.reviewer} slug={p.slug} />
 
       {related.length > 0 && (
-        <section className="mt-12">
+        <section className="mt-8 sm:mt-10">
           <h2 className="section-title mb-4"><TwoTone text="Có thể bạn cũng thích" /></h2>
           <ProductRow items={related} />
         </section>
@@ -499,9 +499,9 @@ export function ImageUpload({ name, value, onChange }: { name: string; value: st
 function Reviews({ reviews, actionData, reviewer, slug }: { reviews: Route.ComponentProps["loaderData"]["reviews"]; actionData: any; reviewer: Route.ComponentProps["loaderData"]["reviewer"]; slug: string }) {
   const [rating, setRating] = useState(5);
   return (
-    <section id="reviews" className="mt-8 grid scroll-mt-[calc(var(--header-h)+1rem)] gap-6 rounded-3xl bg-brand-50 p-5 ring-1 ring-brand-100 sm:p-8 lg:grid-cols-[1fr_360px]">
+    <section id="reviews" className="mt-4 grid scroll-mt-[calc(var(--header-h)+1rem)] gap-4 rounded-3xl bg-brand-50 p-4 sm:mt-6 sm:gap-6 ring-1 ring-brand-100 sm:p-8 lg:grid-cols-[1fr_360px]">
       <div>
-        <h2 className="section-title mb-4"><TwoTone text="Đánh giá" /> <span className="text-black/35">({reviews.length})</span></h2>
+        <h2 className="section-title mb-3"><TwoTone text="Đánh giá" /> <span className="text-black/35">({reviews.length})</span></h2>
         {!reviews.length && <p className="text-black/50">Chưa có đánh giá nào. Hãy là người đầu tiên!</p>}
         <div className="grid gap-3">
           {reviews.map((r) => (

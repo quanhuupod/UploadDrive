@@ -203,8 +203,8 @@ function Section({ s, d }: { s: HomeSection; d: any }) {
           <div className="grid items-center gap-6 rounded-3xl bg-white p-6 ring-1 ring-black/5 lg:grid-cols-[1fr_2fr]">
             <div>
               <span className="chip">Mới</span>
-              <h2 className="section-title mt-2">{s.title || "Studio thiết kế"}</h2>
-              <p className="mt-2 text-black/60">Tự tay thêm chữ, ảnh, sticker lên sản phẩm và xem trước ngay. Thích mẫu nào của cộng đồng thì thả tim nhé!</p>
+              <h2 className="section-title mt-2">{s.title || "Tự thiết kế quà"}</h2>
+              <p className="mt-2 text-black/60">Chọn quà rồi tự thêm chữ, ảnh, sticker và xem trước ngay trên trang sản phẩm. Thích mẫu nào của cộng đồng thì thả tim nhé!</p>
               <div className="mt-4 flex gap-2">
                 <Link to="/studio" className="btn-primary">Thiết kế ngay</Link>
                 <Link to="/community" className="btn-outline">Xem cộng đồng</Link>

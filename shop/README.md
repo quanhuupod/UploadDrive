@@ -45,8 +45,9 @@ Trang quản trị: http://localhost:5173/admin. Ở chế độ dev, mật kh�
   đủ cọc thì đơn thành "Đã nhận tiền cọc", đủ tổng thì "Đã thanh toán đủ".
 - Tra cứu đơn bằng mã đơn và số điện thoại.
 - Tài khoản bằng số điện thoại: tích **xu** khi đơn hoàn thành, dùng xu giảm tối đa 50% đơn sau.
-- **Studio**: kéo thả chữ, ảnh, sticker lên sản phẩm, rồi đặt in ngay. Mẫu được chia sẻ hiện ở trang Cộng đồng
-  (sau khi duyệt), khách thả tim được.
+- **Tự thiết kế ngay trên trang sản phẩm** (sản phẩm bật Studio): chuyển "Ảnh sản phẩm / Tự thiết kế", thêm chữ, ảnh, sticker
+  trong vùng in rồi bấm Thêm vào giỏ / Mua ngay như thường. Trang `/studio` liệt kê các sản phẩm tự thiết kế được.
+  Mẫu được chia sẻ hiện ở trang Cộng đồng (sau khi duyệt), khách thả tim được.
 - **Photobooth online**: chụp 4 tấm bằng camera, chọn khung, in thành dải ảnh.
 - **Gợi ý quà** (quiz 3 câu), yêu thích, đã xem gần đây, blog, FAQ, chính sách, hệ thống cửa hàng.
 - Nút chat Zalo, Messenger, gọi điện. Banner đồng ý cookie: GA và Meta Pixel chỉ tải khi khách đồng ý.

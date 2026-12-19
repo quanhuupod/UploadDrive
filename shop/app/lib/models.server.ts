@@ -593,7 +593,7 @@ export const defaultHomeSections: HomeSection[] = [
     type: "hero",
     slides: [
       { image: "/placeholder/hero-1.svg", title: "Món quà mang tên người thương", subtitle: "In tên, khắc chữ, in ảnh theo yêu cầu — làm xong trong 24h", link: "/products", cta: "Chọn quà ngay" },
-      { image: "/placeholder/hero-2.svg", title: "Tự tay thiết kế trong Studio", subtitle: "Kéo thả chữ, ảnh, sticker — xem trước rồi mới đặt", link: "/studio", cta: "Mở Studio" },
+      { image: "/placeholder/hero-2.svg", title: "Tự tay thiết kế món quà", subtitle: "Chọn quà rồi thêm chữ, ảnh, sticker — xem trước ngay trên sản phẩm", link: "/studio", cta: "Xem quà tự thiết kế" },
     ],
   },
   { type: "usp" },

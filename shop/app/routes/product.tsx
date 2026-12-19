@@ -1,6 +1,6 @@
-import { data, Form, Link, redirect, useFetcher, useNavigation } from "react-router";
+import { data, Form, Link, redirect, useFetcher, useNavigation, useSearchParams, useSubmit } from "react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Check, ImagePlus, Loader2, Minus, Palette, Plus, ShieldCheck, ShoppingBag, Truck, Zap } from "lucide-react";
+import { Check, Image as ImageIcon, ImagePlus, Loader2, Minus, Palette, Plus, ShieldCheck, ShoppingBag, Truck, Zap } from "lucide-react";
 import crypto from "node:crypto";
 import type { Route } from "./+types/product";
 import {
@@ -17,6 +17,7 @@ import { Stars } from "~/components/stars";
 import { RecentlyViewed } from "~/components/recently-viewed";
 import { useLocalList, RECENT_KEY, WISHLIST_KEY } from "~/components/local-list";
 import { track } from "~/components/analytics";
+import { StudioDesigner, type DesignerHandle, type DesignerState } from "~/components/studio-designer";
 import { cn, discountPercent, formatDate, jsonLd, productImage, vnd } from "~/lib/format";
 import { sanitizeHtml } from "~/lib/sanitize.server";
 
@@ -113,11 +114,45 @@ export default function ProductPage({ loaderData, actionData }: Route.ComponentP
   const wish = useLocalList(WISHLIST_KEY);
   const errors = (actionData as any)?.errors as Record<string, string> | undefined;
   const added = (actionData as any)?.added;
+  // Tự thiết kế ngay trên trang sản phẩm (sản phẩm bật Studio)
+  const [sp] = useSearchParams();
+  const [designing, setDesigning] = useState(p.studio && sp.get("thiet-ke") === "1");
+  const [dState, setDState] = useState<DesignerState>({ layers: 0, outside: 0 });
+  const [uploading, setUploading] = useState(false);
+  const [designErr, setDesignErr] = useState("");
+  const designer = useRef<DesignerHandle>(null);
+  const designBox = useRef<HTMLDivElement>(null);
+  const submit = useSubmit();
+  const hasDesign = designing && dState.layers > 0;
+  const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    if (!hasDesign) return; // không thiết kế → gửi form như bình thường
+    e.preventDefault();
+    setDesignErr("");
+    if (dState.outside > 0) {
+      setDesignErr("Thiết kế có phần nằm ngoài vùng in. Kéo vào trong khung nét đứt rồi đặt lại nhé.");
+      designBox.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
+    const submitter = (e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null;
+    const fd = new FormData(e.currentTarget);
+    fd.set("intent", submitter?.value || "cart");
+    setUploading(true);
+    try {
+      fd.set("design", await designer.current!.upload(p.id));
+      submit(fd, { method: "post", preventScrollReset: true });
+    } catch (err) {
+      setDesignErr((err as Error).message);
+    } finally {
+      setUploading(false);
+    }
+  };
+  const working = busy || uploading;
 
   useEffect(() => {
     recent.pushFront(p.id);
     setImg(0);
     setOpts({});
+    setDesigning(p.studio && new URLSearchParams(window.location.search).get("thiet-ke") === "1");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [p.id]);
   useEffect(() => {
@@ -153,7 +188,21 @@ export default function ProductPage({ loaderData, actionData }: Route.ComponentP
       <Breadcrumb items={[...(p.categorySlug ? [{ label: p.categoryName!, to: `/c/${p.categorySlug}` }] : []), { label: p.name }]} />
       <div className="grid gap-8 lg:grid-cols-2">
         {/* Gallery */}
-        <div className="lg:sticky lg:top-32 lg:self-start">
+        <div ref={designBox} className={cn(!designing && "lg:sticky lg:top-[calc(var(--header-h)+1rem)] lg:self-start")}>
+          {p.studio && (
+            <div role="tablist" aria-label="Chế độ xem" className="mb-3 grid grid-cols-2 gap-1 rounded-full bg-black/5 p-1 text-sm font-semibold">
+              <button type="button" role="tab" aria-selected={!designing} onClick={() => setDesigning(false)} className={cn("flex items-center justify-center gap-1.5 rounded-full py-2", !designing ? "bg-white shadow-sm" : "text-black/50")}>
+                <ImageIcon className="size-4" /> Ảnh sản phẩm
+              </button>
+              <button type="button" role="tab" aria-selected={designing} onClick={() => setDesigning(true)} className={cn("flex items-center justify-center gap-1.5 rounded-full py-2", designing ? "bg-white text-brand-600 shadow-sm" : "text-black/50")}>
+                <Palette className="size-4" /> Tự thiết kế
+              </button>
+            </div>
+          )}
+          {designing ? (
+            <StudioDesigner ref={designer} image={productImage(p.images)} printArea={p.printArea} printPx={p.printPx} onState={setDState} />
+          ) : (
+          <>
           <div className="relative aspect-square overflow-hidden rounded-3xl bg-brand-50">
             <img src={images[img]} alt={p.name} className="size-full object-cover" />
             {textField && opts[textField.key] && (
@@ -178,6 +227,8 @@ export default function ProductPage({ loaderData, actionData }: Route.ComponentP
               ))}
             </div>
           )}
+          </>
+          )}
         </div>
 
         {/* Info */}
@@ -200,7 +251,10 @@ export default function ProductPage({ loaderData, actionData }: Route.ComponentP
           </div>
           {p.short && <p className="mt-4 text-black/70">{p.short}</p>}
 
-          <Form method="post" className="mt-6 grid gap-4">
+          <Form method="post" onSubmit={onSubmit} className="mt-6 grid gap-4">
+            {hasDesign && p.personalization.length > 0 && (
+              <p className="rounded-xl bg-mint-100 px-3 py-2 text-sm text-mint-600">Bạn đã có thiết kế riêng nên các ô bên dưới không bắt buộc, điền thêm nếu muốn shop lưu ý.</p>
+            )}
             {p.personalization.map((f) => (
               <FieldInput key={f.key} f={f} value={opts[f.key] || ""} error={errors?.[f.key]} onChange={(v) => setOpts((o) => ({ ...o, [f.key]: v }))} />
             ))}
@@ -213,14 +267,16 @@ export default function ProductPage({ loaderData, actionData }: Route.ComponentP
               </div>
             </div>
             <div className="fixed inset-x-0 bottom-16 z-20 flex gap-2 border-t border-black/5 bg-white p-3 sm:static sm:border-0 sm:bg-transparent sm:p-0">
-              <button name="intent" value="cart" className="btn-outline flex-1 whitespace-nowrap !px-3 !py-3" disabled={busy}>
-                {busy ? <Loader2 className="size-4 animate-spin" /> : <ShoppingBag className="size-4" />} Thêm vào giỏ
+              <button name="intent" value="cart" className="btn-outline flex-1 whitespace-nowrap !px-3 !py-3" disabled={working}>
+                {working ? <Loader2 className="size-4 animate-spin" /> : <ShoppingBag className="size-4" />} Thêm vào giỏ
               </button>
-              <button name="intent" value="buy" className="btn-primary flex-1 whitespace-nowrap !px-3 !py-3" disabled={busy}>Mua ngay</button>
+              <button name="intent" value="buy" className="btn-primary flex-1 whitespace-nowrap !px-3 !py-3" disabled={working}>Mua ngay</button>
               <button type="button" onClick={() => wish.toggle(p.id)} className="btn-ghost !px-3 ring-1 ring-black/10" aria-label="Yêu thích">
                 <span className={wish.has(p.id) ? "text-brand-500" : ""}>{wish.has(p.id) ? "♥" : "♡"}</span>
               </button>
             </div>
+            {designErr && <p className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700">{designErr}</p>}
+            {uploading && <p className="text-sm text-black/50">Đang lưu thiết kế và tạo file in…</p>}
             {added && (
               <div className="flex items-center justify-between rounded-2xl bg-mint-100 px-4 py-3 text-sm text-mint-600">
                 <span className="flex items-center gap-2"><Check className="size-4" /> Đã thêm vào giỏ hàng</span>
@@ -229,11 +285,11 @@ export default function ProductPage({ loaderData, actionData }: Route.ComponentP
             )}
           </Form>
 
-          {p.studio && (
-            <Link to={`/studio?product=${p.slug}`} className="mt-4 flex items-center gap-3 rounded-2xl bg-mint-100 p-4 text-mint-600 hover:shadow">
-              <Palette className="size-6" />
-              <div><div className="font-semibold">Tự thiết kế trong Studio</div><div className="text-sm opacity-80">Kéo thả chữ, ảnh, sticker và xem trước trên sản phẩm</div></div>
-            </Link>
+          {p.studio && !designing && (
+            <button type="button" onClick={() => { setDesigning(true); designBox.current?.scrollIntoView({ behavior: "smooth", block: "start" }); }} className="mt-4 flex w-full items-center gap-3 rounded-2xl bg-mint-100 p-4 text-left text-mint-600 hover:shadow">
+              <Palette className="size-6 shrink-0" />
+              <div><div className="font-semibold">Tự thiết kế sản phẩm này</div><div className="text-sm opacity-80">Thêm chữ, ảnh, sticker và xem trước ngay trên sản phẩm</div></div>
+            </button>
           )}
 
           <div className="mt-6 grid gap-2 text-sm text-black/70">

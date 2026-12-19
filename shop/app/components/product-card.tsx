@@ -5,14 +5,14 @@ import { cn, discountPercent, productImage, vnd } from "~/lib/format";
 import { useLocalList, WISHLIST_KEY } from "./local-list";
 import { Stars } from "./stars";
 
-export function ProductCard({ p, className }: { p: Product; className?: string }) {
+export function ProductCard({ p, className, query = "" }: { p: Product; className?: string; query?: string }) {
   const wish = useLocalList(WISHLIST_KEY);
   const compare = p.flash ? p.price : p.comparePrice;
   const off = discountPercent(p.finalPrice, compare);
   const liked = wish.has(p.id);
   return (
     <div className={cn("group relative flex flex-col overflow-hidden rounded-2xl bg-white ring-1 ring-black/5 transition hover:-translate-y-0.5 hover:shadow-lg", className)}>
-      <Link to={`/p/${p.slug}`} className="relative block aspect-square overflow-hidden bg-brand-50" prefetch="intent">
+      <Link to={`/p/${p.slug}${query}`} className="relative block aspect-square overflow-hidden bg-brand-50" prefetch="intent">
         <img src={productImage(p.images)} alt={p.name} loading="lazy" className="size-full object-cover transition duration-500 group-hover:scale-105" />
         {p.images[1] && (
           <img src={p.images[1]} alt="" loading="lazy" className="absolute inset-0 size-full object-cover opacity-0 transition duration-500 group-hover:opacity-100" />
@@ -32,7 +32,7 @@ export function ProductCard({ p, className }: { p: Product; className?: string }
         <Heart className={cn("size-4", liked ? "fill-brand-500 text-brand-500" : "text-black/50")} />
       </button>
       <div className="flex flex-1 flex-col gap-1 p-3">
-        <Link to={`/p/${p.slug}`} title={p.name} className="text-sm font-medium leading-snug hover:text-brand-600">{p.name}</Link>
+        <Link to={`/p/${p.slug}${query}`} title={p.name} className="text-sm font-medium leading-snug hover:text-brand-600">{p.name}</Link>
         <div className="mt-auto flex flex-wrap items-baseline gap-x-2 pt-1">
           <span className="font-bold text-brand-600">{vnd(p.finalPrice)}</span>
           {compare > p.finalPrice && <span className="text-xs text-black/40 line-through">{vnd(compare)}</span>}

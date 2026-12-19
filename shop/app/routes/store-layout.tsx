@@ -50,7 +50,7 @@ const mainNav = [
   { to: "/products", label: "Tất cả quà" },
   { to: "/flash-sale", label: "Flash sale" },
   { to: "/combos", label: "Combo" },
-  { to: "/studio", label: "Studio thiết kế" },
+  { to: "/studio", label: "Tự thiết kế" },
   { to: "/quiz", label: "Gợi ý quà" },
   { to: "/blog", label: "Blog" },
 ];
@@ -191,7 +191,7 @@ function MobileNav({ cartCount }: { cartCount: number }) {
   const items = [
     { to: "/", label: "Trang chủ", icon: Home, end: true },
     { to: "/products", label: "Sản phẩm", icon: LayoutGrid },
-    { to: "/studio", label: "Studio", icon: Palette },
+    { to: "/studio", label: "Thiết kế", icon: Palette },
     { to: "/cart", label: "Giỏ hàng", icon: ShoppingBag, badge: cartCount },
     { to: "/account", label: "Tài khoản", icon: User },
   ];

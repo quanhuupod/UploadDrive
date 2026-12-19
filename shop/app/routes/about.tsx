@@ -423,7 +423,7 @@ function ChapterFour() {
         <p data-rv="3"><b className="text-ink">Chưa biết chọn gì?</b> Cứ nghịch, biết đâu lại ra ý hay hơn.</p>
       </div>
       <p data-rv="" className="mt-6 text-lg text-black/75">Còn biến thiết kế trên màn hình thành <b className="text-ink">món quà cầm được trên tay</b>? Để tụi mình lo.</p>
-      <div data-rv="" className="mt-6"><Link to="/studio" className="btn-primary transition hover:-translate-y-0.5">Mở Studio thiết kế đầy đủ <ArrowRight className="size-4" /></Link></div>
+      <div data-rv="" className="mt-6"><Link to="/studio" className="btn-primary transition hover:-translate-y-0.5">Xem quà tự thiết kế <ArrowRight className="size-4" /></Link></div>
     </Chapter>
   );
 }

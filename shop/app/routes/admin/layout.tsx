@@ -64,7 +64,7 @@ export default function AdminLayout({ loaderData: d }: Route.ComponentProps) {
             {g.items.map(({ to, label, icon: Icon, end, badge }: any) => (
               <NavLink key={to} to={to} end={end} className={({ isActive }) => cn("flex items-center gap-2 rounded-xl px-3 py-2 text-sm", isActive ? "bg-brand-50 font-semibold text-brand-600" : "hover:bg-black/5")}>
                 <Icon className="size-4" /> {label}
-                {!!badge && <span className="ml-auto rounded-full bg-brand-500 px-1.5 text-[11px] font-bold text-white">{badge}</span>}
+                {!!badge && <span className="ml-auto rounded-full bg-brand-500 px-1.5 text-[11px] font-bold text-ink">{badge}</span>}
               </NavLink>
             ))}
           </div>
@@ -76,7 +76,7 @@ export default function AdminLayout({ loaderData: d }: Route.ComponentProps) {
       <div className="min-w-0 flex-1">
         <nav className="no-scrollbar flex gap-1 overflow-x-auto border-b border-black/5 bg-white p-2 md:hidden">
           {groups.flatMap((g) => g.items).map(({ to, label }: any) => (
-            <NavLink key={to} to={to} end={to === "/admin"} className={({ isActive }) => cn("shrink-0 rounded-full px-3 py-1.5 text-xs", isActive ? "bg-brand-500 text-white" : "bg-black/5")}>{label}</NavLink>
+            <NavLink key={to} to={to} end={to === "/admin"} className={({ isActive }) => cn("shrink-0 rounded-full px-3 py-1.5 text-xs", isActive ? "bg-brand-500 text-ink" : "bg-black/5")}>{label}</NavLink>
           ))}
         </nav>
         <main className="p-4 sm:p-6"><Outlet /></main>

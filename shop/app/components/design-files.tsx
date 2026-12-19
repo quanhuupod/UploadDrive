@@ -9,7 +9,7 @@ export function DesignFilesLinks({ files, mockup }: { files?: DesignFiles; mocku
     <div className="flex flex-wrap gap-1.5 text-xs">
       <a href={mockup} download className="inline-flex items-center gap-1 rounded-full bg-black/5 px-2.5 py-1 hover:bg-black/10"><ImageIcon className="size-3.5" /> Ảnh xem trước</a>
       {files.print ? (
-        <a href={files.print} download className="inline-flex items-center gap-1 rounded-full bg-brand-500 px-2.5 py-1 font-semibold text-white hover:bg-brand-600">
+        <a href={files.print} download className="inline-flex items-center gap-1 rounded-full bg-brand-500 px-2.5 py-1 font-semibold text-ink hover:bg-brand-400">
           <Download className="size-3.5" /> File in{files.printSize ? ` ${files.printSize.replace("x", "×")}px` : ""}
         </a>
       ) : (

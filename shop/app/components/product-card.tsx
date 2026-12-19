@@ -19,7 +19,7 @@ export function ProductCard({ p, className, query = "" }: { p: Product; classNam
         )}
         <div className="absolute bottom-2 left-2 flex flex-col items-start gap-1">
           {p.flash && <span className="chip !bg-ink !px-2 !py-0.5 !text-white"><Zap className="size-3 fill-current" />Flash</span>}
-          {off > 0 && <span className="chip !bg-brand-500 !px-2 !py-0.5 !text-white">-{off}%</span>}
+          {off > 0 && <span className="chip !bg-brand-500 !px-2 !py-0.5 !text-ink">-{off}%</span>}
           {p.studio && <span className="chip !bg-sky-300 !px-2 !py-0.5 !text-white">Tự thiết kế</span>}
         </div>
       </Link>

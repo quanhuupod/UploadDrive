@@ -242,7 +242,7 @@ export default function ProductPage({ loaderData, actionData }: Route.ComponentP
                 <div className="mt-1 text-[11px] text-black/50">Xem trước minh hoạ</div>
               </div>
             )}
-            {off > 0 && <span className="chip absolute left-3 top-3 !bg-brand-500 !text-white">-{off}%</span>}
+            {off > 0 && <span className="chip absolute left-3 top-3 !bg-brand-500 !text-ink">-{off}%</span>}
           </div>
           )}
           {(images.length > 1 || hasPreview) && (
@@ -366,7 +366,7 @@ function FieldInput({ f, value, error, onChange }: { f: PersonalizationField; va
       <div>{label}
         <div className="flex flex-wrap gap-2">
           {f.options?.map((o) => (
-            <label key={o} className={cn("cursor-pointer rounded-full px-4 py-2 text-sm ring-1", value === o ? "bg-brand-500 text-white ring-brand-500" : "bg-white ring-black/10")}>
+            <label key={o} className={cn("cursor-pointer rounded-full px-4 py-2 text-sm ring-1", value === o ? "bg-brand-500 text-ink ring-brand-500" : "bg-white ring-black/10")}>
               <input type="radio" name={name} value={o} checked={value === o} onChange={() => onChange(o)} className="sr-only" />{o}
             </label>
           ))}

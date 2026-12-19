@@ -101,7 +101,7 @@ function Header({ data }: { data: Route.ComponentProps["loaderData"] }) {
           <Link to="/cart" className="btn-ghost relative !p-2" aria-label="Giỏ hàng">
             <ShoppingBag className="size-5" />
             {cartCount > 0 && (
-              <span className="absolute -right-0.5 -top-0.5 grid min-w-5 place-items-center rounded-full bg-brand-500 px-1 text-[11px] font-bold text-white">
+              <span className="absolute -right-0.5 -top-0.5 grid min-w-5 place-items-center rounded-full bg-brand-500 px-1 text-[11px] font-bold text-ink">
                 {cartCount}
               </span>
             )}
@@ -201,7 +201,7 @@ function MobileNav({ cartCount }: { cartCount: number }) {
         <NavLink key={to} to={to} end={end} className={({ isActive }) => cn("relative flex flex-col items-center gap-0.5 py-2 text-[11px]", isActive ? "text-brand-600" : "text-black/50")}>
           <Icon className="size-5" />
           {label}
-          {!!badge && <span className="absolute right-[22%] top-1 grid min-w-4 place-items-center rounded-full bg-brand-500 px-1 text-[10px] font-bold text-white">{badge}</span>}
+          {!!badge && <span className="absolute right-[22%] top-1 grid min-w-4 place-items-center rounded-full bg-brand-500 px-1 text-[10px] font-bold text-ink">{badge}</span>}
         </NavLink>
       ))}
     </nav>

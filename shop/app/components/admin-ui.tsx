@@ -94,7 +94,7 @@ export function ImagesField({ name, defaultValue = [], folder = "products" }: { 
         {urls.map((u, i) => (
           <div key={u + i} className="group relative size-24 overflow-hidden rounded-xl ring-1 ring-black/10">
             <img src={u} alt="" className="size-full object-cover" />
-            {i === 0 && <span className="absolute left-1 top-1 rounded bg-brand-500 px-1 text-[10px] text-white">Ảnh chính</span>}
+            {i === 0 && <span className="absolute left-1 top-1 rounded bg-brand-500 px-1 text-[10px] text-ink">Ảnh chính</span>}
             <div className="absolute inset-x-0 bottom-0 flex justify-between bg-black/50 p-1 text-white opacity-0 transition group-hover:opacity-100">
               <button type="button" onClick={() => move(i, -1)} aria-label="Sang trái"><ArrowLeft className="size-4" /></button>
               <button type="button" onClick={() => setUrls((x) => x.filter((_, k) => k !== i))} aria-label="Xoá"><Trash2 className="size-4" /></button>

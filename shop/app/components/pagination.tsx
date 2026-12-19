@@ -15,7 +15,7 @@ export function Pagination({ page, pages }: { page: number; pages: number }) {
     <div className="mt-10 flex justify-center gap-1.5">
       {page > 1 && <Link to={href(page - 1)} className="btn-ghost">‹</Link>}
       {nums.map((n) => (
-        <Link key={n} to={href(n)} className={cn("btn !px-4", n === page ? "bg-brand-500 text-white" : "bg-white ring-1 ring-black/10")}>
+        <Link key={n} to={href(n)} className={cn("btn !px-4", n === page ? "bg-brand-500 text-ink" : "bg-white ring-1 ring-black/10")}>
           {n}
         </Link>
       ))}

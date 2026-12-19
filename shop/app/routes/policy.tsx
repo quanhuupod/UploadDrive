@@ -27,7 +27,7 @@ export default function Policy({ loaderData: { page, slug } }: Route.ComponentPr
       <div className="grid gap-6 lg:grid-cols-[220px_1fr]">
         <nav className="flex gap-2 overflow-x-auto lg:flex-col">
           {POLICIES.map((p) => (
-            <Link key={p.slug} to={`/policy/${p.slug}`} className={`shrink-0 rounded-xl px-4 py-2 text-sm ${p.slug === slug ? "bg-brand-500 text-white" : "bg-white ring-1 ring-black/5"}`}>{p.label}</Link>
+            <Link key={p.slug} to={`/policy/${p.slug}`} className={`shrink-0 rounded-xl px-4 py-2 text-sm ${p.slug === slug ? "bg-brand-500 text-ink" : "bg-white ring-1 ring-black/5"}`}>{p.label}</Link>
           ))}
         </nav>
         <article className="card p-6">

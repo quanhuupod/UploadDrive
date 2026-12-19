@@ -66,7 +66,7 @@ export default function About({ loaderData: { brand, html } }: Route.ComponentPr
   return (
     <div ref={ref} className="overflow-x-clip">
       <Hero brand={brand.name} />
-      <Marquee items={ITEMS} className="-rotate-[1.5deg] bg-brand-500 text-white" />
+      <Marquee items={ITEMS} className="-rotate-[1.5deg] bg-brand-500 text-ink" />
       <ChapterOne brand={brand.name} />
       <ChapterTwo brand={brand.name} />
       <Marquee items={["Tụi mình chuẩn bị món quà", "Bạn gửi vào câu chuyện"]} className="rotate-[1.2deg] bg-ink text-cream" icon="♥" reverse />
@@ -237,7 +237,7 @@ function ChapterOne({ brand }: { brand: string }) {
                   <p key={i} data-rv="" style={{ transitionDelay: `${0.3 + i * 0.15}s` }} className="self-center py-1 text-[11px] font-semibold tracking-wide text-black/40 uppercase">{m.day}</p>
                 ) : (
                   <div key={i} data-rv="" style={{ transitionDelay: `${0.3 + i * 0.15}s` }}
-                    className={cn("max-w-[80%] rounded-2xl px-3 py-2 font-medium", m.me ? "self-end rounded-br-md bg-brand-500 text-white" : "self-start rounded-bl-md bg-black/5")}>
+                    className={cn("max-w-[80%] rounded-2xl px-3 py-2 font-medium", m.me ? "self-end rounded-br-md bg-brand-500 text-ink" : "self-start rounded-bl-md bg-black/5")}>
                     {m.text}
                   </div>
                 ),
@@ -267,7 +267,7 @@ function ChapterOne({ brand }: { brand: string }) {
         <p data-rv="" className="mx-auto max-w-3xl font-display text-2xl leading-snug font-bold sm:text-4xl">
           Tặng quà vui như thế, <u className="bg-[linear-gradient(transparent_62%,var(--color-brand-100)_62%)] no-underline">sao khâu chuẩn bị lại cực vậy?</u>
         </p>
-        <p data-rv="2" className="mt-6 inline-block -rotate-2 rounded-2xl border-2 border-ink bg-brand-500 px-6 py-2 font-display text-xl font-bold text-white shadow-[5px_5px_0_var(--color-brand-200)] sm:text-2xl">
+        <p data-rv="2" className="mt-6 inline-block -rotate-2 rounded-2xl border-2 border-ink bg-brand-500 px-6 py-2 font-display text-xl font-bold text-ink shadow-[5px_5px_0_var(--color-brand-200)] sm:text-2xl">
           {brand} được gieo mầm từ câu hỏi đó 🌱
         </p>
       </div>
@@ -516,7 +516,7 @@ function ChapterSeven({ brand }: { brand: string }) {
           <blockquote key={r} data-rv={String(i + 1)} className="card p-5 text-black/75"><span className="font-display text-4xl leading-none text-brand-300">“</span><p className="-mt-2">{r}</p></blockquote>
         ))}
       </div>
-      <div data-rv="" className="mt-10 rounded-[1.75rem] border-[3px] border-ink bg-brand-500 p-6 text-center text-white shadow-[8px_8px_0_var(--color-ink)] sm:p-10">
+      <div data-rv="" className="mt-10 rounded-[1.75rem] border-[3px] border-ink bg-brand-500 p-6 text-center text-ink shadow-[8px_8px_0_var(--color-ink)] sm:p-10">
         <p className="text-sm font-semibold text-white/85">Bấm để bốc thử một lý do tặng quà hôm nay 🎲</p>
         <p aria-live="polite" className={cn("mx-auto mt-4 min-h-[4.5rem] max-w-2xl font-display text-2xl leading-snug font-bold transition-opacity duration-250 sm:text-3xl", fade && "opacity-0")}>
           {REASONS[idx]}

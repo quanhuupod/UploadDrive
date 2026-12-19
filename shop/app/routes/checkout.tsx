@@ -598,7 +598,7 @@ function PayOption({
       <span className="min-w-0 flex-1">
         <span className="flex flex-wrap items-center gap-2">
           <span className={cn("text-sm font-semibold", disabled && "text-black/40")}>{title}</span>
-          {badge && <span className={cn("rounded-full px-2 py-0.5 text-[11px] font-bold", badgeClass || "bg-brand-500 text-white")}>{badge}</span>}
+          {badge && <span className={cn("rounded-full px-2 py-0.5 text-[11px] font-bold", badgeClass || "bg-brand-500 text-ink")}>{badge}</span>}
         </span>
         <span className="mt-0.5 block text-xs text-black/55">{desc}</span>
       </span>

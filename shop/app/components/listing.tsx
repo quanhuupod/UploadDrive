@@ -60,7 +60,7 @@ export function Listing({
       {chips && chips.length > 0 && (
         <div className="no-scrollbar -mx-4 mb-4 flex gap-2 overflow-x-auto px-4">
           {chips.map((c) => (
-            <Link key={c.to} to={c.to} className={cn("shrink-0 rounded-full px-4 py-1.5 text-sm ring-1", c.active ? "bg-brand-500 text-white ring-brand-500" : "bg-white ring-black/10 hover:ring-brand-300")}>
+            <Link key={c.to} to={c.to} className={cn("shrink-0 rounded-full px-4 py-1.5 text-sm ring-1", c.active ? "bg-brand-500 text-ink ring-brand-500" : "bg-white ring-black/10 hover:ring-brand-300")}>
               {c.label}
             </Link>
           ))}
@@ -74,7 +74,7 @@ export function Listing({
             <Link key={p.l} to={href} className={cn("rounded-full px-3 py-1 text-xs ring-1", active ? "bg-ink text-white ring-ink" : "bg-white ring-black/10")}>{p.l}</Link>
           );
         })}
-        <Link to={saleHref()} className={cn("rounded-full px-3 py-1 text-xs ring-1", sp.get("sale") === "1" ? "bg-brand-500 text-white ring-brand-500" : "bg-white ring-black/10")}>Đang giảm giá</Link>
+        <Link to={saleHref()} className={cn("rounded-full px-3 py-1 text-xs ring-1", sp.get("sale") === "1" ? "bg-brand-500 text-ink ring-brand-500" : "bg-white ring-black/10")}>Đang giảm giá</Link>
         <Form method="get" className="ml-auto" onChange={(e) => submit(e.currentTarget)}>
           {[...sp.entries()].filter(([k]) => k !== "sort" && k !== "page").map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
           <select name="sort" defaultValue={sp.get("sort") || ""} className="input !w-auto !py-1.5" aria-label="Sắp xếp">

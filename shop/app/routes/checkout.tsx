@@ -430,11 +430,11 @@ export default function Checkout({ loaderData, actionData }: Route.ComponentProp
             <div className="mt-3">
               {!customer ? (
                 <Link to={nextLogin} className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm text-black/60 ring-1 ring-black/10">
-                  <Coins className="size-4 text-amber-500" /> <span className="flex-1">{brand.name} Xu</span><span className="font-semibold text-brand-600 underline">Đăng nhập để dùng Xu</span>
+                  <Coins className="size-4 shrink-0 text-amber-500" /> <span className="flex-1 whitespace-nowrap">{brand.name} Xu</span><span className="text-right font-semibold text-brand-600 underline">Đăng nhập để dùng Xu</span>
                 </Link>
               ) : p.xuMax === 0 ? (
                 <div className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm text-black/50 ring-1 ring-black/10">
-                  <Coins className="size-4 text-amber-500" /> <span className="flex-1">{brand.name} Xu</span>
+                  <Coins className="size-4 shrink-0 text-amber-500" /> <span className="flex-1 whitespace-nowrap">{brand.name} Xu</span>
                   <span className="text-xs">{customer.xu < p.xuMin ? `Có ${customer.xu.toLocaleString("vi-VN")} xu · cần từ ${p.xuMin.toLocaleString("vi-VN")}` : "Đơn này chưa dùng được xu"}</span>
                 </div>
               ) : (

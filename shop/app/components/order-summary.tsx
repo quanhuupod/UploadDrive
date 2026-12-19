@@ -30,10 +30,10 @@ export function Summary({
         {pricing.combo && <Row label={`Combo: ${pricing.combo.name}`} value={`-${vnd(pricing.combo.amount)}`} green />}
         {pricing.voucher && <Row label={`Mã ${pricing.voucher.code}`} value={`-${vnd(pricing.voucher.amount)}`} green />}
         {pricing.xuDiscount > 0 && <Row label={`Dùng ${pricing.xuUsed} xu`} value={`-${vnd(pricing.xuDiscount)}`} green />}
-        <Row label="Phí giao hàng" value={pricing.shipping ? vnd(pricing.shipping) : "Miễn phí"} />
+        <Row label="Phí giao hàng (dự kiến)" value={pricing.shipping ? vnd(pricing.shipping) : "Miễn phí"} />
         <div className="mt-2 flex items-baseline justify-between border-t border-black/5 pt-3">
           <dt className="font-semibold">Tổng cộng</dt>
-          <dd className="text-2xl font-extrabold text-brand-600">{vnd(pricing.total)}</dd>
+          <dd className="font-display text-2xl font-black text-brand-600">{vnd(pricing.total)}</dd>
         </div>
       </dl>
       {children}

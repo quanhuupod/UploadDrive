@@ -28,8 +28,11 @@ export function useStore() {
 
 export default function StoreLayout({ loaderData }: Route.ComponentProps) {
   const { brand } = loaderData;
+  const { pathname } = useLocation();
+  // Trang sản phẩm có thêm thanh "Thêm vào giỏ / Mua ngay" cố định trên thanh điều hướng
+  const bottomPad = pathname.startsWith("/p/") ? "pb-36" : "pb-16";
   return (
-    <div className="flex min-h-dvh flex-col pb-16 sm:pb-0">
+    <div className={cn("flex min-h-dvh flex-col sm:pb-0", bottomPad)}>
       <Header data={loaderData} />
       <main className="flex-1">
         <Outlet />

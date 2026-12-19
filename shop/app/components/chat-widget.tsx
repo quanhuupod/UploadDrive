@@ -14,7 +14,8 @@ export function ChatWidget({ brand }: { brand: Brand }) {
     brand.messenger && { href: `https://m.me/${brand.messenger}`, label: "Messenger", color: "bg-[#a033ff]", icon: <MessageCircle className="size-5" /> },
     brand.phone && { href: `tel:${brand.phone}`, label: `Gọi ${brand.phone}`, color: "bg-mint-600", icon: <Phone className="size-5" /> },
   ].filter(Boolean) as { href: string; label: string; color: string; icon: React.ReactNode }[];
-  if (!links.length) return null;
+  // Trang thanh toán: cột tóm tắt dính bên phải, nút chat sẽ đè lên tổng tiền
+  if (!links.length || pathname.startsWith("/checkout")) return null;
   return (
     <div className={cn("fixed bottom-20 right-3 z-30 flex-col items-end gap-2 sm:bottom-6 sm:right-6", busyBottom ? "hidden sm:flex" : "flex")}>
       {open &&

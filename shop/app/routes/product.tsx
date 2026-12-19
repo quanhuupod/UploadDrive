@@ -256,7 +256,7 @@ export default function ProductPage({ loaderData, actionData }: Route.ComponentP
               <p className="rounded-xl bg-mint-100 px-3 py-2 text-sm text-mint-600">Bạn đã có thiết kế riêng nên các ô bên dưới không bắt buộc, điền thêm nếu muốn shop lưu ý.</p>
             )}
             {p.personalization.map((f) => (
-              <FieldInput key={f.key} f={f} value={opts[f.key] || ""} error={errors?.[f.key]} onChange={(v) => setOpts((o) => ({ ...o, [f.key]: v }))} />
+              <FieldInput key={f.key} f={hasDesign ? { ...f, required: false } : f} value={opts[f.key] || ""} error={errors?.[f.key]} onChange={(v) => setOpts((o) => ({ ...o, [f.key]: v }))} />
             ))}
             <div className="flex items-center gap-3">
               <span className="label !mb-0">Số lượng</span>

@@ -1,7 +1,6 @@
 import { data } from "react-router";
 import type { Route } from "./+types/api.design";
-import { get, run } from "~/lib/db.server";
-import { parseStudioTools } from "~/lib/shared";
+import { run } from "~/lib/db.server";
 import { saveDataUrl, saveImage } from "~/lib/upload.server";
 
 const MB = 1024 * 1024;
@@ -17,28 +16,14 @@ export async function action({ request }: Route.ActionArgs) {
   const productId = Number(form.get("productId")) || null;
   const name = String(form.get("name") || "").trim().slice(0, 60);
   const share = form.get("public") === "1";
-  // Kiểm tra theo công cụ admin bật cho sản phẩm (chặn gửi thẳng API vượt giới hạn)
-  let layerList: { type?: string }[] = [];
+  let layerList: unknown[] = [];
   try {
     const parsed = JSON.parse(String(form.get("layers") || "[]"));
     if (Array.isArray(parsed)) layerList = parsed.slice(0, 50);
   } catch { /* bỏ qua */ }
   const assetFiles = form.getAll("asset").filter((f): f is File => f instanceof File && f.size > 0);
-  if (productId) {
-    const row = get<{ studio: number; studio_tools: string }>("SELECT studio, studio_tools FROM products WHERE id = ?", productId);
-    if (row) {
-      const t = parseStudioTools(row.studio_tools);
-      const count = (k: string) => layerList.filter((l) => l?.type === k).length;
-      const bad =
-        !row.studio ? "Sản phẩm này không cho tự thiết kế" :
-        layerList.length > t.maxLayers ? `Tối đa ${t.maxLayers} lớp` :
-        (!t.text && count("text")) ? "Sản phẩm này không cho thêm chữ" :
-        (!t.sticker && count("emoji")) ? "Sản phẩm này không cho thêm sticker" :
-        (!t.image && (count("image") || assetFiles.length)) ? "Sản phẩm này không cho thêm ảnh" :
-        (count("image") > t.maxImages || assetFiles.length > t.maxImages) ? `Tối đa ${t.maxImages} ảnh` : "";
-      if (bad) return data({ error: bad }, { status: 400 });
-    }
-  }
+  // ảnh khách đã tải lên qua /api/upload (bản gốc), chỉ nhận đường dẫn trong uploads/customer
+  const assetUrls = form.getAll("assetUrl").map(String).filter((u) => /^\/uploads\/customer\/[a-f0-9]+\.(jpg|png|webp|gif)$/.test(u)).slice(0, MAX_ASSETS);
   try {
     const mockup = form.get("mockup");
     const legacy = String(form.get("image") || "");
@@ -51,7 +36,7 @@ export async function action({ request }: Route.ActionArgs) {
       printUrl = await saveImage(print, "print", 30 * MB);
       printSize = String(form.get("printSize") || "").replace(/[^0-9x]/g, "").slice(0, 12);
     }
-    const assets: string[] = [];
+    const assets: string[] = [...assetUrls];
     for (const f of assetFiles.slice(0, MAX_ASSETS)) assets.push(await saveImage(f, "originals", 20 * MB));
     const layers = JSON.stringify(layerList).slice(0, 20000);
 

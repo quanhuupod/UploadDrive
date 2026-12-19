@@ -45,9 +45,9 @@ Trang quản trị: http://localhost:5173/admin. Ở chế độ dev, mật kh�
   đủ cọc thì đơn thành "Đã nhận tiền cọc", đủ tổng thì "Đã thanh toán đủ".
 - Tra cứu đơn bằng mã đơn và số điện thoại.
 - Tài khoản bằng số điện thoại: tích **xu** khi đơn hoàn thành, dùng xu giảm tối đa 50% đơn sau.
-- **Tự thiết kế ngay trên trang sản phẩm** (sản phẩm bật Studio): chuyển "Ảnh sản phẩm / Tự thiết kế", thêm chữ, ảnh, sticker
-  trong vùng in rồi bấm Thêm vào giỏ / Mua ngay như thường. Trang `/studio` liệt kê các sản phẩm tự thiết kế được.
-  Mẫu được chia sẻ hiện ở trang Cộng đồng (sau khi duyệt), khách thả tim được.
+- **Xem trước trực tiếp trên trang sản phẩm** (sản phẩm bật "Xem trước trực tiếp + tạo file in"): trang chỉ hiện ảnh
+  sản phẩm; khách nhập chữ, chọn font/màu, tải ảnh hoặc chọn sticker ở các ô cá nhân hoá là ảnh xem trước hiện ngay
+  (kéo để chỉnh vị trí, chỉnh cỡ). Đặt hàng thì tự lưu ảnh xem trước + file in. Trang `/studio` liệt kê các sản phẩm này.
 - **Photobooth online**: chụp 4 tấm bằng camera, chọn khung, in thành dải ảnh.
 - **Gợi ý quà** (quiz 3 câu), yêu thích, đã xem gần đây, blog, FAQ, chính sách, hệ thống cửa hàng.
 - Nút chat Zalo, Messenger, gọi điện. Banner đồng ý cookie: GA và Meta Pixel chỉ tải khi khách đồng ý.
@@ -57,8 +57,8 @@ Trang quản trị: http://localhost:5173/admin. Ở chế độ dev, mật kh�
 **Quản trị (`/admin`)**
 - Tổng quan doanh thu, đơn hàng (lọc, tìm, đổi trạng thái, xác nhận thanh toán).
 - Sản phẩm: nhiều ảnh, kéo đổi thứ tự, trình tạo trường cá nhân hoá, bật Studio.
-- Studio cho từng sản phẩm: chọn **khách được thêm gì** (chữ / ảnh / sticker), font cho phép, bộ sticker riêng,
-  số ảnh và số lớp tối đa. Trang sản phẩm chỉ hiện công cụ được bật, API `/api/design` cũng kiểm tra lại.
+- Thứ khách được thêm lên sản phẩm do admin quyết định qua **trường cá nhân hoá**: Tải ảnh, Chữ 1 dòng, Chọn font,
+  Chọn màu, Chọn sticker (bộ sticker riêng tuỳ sản phẩm). Bỏ tick "Hiện lên ảnh xem trước" với ô chỉ là ghi chú cho shop.
 - Studio cho từng sản phẩm: vẽ **vùng in** trên ảnh sản phẩm (kéo chuột hoặc nhập %) và chọn bề ngang file in (px).
   Khách chỉ đặt in được khi mọi lớp nằm trong vùng in. Mỗi thiết kế lưu 3 thứ: ảnh xem trước, **file in PNG nền trong suốt**
   (chỉ phần trong vùng in, dựng từ ảnh gốc), và **ảnh gốc** khách tải lên. Tải ở chi tiết đơn hoặc trang Thiết kế

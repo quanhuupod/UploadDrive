@@ -1,6 +1,6 @@
 import { all, get, run, json } from "./db.server";
 import { brandDefaults, type Addon, type Brand } from "~/config/brand";
-import { clampPrintPx, extraPriceOf, parsePrintArea, parseStudioTools, type StudioTools, type PrintArea } from "./shared";
+import { clampPrintPx, extraPriceOf, parsePrintArea, type PrintArea } from "./shared";
 
 /* ---------------- Settings ---------------- */
 
@@ -35,11 +35,13 @@ export function getBrand(): Brand {
 export type PersonalizationField = {
   key: string;
   label: string;
-  type: "text" | "textarea" | "select" | "font" | "color" | "image";
+  type: "text" | "textarea" | "select" | "font" | "color" | "image" | "sticker";
   required?: boolean;
   maxLength?: number;
   placeholder?: string;
   options?: string[];
+  /** true = không hiện lên ảnh xem trước (VD: ghi chú cho shop) — áp dụng cho chữ, ảnh, sticker */
+  noPreview?: boolean;
   /** cộng thêm vào giá nếu khách điền/chọn trường này */
   extraPrice?: number;
 };
@@ -64,8 +66,6 @@ export type Product = {
   printArea: PrintArea;
   /** bề ngang file in (px) */
   printPx: number;
-  /** công cụ khách được dùng khi tự thiết kế (admin chọn) */
-  studioTools: StudioTools;
   active: boolean;
   featured: boolean;
   sold: number;
@@ -135,7 +135,6 @@ function mapProduct(r: any, flash: Map<number, FlashSale>): Product {
     studio: !!r.studio,
     printArea: parsePrintArea(r.print_area),
     printPx: clampPrintPx(r.print_px),
-    studioTools: parseStudioTools(r.studio_tools),
     active: !!r.active,
     featured: !!r.featured,
     sold: r.sold,

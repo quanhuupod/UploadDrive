@@ -59,16 +59,17 @@ tx(() => {
   const colorField = { key: "mau", label: "Màu chữ", type: "color" };
   const msgField = { key: "loi_nhan", label: "Lời nhắn", type: "textarea", maxLength: 150, placeholder: "Lời chúc gửi kèm (không bắt buộc)" };
   const photoField = { key: "anh", label: "Ảnh của bạn", type: "image", required: true };
+  const stickerField = { key: "sticker", label: "Sticker trang trí", type: "sticker" };
   const giftWrap = { key: "goi_qua", label: "Gói quà", type: "select", options: ["Không gói", "Hộp kraft + nơ", "Hộp cứng cao cấp"] };
 
   type P = [string, string, string, number, number, string, any[], string[], string[], boolean, string[]?];
   const products: P[] = [
-    ["Móc khoá mica in tên theo yêu cầu", "moc-khoa", "keychain", 45000, 59000, "Mica trong 3mm, in UV sắc nét hai mặt.", [nameField(), fontField, colorField], ["sinh-nhat", "tot-nghiep"], ["ban-be", "nguoi-yeu", "be-yeu"], true, ["duoi-100k"]],
+    ["Móc khoá mica in tên theo yêu cầu", "moc-khoa", "keychain", 45000, 59000, "Mica trong 3mm, in UV sắc nét hai mặt.", [nameField(), fontField, colorField, stickerField], ["sinh-nhat", "tot-nghiep"], ["ban-be", "nguoi-yeu", "be-yeu"], true, ["duoi-100k"]],
     ["Móc khoá gỗ khắc tên cặp đôi", "moc-khoa", "keychain", 79000, 99000, "Gỗ sồi khắc laser, bộ 2 chiếc ghép hình trái tim.", [nameField("Tên 2 bạn", 30), { key: "ngay", label: "Ngày kỷ niệm", type: "text", maxLength: 12, placeholder: "14.02.2025" }], ["valentine", "ky-niem"], ["nguoi-yeu"], false, ["cap-doi", "duoi-100k"]],
     ["Móc khoá da thêu chữ cái", "moc-khoa", "keychain", 89000, 0, "Da PU cao cấp, thêu 1–3 chữ cái đầu.", [{ ...nameField("Chữ cái thêu", 3), placeholder: "VD: MA" }, { key: "mau_da", label: "Màu da", type: "select", options: ["Nâu bò", "Đen", "Hồng pastel", "Xanh rêu"] }], ["sinh-nhat", "20-10"], ["ban-be", "dong-nghiep"], false, ["duoi-100k"]],
     ["Móc khoá nametag chibi vẽ theo ảnh", "moc-khoa", "keychain", 99000, 129000, "Hoạ sĩ vẽ chibi từ ảnh bạn gửi, in mica 2 mặt.", [photoField, nameField()], ["sinh-nhat", "valentine"], ["nguoi-yeu", "ban-be"], true],
-    ["Cốc sứ in ảnh và tên", "coc-in-anh", "mug", 129000, 159000, "Cốc sứ trắng 330ml, in nhiệt bền màu, dùng được lò vi sóng.", [photoField, nameField(), msgField], ["sinh-nhat", "20-11", "tet"], ["bo-me", "thay-co", "dong-nghiep"], true],
-    ["Cốc đổi màu khi rót nước nóng", "coc-in-anh", "mug", 169000, 199000, "Rót nước nóng là hình ảnh hiện ra — bất ngờ thú vị.", [photoField, msgField], ["valentine", "ky-niem", "sinh-nhat"], ["nguoi-yeu"], true, ["cap-doi"]],
+    ["Cốc sứ in ảnh và tên", "coc-in-anh", "mug", 129000, 159000, "Cốc sứ trắng 330ml, in nhiệt bền màu, dùng được lò vi sóng.", [photoField, nameField(), fontField, colorField, stickerField, msgField], ["sinh-nhat", "20-11", "tet"], ["bo-me", "thay-co", "dong-nghiep"], true],
+    ["Cốc đổi màu khi rót nước nóng", "coc-in-anh", "mug", 169000, 199000, "Rót nước nóng là hình ảnh hiện ra — bất ngờ thú vị.", [photoField, { ...nameField("Chữ in thêm", 24), required: false }, stickerField, msgField], ["valentine", "ky-niem", "sinh-nhat"], ["nguoi-yeu"], true, ["cap-doi"]],
     ["Cốc đôi in tên cặp đôi", "coc-in-anh", "mug", 239000, 289000, "Bộ 2 cốc ghép thành hình trái tim.", [nameField("Tên 2 bạn", 30), fontField], ["valentine", "ky-niem"], ["nguoi-yeu"], true, ["cap-doi"]],
     ["Khung ảnh gỗ khắc lời nhắn", "khung-anh", "frame", 189000, 229000, "Khung gỗ thông 15x21cm, khắc laser lời nhắn dưới ảnh.", [photoField, msgField], ["20-11", "tot-nghiep", "sinh-nhat"], ["bo-me", "thay-co"], true],
     ["Đèn LED khung ảnh mica", "khung-anh", "frame", 259000, 319000, "Mica khắc ảnh phát sáng, đế gỗ có đèn LED 3 chế độ.", [photoField, nameField()], ["ky-niem", "giang-sinh", "valentine"], ["nguoi-yeu", "be-yeu"], true, ["cap-doi"]],
@@ -105,14 +106,6 @@ tx(() => {
     // Vùng in mẫu theo loại sản phẩm (admin chỉnh lại theo ảnh thật)
     const area = ({ mug: { x: 0.2, y: 0.3, w: 0.44, h: 0.42 }, keychain: { x: 0.22, y: 0.22, w: 0.56, h: 0.56 }, frame: { x: 0.18, y: 0.18, w: 0.64, h: 0.64 } } as Record<string, object>)[img];
     if (studio && area) run("UPDATE products SET print_area = ? WHERE id = ?", J(area), id);
-    // Công cụ thiết kế khác nhau theo loại: cốc đủ cả, móc khoá chỉ khắc chữ, khung ảnh chỉ ảnh + chữ
-    const tools = ({
-      keychain: { text: true, image: false, sticker: false, fonts: ["Pacifico", "Dancing Script", "Be Vietnam Pro"], maxLayers: 2 },
-      frame: { text: true, image: true, sticker: false, maxImages: 1, maxLayers: 4 },
-    } as Record<string, object>)[img];
-    // móc khoá có ô "ảnh của bạn" (vẽ chibi theo ảnh) thì vẫn cho tải ảnh
-    if (img === "keychain" && fields.includes(photoField)) Object.assign(tools as object, { image: true, maxImages: 1, maxLayers: 3 });
-    if (studio && tools) run("UPDATE products SET studio_tools = ? WHERE id = ?", J(tools), id);
     for (const c of cols || []) run("INSERT INTO collection_products (collection_id, product_id, sort) VALUES (?,?,?)", colId[c], id, i);
   });
 

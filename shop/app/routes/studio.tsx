@@ -10,7 +10,7 @@ export const meta: Route.MetaFunction = () => [{ title: "Quà tự thiết kế"
 export async function loader({ request }: Route.LoaderArgs) {
   // link cũ /studio?product=... → mở thẳng khung thiết kế trên trang sản phẩm
   const slug = new URL(request.url).searchParams.get("product");
-  if (slug) throw redirect(`/p/${encodeURIComponent(slug)}?thiet-ke=1`, 301);
+  if (slug) throw redirect(`/p/${encodeURIComponent(slug)}`, 301);
   return { products: listProducts({ perPage: 100 }).items.filter((p) => p.studio) };
 }
 
@@ -22,7 +22,7 @@ export default function Studio({ loaderData: { products } }: Route.ComponentProp
         Chọn món quà, rồi tự thêm chữ, ảnh, sticker và xem trước ngay trên sản phẩm. Shop in đúng phần nằm trong vùng in bạn thấy.
       </p>
       <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
-        {products.map((p) => <ProductCard key={p.id} p={p} query="?thiet-ke=1" />)}
+        {products.map((p) => <ProductCard key={p.id} p={p} />)}
       </div>
       {!products.length && <p className="mt-6 text-black/50">Chưa có sản phẩm cho tự thiết kế.</p>}
     </div>

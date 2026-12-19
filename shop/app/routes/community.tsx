@@ -35,7 +35,7 @@ function Card({ d }: { d: Route.ComponentProps["loaderData"]["designs"][number] 
     <div className="overflow-hidden rounded-2xl bg-white ring-1 ring-black/5">
       <img src={d.image} alt={d.name || "Thiết kế"} loading="lazy" className="aspect-square w-full object-cover" />
       <div className="flex items-center gap-2 p-3">
-        {d.product_slug ? <Link to={`/p/${d.product_slug}?thiet-ke=1`} className="line-clamp-1 flex-1 text-xs text-black/60 hover:text-brand-600">{d.product_name}</Link> : <span className="flex-1" />}
+        {d.product_slug ? <Link to={`/p/${d.product_slug}`} className="line-clamp-1 flex-1 text-xs text-black/60 hover:text-brand-600">{d.product_name}</Link> : <span className="flex-1" />}
         <f.Form method="post" action="/api/design-like">
           <input type="hidden" name="id" value={d.id} />
           <button className="flex items-center gap-1 text-sm" aria-label="Thích">

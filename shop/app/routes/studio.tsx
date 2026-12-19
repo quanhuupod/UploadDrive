@@ -63,6 +63,24 @@ export default function Studio({ loaderData: { products, selected } }: Route.Com
 
   const cur = layers.find((l) => l.id === active);
   const update = (patch: Partial<Layer>) => setLayers((ls) => ls.map((l) => (l.id === active ? { ...l, ...patch } : l)));
+  // Chữ dài hơn khung sẽ bị cắt mất khi in → tự thu nhỏ để vừa 92% bề ngang khung
+  useEffect(() => {
+    let cancelled = false;
+    (document.fonts?.ready ?? Promise.resolve()).then(() => {
+      const box = stage.current;
+      if (cancelled || !box) return;
+      const max = box.clientWidth * 0.92;
+      const fix: Record<string, number> = {};
+      for (const l of layers) {
+        if (l.type === "image") continue;
+        const el = box.querySelector<HTMLElement>(`[data-layer="${l.id}"]`);
+        if (el && el.offsetWidth > max * 1.01) fix[l.id] = Math.max(0.02, (l.scale * max) / el.offsetWidth);
+      }
+      if (Object.keys(fix).length) setLayers((ls) => ls.map((l) => (fix[l.id] ? { ...l, scale: fix[l.id] } : l)));
+    });
+    return () => { cancelled = true; };
+  }, [layers]);
+
   const add = (l: Omit<Layer, "id" | "x" | "y" | "rotate">) => {
     const id = uid();
     setLayers((ls) => [...ls, { id, x: 0.5, y: 0.5, rotate: 0, ...l }]);
@@ -210,6 +228,7 @@ export default function Studio({ loaderData: { products, selected } }: Route.Com
             {layers.map((l) => (
               <div
                 key={l.id}
+                data-layer={l.id}
                 onPointerDown={(e) => onPointerDown(e, l.id)}
                 className={cn("absolute cursor-move whitespace-nowrap", active === l.id && "outline-2 outline-offset-4 outline-dashed outline-brand-500")}
                 style={{
@@ -243,9 +262,21 @@ export default function Studio({ loaderData: { products, selected } }: Route.Com
             <button className="btn-ghost w-full flex-col !gap-1 !rounded-2xl !px-1 !py-3 text-xs ring-1 ring-black/10" onClick={() => fileRef.current?.click()}>
               <ImagePlus className="size-5" />Thêm ảnh
             </button>
-            <details className="relative">
+            <details
+              className="relative"
+              onToggle={(e) => {
+                // Màn hình thấp: kéo khung lên để bảng sticker không bị thanh điều hướng dưới đáy che
+                const d = e.currentTarget;
+                if (!d.open) return;
+                const bar = d.parentElement!.getBoundingClientRect();
+                if (bar.bottom + 230 > window.innerHeight - 72) {
+                  const headerH = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--header-h")) || 0;
+                  window.scrollBy({ top: bar.top - headerH - 8, behavior: "smooth" });
+                }
+              }}
+            >
               <summary className="btn-ghost w-full cursor-pointer list-none flex-col !gap-1 !rounded-2xl !px-1 !py-3 text-xs ring-1 ring-black/10"><Smile className="size-5" />Sticker</summary>
-              <div className="absolute right-0 z-10 mt-2 grid w-56 grid-cols-4 gap-1 rounded-2xl bg-white p-2 shadow-xl ring-1 ring-black/10">
+              <div className="absolute right-0 z-10 mt-2 grid max-h-[calc(100dvh-var(--header-h)-10rem)] w-56 grid-cols-4 gap-1 overflow-y-auto rounded-2xl bg-white p-2 shadow-xl ring-1 ring-black/10">
                 {STICKERS.map((s) => <button key={s} className="rounded-lg p-1 text-2xl hover:bg-black/5" onClick={(e) => { add({ type: "emoji", text: s, scale: 0.12 }); e.currentTarget.closest("details")?.removeAttribute("open"); }}>{s}</button>)}
               </div>
             </details>

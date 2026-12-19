@@ -16,10 +16,10 @@ export function ProductCard({ p, className, query = "" }: { p: Product; classNam
         {p.images[1] && (
           <img src={p.images[1]} alt="" loading="lazy" className="absolute inset-0 size-full object-cover opacity-0 transition duration-500 group-hover:opacity-100" />
         )}
-        <div className="absolute bottom-2 left-2 flex flex-col items-start gap-1">
-          {p.flash && <span className="chip !bg-ink !px-2 !py-0.5 !text-white"><Zap className="size-3 fill-current" />Flash</span>}
-          {off > 0 && <span className="chip !bg-brand-500 !px-2 !py-0.5 !text-ink">-{off}%</span>}
-          {p.studio && <span className="chip !bg-sky-300 !px-2 !py-0.5 !text-white">Tự thiết kế</span>}
+        <div className="absolute bottom-1.5 left-1.5 right-1.5 flex flex-wrap items-center gap-1 [&>span]:!gap-0.5 [&>span]:!px-1.5 [&>span]:!py-px [&>span]:!text-[10px] [&>span]:!leading-[1.4]">
+          {p.flash && <span className="chip !bg-ink !text-white"><Zap className="size-2.5 fill-current" />Flash</span>}
+          {off > 0 && <span className="chip !bg-brand-500 !text-ink">-{off}%</span>}
+          {p.studio && <span className="chip !bg-sky-300 !text-white">Tự thiết kế</span>}
         </div>
       </Link>
       <button

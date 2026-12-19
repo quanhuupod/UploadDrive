@@ -33,8 +33,8 @@ export function ProductCard({ p, className, query = "" }: { p: Product; classNam
       <div className="flex flex-col gap-1 px-1 pt-2.5">
         <Link to={`/p/${p.slug}${query}`} title={p.name} className="line-clamp-2 text-[13px] font-semibold leading-snug text-ink-dark hover:text-brand-600">{p.name}</Link>
         <div className="flex flex-wrap items-baseline gap-x-1.5">
-          <span className="font-display text-[17px] font-extrabold text-ink">{vnd(p.finalPrice)}</span>
-          {compare > p.finalPrice && <span className="text-xs text-black/40 line-through">{vnd(compare)}</span>}
+          <span className="font-display text-[15px] font-extrabold text-ink">{vnd(p.finalPrice)}</span>
+          {compare > p.finalPrice && <span className="text-[11px] text-black/40 line-through">{vnd(compare)}</span>}
         </div>
       </div>
     </div>

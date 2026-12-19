@@ -1,6 +1,6 @@
 import { data, Form, Link, redirect, useFetcher, useNavigation, useSubmit } from "react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Check, Eye, ImagePlus, Loader2, Minus, Plus, ShieldCheck, ShoppingBag, Truck, Zap } from "lucide-react";
+import { Check, Eye, ImagePlus, Loader2, Minus, Plus, RefreshCw, ShieldCheck, ShoppingBag, Sparkles, Truck, Zap } from "lucide-react";
 import crypto from "node:crypto";
 import type { Route } from "./+types/product";
 import {
@@ -291,12 +291,24 @@ export default function ProductPage({ loaderData, actionData }: Route.ComponentP
           {p.short && <p className="mt-4 text-black/70">{p.short}</p>}
 
           <Form method="post" onSubmit={onSubmit} className="mt-6 grid gap-4">
-            {p.studio && !hasPreview && p.personalization.some((f) => !f.noPreview && (f.type === "image" || f.type === "text" || f.type === "sticker")) && (
-              <p className="flex items-center gap-2 rounded-xl bg-mint-100 px-3 py-2 text-sm text-mint-600"><Eye className="size-4 shrink-0" /> Nhập chữ hoặc tải ảnh bên dưới để xem trước ngay trên sản phẩm.</p>
+            {p.personalization.length > 0 && (
+              <div className="grid gap-4 rounded-3xl bg-sky-50 p-4 ring-1 ring-sky-100 sm:p-5">
+                <div className="flex items-start gap-3">
+                  <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-white text-brand-500 shadow-sm"><Sparkles className="size-4" /></span>
+                  <div>
+                    <h2 className="font-display text-base font-extrabold">Cá nhân hoá món quà</h2>
+                    {p.studio && p.personalization.some((f) => !f.noPreview && (f.type === "image" || f.type === "text" || f.type === "sticker")) ? (
+                      <p className="flex items-center gap-1.5 text-xs text-black/55"><Eye className="size-3.5 shrink-0" /> Nhập chữ hoặc tải ảnh — xem trước ngay trên sản phẩm.</p>
+                    ) : (
+                      <p className="text-xs text-black/55">Điền thông tin để shop làm riêng cho bạn.</p>
+                    )}
+                  </div>
+                </div>
+                {p.personalization.map((f) => (
+                  <FieldInput key={f.key} f={f} value={opts[f.key] || ""} error={errors?.[f.key]} onChange={(v) => setOpts((o) => ({ ...o, [f.key]: v }))} />
+                ))}
+              </div>
             )}
-            {p.personalization.map((f) => (
-              <FieldInput key={f.key} f={f} value={opts[f.key] || ""} error={errors?.[f.key]} onChange={(v) => setOpts((o) => ({ ...o, [f.key]: v }))} />
-            ))}
             <div className="flex items-center gap-3">
               <span className="label !mb-0">Số lượng</span>
               <div className="flex items-center rounded-full bg-white ring-1 ring-black/10">
@@ -333,19 +345,28 @@ export default function ProductPage({ loaderData, actionData }: Route.ComponentP
             )}
           </Form>
 
-          <div className="mt-6 grid gap-2 text-sm text-black/70">
-            <div className="flex items-center gap-2"><Truck className="size-4 text-brand-500" /> Miễn phí giao hàng cho đơn từ {vnd(freeShipFrom)}</div>
-            <div className="flex items-center gap-2"><ShieldCheck className="size-4 text-brand-500" /> Gửi ảnh duyệt mẫu qua Zalo trước khi sản xuất</div>
+          <div className="mt-6 grid grid-cols-3 gap-2 text-center text-[11px] leading-snug text-black/65 sm:text-xs">
+            {[
+              { icon: Truck, t: "Freeship", d: `Đơn từ ${vnd(freeShipFrom)}` },
+              { icon: ShieldCheck, t: "Duyệt mẫu", d: "Gửi qua Zalo trước khi làm" },
+              { icon: RefreshCw, t: "Đổi mới", d: "Nếu lỗi do shop" },
+            ].map(({ icon: I, t, d }) => (
+              <div key={t} className="flex flex-col items-center gap-1 rounded-2xl bg-brand-50 px-2 py-3">
+                <I className="size-5 text-brand-500" />
+                <b className="font-display text-ink">{t}</b>
+                <span>{d}</span>
+              </div>
+            ))}
           </div>
-
-          {p.description && (
-            <div className="mt-8">
-              <h2 className="mb-2 text-xl font-bold">Mô tả sản phẩm</h2>
-              <div className="prose-shop" dangerouslySetInnerHTML={{ __html: p.description }} />
-            </div>
-          )}
         </div>
       </div>
+
+      {p.description && (
+        <section className="mt-12 rounded-3xl bg-sky-50 p-5 ring-1 ring-sky-100 sm:p-8">
+          <h2 className="section-title mb-4"><TwoTone text="Mô tả sản phẩm" /></h2>
+          <div className="prose-shop max-w-3xl" dangerouslySetInnerHTML={{ __html: p.description }} />
+        </section>
+      )}
 
       <Reviews reviews={reviews} actionData={actionData} reviewer={loaderData.reviewer} slug={p.slug} />
 
@@ -478,13 +499,13 @@ export function ImageUpload({ name, value, onChange }: { name: string; value: st
 function Reviews({ reviews, actionData, reviewer, slug }: { reviews: Route.ComponentProps["loaderData"]["reviews"]; actionData: any; reviewer: Route.ComponentProps["loaderData"]["reviewer"]; slug: string }) {
   const [rating, setRating] = useState(5);
   return (
-    <section id="reviews" className="mt-12 grid gap-6 lg:grid-cols-[1fr_360px]">
+    <section id="reviews" className="mt-8 grid scroll-mt-[calc(var(--header-h)+1rem)] gap-6 rounded-3xl bg-brand-50 p-5 ring-1 ring-brand-100 sm:p-8 lg:grid-cols-[1fr_360px]">
       <div>
-        <h2 className="section-title mb-4">Đánh giá ({reviews.length})</h2>
+        <h2 className="section-title mb-4"><TwoTone text="Đánh giá" /> <span className="text-black/35">({reviews.length})</span></h2>
         {!reviews.length && <p className="text-black/50">Chưa có đánh giá nào. Hãy là người đầu tiên!</p>}
         <div className="grid gap-3">
           {reviews.map((r) => (
-            <div key={r.id} className="rounded-2xl bg-white p-4 ring-1 ring-black/5">
+            <div key={r.id} className="rounded-2xl bg-white p-4 shadow-sm shadow-brand-100">
               <div className="flex items-center gap-2">
                 <span className="font-semibold">{r.name}</span><Stars value={r.rating} />
                 <span className="ml-auto text-xs text-black/40">{formatDate(r.created_at)}</span>

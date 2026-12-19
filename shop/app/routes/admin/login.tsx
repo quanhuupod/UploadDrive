@@ -23,7 +23,7 @@ export async function action({ request }: Route.ActionArgs) {
 
 export default function AdminLogin({ actionData }: Route.ComponentProps) {
   return (
-    <div className="grid min-h-dvh place-items-center bg-cream p-4">
+    <div className="grid min-h-dvh place-items-center bg-white p-4">
       <Form method="post" className="card grid w-full max-w-sm gap-3 p-6">
         <h1 className="text-xl font-bold">Quản trị cửa hàng</h1>
         <input name="password" type="password" placeholder="Mật khẩu quản trị" className="input" autoFocus required />

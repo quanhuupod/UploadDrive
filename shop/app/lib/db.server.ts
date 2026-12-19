@@ -135,6 +135,9 @@ function migrate(db: DatabaseSync) {
     birth_date: "TEXT DEFAULT ''",
     marketing_opt_in: "INTEGER DEFAULT 0",
   });
+  addColumns(db, "reviews", {
+    customer_id: "INTEGER REFERENCES customers(id) ON DELETE SET NULL",
+  });
 }
 
 function addColumns(db: DatabaseSync, table: string, cols: Record<string, string>) {

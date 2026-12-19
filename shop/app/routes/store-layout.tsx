@@ -73,7 +73,7 @@ function Header({ data }: { data: Route.ComponentProps["loaderData"] }) {
     return () => ro.disconnect();
   }, []);
   return (
-    <header ref={ref} className="sticky top-0 z-30 bg-cream">
+    <header ref={ref} className="sticky top-0 z-30 bg-white">
       {brand.announcement && (
         <div className="bg-brand-200 px-4 py-1.5 text-center text-xs leading-snug font-bold text-balance text-ink">{brand.announcement}</div>
       )}

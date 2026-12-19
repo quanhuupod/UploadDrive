@@ -7,9 +7,9 @@ import {
   getBrand, getProduct, listReviews, refreshProductRating, relatedProducts,
   type PersonalizationField, type CartItem,
 } from "~/lib/models.server";
-import { run } from "~/lib/db.server";
+import { get, run } from "~/lib/db.server";
 import { DEFAULT_STICKERS, extraPriceOf } from "~/lib/shared";
-import { commit, getCart, saveCart } from "~/lib/session.server";
+import { commit, getCart, getCustomer, saveCart } from "~/lib/session.server";
 import { Breadcrumb } from "~/components/breadcrumb";
 import { Countdown } from "~/components/countdown";
 import { ProductRow } from "~/components/product-card";
@@ -36,10 +36,13 @@ export const meta: Route.MetaFunction = ({ data }) => {
   ];
 };
 
-export async function loader({ params }: Route.LoaderArgs) {
+export async function loader({ params, request }: Route.LoaderArgs) {
   const product = getProduct(params.slug);
   if (!product) throw data(null, { status: 404 });
+  const customer = await getCustomer(request);
+  const reviewed = customer ? !!get("SELECT 1 FROM reviews WHERE product_id = ? AND customer_id = ?", product.id, customer.id) : false;
   return {
+    reviewer: customer ? { name: customer.name, reviewed } : null,
     product: { ...product, description: sanitizeHtml(product.description) },
     related: relatedProducts(product),
     reviews: listReviews({ productId: product.id, limit: 30 }),
@@ -78,11 +81,16 @@ export async function action({ request, params }: Route.ActionArgs) {
   const intent = form.get("intent");
 
   if (intent === "review") {
-    const name = String(form.get("name") || "").trim().slice(0, 60);
+    // Chỉ khách đã đăng nhập mới được đánh giá, mỗi tài khoản 1 lần / sản phẩm
+    const customer = await getCustomer(request);
+    if (!customer) return data({ reviewError: "Vui lòng đăng nhập để viết đánh giá" }, { status: 401 });
+    if (get("SELECT 1 FROM reviews WHERE product_id = ? AND customer_id = ?", product.id, customer.id))
+      return { reviewError: "Bạn đã đánh giá sản phẩm này rồi" };
+    const name = (String(form.get("name") || "").trim() || customer.name || "Khách hàng").slice(0, 60);
     const content = String(form.get("content") || "").trim().slice(0, 1000);
     const rating = Math.min(5, Math.max(1, Number(form.get("rating")) || 5));
-    if (!name || !content) return { reviewError: "Vui lòng nhập tên và nội dung đánh giá" };
-    run("INSERT INTO reviews (product_id, name, rating, content) VALUES (?, ?, ?, ?)", product.id, name, rating, content);
+    if (!content) return { reviewError: "Vui lòng nhập nội dung đánh giá" };
+    run("INSERT INTO reviews (product_id, customer_id, name, rating, content) VALUES (?, ?, ?, ?, ?)", product.id, customer.id, name, rating, content);
     refreshProductRating(product.id);
     return { reviewOk: true };
   }
@@ -339,7 +347,7 @@ export default function ProductPage({ loaderData, actionData }: Route.ComponentP
         </div>
       </div>
 
-      <Reviews reviews={reviews} actionData={actionData} />
+      <Reviews reviews={reviews} actionData={actionData} reviewer={loaderData.reviewer} slug={p.slug} />
 
       {related.length > 0 && (
         <section className="mt-12">
@@ -467,7 +475,7 @@ export function ImageUpload({ name, value, onChange }: { name: string; value: st
   );
 }
 
-function Reviews({ reviews, actionData }: { reviews: Route.ComponentProps["loaderData"]["reviews"]; actionData: any }) {
+function Reviews({ reviews, actionData, reviewer, slug }: { reviews: Route.ComponentProps["loaderData"]["reviews"]; actionData: any; reviewer: Route.ComponentProps["loaderData"]["reviewer"]; slug: string }) {
   const [rating, setRating] = useState(5);
   return (
     <section id="reviews" className="mt-12 grid gap-6 lg:grid-cols-[1fr_360px]">
@@ -487,6 +495,18 @@ function Reviews({ reviews, actionData }: { reviews: Route.ComponentProps["loade
           ))}
         </div>
       </div>
+      {!reviewer ? (
+        <div className="card h-fit p-5 text-center">
+          <h3 className="font-bold">Viết đánh giá</h3>
+          <p className="mt-2 text-sm text-black/60">Bạn cần đăng nhập để đánh giá sản phẩm.</p>
+          <Link to={`/login?next=${encodeURIComponent(`/p/${slug}#reviews`)}`} className="btn-primary mt-4 w-full">Đăng nhập để đánh giá</Link>
+        </div>
+      ) : reviewer.reviewed || actionData?.reviewOk ? (
+        <div className="card h-fit p-5 text-center">
+          <h3 className="font-bold">Cảm ơn bạn đã đánh giá!</h3>
+          <p className="mt-2 text-sm text-black/60">{actionData?.reviewOk ? "Đánh giá sẽ hiển thị sau khi được duyệt." : "Bạn đã đánh giá sản phẩm này rồi."}</p>
+        </div>
+      ) : (
       <Form method="post" className="card h-fit p-5">
         <h3 className="font-bold">Viết đánh giá</h3>
         <input type="hidden" name="intent" value="review" />
@@ -496,12 +516,12 @@ function Reviews({ reviews, actionData }: { reviews: Route.ComponentProps["loade
             <button type="button" key={i} onClick={() => setRating(i)} className={i <= rating ? "text-amber-400" : "text-black/15"} aria-label={`${i} sao`}>★</button>
           ))}
         </div>
-        <input name="name" placeholder="Tên của bạn" className="input mb-2" maxLength={60} required />
+        <input name="name" placeholder="Tên hiển thị" defaultValue={reviewer.name} className="input mb-2" maxLength={60} />
         <textarea name="content" placeholder="Cảm nhận về sản phẩm..." className="input mb-2" rows={3} maxLength={1000} required />
         <button className="btn-dark w-full">Gửi đánh giá</button>
-        {actionData?.reviewOk && <p className="mt-2 text-sm text-mint-600">Cảm ơn bạn! Đánh giá sẽ hiển thị sau khi được duyệt.</p>}
         {actionData?.reviewError && <p className="mt-2 text-sm text-red-600">{actionData.reviewError}</p>}
       </Form>
+      )}
     </section>
   );
 }

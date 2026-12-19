@@ -722,7 +722,7 @@ function MobileTabs() {
     return () => io.disconnect();
   }, []);
   return (
-    <nav aria-label="Các mục thanh toán" className="sticky top-[var(--header-h)] z-20 -mx-4 mb-4 flex gap-1 border-b border-black/5 bg-cream/95 px-4 py-2 backdrop-blur sm:-mx-6 sm:px-6 lg:hidden">
+    <nav aria-label="Các mục thanh toán" className="sticky top-[var(--header-h)] z-20 -mx-4 mb-4 flex gap-1 border-b border-black/5 bg-white/95 px-4 py-2 backdrop-blur sm:-mx-6 sm:px-6 lg:hidden">
       {TABS.map((t, i) => (
         <a key={t.id} href={`#${t.id}`} className={cn("flex flex-1 items-center justify-center gap-1.5 rounded-full py-1.5 text-sm font-semibold transition", active === t.id ? "bg-ink text-white" : "text-black/50")}>
           <span className={cn("grid size-5 place-items-center rounded-full text-[11px]", active === t.id ? "bg-white text-ink" : "bg-black/10")}>{i + 1}</span>

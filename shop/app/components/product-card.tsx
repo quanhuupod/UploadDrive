@@ -52,8 +52,8 @@ export function ProductGrid({ items, empty = "Chưa có sản phẩm nào." }: {
 
 export function ProductRow({ items }: { items: Product[] }) {
   return (
-    <div className="no-scrollbar -mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 sm:gap-4">
-      {items.map((p) => <ProductCard key={p.id} p={p} className="w-[46%] shrink-0 snap-start sm:w-[30%] lg:w-[23%]" />)}
+    <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-2 sm:gap-4 lg:mx-0 lg:scroll-px-0 lg:px-0">
+      {items.map((p) => <ProductCard key={p.id} p={p} className="w-[44%] shrink-0 snap-start sm:w-[30%] lg:w-[23%]" />)}
     </div>
   );
 }

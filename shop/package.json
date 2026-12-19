@@ -2,7 +2,9 @@
   "name": "mam-qua-shop",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22.13" },
+  "engines": {
+    "node": ">=22.13"
+  },
   "scripts": {
     "dev": "react-router dev",
     "build": "react-router build",
@@ -11,13 +13,15 @@
     "seed": "node --experimental-strip-types scripts/seed.ts"
   },
   "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
     "@react-router/node": "7.18.8",
     "@react-router/serve": "7.18.8",
     "isbot": "^5.1.0",
     "lucide-react": "^1.94.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
-    "react-router": "7.18.8"
+    "react-router": "7.18.8",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@react-router/dev": "7.18.8",

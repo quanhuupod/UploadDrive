@@ -80,6 +80,9 @@ Chép `.env.example` thành `.env`, hoặc đặt trực tiếp trên server:
 | `DATABASE_PATH` | File SQLite (mặc định `./data/shop.db`) |
 | `UPLOAD_DIR` | Thư mục lưu ảnh tải lên (mặc định `./uploads`) |
 | `PORT` | Cổng chạy server (mặc định 3000) |
+| `MCP_TOKEN` | Bật MCP cho Codex tại `/mcp` (chuỗi ngẫu nhiên ≥ 24 ký tự, bỏ trống thì tắt). Xem [docs/MCP-CODEX.md](docs/MCP-CODEX.md) |
+| `MCP_READONLY` | `1` = MCP chỉ cho đọc (không sửa đơn, sản phẩm) |
+| `SITE_URL` | Tên miền thật, VD `https://mamqua.vn` (để link ảnh, file in trả về qua MCP đúng tên miền) |
 
 ## Kết nối SePay (tự xác nhận chuyển khoản)
 

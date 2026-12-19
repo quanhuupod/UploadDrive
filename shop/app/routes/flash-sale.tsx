@@ -13,8 +13,8 @@ export default function FlashSale({ loaderData: d }: Route.ComponentProps) {
   return (
     <div className="container-x">
       <Breadcrumb items={[{ label: "Flash sale" }]} />
-      <div className="mb-6 flex flex-wrap items-center gap-3 rounded-3xl bg-gradient-to-r from-brand-500 to-brand-700 p-6 text-white">
-        <h1 className="flex items-center gap-2 font-display text-3xl font-extrabold"><Zap className="fill-yellow-300 text-yellow-300" /> Flash sale</h1>
+      <div className="mb-6 flex flex-wrap items-center gap-3 rounded-3xl bg-brand-50 p-6 text-ink ring-1 ring-brand-100">
+        <h1 className="flex items-center gap-2 font-display text-3xl font-extrabold"><Zap className="fill-brand-500 text-brand-500" /> <span><span className="text-brand-500">Flash</span> sale</span></h1>
         {d.endsAt ? (
           <><span className="opacity-80">Kết thúc sau</span><Countdown to={d.endsAt} /></>
         ) : d.nextStartsAt ? (

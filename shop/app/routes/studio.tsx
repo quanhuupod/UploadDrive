@@ -17,7 +17,7 @@ export async function loader({ request }: Route.LoaderArgs) {
 export default function Studio({ loaderData: { products } }: Route.ComponentProps) {
   return (
     <div className="container-x py-6">
-      <h1 className="section-title flex items-center gap-2"><Palette className="size-7 text-brand-500" /> Quà tự thiết kế</h1>
+      <h1 className="section-title flex items-center gap-2"><Palette className="size-7 text-brand-500" /> <span><span className="text-brand-500">Quà</span> tự thiết kế</span></h1>
       <p className="mt-1 max-w-2xl text-black/60">
         Chọn món quà, rồi tự thêm chữ, ảnh, sticker và xem trước ngay trên sản phẩm. Shop in đúng phần nằm trong vùng in bạn thấy.
       </p>

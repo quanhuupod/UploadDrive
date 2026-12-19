@@ -11,16 +11,16 @@ export function ProductCard({ p, className, query = "" }: { p: Product; classNam
   const off = discountPercent(p.finalPrice, compare);
   const liked = wish.has(p.id);
   return (
-    <div className={cn("group relative flex flex-col overflow-hidden rounded-2xl bg-white ring-1 ring-black/5 transition hover:-translate-y-0.5 hover:shadow-lg", className)}>
-      <Link to={`/p/${p.slug}${query}`} className="relative block aspect-square overflow-hidden bg-brand-50" prefetch="intent">
+    <div className={cn("group relative flex flex-col", className)}>
+      <Link to={`/p/${p.slug}${query}`} className="relative block aspect-square overflow-hidden rounded-2xl bg-sky-100" prefetch="intent">
         <img src={productImage(p.images)} alt={p.name} loading="lazy" className="size-full object-cover transition duration-500 group-hover:scale-105" />
         {p.images[1] && (
           <img src={p.images[1]} alt="" loading="lazy" className="absolute inset-0 size-full object-cover opacity-0 transition duration-500 group-hover:opacity-100" />
         )}
-        <div className="absolute left-2 top-2 flex flex-col gap-1">
-          {p.flash && <span className="chip !bg-ink !text-white"><Zap className="size-3 fill-current" />Flash</span>}
-          {off > 0 && <span className="chip !bg-brand-500 !text-white">-{off}%</span>}
-          {p.studio && <span className="chip !bg-mint-100 !text-mint-600">Tự thiết kế</span>}
+        <div className="absolute bottom-2 left-2 flex flex-col items-start gap-1">
+          {p.flash && <span className="chip !bg-ink !px-2 !py-0.5 !text-white"><Zap className="size-3 fill-current" />Flash</span>}
+          {off > 0 && <span className="chip !bg-brand-500 !px-2 !py-0.5 !text-white">-{off}%</span>}
+          {p.studio && <span className="chip !bg-sky-300 !px-2 !py-0.5 !text-white">Tự thiết kế</span>}
         </div>
       </Link>
       <button
@@ -31,10 +31,10 @@ export function ProductCard({ p, className, query = "" }: { p: Product; classNam
       >
         <Heart className={cn("size-4", liked ? "fill-brand-500 text-brand-500" : "text-black/50")} />
       </button>
-      <div className="flex flex-1 flex-col gap-1 p-3">
-        <Link to={`/p/${p.slug}${query}`} title={p.name} className="text-sm font-medium leading-snug hover:text-brand-600">{p.name}</Link>
+      <div className="flex flex-1 flex-col gap-1 px-1 pt-3">
+        <Link to={`/p/${p.slug}${query}`} title={p.name} className="text-sm leading-snug text-ink hover:text-brand-600">{p.name}</Link>
         <div className="mt-auto flex flex-wrap items-baseline gap-x-2 pt-1">
-          <span className="font-bold text-brand-600">{vnd(p.finalPrice)}</span>
+          <span className="font-display text-[17px] font-extrabold text-ink">{vnd(p.finalPrice)}</span>
           {compare > p.finalPrice && <span className="text-xs text-black/40 line-through">{vnd(compare)}</span>}
         </div>
         <div className="flex items-center gap-1.5 text-xs text-black/50">

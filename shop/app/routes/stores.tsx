@@ -2,6 +2,7 @@ import { Clock, MapPin, Phone } from "lucide-react";
 import type { Route } from "./+types/stores";
 import { listStores } from "~/lib/models.server";
 import { Breadcrumb } from "~/components/breadcrumb";
+import { TwoTone } from "~/components/two-tone";
 
 export const meta: Route.MetaFunction = () => [{ title: "Hệ thống cửa hàng" }];
 export const loader = () => ({ stores: listStores() });
@@ -10,7 +11,7 @@ export default function Stores({ loaderData: { stores } }: Route.ComponentProps)
   return (
     <div className="container-x">
       <Breadcrumb items={[{ label: "Cửa hàng" }]} />
-      <h1 className="section-title mb-6">Hệ thống cửa hàng</h1>
+      <h1 className="section-title mb-6"><TwoTone text="Hệ thống cửa hàng" /></h1>
       {!stores.length && <p className="text-black/50">Shop hiện chỉ bán online.</p>}
       <div className="grid gap-4 md:grid-cols-2">
         {stores.map((s) => (

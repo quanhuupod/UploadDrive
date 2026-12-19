@@ -5,6 +5,7 @@ import { getProductsByIds, type Product } from "~/lib/models.server";
 import { ProductGrid } from "~/components/product-card";
 import { Breadcrumb } from "~/components/breadcrumb";
 import { useLocalList, WISHLIST_KEY } from "~/components/local-list";
+import { TwoTone } from "~/components/two-tone";
 
 export const meta: Route.MetaFunction = () => [{ title: "Sản phẩm yêu thích" }, { name: "robots", content: "noindex" }];
 
@@ -27,7 +28,7 @@ export default function Wishlist() {
   return (
     <div className="container-x">
       <Breadcrumb items={[{ label: "Yêu thích" }]} />
-      <h1 className="section-title mb-6">Sản phẩm yêu thích</h1>
+      <h1 className="section-title mb-6"><TwoTone text="Sản phẩm yêu thích" /></h1>
       {!key ? (
         <div className="py-16 text-center text-black/50">
           Bạn chưa thả tim sản phẩm nào. <Link to="/products" className="text-brand-600 underline">Khám phá quà ngay</Link>

@@ -4,6 +4,7 @@ import { Camera, Download, Loader2, RefreshCw, ShoppingBag } from "lucide-react"
 import type { Route } from "./+types/photobooth";
 import { getBrand, listProducts } from "~/lib/models.server";
 import { cn, vnd } from "~/lib/format";
+import { TwoTone } from "~/components/two-tone";
 
 export const meta: Route.MetaFunction = () => [{ title: "Photobooth online — chụp ảnh in lên quà" }];
 
@@ -118,7 +119,7 @@ export default function Photobooth({ loaderData: { product, brandName } }: Route
   const working = save.state !== "idle" || cart.state !== "idle";
   return (
     <div className="container-x py-6">
-      <h1 className="section-title">Photobooth online</h1>
+      <h1 className="section-title"><TwoTone text="Photobooth online" /></h1>
       <p className="text-black/60">Chụp liền 4 tấm, chọn khung và in thành dải ảnh kỷ niệm.</p>
       <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_340px]">
         <div className="relative aspect-[4/3] overflow-hidden rounded-3xl bg-ink">

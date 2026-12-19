@@ -20,6 +20,7 @@ import { track } from "~/components/analytics";
 import { LivePreview, type PreviewHandle, type PreviewItem, type PreviewState } from "~/components/live-preview";
 import { cn, discountPercent, formatDate, jsonLd, productImage, vnd } from "~/lib/format";
 import { sanitizeHtml } from "~/lib/sanitize.server";
+import { TwoTone } from "~/components/two-tone";
 
 export const meta: Route.MetaFunction = ({ data }) => {
   if (!data) return [{ title: "Không tìm thấy sản phẩm" }];
@@ -275,7 +276,7 @@ export default function ProductPage({ loaderData, actionData }: Route.ComponentP
             </div>
           )}
           <div className="mt-4 flex items-baseline gap-3 rounded-2xl bg-brand-50 px-4 py-3">
-            <span className="text-3xl font-extrabold text-brand-600">{vnd(unit)}</span>
+            <span className="font-display text-3xl font-black text-brand-600">{vnd(unit)}</span>
             {compare > p.finalPrice && <span className="text-black/40 line-through">{vnd(compare + extra)}</span>}
             {extra > 0 && <span className="text-xs text-black/50">(gồm {vnd(extra)} tuỳ chọn)</span>}
           </div>
@@ -342,7 +343,7 @@ export default function ProductPage({ loaderData, actionData }: Route.ComponentP
 
       {related.length > 0 && (
         <section className="mt-12">
-          <h2 className="section-title mb-4">Có thể bạn cũng thích</h2>
+          <h2 className="section-title mb-4"><TwoTone text="Có thể bạn cũng thích" /></h2>
           <ProductRow items={related} />
         </section>
       )}

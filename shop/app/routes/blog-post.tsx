@@ -5,6 +5,7 @@ import { sanitizeHtml } from "~/lib/sanitize.server";
 import { Breadcrumb } from "~/components/breadcrumb";
 import { ProductRow } from "~/components/product-card";
 import { formatDate, jsonLd } from "~/lib/format";
+import { TwoTone } from "~/components/two-tone";
 
 export const meta: Route.MetaFunction = ({ data }) =>
   data ? [
@@ -34,10 +35,10 @@ export default function BlogPost({ loaderData: { post, more, products } }: Route
         {post.cover && <img src={post.cover} alt="" className="mt-6 w-full rounded-3xl" />}
         <div className="prose-shop mt-6" dangerouslySetInnerHTML={{ __html: post.html }} />
       </article>
-      <section className="mt-12"><h2 className="section-title mb-4">Quà được yêu thích</h2><ProductRow items={products} /></section>
+      <section className="mt-12"><h2 className="section-title mb-4"><TwoTone text="Quà được yêu thích" /></h2><ProductRow items={products} /></section>
       {more.length > 0 && (
         <section className="mt-12">
-          <h2 className="section-title mb-4">Bài viết khác</h2>
+          <h2 className="section-title mb-4"><TwoTone text="Bài viết khác" /></h2>
           <div className="grid gap-4 sm:grid-cols-3">
             {more.map((p) => (
               <Link key={p.id} to={`/blog/${p.slug}`} className="rounded-3xl bg-white p-4 ring-1 ring-black/5 hover:ring-brand-300">

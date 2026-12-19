@@ -4,6 +4,7 @@ import type { Route } from "./+types/community";
 import { listPublicDesigns } from "~/lib/models.server";
 import { Breadcrumb } from "~/components/breadcrumb";
 import { cn } from "~/lib/format";
+import { TwoTone } from "~/components/two-tone";
 
 export const meta: Route.MetaFunction = () => [{ title: "Thiết kế từ cộng đồng" }];
 export const loader = () => ({ designs: listPublicDesigns(60) });
@@ -14,7 +15,7 @@ export default function Community({ loaderData: { designs } }: Route.ComponentPr
       <Breadcrumb items={[{ label: "Cộng đồng" }]} />
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="section-title">Thiết kế từ cộng đồng</h1>
+          <h1 className="section-title"><TwoTone text="Thiết kế từ cộng đồng" /></h1>
           <p className="text-black/60">Những mẫu khách tự làm trong Studio. Thả tim cho mẫu bạn thích!</p>
         </div>
         <Link to="/studio" className="btn-primary">Tự thiết kế</Link>

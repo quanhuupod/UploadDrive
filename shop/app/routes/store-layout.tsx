@@ -75,7 +75,7 @@ function Header({ data }: { data: Route.ComponentProps["loaderData"] }) {
   return (
     <header ref={ref} className="sticky top-0 z-30 bg-cream">
       {brand.announcement && (
-        <div className="bg-brand-500 px-4 py-1.5 text-center text-xs leading-snug font-medium text-balance text-white">{brand.announcement}</div>
+        <div className="bg-brand-200 px-4 py-1.5 text-center text-xs leading-snug font-bold text-balance text-ink">{brand.announcement}</div>
       )}
       <div className="container-x flex items-center gap-3 py-3">
         <button className="btn-ghost !p-2 lg:hidden" onClick={() => setOpen(true)} aria-label="Mở menu">
@@ -85,7 +85,7 @@ function Header({ data }: { data: Route.ComponentProps["loaderData"] }) {
           <span className="grid size-10 place-items-center rounded-2xl bg-brand-500 text-white shadow-md shadow-brand-500/30">
             <Gift className="size-5" />
           </span>
-          <span className="font-display text-xl font-extrabold leading-none text-brand-600 sm:text-2xl">{brand.name}</span>
+          <span className="font-display text-xl font-extrabold leading-none text-ink sm:text-2xl">{brand.name}</span>
         </Link>
         <Form action="/search" className="relative mx-auto hidden max-w-md flex-1 md:block">
           <input name="q" placeholder="Tìm móc khoá, cốc in tên, quà sinh nhật..." className="input !rounded-full !pl-10" />
@@ -128,7 +128,7 @@ function Header({ data }: { data: Route.ComponentProps["loaderData"] }) {
           <div className="absolute inset-0 bg-black/40" onClick={() => setOpen(false)} />
           <aside className="absolute inset-y-0 left-0 w-[85%] max-w-sm overflow-y-auto bg-white p-5">
             <div className="mb-4 flex items-center justify-between">
-              <span className="font-display text-xl font-bold text-brand-600">{brand.name}</span>
+              <span className="font-display text-xl font-extrabold text-ink">{brand.name}</span>
               <button onClick={() => setOpen(false)} aria-label="Đóng"><X /></button>
             </div>
             <Form action="/search" className="mb-4"><input name="q" placeholder="Tìm quà..." className="input" /></Form>

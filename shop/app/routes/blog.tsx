@@ -3,6 +3,7 @@ import type { Route } from "./+types/blog";
 import { listPosts } from "~/lib/models.server";
 import { Breadcrumb } from "~/components/breadcrumb";
 import { formatDate } from "~/lib/format";
+import { TwoTone } from "~/components/two-tone";
 
 export const meta: Route.MetaFunction = () => [{ title: "Blog ý tưởng quà tặng" }];
 export const loader = () => ({ posts: listPosts(60) });
@@ -12,7 +13,7 @@ export default function Blog({ loaderData }: Route.ComponentProps) {
   return (
     <div className="container-x">
       <Breadcrumb items={[{ label: "Blog" }]} />
-      <h1 className="section-title mb-6">Góc ý tưởng quà tặng</h1>
+      <h1 className="section-title mb-6"><TwoTone text="Góc ý tưởng quà tặng" /></h1>
       {!first && <p className="text-black/50">Chưa có bài viết.</p>}
       {first && (
         <Link to={`/blog/${first.slug}`} className="group mb-8 grid overflow-hidden rounded-3xl bg-white ring-1 ring-black/5 md:grid-cols-2">

@@ -14,6 +14,7 @@ import { PROVINCES } from "~/lib/provinces";
 import { Breadcrumb } from "~/components/breadcrumb";
 import { BirthDateField, ProvinceWardFields } from "~/components/address-fields";
 import { cn, productImage, vnd } from "~/lib/format";
+import { TwoTone } from "~/components/two-tone";
 
 export const meta: Route.MetaFunction = ({ data }) => [{ title: `Thanh toán · ${data?.brand.name ?? ""}` }, { name: "robots", content: "noindex" }];
 
@@ -225,7 +226,7 @@ export default function Checkout({ loaderData, actionData }: Route.ComponentProp
   return (
     <div className="container-x pb-28 lg:pb-10">
       <Breadcrumb items={[{ label: "Giỏ hàng", to: "/cart" }, { label: "Thanh toán" }]} />
-      <h1 className="section-title mb-4">Thanh toán</h1>
+      <h1 className="section-title mb-4"><TwoTone text="Thanh toán" /></h1>
       <MobileTabs />
 
       <Form ref={formRef} method="post" id="checkout" onSubmit={(e) => { if (!review) { e.preventDefault(); openReview(); } }} className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_400px]">

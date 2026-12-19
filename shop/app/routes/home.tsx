@@ -10,6 +10,7 @@ import { ProductGrid, ProductRow } from "~/components/product-card";
 import { Countdown } from "~/components/countdown";
 import { Stars } from "~/components/stars";
 import { cn, formatDate, jsonLd } from "~/lib/format";
+import { TwoTone } from "~/components/two-tone";
 
 export function meta({ data }: Route.MetaArgs) {
   const b = data?.brand;
@@ -88,9 +89,9 @@ export default function Home({ loaderData }: Route.ComponentProps) {
 function Head({ title, link, linkLabel = "Xem tất cả" }: { title?: string; link?: string; linkLabel?: string }) {
   return (
     <div className="mb-5 flex items-end justify-between gap-4">
-      <h2 className="section-title">{title}</h2>
+      <h2 className="section-title"><TwoTone text={title} /></h2>
       {link && (
-        <Link to={link} className="flex shrink-0 items-center gap-1 text-sm font-semibold text-brand-600 hover:underline">
+        <Link to={link} className="btn-outline shrink-0 !px-4 !py-2 text-sm">
           {linkLabel} <ArrowRight className="size-4" />
         </Link>
       )}
@@ -139,12 +140,12 @@ function Section({ s, d }: { s: HomeSection; d: any }) {
       if (!d.products.length) return null;
       return (
         <section className="container-x mt-12">
-          <div className="rounded-3xl bg-gradient-to-br from-brand-500 to-brand-700 p-4 sm:p-6">
-            <div className="mb-4 flex flex-wrap items-center gap-3 text-white">
-              <h2 className="flex items-center gap-2 font-display text-2xl font-extrabold"><Zap className="fill-yellow-300 text-yellow-300" />{s.title || "Flash sale"}</h2>
-              <span className="text-sm opacity-80">Kết thúc sau</span>
+          <div className="rounded-3xl bg-brand-50 p-4 ring-1 ring-brand-100 sm:p-6">
+            <div className="mb-4 flex flex-wrap items-center gap-3">
+              <h2 className="section-title flex items-center gap-2"><Zap className="fill-brand-500 text-brand-500" /><TwoTone text={s.title || "Flash sale"} /></h2>
+              <span className="text-sm text-black/50">Kết thúc sau</span>
               {d.endsAt && <Countdown to={d.endsAt} />}
-              <Link to="/flash-sale" className="ml-auto text-sm font-semibold underline">Xem tất cả</Link>
+              <Link to="/flash-sale" className="btn-outline ml-auto !px-4 !py-2 text-sm">Xem tất cả <ArrowRight className="size-4" /></Link>
             </div>
             <ProductRow items={d.products} />
           </div>
@@ -203,7 +204,7 @@ function Section({ s, d }: { s: HomeSection; d: any }) {
           <div className="grid items-center gap-6 rounded-3xl bg-white p-6 ring-1 ring-black/5 lg:grid-cols-[1fr_2fr]">
             <div>
               <span className="chip">Mới</span>
-              <h2 className="section-title mt-2">{s.title || "Tự thiết kế quà"}</h2>
+              <h2 className="section-title mt-2"><TwoTone text={s.title || "Tự thiết kế quà"} /></h2>
               <p className="mt-2 text-black/60">Chọn quà rồi tự thêm chữ, ảnh, sticker và xem trước ngay trên trang sản phẩm. Thích mẫu nào của cộng đồng thì thả tim nhé!</p>
               <div className="mt-4 flex gap-2">
                 <Link to="/studio" className="btn-primary">Thiết kế ngay</Link>
@@ -280,7 +281,7 @@ function Hero({ slides }: { slides: { image: string; title: string; subtitle: st
           {slides.map((s, k) => (
             <div key={k} className="relative grid w-full shrink-0 items-center md:grid-cols-2">
               <div className="z-10 p-6 sm:p-10">
-                <h1 className="font-display text-3xl font-extrabold leading-tight sm:text-5xl">{s.title}</h1>
+                <h1 className="font-display text-3xl font-black leading-tight sm:text-5xl">{s.title}</h1>
                 <p className="mt-3 text-black/60 sm:text-lg">{s.subtitle}</p>
                 <Link to={s.link} className="btn-primary mt-6 !px-7 !py-3 text-base">
                   {s.cta || "Xem ngay"} <ArrowRight className="size-4" />

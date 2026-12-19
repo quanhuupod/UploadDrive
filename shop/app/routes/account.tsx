@@ -10,6 +10,7 @@ import { orderStatusLabel } from "~/lib/shared";
 import { getCustomer } from "~/lib/session.server";
 import { Breadcrumb } from "~/components/breadcrumb";
 import { formatDate, vnd } from "~/lib/format";
+import { TwoTone } from "~/components/two-tone";
 
 export const meta: Route.MetaFunction = () => [{ title: "Tài khoản" }, { name: "robots", content: "noindex" }];
 
@@ -82,7 +83,7 @@ export default function Account({ loaderData, actionData }: Route.ComponentProps
         </aside>
         <section>
           <AddressBook addresses={addresses} actionData={actionData as any} />
-          <h1 className="section-title mb-4">Đơn hàng của bạn</h1>
+          <h1 className="section-title mb-4"><TwoTone text="Đơn hàng của bạn" /></h1>
           {!orders.length && <p className="text-black/50">Bạn chưa có đơn hàng nào. <Link to="/products" className="text-brand-600 underline">Mua sắm ngay</Link></p>}
           <div className="grid gap-3">
             {orders.map((o) => (

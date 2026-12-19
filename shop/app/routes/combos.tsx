@@ -4,6 +4,7 @@ import { getProductsByIds, listCategories, listCombos } from "~/lib/models.serve
 import { Breadcrumb } from "~/components/breadcrumb";
 import { ProductRow } from "~/components/product-card";
 import { vnd } from "~/lib/format";
+import { TwoTone } from "~/components/two-tone";
 
 export const meta: Route.MetaFunction = () => [{ title: "Combo tiết kiệm" }];
 
@@ -22,7 +23,7 @@ export default function Combos({ loaderData }: Route.ComponentProps) {
   return (
     <div className="container-x">
       <Breadcrumb items={[{ label: "Combo" }]} />
-      <h1 className="section-title">Combo tiết kiệm</h1>
+      <h1 className="section-title"><TwoTone text="Combo tiết kiệm" /></h1>
       <p className="mt-1 text-black/60">Giảm giá tự động áp dụng trong giỏ hàng khi đủ điều kiện — không cần nhập mã.</p>
       <div className="mt-6 grid gap-6">
         {loaderData.combos.map((c) => (

@@ -18,7 +18,7 @@ export const links: Route.LinksFunction = () => [
   { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
   {
     rel: "stylesheet",
-    href: "https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700&family=Dancing+Script:wght@600&family=Pacifico&family=Lobster&family=Patrick+Hand&display=swap",
+    href: "https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Comfortaa:wght@400;500;600;700&family=Baloo+2:wght@500;600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700&family=Dancing+Script:wght@600&family=Pacifico&family=Lobster&family=Patrick+Hand&display=swap",
   },
   { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
   { rel: "manifest", href: "/manifest.webmanifest" },
@@ -40,7 +40,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <meta name="theme-color" content="#ef6a3f" />
+        <meta name="theme-color" content="#ff8ba7" />
         <Meta />
         <Links />
       </head>

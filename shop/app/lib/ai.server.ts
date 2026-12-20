@@ -15,21 +15,83 @@ const PROVIDERS: AiProvider[] = ["openai", "gemini", "custom", "mock"];
 export const DEFAULT_PROMPT =
   "Redraw this photo as a cute chibi cartoon illustration. Keep the faces recognizable, same people, same poses. Clean white background, vibrant colors, suitable for printing on a mug.";
 
-/** Cấu hình đọc từ .env (API key không bao giờ gửi xuống trình duyệt). */
+/** Cấu hình lưu trong admin (bảng settings, khoá "ai"). Trường để trống thì lấy từ .env. */
+export type AiSettings = {
+  provider: AiProvider | "off" | "";
+  apiKey: string;
+  model: string;
+  endpoint: string;
+  limit: number | null;
+  /** "" = theo .env / tên shop */
+  watermark: string;
+  watermarkOff: boolean;
+  prompt: string;
+};
+export const AI_SETTINGS_KEY = "ai";
+export function aiSettings(): AiSettings {
+  const row = get<{ value: string }>("SELECT value FROM settings WHERE key = ?", AI_SETTINGS_KEY);
+  let v: Partial<AiSettings> = {};
+  try { v = row ? JSON.parse(row.value) : {}; } catch { /* hỏng thì coi như chưa lưu */ }
+  return {
+    provider: (v.provider as AiSettings["provider"]) || "",
+    apiKey: v.apiKey || "",
+    model: v.model || "",
+    endpoint: v.endpoint || "",
+    limit: typeof v.limit === "number" ? v.limit : null,
+    watermark: v.watermark || "",
+    watermarkOff: !!v.watermarkOff,
+    prompt: v.prompt || "",
+  };
+}
+export const defaultModel = (p: string) => (p === "gemini" ? "gemini-2.5-flash-image" : "gpt-image-1");
+
+/** Cấu hình dùng thật (chỉ trên server; API key không bao giờ gửi xuống trình duyệt). */
 export function aiConfig() {
-  const provider = String(process.env.AI_PROVIDER || "").trim().toLowerCase() as AiProvider;
-  const key = process.env.AI_API_KEY || "";
-  const on = PROVIDERS.includes(provider) && (provider === "mock" || provider === "custom" ? true : !!key) && (provider !== "custom" || !!process.env.AI_ENDPOINT);
-  const limit = Math.max(0, Math.round(Number(process.env.AI_DAILY_LIMIT ?? 3)));
+  const s = aiSettings();
+  const env = process.env;
+  const provider = (s.provider === "off" ? "" : s.provider || String(env.AI_PROVIDER || "").trim().toLowerCase()) as AiProvider;
+  const key = s.apiKey || env.AI_API_KEY || "";
+  const endpoint = s.endpoint || env.AI_ENDPOINT || "";
+  const on = PROVIDERS.includes(provider) && (provider === "mock" || provider === "custom" ? true : !!key) && (provider !== "custom" || /^https?:\/\//.test(endpoint));
+  const limit = s.limit ?? Math.max(0, Math.round(Number(env.AI_DAILY_LIMIT ?? 3)));
   return {
     enabled: on,
     provider,
-    model: process.env.AI_MODEL || (provider === "gemini" ? "gemini-2.5-flash-image" : "gpt-image-1"),
-    limit: Number.isFinite(limit) ? limit : 3,
+    key,
+    endpoint,
+    keySource: (s.apiKey ? "admin" : env.AI_API_KEY ? "env" : "") as "admin" | "env" | "",
+    model: s.model || env.AI_MODEL || defaultModel(provider),
+    limit: Number.isFinite(limit) ? Math.max(0, limit) : 3,
     /** undefined = dùng tên shop; "" = không đóng watermark */
-    watermark: process.env.AI_WATERMARK,
-    prompt: process.env.AI_DEFAULT_PROMPT || DEFAULT_PROMPT,
+    watermark: s.watermarkOff ? "" : s.watermark || env.AI_WATERMARK,
+    prompt: s.prompt || env.AI_DEFAULT_PROMPT || DEFAULT_PROMPT,
   };
+}
+
+/** Kiểm tra key/địa chỉ mà không vẽ ảnh (không tốn tiền). */
+export async function testConnection(): Promise<{ ok: boolean; msg: string }> {
+  const c = aiConfig();
+  if (!c.enabled) return { ok: false, msg: "Chưa đủ cấu hình (chọn nhà cung cấp và nhập API key)." };
+  const signal = AbortSignal.timeout(15_000);
+  try {
+    if (c.provider === "mock") return { ok: true, msg: "Chế độ thử: không gọi AI, ảnh chỉ được làm mờ màu để thử luồng đặt hàng." };
+    if (c.provider === "openai") {
+      const r = await fetch(`https://api.openai.com/v1/models/${encodeURIComponent(c.model)}`, { headers: { Authorization: `Bearer ${c.key}` }, signal });
+      if (r.ok) return { ok: true, msg: `OpenAI nhận key, model ${c.model} dùng được.` };
+      const j = (await r.json().catch(() => ({}))) as any;
+      return { ok: false, msg: `OpenAI báo lỗi (HTTP ${r.status}): ${j?.error?.message || "không rõ"}` };
+    }
+    if (c.provider === "gemini") {
+      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(c.model)}`, { headers: { "x-goog-api-key": c.key }, signal });
+      if (r.ok) return { ok: true, msg: `Gemini nhận key, model ${c.model} dùng được.` };
+      const j = (await r.json().catch(() => ({}))) as any;
+      return { ok: false, msg: `Gemini báo lỗi (HTTP ${r.status}): ${j?.error?.message || "không rõ"}` };
+    }
+    const r = await fetch(c.endpoint, { method: "OPTIONS", signal });
+    return { ok: r.status < 500, msg: `Backend trả HTTP ${r.status}.` };
+  } catch (e) {
+    return { ok: false, msg: `Server không kết nối được tới nhà cung cấp AI (${(e as Error).message}). Kiểm tra mạng / tường lửa của server.` };
+  }
 }
 
 /** Mẫu dùng thật: AI chưa cấu hình thì ô "AI vẽ lại" thành ô ảnh thường. */
@@ -123,7 +185,7 @@ export async function generateArt(job: Job): Promise<{ token: string; cached: bo
 }
 
 async function callProvider(cfg: ReturnType<typeof aiConfig>, input: Buffer, prompt: string): Promise<Buffer> {
-  const key = process.env.AI_API_KEY || "";
+  const key = cfg.key;
   const timeout = AbortSignal.timeout(170_000);
   if (cfg.provider === "mock") {
     // Chế độ thử: không gọi AI, chỉ làm ảnh "giống tranh vẽ" để thử luồng đặt hàng
@@ -158,7 +220,7 @@ async function callProvider(cfg: ReturnType<typeof aiConfig>, input: Buffer, pro
     throw new Error(`Gemini: ${j?.error?.message || `không có ảnh trong kết quả (HTTP ${res.status})`}`);
   }
   // Backend riêng: nhận { prompt, image_base64, mime_type }, trả { image_base64 } hoặc { image_url }
-  const res = await fetch(String(process.env.AI_ENDPOINT), {
+  const res = await fetch(cfg.endpoint, {
     method: "POST",
     headers: { "Content-Type": "application/json", ...(key ? { Authorization: `Bearer ${key}` } : {}) },
     body: JSON.stringify({ prompt, image_base64: input.toString("base64"), mime_type: "image/jpeg" }),

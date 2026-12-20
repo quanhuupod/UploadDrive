@@ -276,7 +276,7 @@ function LayerProps({ L, tpl, setL, aiOn }: { L: TplLayer; tpl: Template; setL: 
           <label className="flex items-start gap-1.5 rounded-lg bg-sky-50 p-2 text-xs ring-1 ring-sky-100">
             <input type="checkbox" checked={L.ai} onChange={(e) => setL({ ai: e.target.checked })} className="mt-0.5 accent-brand-500" />
             <span><b>AI vẽ lại ảnh này</b> — khách bấm "Vẽ bằng AI", AI vẽ lại theo kiểu vẽ đã chọn, ảnh vẽ xong đặt vào ô. Khách phải tạo ảnh xem thử trước khi thêm vào giỏ.
-              {!aiOn && <span className="mt-1 block text-amber-700">Shop chưa cấu hình AI (AI_PROVIDER trong .env) — ô này tạm dùng như ô ảnh thường.</span>}</span>
+              {!aiOn && <span className="mt-1 block text-amber-700">Shop chưa bật AI (vào mục “AI vẽ ảnh” trong admin) — ô này tạm dùng như ô ảnh thường.</span>}</span>
           </label>
         </>
       )}

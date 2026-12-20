@@ -1,4 +1,4 @@
-import { data, Form, redirect } from "react-router";
+import { data, Form, Link, redirect } from "react-router";
 import { useRef, useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import type { Route } from "./+types/product-edit";
@@ -147,9 +147,9 @@ export default function ProductEdit({ loaderData: d, actionData }: Route.Compone
                     <>
                       <Row label="AI vẽ ảnh">
                         {d.ai.enabled ? (
-                          <p className="rounded-xl bg-mint-100 px-3 py-2 text-xs text-mint-600">Đang bật · {d.ai.provider === "mock" ? "chế độ thử (không gọi AI)" : d.ai.provider} · {d.ai.limit ? `${d.ai.limit} lượt vẽ thử / khách / ngày` : "không giới hạn lượt"}</p>
+                          <p className="rounded-xl bg-mint-100 px-3 py-2 text-xs text-mint-600">Đang bật · {d.ai.provider === "mock" ? "chế độ thử (không gọi AI)" : d.ai.provider} · {d.ai.limit ? `${d.ai.limit} lượt vẽ thử / khách / ngày` : "không giới hạn lượt"} · <Link to="/admin/ai" className="underline">Cấu hình AI</Link></p>
                         ) : (
-                          <p className="rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-800">Chưa bật. Đặt <code>AI_PROVIDER</code> và <code>AI_API_KEY</code> trong file .env của server (xem .env.example) rồi khởi động lại.</p>
+                          <p className="rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-800">Chưa bật. Vào <Link to="/admin/ai" className="font-semibold underline">Cấu hình AI vẽ ảnh</Link> để chọn nhà cung cấp và nhập API key.</p>
                         )}
                       </Row>
                       <Row label="Kiểu vẽ & prompt">

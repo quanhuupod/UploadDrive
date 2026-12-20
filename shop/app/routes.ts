@@ -73,6 +73,7 @@ export default [
       route("ai-print/:id", "routes/admin/ai-print.tsx"),
       route("customers", "routes/admin/customers.tsx"),
       route("mcp", "routes/admin/mcp.tsx"),
+      route("ai", "routes/admin/ai.tsx"),
       route("settings", "routes/admin/settings.tsx"),
     ]),
   ]),

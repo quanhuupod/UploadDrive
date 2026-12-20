@@ -37,7 +37,7 @@ export default function Vouchers({ loaderData: { vouchers }, actionData }: Route
       <PageHead title="Mã giảm giá" />
       <ErrorMsg msg={(actionData as any)?.error} />
       <Form method="post" className="card mb-6 grid gap-3 p-4 sm:grid-cols-4">
-        <input name="code" placeholder="MÃ (VD: CHAOBAN)" className="input uppercase" required />
+        <input name="code" placeholder="Mã (VD: CHAOBAN)" className="input uppercase placeholder:normal-case" required />
         <select name="type" className="input"><option value="percent">Giảm %</option><option value="fixed">Giảm số tiền</option></select>
         <input name="value" type="number" placeholder="Giá trị" className="input" required />
         <input name="min_order" type="number" placeholder="Đơn tối thiểu" className="input" />

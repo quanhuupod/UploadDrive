@@ -68,6 +68,7 @@ export default function Dashboard({ loaderData: d }: Route.ComponentProps) {
             {d.byStatus.map((s) => (
               <li key={s.status} className="flex justify-between"><Link to={`/admin/orders?status=${s.status}`} className="hover:text-brand-600">{orderStatusLabel[s.status]}</Link><b>{s.n}</b></li>
             ))}
+            {!d.byStatus.length && <li className="text-black/40">Chưa có đơn.</li>}
           </ul>
         </div>
       </div>

@@ -65,8 +65,8 @@
   & img { @apply my-4 rounded-2xl; }
 }
 @utility admin-table {
-  @apply w-full text-sm;
-  & th { @apply border-b border-black/10 px-3 py-2 text-left font-semibold text-black/60; }
+  @apply w-full min-w-[640px] text-sm;
+  & th { @apply whitespace-nowrap border-b border-black/10 px-3 py-2 text-left font-semibold text-black/60; }
   & td { @apply border-b border-black/5 px-3 py-2 align-middle; }
 }
 

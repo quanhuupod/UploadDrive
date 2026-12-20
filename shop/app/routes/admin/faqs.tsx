@@ -30,7 +30,7 @@ export default function Faqs({ loaderData: { faqs } }: Route.ComponentProps) {
           <div key={x?.id ?? "new"} className="card flex gap-2 p-4">
             <Form method="post" className="grid flex-1 gap-2 sm:grid-cols-[1fr_2fr_70px_auto]">
               <input type="hidden" name="id" value={x?.id ?? ""} />
-              <input name="q" defaultValue={x?.q} placeholder="Câu hỏi" className="input" />
+              <textarea name="q" defaultValue={x?.q} placeholder="Câu hỏi" className="input" rows={2} />
               <textarea name="a" defaultValue={x?.a} placeholder="Trả lời" rows={2} className="input" />
               <input name="sort" type="number" defaultValue={x?.sort ?? 0} className="input" />
               <SaveBar label={x ? "Lưu" : "Thêm"} />

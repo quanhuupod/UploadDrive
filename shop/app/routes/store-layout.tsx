@@ -2,7 +2,7 @@ import { Form, Link, NavLink, Outlet, useLocation, useRouteLoaderData } from "re
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
-  ChevronDown, Gift, Heart, Home, LayoutGrid, Mail, MapPin, Menu, Palette, Phone,
+  ChevronDown, Gift, Heart, Mail, MapPin, Menu, Phone,
   Search, ShoppingBag, Truck, User, X,
 } from "lucide-react";
 import type { Route } from "./+types/store-layout";
@@ -30,8 +30,8 @@ export function useStore() {
 export default function StoreLayout({ loaderData }: Route.ComponentProps) {
   const { brand } = loaderData;
   const { pathname } = useLocation();
-  // Trang sản phẩm có thêm thanh "Thêm vào giỏ / Mua ngay" cố định trên thanh điều hướng
-  const bottomPad = pathname.startsWith("/p/") ? "pb-36" : "pb-16";
+  // Trang sản phẩm có thanh "Thêm vào giỏ / Mua ngay" cố định ở đáy màn hình mobile
+  const bottomPad = pathname.startsWith("/p/") ? "pb-20" : "";
   return (
     <div className={cn("flex min-h-dvh flex-col sm:pb-0", bottomPad)}>
       <Header data={loaderData} />
@@ -39,7 +39,6 @@ export default function StoreLayout({ loaderData }: Route.ComponentProps) {
         <Outlet />
       </main>
       <Footer data={loaderData} />
-      <MobileNav cartCount={loaderData.cartCount} />
       <ChatWidget brand={brand} />
       <CookieConsent />
     </div>
@@ -94,7 +93,7 @@ function Header({ data }: { data: Route.ComponentProps["loaderData"] }) {
         <div className="ml-auto flex items-center gap-1 md:ml-0">
           <Link to="/search" className="btn-ghost !p-2 md:hidden" aria-label="Tìm kiếm"><Search className="size-5" /></Link>
           <Link to="/wishlist" className="btn-ghost hidden !p-2 sm:inline-flex" aria-label="Yêu thích"><Heart className="size-5" /></Link>
-          <Link to={customer ? "/account" : "/login"} className="btn-ghost hidden !px-3 !py-2 sm:inline-flex">
+          <Link to={customer ? "/account" : "/login"} className="btn-ghost !p-2 sm:!px-3 sm:!py-2" aria-label={customer ? "Tài khoản" : "Đăng nhập"}>
             <User className="size-5" />
             <span className="hidden lg:inline">{customer ? customer.name || "Tài khoản" : "Đăng nhập"}</span>
           </Link>
@@ -182,29 +181,6 @@ function MobileGroup({ title, items }: { title: string; items: { to: string; lab
         </div>
       )}
     </div>
-  );
-}
-
-function MobileNav({ cartCount }: { cartCount: number }) {
-  const { pathname } = useLocation();
-  if (pathname.startsWith("/checkout")) return null; // trang thanh toán có thanh đặt hàng riêng
-  const items = [
-    { to: "/", label: "Trang chủ", icon: Home, end: true },
-    { to: "/products", label: "Sản phẩm", icon: LayoutGrid },
-    { to: "/studio", label: "Thiết kế", icon: Palette },
-    { to: "/cart", label: "Giỏ hàng", icon: ShoppingBag, badge: cartCount },
-    { to: "/account", label: "Tài khoản", icon: User },
-  ];
-  return (
-    <nav className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-black/5 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur sm:hidden">
-      {items.map(({ to, label, icon: Icon, badge, end }) => (
-        <NavLink key={to} to={to} end={end} className={({ isActive }) => cn("relative flex flex-col items-center gap-0.5 py-2 text-[11px]", isActive ? "text-brand-600" : "text-black/65")}>
-          <Icon className="size-5" />
-          {label}
-          {!!badge && <span className="absolute right-[22%] top-1 grid min-w-4 place-items-center rounded-full bg-brand-500 px-1 text-[10px] font-bold text-ink">{badge}</span>}
-        </NavLink>
-      ))}
-    </nav>
   );
 }
 

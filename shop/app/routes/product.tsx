@@ -435,7 +435,7 @@ export default function ProductPage({ loaderData, actionData }: Route.ComponentP
                 </div>
               </div>
             )}
-            <div className="fixed inset-x-0 bottom-16 z-20 flex gap-2 border-t border-black/5 bg-white p-3 sm:static sm:border-0 sm:bg-transparent sm:p-0">
+            <div className="fixed inset-x-0 bottom-0 z-20 flex gap-2 border-t border-black/5 bg-white p-3 pb-[max(.75rem,env(safe-area-inset-bottom))] sm:static sm:border-0 sm:bg-transparent sm:p-0">
               <button name="intent" value="cart" className="btn-outline flex-1 whitespace-nowrap !px-3 !py-3" disabled={working}>
                 {working ? <Loader2 className="size-4 animate-spin" /> : <ShoppingBag className="size-4" />} Thêm vào giỏ
               </button>

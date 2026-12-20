@@ -16,7 +16,7 @@ export function CookieConsent() {
     setShow(false);
   };
   return (
-    <div className="fixed inset-x-3 bottom-20 z-40 mx-auto max-w-xl rounded-2xl bg-white p-4 shadow-xl ring-1 ring-black/10 sm:bottom-4">
+    <div className="fixed inset-x-3 bottom-4 z-40 mx-auto max-w-xl rounded-2xl bg-white p-4 shadow-xl ring-1 ring-black/10 sm:bottom-4">
       <div className="flex gap-3">
         <Cookie className="mt-0.5 size-6 shrink-0 text-brand-500" />
         <div className="text-sm">

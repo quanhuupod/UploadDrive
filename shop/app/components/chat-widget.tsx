@@ -17,7 +17,7 @@ export function ChatWidget({ brand }: { brand: Brand }) {
   // Trang thanh toán: cột tóm tắt dính bên phải, nút chat sẽ đè lên tổng tiền
   if (!links.length || pathname.startsWith("/checkout")) return null;
   return (
-    <div className={cn("fixed bottom-20 right-3 z-30 flex-col items-end gap-2 sm:bottom-6 sm:right-6", busyBottom ? "hidden sm:flex" : "flex")}>
+    <div className={cn("fixed bottom-4 right-3 z-30 flex-col items-end gap-2 sm:bottom-6 sm:right-6", busyBottom ? "hidden sm:flex" : "flex")}>
       {open &&
         links.map((l) => (
           <a key={l.href} href={l.href} target="_blank" rel="noreferrer" className="flex items-center gap-2">

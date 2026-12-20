@@ -4,7 +4,7 @@ import "./env.server.ts";
 import crypto from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
-import sharp from "sharp";
+import type SharpNs from "sharp";
 import { all, get, run } from "./db.server";
 import { UPLOAD_DIR } from "./upload.server";
 import type { Template } from "./template";
@@ -100,6 +100,19 @@ export function effectiveTemplate(t: Template | null): Template | null {
   return { ...t, layers: t.layers.map((l) => (l.type === "photo" ? { ...l, ai: false } : l)) };
 }
 
+/** Nạp sharp khi cần: máy chưa cài (chưa chạy npm install) thì web vẫn chạy, chỉ AI báo lỗi. */
+let sharpMod: typeof SharpNs | null = null;
+async function loadSharp() {
+  if (sharpMod) return sharpMod;
+  try {
+    sharpMod = (await import("sharp")).default;
+    return sharpMod;
+  } catch (e) {
+    console.error("[AI vẽ ảnh] Chưa cài thư viện sharp — chạy `npm install` trong thư mục shop.", (e as Error).message);
+    throw new AiError("Shop đang bảo trì tính năng vẽ AI, bạn thử lại sau nhé.");
+  }
+}
+
 /* ---------------- Lượt dùng ---------------- */
 const today = () => new Date(Date.now() + 7 * 3600_000).toISOString().slice(0, 10); // ngày theo giờ Việt Nam
 export const clientIp = (request: Request) =>
@@ -147,6 +160,7 @@ type Job = { productId: number; layerId: string; src: string; style: string; pro
 export async function generateArt(job: Job): Promise<{ token: string; cached: boolean }> {
   const cfg = aiConfig();
   if (!cfg.enabled) throw new AiError("Shop chưa bật AI vẽ ảnh.");
+  const sharp = await loadSharp();
   const same = get<{ token: string }>(
     "SELECT token FROM ai_jobs WHERE product_id = ? AND layer_id = ? AND src = ? AND prompt = ? ORDER BY created_at DESC LIMIT 1",
     job.productId, job.layerId, job.src, job.prompt,
@@ -185,6 +199,7 @@ export async function generateArt(job: Job): Promise<{ token: string; cached: bo
 }
 
 async function callProvider(cfg: ReturnType<typeof aiConfig>, input: Buffer, prompt: string): Promise<Buffer> {
+  const sharp = await loadSharp();
   const key = cfg.key;
   const timeout = AbortSignal.timeout(170_000);
   if (cfg.provider === "mock") {
@@ -270,6 +285,7 @@ function textPath(text: string, px: number) {
 
 /** Ảnh xem thử: tối đa 900px, nền trắng, phủ chữ watermark lặp lại (giống apv_make_preview). */
 export async function makePreview(bytes: Buffer, watermark: string) {
+  const sharp = await loadSharp();
   const base = sharp(bytes).flatten({ background: "#ffffff" }).resize(900, 900, { fit: "inside", withoutEnlargement: true });
   const buf = await base.png().toBuffer();
   const { width = 900, height = 900 } = await sharp(buf).metadata();

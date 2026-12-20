@@ -68,6 +68,51 @@ export function aiConfig() {
   };
 }
 
+/** Ghi lại lỗi nhà cung cấp trả về để admin xem (khách chỉ thấy thông báo chung). */
+function noteError(e: unknown) {
+  const msg = String((e as Error)?.message || e).replace(/(sk-|AIza)[\w-]{6,}/g, "$1…").slice(0, 600);
+  console.error("[AI vẽ ảnh]", msg);
+  run(
+    "INSERT INTO settings (key, value) VALUES ('ai_last_error', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+    JSON.stringify({ msg, at: new Date().toISOString() }),
+  );
+}
+export function lastAiError(): { msg: string; at: string } | null {
+  const row = get<{ value: string }>("SELECT value FROM settings WHERE key = 'ai_last_error'");
+  try { return row ? JSON.parse(row.value) : null; } catch { return null; }
+}
+export function clearAiError() {
+  run("DELETE FROM settings WHERE key = 'ai_last_error'");
+}
+
+/** Vẽ thử 1 ảnh mẫu từ admin, trả lỗi thật của nhà cung cấp (tốn 1 lượt gọi AI). */
+export async function testDraw(upload?: File | null): Promise<{ ok: true; preview: string; ms: number } | { ok: false; msg: string }> {
+  const c = aiConfig();
+  if (!c.enabled) return { ok: false, msg: "Chưa đủ cấu hình (chọn nhà cung cấp và nhập API key), bấm Lưu trước." };
+  const sharp = await loadSharp().catch(() => null);
+  if (!sharp) return { ok: false, msg: "Máy chủ chưa cài thư viện sharp: chạy `npm install` trong thư mục shop rồi chạy lại web." };
+  let input: Buffer;
+  try {
+    input = upload && upload.size
+      ? await sharp(Buffer.from(await upload.arrayBuffer())).rotate().resize(1024, 1024, { fit: "inside", withoutEnlargement: true }).flatten({ background: "#ffffff" }).jpeg({ quality: 90 }).toBuffer()
+      : await sharp({ create: { width: 768, height: 768, channels: 3, background: "#bfe3ff" } })
+          .composite([{ input: Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="768" height="768"><circle cx="384" cy="330" r="150" fill="#ffd9b3"/><circle cx="330" cy="310" r="16" fill="#333"/><circle cx="438" cy="310" r="16" fill="#333"/><path d="M320 400 q64 50 128 0" stroke="#333" stroke-width="12" fill="none"/><rect x="214" y="490" width="340" height="278" rx="120" fill="#ff8ba7"/></svg>`) }])
+          .jpeg({ quality: 90 }).toBuffer();
+  } catch {
+    return { ok: false, msg: "Không đọc được ảnh thử, chọn ảnh JPG/PNG khác." };
+  }
+  const t0 = Date.now();
+  try {
+    const out = await callProvider(c, input, c.prompt);
+    const prev = await makePreview(out, "");
+    clearAiError();
+    return { ok: true, preview: `data:image/jpeg;base64,${prev.toString("base64")}`, ms: Date.now() - t0 };
+  } catch (e) {
+    noteError(e);
+    return { ok: false, msg: lastAiError()?.msg || "Lỗi không rõ" };
+  }
+}
+
 /** Kiểm tra key/địa chỉ mà không vẽ ảnh (không tốn tiền). */
 export async function testConnection(): Promise<{ ok: boolean; msg: string }> {
   const c = aiConfig();
@@ -181,7 +226,7 @@ export async function generateArt(job: Job): Promise<{ token: string; cached: bo
     out = await callProvider(cfg, input, job.prompt);
     await sharp(out).metadata();
   } catch (e) {
-    console.error("[AI vẽ ảnh]", (e as Error).message);
+    noteError(e);
     throw new AiError("Chưa vẽ được ảnh, bạn thử lại sau ít phút nhé.");
   }
   const meta = await sharp(out).metadata();

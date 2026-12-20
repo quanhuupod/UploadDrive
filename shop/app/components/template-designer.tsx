@@ -256,7 +256,7 @@ function AiDraw({ tpl, layer, data, setData, productId, left, setLeft, limit }: 
       {!busy && !src && <p className="text-xs text-black/50">Chọn ảnh ở trên rồi bấm "Vẽ bằng AI" — AI sẽ vẽ lại ảnh của bạn và đặt vào sản phẩm.</p>}
       {!busy && done && <p className="text-xs text-mint-600">Đã vẽ xong — xem bên ảnh sản phẩm. Ảnh xem trước có in mờ tên shop, bản in thật không có.</p>}
       {limit > 0 && left >= 0 && <p className="text-xs text-black/45">{left > 0 ? `Bạn còn ${left} lượt vẽ thử hôm nay.` : "Bạn đã dùng hết lượt vẽ thử hôm nay. Nhắn shop để được hỗ trợ thêm nhé!"}</p>}
-      {msg && <p className="text-xs text-red-600" role="alert">{msg}</p>}
+      {msg && <p className="rounded-xl bg-red-50 px-3 py-2 text-sm font-medium text-red-700" role="alert">{msg}</p>}
     </div>
   );
 }
@@ -273,6 +273,7 @@ function PhotoPicker({ value, onChange, onEdit, maxMb, canEdit = true, sub }: { 
     try {
       const fd = new FormData();
       fd.set("file", file);
+      fd.set("folder", "customer"); // admin đăng nhập cùng trình duyệt thì ảnh cũng vào thư mục ảnh khách
       const res = await fetch("/api/upload", { method: "POST", body: fd });
       const j = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
       if (!res.ok || !j.url) throw new Error(j.error || "Chưa tải được ảnh, bạn thử lại nhé.");

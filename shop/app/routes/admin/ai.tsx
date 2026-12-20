@@ -1,11 +1,11 @@
 import { Form, Link, useNavigation } from "react-router";
 import { useEffect, useRef, useState } from "react";
-import { KeyRound, Loader2, PlugZap, ShieldAlert, Sparkles } from "lucide-react";
+import { KeyRound, Loader2, PlugZap, ShieldAlert, Sparkles, Wand2 } from "lucide-react";
 import type { Route } from "./+types/ai";
 import { all, get, run } from "~/lib/db.server";
 import { requireAdmin } from "~/lib/session.server";
 import { getBrand } from "~/lib/models.server";
-import { AI_SETTINGS_KEY, aiConfig, aiSettings, DEFAULT_PROMPT, testConnection, type AiSettings } from "~/lib/ai.server";
+import { AI_SETTINGS_KEY, aiConfig, aiSettings, DEFAULT_PROMPT, lastAiError, testConnection, testDraw, type AiSettings } from "~/lib/ai.server";
 import { ErrorMsg, Flash, PageHead } from "~/components/admin-ui";
 import { cn, formatDate } from "~/lib/format";
 
@@ -36,6 +36,7 @@ export async function loader({ request }: Route.LoaderArgs) {
     watermark: c.watermark ?? getBrand().name,
     envProvider: String(env.AI_PROVIDER || ""),
     defaultPrompt: env.AI_DEFAULT_PROMPT || DEFAULT_PROMPT,
+    lastError: lastAiError(),
     stats: get<{ total: number; today: number; cached: number }>(
       "SELECT COUNT(*) total, SUM(day = ?) today, SUM(cached) cached FROM ai_jobs", today,
     ),
@@ -50,6 +51,10 @@ export async function action({ request }: Route.ActionArgs) {
   await requireAdmin(request);
   const f = await request.formData();
   const str = (k: string, max = 300) => String(f.get(k) ?? "").trim().slice(0, max);
+  if (f.get("intent") === "draw") {
+    const r = await testDraw(f.get("sample") as File | null);
+    return r.ok ? { msg: `Vẽ thử thành công sau ${Math.round(r.ms / 1000)} giây.`, preview: r.preview } : { error: `Vẽ thử lỗi: ${r.msg}` };
+  }
   if (f.get("intent") === "test") {
     const r = await testConnection();
     return r.ok ? { msg: r.msg } : { error: r.msg };
@@ -89,7 +94,7 @@ export default function AdminAi({ loaderData: d, actionData }: Route.ComponentPr
   const eff = provider === "" ? d.envProvider : provider;
   const hint = PROVIDERS.find((p) => p.v === eff)?.hint;
   const needKey = eff === "openai" || eff === "gemini";
-  const a = actionData as { msg?: string; error?: string } | undefined;
+  const a = actionData as { msg?: string; error?: string; preview?: string } | undefined;
   const keyRef = useRef<HTMLInputElement>(null);
   // lưu xong thì xoá key khỏi ô nhập, chỉ còn 4 ký tự cuối
   useEffect(() => { if (a?.msg && keyRef.current) keyRef.current.value = ""; }, [a]);
@@ -210,6 +215,28 @@ export default function AdminAi({ loaderData: d, actionData }: Route.ComponentPr
         </div>
       </Form>
 
+      <Form method="post" encType="multipart/form-data" className="card mt-4 grid grid-cols-[minmax(0,1fr)] gap-3 p-4 md:p-6">
+        <div className="flex items-center gap-2 font-semibold"><Wand2 className="size-5 text-brand-500" /> Vẽ thử</div>
+        <p className="text-sm text-black/60">
+          Gọi AI thật với ảnh của bạn (hoặc ảnh mẫu có sẵn) và prompt mặc định, hiện đúng lỗi nhà cung cấp trả về nếu có. Tốn 1 lượt gọi AI, không tính vào lượt của khách.
+        </p>
+        {d.lastError && (
+          <div className="rounded-xl bg-red-50 p-3 text-sm text-red-700">
+            <div className="font-semibold">Lỗi gần nhất khi vẽ ({formatDate(d.lastError.at)})</div>
+            <div className="mt-1 break-words font-mono text-xs">{d.lastError.msg}</div>
+            <div className="mt-1 text-xs text-red-700/80">{errorHint(d.lastError.msg)}</div>
+          </div>
+        )}
+        <div className="flex flex-wrap items-center gap-2">
+          <input type="file" name="sample" accept="image/jpeg,image/png,image/webp" className="text-sm" />
+          <button className="btn-primary" name="intent" value="draw" disabled={!!busy || !d.enabled}>
+            {busy === "draw" ? <Loader2 className="size-4 animate-spin" /> : <Wand2 className="size-4" />} {busy === "draw" ? "Đang vẽ… (30–90 giây)" : "Vẽ thử"}
+          </button>
+          {!d.enabled && <span className="text-xs text-amber-700">Lưu cấu hình (bật AI) trước.</span>}
+        </div>
+        {a?.preview && <img src={a.preview} alt="Ảnh vẽ thử" className="max-w-xs rounded-xl ring-1 ring-line" />}
+      </Form>
+
       <div className="card mt-4 p-4">
         <div className="mb-3 font-semibold">Ảnh AI vẽ gần đây</div>
         {d.jobs.length ? (
@@ -230,6 +257,18 @@ export default function AdminAi({ loaderData: d, actionData }: Route.ComponentPr
       </div>
     </div>
   );
+}
+
+/** Gợi ý cách sửa cho các lỗi hay gặp. */
+function errorHint(m: string) {
+  const s = m.toLowerCase();
+  if (/verif/.test(s)) return "OpenAI yêu cầu xác minh tổ chức (Verify Organization) mới dùng được gpt-image-1: vào platform.openai.com → Settings → Organization → Verify, đợi vài phút rồi thử lại.";
+  if (/quota|resource_exhausted|429|rate limit|billing|insufficient/.test(s)) return "Hết hạn mức / chưa nạp tiền. Gemini: model vẽ ảnh không có gói miễn phí, cần bật thanh toán (Billing) trong Google AI Studio. OpenAI: nạp tiền ở Billing.";
+  if (/api key|apikey|unauthor|401|403|permission|invalid.*key/.test(s)) return "Key sai, hết hạn hoặc không có quyền với model này. Tạo key mới và dán lại.";
+  if (/not found|404|model/.test(s)) return "Tên model sai hoặc tài khoản chưa có quyền dùng model này. Để trống ô Model để dùng mặc định.";
+  if (/fetch failed|enotfound|econn|timeout|abort/.test(s)) return "Server không kết nối được tới nhà cung cấp AI (mạng, tường lửa, proxy) hoặc quá thời gian chờ.";
+  if (/safety|block|policy/.test(s)) return "AI từ chối ảnh/prompt vì chính sách an toàn. Thử ảnh khác hoặc sửa prompt.";
+  return "Xem thêm dòng [AI vẽ ảnh] trong cửa sổ terminal đang chạy web.";
 }
 
 const defaultModelHint = (p: string) => (p === "gemini" ? "gemini-2.5-flash-image" : "gpt-image-1");

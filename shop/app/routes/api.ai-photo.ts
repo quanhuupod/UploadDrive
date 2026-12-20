@@ -17,7 +17,7 @@ export async function action({ request }: Route.ActionArgs) {
   const layer = tpl?.layers.find((l) => l.type === "photo" && l.ai && l.id === body.layer);
   if (!product || !tpl || !layer) return data({ error: "Sản phẩm này chưa hỗ trợ vẽ bằng AI." }, { status: 400 });
   const src = String(body.src || "");
-  if (!/^\/uploads\/customer\/[a-f0-9]+\.(jpg|jpeg|png|webp)$/i.test(src)) return data({ error: "Bạn tải ảnh lên trước nhé." }, { status: 400 });
+  if (!/^\/uploads\/customer\/[a-f0-9]+\.(jpg|jpeg|png|webp)$/i.test(src)) return data({ error: src ? "Ảnh này chưa dùng được, bạn bấm “Đổi ảnh” và tải lại nhé." : "Bạn tải ảnh lên trước nhé." }, { status: 400 });
   const d: DesignData = { ...emptyData(), o: (body.data?.o as Record<string, string>) || {}, st: Number(body.data?.st) || 0 };
   if (!(d.st! >= 0 && d.st! < tpl.styles.length)) d.st = 0;
   const cfg = aiConfig();

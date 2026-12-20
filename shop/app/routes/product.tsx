@@ -598,6 +598,7 @@ export function ImageUpload({ name, value, onChange }: { name: string; value: st
           if (!file) return;
           const fd = new FormData();
           fd.set("file", file);
+          fd.set("folder", "customer");
           fetcher.submit(fd, { method: "post", action: "/api/upload", encType: "multipart/form-data" });
         }}
       />

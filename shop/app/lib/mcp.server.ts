@@ -10,6 +10,12 @@ import {
 import { creditXuIfDone, refundXuIfCancelled } from "./orders.server";
 import { orderStatusLabel, paymentStatusLabel } from "./shared";
 import { slugify } from "./format";
+import { MAX_UPLOAD, saveImage } from "./upload.server";
+import dns from "node:dns/promises";
+import net from "node:net";
+import fs from "node:fs/promises";
+import path from "node:path";
+import { UPLOAD_DIR } from "./upload.server";
 
 const ORDER_STATUS = ["new", "confirmed", "making", "shipping", "done", "cancelled"] as const;
 const PAYMENT_STATUS = ["pending", "partial", "paid", "refunded"] as const;
@@ -24,6 +30,60 @@ function orderSummary(o: OrderRow) {
     total: o.total, payment: o.payment, payment_status: o.payment_status, paid_amount: o.paid_amount,
     status: o.status, status_label: orderStatusLabel[o.status],
   };
+}
+
+/* ---------------- Ảnh tải lên qua MCP ---------------- */
+const IMAGE_FOLDERS = ["products", "blog", "categories", "combos", "stores", "misc"] as const;
+const LOCAL_IMG = /^\/uploads\/([a-z0-9-]+)\/([a-f0-9]{16}|[a-f0-9]{32})\.(jpg|png|webp|gif)$/i;
+
+function privateIp(ip: string) {
+  if (net.isIPv4(ip)) {
+    const [a, b] = ip.split(".").map(Number);
+    return a === 10 || a === 127 || a === 0 || (a === 169 && b === 254) || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168) || (a === 100 && b >= 64 && b <= 127) || a >= 224;
+  }
+  const v = ip.toLowerCase();
+  if (v.startsWith("::ffff:")) return privateIp(v.slice(7));
+  return v === "::1" || v === "::" || v.startsWith("fc") || v.startsWith("fd") || v.startsWith("fe80");
+}
+
+/** Tải ảnh từ URL công khai (chặn địa chỉ nội bộ, tự kiểm tra lại mỗi lần chuyển hướng). */
+async function fetchImage(url: string): Promise<File> {
+  let u = new URL(url);
+  for (let hop = 0; hop < 4; hop++) {
+    if (u.protocol !== "https:" && u.protocol !== "http:") throw new Error("Chỉ nhận URL http(s)");
+    const host = u.hostname.replace(/^\[|\]$/g, "");
+    const ips = net.isIP(host) ? [host] : (await dns.lookup(host, { all: true })).map((r) => r.address);
+    if (!ips.length || ips.some(privateIp)) throw new Error("Không tải ảnh từ địa chỉ nội bộ");
+    const res = await fetch(u, { redirect: "manual", signal: AbortSignal.timeout(30_000), headers: { "User-Agent": "MamQua-MCP/1.0" } });
+    if (res.status >= 300 && res.status < 400 && res.headers.get("location")) {
+      u = new URL(res.headers.get("location")!, u);
+      continue;
+    }
+    if (!res.ok) throw new Error(`Không tải được ảnh (HTTP ${res.status})`);
+    if (Number(res.headers.get("content-length") || 0) > MAX_UPLOAD) throw new Error("Ảnh quá lớn (tối đa 8MB)");
+    const buf = Buffer.from(await res.arrayBuffer());
+    if (buf.length > MAX_UPLOAD) throw new Error("Ảnh quá lớn (tối đa 8MB)");
+    return new File([buf], "image", { type: sniffType(buf) });
+  }
+  throw new Error("Chuyển hướng quá nhiều lần");
+}
+
+function sniffType(b: Buffer) {
+  if (b[0] === 0xff && b[1] === 0xd8) return "image/jpeg";
+  if (b[0] === 0x89 && b[1] === 0x50) return "image/png";
+  if (b.subarray(0, 4).toString() === "RIFF" && b.subarray(8, 12).toString() === "WEBP") return "image/webp";
+  if (b.subarray(0, 3).toString() === "GIF") return "image/gif";
+  return "application/octet-stream";
+}
+
+/** Chuyển URL tuyệt đối của chính shop về dạng /uploads/... và kiểm tra file có thật. */
+async function localImage(u: string, siteUrl: string) {
+  let v = u.trim();
+  if (siteUrl && v.startsWith(siteUrl)) v = v.slice(siteUrl.length);
+  else if (/^https?:\/\//.test(v)) { try { v = new URL(v).pathname; } catch { return null; } }
+  const m = LOCAL_IMG.exec(v);
+  if (!m) return null;
+  try { await fs.access(path.join(UPLOAD_DIR, m[1], `${m[2]}.${m[3]}`)); return v; } catch { return null; }
 }
 
 export type McpOptions = { readOnly?: boolean; siteUrl?: string; log?: boolean };
@@ -51,7 +111,7 @@ export function createShopMcp({ readOnly = false, siteUrl = "", log = true, coll
       instructions:
         "Công cụ quản lý shop quà tặng cá nhân hoá Mầm Quà. Giá tính bằng VND. " +
         "Mã đơn dạng MQ…; trạng thái đơn: new (chờ xác nhận), confirmed, making (đang làm), shipping, done, cancelled. " +
-        "Đọc trước (get_order, get_product) rồi mới sửa. Hỏi lại người dùng trước khi huỷ đơn hoặc xoá dữ liệu." +
+        "Đọc trước (get_order, get_product) rồi mới sửa. Ảnh: upload_image (base64 hoặc URL) rồi set_product_images để sắp xếp. Hỏi lại người dùng trước khi huỷ đơn hoặc xoá dữ liệu." +
         (readOnly ? " Máy chủ đang ở chế độ CHỈ ĐỌC." : ""),
     },
   );
@@ -302,6 +362,74 @@ export function createShopMcp({ readOnly = false, siteUrl = "", log = true, coll
       a.studio ? 1 : 0, a.active ? 1 : 0, a.featured ? 1 : 0,
     ).lastInsertRowid);
     return ok({ created: true, id, slug, admin_url: abs(`/admin/products/${id}`), url: abs(`/p/${slug}`) });
+  });
+
+  server.registerTool("upload_image", {
+    title: "Tải ảnh lên shop",
+    description:
+      "Tải 1 ảnh (JPG/PNG/WEBP/GIF, tối đa 8MB) lên shop, trả về URL để dùng cho sản phẩm, bài viết, danh mục... " +
+      "Truyền MỘT trong hai: data_base64 (nội dung file mã hoá base64, có thể kèm tiền tố data:image/...;base64,) hoặc url (ảnh công khai http/https). " +
+      "Ảnh trên máy: đọc file rồi mã hoá base64 (vd: base64 -w0 anh.jpg). " +
+      "Truyền product_id để gắn luôn ảnh vào sản phẩm (position: append = thêm cuối, first = làm ảnh chính / mockup).",
+    inputSchema: {
+      data_base64: z.string().max(12_000_000).optional(),
+      url: z.string().url().max(2000).optional(),
+      folder: z.enum(IMAGE_FOLDERS).optional().describe("Thư mục lưu, mặc định products"),
+      product_id: z.number().int().optional(),
+      position: z.enum(["append", "first"]).optional(),
+    },
+    annotations: { destructiveHint: false, openWorldHint: true },
+  }, async ({ data_base64, url, folder, product_id, position }) => {
+    if (!!data_base64 === !!url) return fail("Truyền đúng một trong hai: data_base64 hoặc url");
+    if (product_id && !get("SELECT 1 FROM products WHERE id = ?", product_id)) return fail("Không tìm thấy sản phẩm");
+    let file: File;
+    try {
+      if (url) file = await fetchImage(url);
+      else {
+        const b64 = data_base64!.replace(/^data:[\w/+.-]+;base64,/, "").replace(/\s+/g, "");
+        if (!/^[A-Za-z0-9+/]+=*$/.test(b64)) return fail("data_base64 không phải base64 hợp lệ");
+        const buf = Buffer.from(b64, "base64");
+        if (buf.length > MAX_UPLOAD) return fail("Ảnh quá lớn (tối đa 8MB)");
+        file = new File([buf], "image", { type: sniffType(buf) });
+      }
+    } catch (e) {
+      return fail((e as Error).message);
+    }
+    let saved: string;
+    try {
+      saved = await saveImage(file, folder || "products");
+    } catch (e) {
+      return fail((e as Error).message);
+    }
+    let images: string[] | undefined;
+    if (product_id) {
+      const cur = json<string[]>(get<{ images: string }>("SELECT images FROM products WHERE id = ?", product_id)!.images, []);
+      images = (position === "first" ? [saved, ...cur] : [...cur, saved]).slice(0, 20);
+      run("UPDATE products SET images = ? WHERE id = ?", JSON.stringify(images), product_id);
+    }
+    return ok({ uploaded: true, path: saved, url: abs(saved), ...(product_id ? { product_id, images: images!.map(abs) } : {}) });
+  });
+
+  server.registerTool("set_product_images", {
+    title: "Sắp xếp / thay ảnh sản phẩm",
+    description:
+      "Đặt lại toàn bộ danh sách ảnh của sản phẩm theo thứ tự truyền vào (ảnh đầu = ảnh chính, cũng là mockup xem trước). " +
+      "Chỉ nhận ảnh đã có trên shop (đường dẫn /uploads/... hoặc URL đầy đủ của shop, lấy từ upload_image hoặc get_product). Bỏ ảnh khỏi danh sách = gỡ khỏi sản phẩm (file vẫn giữ).",
+    inputSchema: { id: z.number().int(), images: z.array(z.string()).max(20) },
+    annotations: { destructiveHint: true, idempotentHint: true, openWorldHint: false },
+  }, async ({ id, images }) => {
+    const row = get<{ images: string }>("SELECT images FROM products WHERE id = ?", id);
+    if (!row) return fail("Không tìm thấy sản phẩm");
+    const cur = json<string[]>(row.images, []);
+    const out: string[] = [];
+    for (const u of images) {
+      const rel = siteUrl && u.startsWith(siteUrl) ? u.slice(siteUrl.length) : u;
+      const v = cur.includes(rel) ? rel : await localImage(u, siteUrl); // ảnh đang có của sản phẩm thì giữ nguyên
+      if (!v) return fail(`Ảnh không có trên shop: ${u}`);
+      if (!out.includes(v)) out.push(v);
+    }
+    run("UPDATE products SET images = ? WHERE id = ?", JSON.stringify(out), id);
+    return ok({ updated: true, id, images: out.map(abs) });
   });
 
   server.registerTool("moderate_design", {

@@ -31,6 +31,7 @@ function defaultPos(it: PreviewItem, items: PreviewItem[], a: PrintArea): Pos {
   const cx = a.x + a.w / 2;
   if (it.type === "image" && it.box) return { x: it.box.x + it.box.w / 2, y: it.box.y + it.box.h / 2, scale: it.box.w, rotate: 0, base: it.src };
   if (it.type === "image") return { x: cx, y: a.y + a.h / 2, scale: a.w * 0.96, rotate: 0, base: it.src };
+  if (it.type === "emoji" && it.box) return { x: it.box.x + it.box.w / 2, y: it.box.y + it.box.h / 2, scale: Math.min(it.box.w, it.box.h) * 0.85, rotate: 0 };
   if (it.type === "emoji") {
     const n = items.filter((i) => i.type === "emoji").findIndex((i) => i.key === it.key);
     return { x: a.x + a.w * (0.82 - n * 0.2), y: a.y + a.h * 0.18, scale: Math.min(a.w, a.h) * 0.22, rotate: 0 };
@@ -45,8 +46,8 @@ function defaultPos(it: PreviewItem, items: PreviewItem[], a: PrintArea): Pos {
 
 /**
  * Ảnh xem trước trực tiếp: lấy những gì khách nhập (ảnh, chữ, font, màu, sticker) đặt lên vùng in của sản phẩm.
- * Chữ được đặt cố định ở vị trí mặc định (khách chỉ điền nội dung, cỡ tự co cho vừa vùng in);
- * ảnh và sticker khách kéo để chỉnh vị trí, chỉnh cỡ. Lúc đặt hàng dựng ảnh xem trước + file in độ phân giải cao.
+ * Mọi lớp đứng yên ở vị trí đặt sẵn trong vùng in (khách không kéo được): chữ nằm giữa khung và tự co cho vừa,
+ * ảnh phủ kín khung (mặc định = cả vùng in), sticker ở góc. Lúc đặt hàng dựng ảnh xem trước + file in độ phân giải cao.
  */
 export function LivePreview({
   image, printArea, printPx, items, visible = true, onState, ref,
@@ -106,8 +107,8 @@ export function LivePreview({
         const el = box.querySelector<HTMLElement>(`[data-layer="${l.key}"]`);
         if (!el || !el.offsetWidth) continue;
         // chữ đứng yên ở vị trí đặt sẵn → chỉ được cao tối đa phần vùng in quanh tâm của nó
-        const mh = l.type !== "text" ? maxH : l.box ? l.box.h * W : Math.min(maxH, 2 * Math.min(l.y - area.y, area.y + area.h - l.y) * W * 0.96);
-        const mw = l.type === "text" && l.box ? l.box.w * W * 0.98 : maxW;
+        const mh = l.box ? l.box.h * W : l.type !== "text" ? maxH : Math.min(maxH, 2 * Math.min(l.y - area.y, area.y + area.h - l.y) * W * 0.96);
+        const mw = l.box ? l.box.w * W * 0.98 : maxW;
         const k = Math.min(mw / el.offsetWidth, mh / el.offsetHeight);
         if (k < 0.99) fix[l.key] = Math.max(0.02, l.scale * k);
       }
@@ -127,7 +128,8 @@ export function LivePreview({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [layout, visible, area.x, area.y, area.w, area.h]);
 
-  const movable = (l: Layer) => l.type !== "text" && !(l.type === "image" && l.box);
+  // Vùng in cố định: mọi lớp (chữ, ảnh, sticker) đứng yên ở vị trí đặt sẵn, khách không kéo được
+  const movable = (_l: Layer) => false;
   const anyMovable = layers.some(movable);
   const onPointerDown = (e: React.PointerEvent, key: string) => {
     if (!movable(layers.find((x) => x.key === key)!)) return;
@@ -257,7 +259,7 @@ export function LivePreview({
     <div className="grid select-none gap-2">
       <div
         ref={stage}
-        className="@container relative aspect-square w-full touch-none overflow-hidden rounded-3xl bg-brand-50"
+        className={cn("@container relative aspect-square w-full overflow-hidden rounded-3xl bg-brand-50", anyMovable && "touch-none")}
         onPointerMove={onPointerMove}
         onPointerUp={() => (drag.current = null)}
         onPointerDown={() => setActive(null)}
@@ -326,12 +328,12 @@ export function LivePreview({
         <button type="button" onClick={reset} className="flex items-center gap-1 underline hover:text-brand-600"><RotateCcw className="size-3.5" /> Đặt lại</button>
       </div>
       ) : (
-        <p className="min-h-9 py-2 text-xs text-black/50">Chữ và ảnh được đặt sẵn đúng vị trí in — bạn chỉ cần điền nội dung, tải ảnh.</p>
+        <p className="min-h-9 py-2 text-xs text-black/50">Chữ, ảnh và sticker được đặt sẵn đúng vị trí in — bạn chỉ cần điền nội dung, tải ảnh.</p>
       )}
       {outside.length > 0 && (
         <p className="flex gap-2 rounded-xl bg-red-50 p-2.5 text-xs text-red-700">
           <AlertTriangle className="size-4 shrink-0" />
-          Có phần nằm ngoài vùng in (viền đỏ). Kéo vào trong khung nét đứt hoặc thu nhỏ lại để in được đầy đủ.
+          Có phần nằm ngoài vùng in (viền đỏ). Hãy rút ngắn nội dung hoặc bỏ bớt sticker để in được đầy đủ.
         </p>
       )}
     </div>

@@ -8,7 +8,7 @@ import {
   type PersonalizationField, type CartItem,
 } from "~/lib/models.server";
 import { get, run } from "~/lib/db.server";
-import { DEFAULT_STICKERS, extraPriceOf } from "~/lib/shared";
+import { DEFAULT_PRINT_AREA, DEFAULT_STICKERS, extraPriceOf } from "~/lib/shared";
 import { commit, getCart, getCustomer, saveCart } from "~/lib/session.server";
 import { Breadcrumb } from "~/components/breadcrumb";
 import { Countdown } from "~/components/countdown";
@@ -131,8 +131,8 @@ export default function ProductPage({ loaderData, actionData }: Route.ComponentP
     for (const f of p.personalization) {
       const v = (opts[f.key] || "").trim();
       if (!v || f.noPreview) continue;
-      if (f.type === "image") out.push({ key: f.key, type: "image", src: v, box: f.textBox });
-      else if (f.type === "sticker") out.push({ key: f.key, type: "emoji", text: v });
+      if (f.type === "image") out.push({ key: f.key, type: "image", src: v, box: f.textBox || p.printArea || DEFAULT_PRINT_AREA });
+      else if (f.type === "sticker") out.push({ key: f.key, type: "emoji", text: v, box: f.textBox });
       else if (f.type === "text") {
         out.push({
           key: f.key, type: "text", text: v, box: f.textBox,

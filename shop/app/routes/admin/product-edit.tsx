@@ -45,7 +45,7 @@ export async function action({ request, params }: Route.ActionArgs) {
   }
   const area = parsePrintArea({ x: Number(s("print_x")) / 100, y: Number(s("print_y")) / 100, w: Number(s("print_w")) / 100, h: Number(s("print_h")) / 100 });
   personalization = personalization.map(({ textBox, ...x }) => {
-    const b = x.type === "text" || x.type === "image" ? clampTextBox(textBox, area) : undefined;
+    const b = x.type === "text" || x.type === "image" || x.type === "sticker" ? clampTextBox(textBox, area) : undefined;
     return b ? { ...x, textBox: b } : x;
   });
   const id = params.id === "new" ? null : Number(params.id);
@@ -188,17 +188,17 @@ function PersonalizationEditor({ initial, image, area }: { initial: Personalizat
                 Hiện lên ảnh xem trước của sản phẩm (in lên sản phẩm)
               </label>
             )}
-            {(f.type === "text" || f.type === "image") && !f.noPreview && (
+            {(f.type === "text" || f.type === "image" || f.type === "sticker") && !f.noPreview && (
               <div className="grid gap-2 sm:col-span-5">
                 <div className="flex flex-wrap items-center gap-2 text-xs">
                   <button type="button" onClick={() => setBoxOpen(boxOpen === i ? null : i)} className="btn-outline !px-3 !py-1 text-xs">
-                    <Move className="size-3.5" /> {boxOpen === i ? "Xong" : f.type === "image" ? "Vị trí ảnh trên sản phẩm" : "Vị trí chữ trên sản phẩm"}
+                    <Move className="size-3.5" /> {boxOpen === i ? "Xong" : f.type === "image" ? "Vị trí ảnh trên sản phẩm" : f.type === "sticker" ? "Vị trí sticker trên sản phẩm" : "Vị trí chữ trên sản phẩm"}
                   </button>
                   <span className="text-black/50">{f.textBox ? `Đã đặt khung riêng (${Math.round(f.textBox.w * 100)}% × ${Math.round(f.textBox.h * 100)}%)` : "Đang dùng vị trí mặc định"}</span>
                   {f.textBox && <button type="button" onClick={() => set(i, { textBox: undefined })} className="text-red-600 underline">Về mặc định</button>}
                 </div>
                 {boxOpen === i && (
-                  <TextBoxEditor kind={f.type === "image" ? "image" : "text"} image={image} area={area} value={f.textBox} onChange={(b) => set(i, { textBox: b })}
+                  <TextBoxEditor kind={f.type === "image" ? "image" : f.type === "sticker" ? "sticker" : "text"} image={image} area={area} value={f.textBox} onChange={(b) => set(i, { textBox: b })}
                     sample={f.placeholder?.replace(/^VD:\s*/i, "") || f.label || "Minh Anh"} font={fontField?.options?.[0] || "Pacifico"} />
                 )}
               </div>
@@ -266,12 +266,12 @@ function PrintAreaEditor({ image, a, setA, initialPx }: { image: string; a: Prin
 /** Khung đặt chữ / ảnh: kéo chuột trên ảnh để vẽ khung (chỉ trong vùng in).
  *  Chữ khách nhập nằm giữa khung, tự co cho vừa; ảnh khách tải lên phủ kín khung. */
 function TextBoxEditor({ kind = "text", image, area, value, onChange, sample, font }: {
-  kind?: "text" | "image"; image: string; area: PrintArea; value?: PrintArea; onChange: (b: PrintArea) => void; sample: string; font: string;
+  kind?: "text" | "image" | "sticker"; image: string; area: PrintArea; value?: PrintArea; onChange: (b: PrintArea) => void; sample: string; font: string;
 }) {
   const box = useRef<HTMLDivElement>(null);
   const start = useRef<{ x: number; y: number } | null>(null);
   const [draft, setDraft] = useState<PrintArea | null>(null);
-  const b = draft || value || (kind === "image" ? area : defaultTextBox(area));
+  const b = draft || value || (kind === "image" ? area : kind === "sticker" ? defaultStickerBox(area) : defaultTextBox(area));
   const clampPt = (e: React.PointerEvent) => {
     const r = box.current!.getBoundingClientRect();
     const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
@@ -300,7 +300,9 @@ function TextBoxEditor({ kind = "text", image, area, value, onChange, sample, fo
           className="pointer-events-none absolute grid place-items-center overflow-hidden rounded border-2 border-brand-500 bg-brand-500/10"
           style={{ left: `${b.x * 100}%`, top: `${b.y * 100}%`, width: `${b.w * 100}%`, height: `${b.h * 100}%` }}
         >
-          {kind === "image" ? (
+          {kind === "sticker" ? (
+            <span className="leading-none" style={{ fontSize: `${Math.min(b.w, b.h) * 80}cqw` }}>🎂</span>
+          ) : kind === "image" ? (
             <span className="flex flex-col items-center gap-0.5 text-[10px] font-semibold text-brand-600"><ImagePlus className="size-5" />Ảnh của khách</span>
           ) : (
             <span className="whitespace-nowrap leading-none text-ink" style={{ fontFamily: `"${font}"`, fontSize: `${Math.min(b.h * 70, (b.w * 160) / Math.max(4, sample.length))}cqw` }}>{sample}</span>
@@ -308,14 +310,22 @@ function TextBoxEditor({ kind = "text", image, area, value, onChange, sample, fo
         </div>
       </div>
       <div className="text-xs text-black/60">
-        <p className="font-semibold text-ink">Kéo chuột trên ảnh để vẽ khung đặt {kind === "image" ? "ảnh" : "chữ"}.</p>
-        <p className="mt-1">{kind === "image"
-          ? "Ảnh khách tải lên luôn phủ kín khung hồng (tự cắt phần thừa, giữ phần giữa ảnh); khách không kéo được ảnh. Chưa vẽ khung = ảnh phủ cả vùng in và khách tự kéo, chỉnh cỡ."
+        <p className="font-semibold text-ink">Kéo chuột trên ảnh để vẽ khung đặt {kind === "image" ? "ảnh" : kind === "sticker" ? "sticker" : "chữ"}.</p>
+        <p className="mt-1">{kind === "sticker"
+          ? "Sticker khách chọn luôn nằm giữa khung hồng, cỡ vừa khung; khách không kéo được."
+          : kind === "image"
+          ? "Ảnh khách tải lên luôn phủ kín khung hồng (tự cắt phần thừa, giữ phần giữa ảnh); khách không kéo được ảnh. Chưa vẽ khung = ảnh phủ kín cả vùng in."
           : "Chữ khách nhập luôn nằm giữa khung hồng và tự co cho vừa khung; khách không kéo được chữ."} Khung chỉ vẽ được trong vùng in (nét đứt xám).</p>
         <p className="mt-1 text-black/45">Bấm "Lưu sản phẩm" để lưu.</p>
       </div>
     </div>
   );
+}
+
+/** Giống vị trí mặc định của sticker ở trang sản phẩm: góc trên bên phải vùng in. */
+function defaultStickerBox(a: PrintArea): PrintArea {
+  const s = Math.min(a.w, a.h) * 0.22;
+  return { x: a.x + a.w * 0.82 - s / 2, y: a.y + a.h * 0.18 - s / 2, w: s, h: s };
 }
 
 /** Giống vị trí mặc định ở trang sản phẩm khi chỉ có chữ: giữa vùng in. */

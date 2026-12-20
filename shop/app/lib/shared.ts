@@ -71,6 +71,18 @@ export function parsePrintArea(raw: unknown): PrintArea {
   return { x, y, w, h };
 }
 
+/** Khung đặt chữ (tỉ lệ theo ảnh sản phẩm) — luôn nằm gọn trong vùng in; không hợp lệ → undefined (dùng vị trí mặc định). */
+export function clampTextBox(raw: unknown, area: PrintArea): PrintArea | undefined {
+  const b = raw as Partial<PrintArea> | null | undefined;
+  if (!b || ![b.x, b.y, b.w, b.h].every((v) => typeof v === "number" && Number.isFinite(v))) return undefined;
+  const x = Math.min(area.x + area.w - 0.02, Math.max(area.x, b.x!));
+  const y = Math.min(area.y + area.h - 0.02, Math.max(area.y, b.y!));
+  const w = Math.max(0.02, Math.min(area.x + area.w - x, b.w!));
+  const h = Math.max(0.02, Math.min(area.y + area.h - y, b.h!));
+  const r = (v: number) => Math.round(v * 10000) / 10000;
+  return { x: r(x), y: r(y), w: r(w), h: r(h) };
+}
+
 /** Kích thước file in (px) theo cạnh ngang của vùng in. */
 export function clampPrintPx(v: unknown) {
   const n = Math.round(Number(v) || DEFAULT_PRINT_PX);

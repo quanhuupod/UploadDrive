@@ -11,6 +11,8 @@ export type PreviewItem = {
   src?: string; // ảnh khách đã tải lên (/uploads/customer/...), dùng luôn để dựng file in
   font?: string;
   color?: string;
+  /** chữ: khung đặt chữ do admin chọn (tỉ lệ theo ảnh). Chữ nằm giữa khung, tự co cho vừa. */
+  box?: PrintArea;
 };
 export type PreviewState = { count: number; outside: number };
 export type PreviewHandle = {
@@ -32,6 +34,7 @@ function defaultPos(it: PreviewItem, items: PreviewItem[], a: PrintArea): Pos {
     const n = items.filter((i) => i.type === "emoji").findIndex((i) => i.key === it.key);
     return { x: a.x + a.w * (0.82 - n * 0.2), y: a.y + a.h * 0.18, scale: Math.min(a.w, a.h) * 0.22, rotate: 0 };
   }
+  if (it.box) return { x: it.box.x + it.box.w / 2, y: it.box.y + it.box.h / 2, scale: it.box.h * 0.8, rotate: 0, base: it.text };
   const texts = items.filter((i) => i.type === "text");
   const i = texts.findIndex((t) => t.key === it.key);
   const n = texts.length;
@@ -101,8 +104,9 @@ export function LivePreview({
         const el = box.querySelector<HTMLElement>(`[data-layer="${l.key}"]`);
         if (!el || !el.offsetWidth) continue;
         // chữ đứng yên ở vị trí đặt sẵn → chỉ được cao tối đa phần vùng in quanh tâm của nó
-        const mh = l.type === "text" ? Math.min(maxH, 2 * Math.min(l.y - area.y, area.y + area.h - l.y) * W * 0.96) : maxH;
-        const k = Math.min(maxW / el.offsetWidth, mh / el.offsetHeight);
+        const mh = l.type !== "text" ? maxH : l.box ? l.box.h * W : Math.min(maxH, 2 * Math.min(l.y - area.y, area.y + area.h - l.y) * W * 0.96);
+        const mw = l.type === "text" && l.box ? l.box.w * W * 0.98 : maxW;
+        const k = Math.min(mw / el.offsetWidth, mh / el.offsetHeight);
         if (k < 0.99) fix[l.key] = Math.max(0.02, l.scale * k);
       }
       if (Object.keys(fix).length) {
@@ -231,7 +235,7 @@ export function LivePreview({
       fd.set("print", new File([print.blob], "print.png", { type: "image/png" }));
       fd.set("printSize", print.size);
       for (const l of layers) if (l.type === "image" && l.src) fd.append("assetUrl", l.src);
-      fd.set("layers", JSON.stringify(layers.map(({ base, fontBase, ...l }) => l)));
+      fd.set("layers", JSON.stringify(layers.map(({ base, fontBase, box, ...l }) => l)));
       fd.set("productId", String(productId));
       const res = await fetch("/api/design", { method: "POST", body: fd });
       const json = (await res.json().catch(() => ({}))) as { url?: string; error?: string };

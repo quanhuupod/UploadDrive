@@ -135,7 +135,7 @@ export default function ProductPage({ loaderData, actionData }: Route.ComponentP
       else if (f.type === "sticker") out.push({ key: f.key, type: "emoji", text: v });
       else if (f.type === "text") {
         out.push({
-          key: f.key, type: "text", text: v,
+          key: f.key, type: "text", text: v, box: f.textBox,
           font: (font && opts[font.key]) || font?.options?.[0] || "Pacifico",
           color: (color && opts[color.key]) || "#3a2c28",
         });

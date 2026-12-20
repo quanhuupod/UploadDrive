@@ -44,6 +44,8 @@ export type PersonalizationField = {
   noPreview?: boolean;
   /** cộng thêm vào giá nếu khách điền/chọn trường này */
   extraPrice?: number;
+  /** Chỉ cho trường chữ: khung đặt chữ cố định (tỉ lệ theo ảnh sản phẩm). Chữ tự co cho vừa khung. Trống = vị trí mặc định. */
+  textBox?: { x: number; y: number; w: number; h: number };
 };
 
 export type Product = {

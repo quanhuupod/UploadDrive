@@ -7,7 +7,7 @@ export function TaxonGrid({ title, description, items, base }: { title: string; 
     <div className="container-x">
       <Breadcrumb items={[{ label: title }]} />
       <h1 className="font-display text-3xl font-extrabold sm:text-4xl">{title}</h1>
-      <p className="mt-2 max-w-2xl text-black/60">{description}</p>
+      <p className="mt-2 max-w-2xl text-black/75">{description}</p>
       <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
         {items.map((t) => (
           <Link key={t.id} to={`${base}/${t.slug}`} className="group relative aspect-[4/5] overflow-hidden rounded-3xl bg-brand-50">

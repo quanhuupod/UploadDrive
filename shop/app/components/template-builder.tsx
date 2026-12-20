@@ -116,7 +116,7 @@ export function TemplateBuilder({ tpl, setTpl, image, area, aiOn }: {
     <div className="card grid gap-4 p-4">
       <div>
         <span className="font-semibold">Mẫu cá nhân hoá</span>
-        <p className="text-xs text-black/50">
+        <p className="text-xs text-black/65">
           Khung in có kích thước thật (mm) gồm nhiều lớp xếp chồng: ô ảnh khách tải lên (ảnh luôn bị cắt gọn trong ô), ô chữ (chữ tự co cho vừa ô),
           sticker, và ảnh/khung cố định. Khách chỉ điền nội dung, không kéo được lớp. File in xuất đúng khung này ở 300 dpi.
         </p>
@@ -125,17 +125,17 @@ export function TemplateBuilder({ tpl, setTpl, image, area, aiOn }: {
       {/* Thanh kích thước */}
       <div className="grid grid-cols-2 gap-2 text-xs sm:grid-cols-6">
         {(["w", "h", "bleed"] as const).map((k) => (
-          <label key={k}><span className="mb-0.5 block text-black/60">{k === "w" ? "Rộng (mm)" : k === "h" ? "Cao (mm)" : "Lề tràn (mm)"}</span>
+          <label key={k}><span className="mb-0.5 block text-black/75">{k === "w" ? "Rộng (mm)" : k === "h" ? "Cao (mm)" : "Lề tràn (mm)"}</span>
             <input type="number" step="0.1" min={k === "bleed" ? 0 : 10} value={tpl.size[k]} className="input !px-2 !py-1.5"
               onChange={(e) => set((t) => ({ ...t, size: { ...t.size, [k]: Number(e.target.value) || 0 } }))} />
           </label>
         ))}
-        <label><span className="mb-0.5 block text-black/60">Đường cắt</span>
+        <label><span className="mb-0.5 block text-black/75">Đường cắt</span>
           <select value={tpl.shape} onChange={(e) => set((t) => ({ ...t, shape: e.target.value as TplShape }))} className="input !px-2 !py-1.5">
             {(Object.keys(SHAPE_NAME) as TplShape[]).map((s) => <option key={s} value={s}>{SHAPE_NAME[s]}</option>)}
           </select>
         </label>
-        <label><span className="mb-0.5 block text-black/60">Màu nền</span>
+        <label><span className="mb-0.5 block text-black/75">Màu nền</span>
           <input type="color" value={tpl.bg || "#FFFFFF"} onChange={(e) => set((t) => ({ ...t, bg: e.target.value.toUpperCase() }))} className="h-[34px] w-full cursor-pointer rounded-xl border border-line bg-white px-1" />
         </label>
         <label className="flex items-end gap-1.5 pb-2"><input type="checkbox" checked={!tpl.bg} onChange={(e) => set((t) => ({ ...t, bg: e.target.checked ? "" : "#FFFFFF" }))} className="accent-brand-500" /> Nền trong suốt</label>
@@ -170,7 +170,7 @@ export function TemplateBuilder({ tpl, setTpl, image, area, aiOn }: {
               ))}
             </div>
           </div>
-          <p className="text-xs text-black/50"><span className="inline-block w-5 border-t-2 border-dashed border-red-500/70 align-middle" /> đường cắt (phần ngoài là lề tràn, bị cắt bỏ) · kéo lớp để dời, kéo ô vuông góc phải dưới để đổi cỡ.</p>
+          <p className="text-xs text-black/65"><span className="inline-block w-5 border-t-2 border-dashed border-red-500/70 align-middle" /> đường cắt (phần ngoài là lề tràn, bị cắt bỏ) · kéo lớp để dời, kéo ô vuông góc phải dưới để đổi cỡ.</p>
           <div className="flex flex-wrap items-center gap-3 text-xs">
             <label className="flex items-center gap-2">Ảnh thử cho ô ảnh khách:
               <input type="file" accept="image/*" className="text-xs" onChange={(e) => { const f = e.target.files?.[0]; setTestPhoto(f ? URL.createObjectURL(f) : ""); }} />
@@ -185,7 +185,7 @@ export function TemplateBuilder({ tpl, setTpl, image, area, aiOn }: {
           </div>
           {image && (
             <div>
-              <span className="mb-1 block text-xs font-semibold text-black/60">Xem trên ảnh sản phẩm (đặt vào vùng in bên dưới)</span>
+              <span className="mb-1 block text-xs font-semibold text-black/75">Xem trên ảnh sản phẩm (đặt vào vùng in bên dưới)</span>
               <canvas ref={mk} className="w-full max-w-[260px] rounded-xl ring-1 ring-line" />
             </div>
           )}
@@ -199,22 +199,22 @@ export function TemplateBuilder({ tpl, setTpl, image, area, aiOn }: {
             ))}
           </div>
           <div>
-            <span className="text-xs font-semibold text-black/60">Các lớp <span className="font-normal">(trên cùng = nằm trên)</span></span>
+            <span className="text-xs font-semibold text-black/75">Các lớp <span className="font-normal">(trên cùng = nằm trên)</span></span>
             <ul className="mt-1 grid gap-1">
               {tpl.layers.slice().reverse().map((l) => (
                 <li key={l.id} className={cn("flex items-center gap-1 rounded-lg px-2 py-1 text-sm", l.id === sel ? "bg-brand-50 ring-1 ring-brand-300" : "bg-black/[.03]")}>
                   <button type="button" onClick={() => setSel(l.id)} className="min-w-0 flex-1 truncate text-left">
-                    {l.name || TYPE_NAME[l.type]} <span className="text-[10px] text-black/40">· {TYPE_NAME[l.type]}</span>
+                    {l.name || TYPE_NAME[l.type]} <span className="text-[10px] text-black/60">· {TYPE_NAME[l.type]}</span>
                   </button>
-                  <button type="button" onClick={() => reorder(l.id, 1)} aria-label="Lên trên" className="p-0.5 text-black/50 hover:text-ink"><ArrowUp className="size-3.5" /></button>
-                  <button type="button" onClick={() => reorder(l.id, -1)} aria-label="Xuống dưới" className="p-0.5 text-black/50 hover:text-ink"><ArrowDown className="size-3.5" /></button>
+                  <button type="button" onClick={() => reorder(l.id, 1)} aria-label="Lên trên" className="p-0.5 text-black/65 hover:text-ink"><ArrowUp className="size-3.5" /></button>
+                  <button type="button" onClick={() => reorder(l.id, -1)} aria-label="Xuống dưới" className="p-0.5 text-black/65 hover:text-ink"><ArrowDown className="size-3.5" /></button>
                   <button type="button" onClick={() => remove(l.id)} aria-label="Xoá lớp" className="p-0.5 text-red-600"><Trash2 className="size-3.5" /></button>
                 </li>
               ))}
-              {!tpl.layers.length && <li className="text-xs text-black/40">Chưa có lớp nào.</li>}
+              {!tpl.layers.length && <li className="text-xs text-black/60">Chưa có lớp nào.</li>}
             </ul>
           </div>
-          {L ? <LayerProps L={L} tpl={tpl} setL={setL} aiOn={aiOn} /> : <p className="text-xs text-black/45">Chọn một lớp để chỉnh.</p>}
+          {L ? <LayerProps L={L} tpl={tpl} setL={setL} aiOn={aiOn} /> : <p className="text-xs text-black/65">Chọn một lớp để chỉnh.</p>}
         </div>
       </div>
 
@@ -224,7 +224,7 @@ export function TemplateBuilder({ tpl, setTpl, image, area, aiOn }: {
 }
 
 function F({ label, children, className }: { label: string; children: React.ReactNode; className?: string }) {
-  return <label className={cn("grid gap-0.5 text-xs", className)}><span className="text-black/60">{label}</span>{children}</label>;
+  return <label className={cn("grid gap-0.5 text-xs", className)}><span className="text-black/75">{label}</span>{children}</label>;
 }
 const inp = "input !px-2 !py-1.5 text-xs";
 
@@ -244,7 +244,7 @@ function LayerProps({ L, tpl, setL, aiOn }: { L: TplLayer; tpl: Template; setL: 
       {L.type === "image" && (
         <div className="grid gap-1.5">
           <div className="flex items-center gap-2">
-            {L.url ? <img src={L.url} alt="" className="size-12 rounded-lg object-contain ring-1 ring-line" /> : <span className="grid size-12 place-items-center rounded-lg bg-white text-black/30 ring-1 ring-line"><ImagePlus className="size-5" /></span>}
+            {L.url ? <img src={L.url} alt="" className="size-12 rounded-lg object-contain ring-1 ring-line" /> : <span className="grid size-12 place-items-center rounded-lg bg-white text-black/50 ring-1 ring-line"><ImagePlus className="size-5" /></span>}
             <label className="btn-outline cursor-pointer !px-3 !py-1 text-xs">
               {up ? <Loader2 className="size-3.5 animate-spin" /> : null} {L.url ? "Đổi ảnh" : "Tải ảnh lên"}
               <input type="file" accept="image/png,image/jpeg,image/webp" className="hidden" onChange={async (e) => {
@@ -261,7 +261,7 @@ function LayerProps({ L, tpl, setL, aiOn }: { L: TplLayer; tpl: Template; setL: 
               }} />
             </label>
           </div>
-          <p className="text-[11px] text-black/45">Ảnh nền, khung viền, hoạ tiết… Dùng PNG trong suốt để đặt khung đè lên ảnh khách.</p>
+          <p className="text-[11px] text-black/65">Ảnh nền, khung viền, hoạ tiết… Dùng PNG trong suốt để đặt khung đè lên ảnh khách.</p>
           {err && <p className="text-xs text-red-600">{err}</p>}
         </div>
       )}
@@ -302,7 +302,7 @@ function LayerProps({ L, tpl, setL, aiOn }: { L: TplLayer; tpl: Template; setL: 
             <F label="Căn"><select value={L.align} onChange={(e) => setL({ align: e.target.value as "left" })} className={inp}><option value="left">Trái</option><option value="center">Giữa</option><option value="right">Phải</option></select></F>
             <F label="Uốn cong (độ, âm = cong xuống)"><input type="number" min={-300} max={300} step="5" value={L.curve} onChange={(e) => n("curve", e.target.value)} className={inp} /></F>
           </div>
-          <p className="text-[11px] text-black/45">Cỡ chữ tính theo % bề ngang khung in; chữ dài tự co cho vừa ô.</p>
+          <p className="text-[11px] text-black/65">Cỡ chữ tính theo % bề ngang khung in; chữ dài tự co cho vừa ô.</p>
           <label className="flex items-center gap-1.5 text-xs"><input type="checkbox" checked={L.req} onChange={(e) => setL({ req: e.target.checked })} className="accent-brand-500" /> Bắt buộc nhập (khi không có chữ mặc định)</label>
           <label className="flex items-center gap-1.5 text-xs"><input type="checkbox" checked={L.pick} onChange={(e) => setL({ pick: e.target.checked, fonts: e.target.checked ? [L.font] : [] })} className="accent-brand-500" /> Cho khách chọn kiểu chữ</label>
           {L.pick && (
@@ -375,7 +375,7 @@ function OptionsEditor({ options, onChange }: { options: TplOption[]; onChange: 
       <div className="flex items-center justify-between gap-2">
         <div>
           <span className="text-sm font-semibold">Tuỳ chọn cho khách</span>
-          <p className="text-xs text-black/50">VD "Số người" — mỗi dòng một lựa chọn, dạng <code>Nhãn | phần thêm vào prompt AI</code> (phần prompt có thể bỏ trống). Lớp có thể chỉ hiện khi khách chọn một số lựa chọn.</p>
+          <p className="text-xs text-black/65">VD "Số người" — mỗi dòng một lựa chọn, dạng <code>Nhãn | phần thêm vào prompt AI</code> (phần prompt có thể bỏ trống). Lớp có thể chỉ hiện khi khách chọn một số lựa chọn.</p>
         </div>
         <button type="button" className="btn-outline shrink-0 !px-3 !py-1 text-xs" onClick={() => {
           const id = uid("o");

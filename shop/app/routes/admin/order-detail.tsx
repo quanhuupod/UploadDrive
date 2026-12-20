@@ -55,12 +55,12 @@ export default function OrderDetail({ loaderData: { order, items, designFiles },
                 <div key={i} className="flex gap-3">
                   <img src={it.design} alt="" className="size-20 rounded-xl object-cover ring-1 ring-black/5" />
                   <div className="grid content-start gap-1.5 text-sm">
-                    <div className="font-medium">{it.name} × {it.qty}</div>
+                    <div className="font-semibold">{it.name} × {it.qty}</div>
                     <DesignFilesLinks files={designFiles[it.design!]} mockup={it.design!} />
                   </div>
                 </div>
               ))}
-              <p className="text-xs text-black/50">File in: nền trong suốt, chỉ gồm phần trong vùng in, dùng ảnh gốc khách tải lên.</p>
+              <p className="text-xs text-black/65">File in: nền trong suốt, chỉ gồm phần trong vùng in, dùng ảnh gốc khách tải lên.</p>
             </div>
           )}
         </div>
@@ -76,7 +76,7 @@ export default function OrderDetail({ loaderData: { order, items, designFiles },
             </select>
           </label>
           <label><span className="label">Đã nhận (đồng)</span><input name="paid_amount" type="number" min={0} defaultValue={order.paid_amount} className="input" /></label>
-          <div className="rounded-xl bg-black/[.03] px-3 py-2 text-xs text-black/60">
+          <div className="rounded-xl bg-black/[.03] px-3 py-2 text-xs text-black/75">
             Cách thanh toán: <b>{paymentLabel[order.payment] || order.payment}</b>
             {order.payment === "deposit" && <> · cần chuyển trước {order.pay_now.toLocaleString("vi-VN")}đ, thu khi giao {Math.max(0, order.total - order.paid_amount).toLocaleString("vi-VN")}đ</>}
             {(order.consent_media || order.consent_marketing) ? <><br />Khách đồng ý: {[order.consent_media && "dùng ảnh đơn để quảng cáo", order.consent_marketing && "nhận email ưu đãi"].filter(Boolean).join(", ")}</> : null}
@@ -84,7 +84,7 @@ export default function OrderDetail({ loaderData: { order, items, designFiles },
           </div>
           <label><span className="label">Ghi chú</span><textarea name="note" defaultValue={order.note} rows={4} className="input" /></label>
           <SaveBar />
-          {order.customer_id && <p className="text-xs text-black/50">Khách có tài khoản: khi chuyển “Hoàn thành” sẽ cộng {order.xu_earned} xu; khi “Đã huỷ” sẽ hoàn lại {order.xu_used} xu đã dùng.</p>}
+          {order.customer_id && <p className="text-xs text-black/65">Khách có tài khoản: khi chuyển “Hoàn thành” sẽ cộng {order.xu_earned} xu; khi “Đã huỷ” sẽ hoàn lại {order.xu_used} xu đã dùng.</p>}
         </Form>
       </div>
     </>

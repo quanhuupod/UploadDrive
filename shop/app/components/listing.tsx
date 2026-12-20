@@ -54,7 +54,7 @@ export function Listing({
         {image && <img src={image} alt="" className="absolute inset-0 size-full object-cover opacity-40" />}
         <div className={cn("relative", image && "p-6 sm:p-10")}>
           <h1 className={cn("font-display text-3xl font-extrabold leading-tight sm:text-4xl", image && "text-white")}>{title}</h1>
-          {description && <p className={cn("mt-2 max-w-2xl", image ? "text-white/80" : "text-black/60")}>{description}</p>}
+          {description && <p className={cn("mt-2 max-w-2xl", image ? "text-white/80" : "text-black/75")}>{description}</p>}
         </div>
       </div>
       {chips && chips.length > 0 && (
@@ -67,7 +67,7 @@ export function Listing({
         </div>
       )}
       <div className="mb-5 flex flex-wrap items-center gap-2">
-        <span className="mr-2 text-sm text-black/50">{result.total} sản phẩm</span>
+        <span className="mr-2 text-sm text-black/65">{result.total} sản phẩm</span>
         {prices.map((p) => {
           const { href, active } = priceHref(p.min, p.max);
           return (

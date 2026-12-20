@@ -28,13 +28,13 @@ export function ProductCard({ p, className, query = "" }: { p: Product; classNam
         aria-label={liked ? "Bỏ yêu thích" : "Yêu thích"}
         className="absolute right-2 top-2 grid size-9 place-items-center rounded-full bg-white/90 shadow-sm backdrop-blur transition hover:scale-110"
       >
-        <Heart className={cn("size-4", liked ? "fill-brand-500 text-brand-500" : "text-black/50")} />
+        <Heart className={cn("size-4", liked ? "fill-brand-500 text-brand-500" : "text-black/65")} />
       </button>
       <div className="flex flex-col gap-1 px-1 pt-2.5">
         <Link to={`/p/${p.slug}${query}`} title={p.name} className="line-clamp-2 text-[13px] font-semibold leading-snug text-ink-dark hover:text-brand-600">{p.name}</Link>
         <div className="flex flex-wrap items-baseline gap-x-1.5">
           <span className="font-display text-[15px] font-extrabold text-ink">{vnd(p.finalPrice)}</span>
-          {compare > p.finalPrice && <span className="text-[11px] text-black/40 line-through">{vnd(compare)}</span>}
+          {compare > p.finalPrice && <span className="text-[11px] text-black/60 line-through">{vnd(compare)}</span>}
         </div>
       </div>
     </div>
@@ -42,7 +42,7 @@ export function ProductCard({ p, className, query = "" }: { p: Product; classNam
 }
 
 export function ProductGrid({ items, empty = "Chưa có sản phẩm nào." }: { items: Product[]; empty?: string }) {
-  if (!items.length) return <p className="py-16 text-center text-black/50">{empty}</p>;
+  if (!items.length) return <p className="py-16 text-center text-black/65">{empty}</p>;
   return (
     <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
       {items.map((p) => <ProductCard key={p.id} p={p} />)}

@@ -89,7 +89,7 @@ function Header({ data }: { data: Route.ComponentProps["loaderData"] }) {
         </Link>
         <Form action="/search" className="relative mx-auto hidden max-w-md flex-1 md:block">
           <input name="q" placeholder="Tìm móc khoá, cốc in tên, quà sinh nhật..." className="input !rounded-full !pl-10" />
-          <Search className="absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-black/40" />
+          <Search className="absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-black/60" />
         </Form>
         <div className="ml-auto flex items-center gap-1 md:ml-0">
           <Link to="/search" className="btn-ghost !p-2 md:hidden" aria-label="Tìm kiếm"><Search className="size-5" /></Link>
@@ -109,7 +109,7 @@ function Header({ data }: { data: Route.ComponentProps["loaderData"] }) {
         </div>
       </div>
       <nav className="hidden border-y border-black/5 bg-white lg:block">
-        <div className="container-x flex items-center gap-1 text-sm font-medium">
+        <div className="container-x flex items-center gap-1 text-sm font-semibold">
           <MegaMenu label="Danh mục" items={categories.map((c) => ({ to: `/c/${c.slug}`, label: c.name, image: c.image }))} />
           <MegaMenu label="Quà theo dịp" items={occasions.map((o) => ({ to: `/qua-tang/${o.slug}`, label: o.name, image: o.image }))} />
           {mainNav.map((n) => (
@@ -117,7 +117,7 @@ function Header({ data }: { data: Route.ComponentProps["loaderData"] }) {
               {n.label}
             </NavLink>
           ))}
-          <Link to="/track" className="ml-auto flex items-center gap-1.5 px-3 py-3 text-black/60 hover:text-brand-600">
+          <Link to="/track" className="ml-auto flex items-center gap-1.5 px-3 py-3 text-black/75 hover:text-brand-600">
             <Truck className="size-4" /> Tra cứu đơn
           </Link>
         </div>
@@ -136,7 +136,7 @@ function Header({ data }: { data: Route.ComponentProps["loaderData"] }) {
             <MobileGroup title="Quà theo dịp" items={occasions.map((o) => ({ to: `/qua-tang/${o.slug}`, label: o.name }))} />
             <div className="mt-2 grid gap-1">
               {[...mainNav, { to: "/track", label: "Tra cứu đơn hàng" }, { to: "/wishlist", label: "Yêu thích" }, { to: "/stores", label: "Cửa hàng" }, { to: "/faq", label: "Câu hỏi thường gặp" }].map((n) => (
-                <Link key={n.to} to={n.to} className="rounded-xl px-3 py-2.5 font-medium hover:bg-brand-50">{n.label}</Link>
+                <Link key={n.to} to={n.to} className="rounded-xl px-3 py-2.5 font-semibold hover:bg-brand-50">{n.label}</Link>
               ))}
             </div>
           </aside>
@@ -198,7 +198,7 @@ function MobileNav({ cartCount }: { cartCount: number }) {
   return (
     <nav className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-black/5 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur sm:hidden">
       {items.map(({ to, label, icon: Icon, badge, end }) => (
-        <NavLink key={to} to={to} end={end} className={({ isActive }) => cn("relative flex flex-col items-center gap-0.5 py-2 text-[11px]", isActive ? "text-brand-600" : "text-black/50")}>
+        <NavLink key={to} to={to} end={end} className={({ isActive }) => cn("relative flex flex-col items-center gap-0.5 py-2 text-[11px]", isActive ? "text-brand-600" : "text-black/65")}>
           <Icon className="size-5" />
           {label}
           {!!badge && <span className="absolute right-[22%] top-1 grid min-w-4 place-items-center rounded-full bg-brand-500 px-1 text-[10px] font-bold text-ink">{badge}</span>}

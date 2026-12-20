@@ -54,7 +54,7 @@ export default function OrderPage({ loaderData }: Route.ComponentProps) {
       <div className="text-center">
         <CheckCircle2 className="mx-auto size-14 text-mint-600" />
         <h1 className="mt-3 font-display text-3xl font-extrabold">{isNew ? "Đặt hàng thành công!" : "Chi tiết đơn hàng"}</h1>
-        <p className="mt-1 text-black/60">Mã đơn: <b className="text-ink">{order.code}</b> — shop sẽ liên hệ qua Zalo/điện thoại để gửi mẫu duyệt.</p>
+        <p className="mt-1 text-black/75">Mã đơn: <b className="text-ink">{order.code}</b> — shop sẽ liên hệ qua Zalo/điện thoại để gửi mẫu duyệt.</p>
       </div>
       <div className="my-6"><OrderStatus status={order.status} /></div>
       {qr && (
@@ -67,7 +67,7 @@ export default function OrderPage({ loaderData }: Route.ComponentProps) {
             <Info label="Chủ tài khoản" value={bank.holder} />
             <Info label="Số tiền" value={vnd(due)} copy={String(due)} />
             <Info label="Nội dung" value={order.code} copy />
-            {order.payment === "deposit" && <p className="text-black/60">Phần còn lại <b className="text-ink">{vnd(order.total - order.pay_now)}</b> bạn trả cho shipper khi nhận quà.</p>}
+            {order.payment === "deposit" && <p className="text-black/75">Phần còn lại <b className="text-ink">{vnd(order.total - order.pay_now)}</b> bạn trả cho shipper khi nhận quà.</p>}
             <p className="flex items-center gap-2 rounded-xl bg-amber-50 px-3 py-2 text-amber-700"><Loader2 className="size-4 animate-spin" /> Đang chờ thanh toán — trang tự cập nhật khi nhận được tiền.</p>
           </div>
         </div>
@@ -92,7 +92,7 @@ export default function OrderPage({ loaderData }: Route.ComponentProps) {
 function Info({ label, value, copy }: { label: string; value: string; copy?: boolean | string }) {
   return (
     <div className="flex items-center justify-between gap-2 rounded-xl bg-black/[.03] px-3 py-2">
-      <span className="text-black/50">{label}</span>
+      <span className="text-black/65">{label}</span>
       <span className="flex items-center gap-2 font-semibold">
         {value}
         {copy && (

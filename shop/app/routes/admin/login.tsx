@@ -29,7 +29,7 @@ export default function AdminLogin({ actionData }: Route.ComponentProps) {
         <input name="password" type="password" placeholder="Mật khẩu quản trị" className="input" autoFocus required />
         <button className="btn-primary">Đăng nhập</button>
         {actionData?.error && <p className="text-sm text-red-600">{actionData.error}</p>}
-        {import.meta.env.DEV && <p className="text-xs text-black/40">Chế độ dev: mật khẩu mặc định là “admin” nếu chưa đặt ADMIN_PASSWORD.</p>}
+        {import.meta.env.DEV && <p className="text-xs text-black/60">Chế độ dev: mật khẩu mặc định là “admin” nếu chưa đặt ADMIN_PASSWORD.</p>}
       </Form>
     </div>
   );

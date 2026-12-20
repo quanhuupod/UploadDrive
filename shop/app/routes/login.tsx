@@ -59,7 +59,7 @@ export default function Login({ actionData }: Route.ComponentProps) {
       <div className="card p-6">
         <div className="mb-5 grid grid-cols-2 rounded-full bg-black/5 p-1 text-sm font-semibold">
           {(["login", "register"] as const).map((m) => (
-            <button key={m} onClick={() => setMode(m)} className={`rounded-full py-2 ${mode === m ? "bg-white shadow" : "text-black/50"}`}>
+            <button key={m} onClick={() => setMode(m)} className={`rounded-full py-2 ${mode === m ? "bg-white shadow" : "text-black/65"}`}>
               {m === "login" ? "Đăng nhập" : "Đăng ký"}
             </button>
           ))}
@@ -73,7 +73,7 @@ export default function Login({ actionData }: Route.ComponentProps) {
           <button className="btn-primary !py-3">{mode === "login" ? "Đăng nhập" : "Tạo tài khoản"}</button>
           {actionData?.error && <p className="text-sm text-red-600">{actionData.error}</p>}
         </Form>
-        <p className="mt-4 text-center text-xs text-black/50">Thành viên được hoàn xu cho mỗi đơn hoàn thành và dùng xu để giảm giá đơn sau. <Link to="/faq" className="underline">Tìm hiểu</Link></p>
+        <p className="mt-4 text-center text-xs text-black/65">Thành viên được hoàn xu cho mỗi đơn hoàn thành và dùng xu để giảm giá đơn sau. <Link to="/faq" className="underline">Tìm hiểu</Link></p>
       </div>
     </div>
   );

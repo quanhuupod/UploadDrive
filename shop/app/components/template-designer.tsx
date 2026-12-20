@@ -158,13 +158,13 @@ export function TemplateInputs({ tpl, data, setData, errors, onEdit, maxMb = 8, 
             onChange={(e) => { const v = e.target.value; setData((d) => ({ ...d, t: { ...d.t, [l.id]: v } })); }}
             className="input"
           />
-          <p className="mt-1 flex justify-between gap-2 text-xs text-black/45">
+          <p className="mt-1 flex justify-between gap-2 text-xs text-black/65">
             <span>{l.def ? `Để trống sẽ in: ${l.def}` : ""}</span>
             <span>{(data.t[l.id] || "").length}/{l.max}</span>
           </p>
           {l.pick && l.fonts.length > 1 && (
             <div className="mt-2">
-              <span className="mb-1 block text-xs font-semibold text-black/60">Kiểu chữ</span>
+              <span className="mb-1 block text-xs font-semibold text-black/75">Kiểu chữ</span>
               <div className="no-scrollbar flex gap-2 overflow-x-auto pb-1">
                 {l.fonts.map((f) => {
                   const on = fontOf(l, full) === f;
@@ -172,7 +172,7 @@ export function TemplateInputs({ tpl, data, setData, errors, onEdit, maxMb = 8, 
                     <button type="button" key={f} aria-pressed={on} title={fontShort(f)} onClick={() => setData((d) => ({ ...d, f: { ...d.f, [l.id]: f } }))}
                       className={cn("shrink-0 rounded-xl px-3 py-1.5 text-center ring-1", on ? "bg-brand-50 ring-2 ring-brand-500" : "bg-white ring-black/10")}>
                       <span className="block whitespace-nowrap text-lg leading-tight" style={{ fontFamily: `"${f}"`, fontWeight: fontInfo(f).weight }}>{(data.t[l.id] || l.def || "Abc").slice(0, 10)}</span>
-                      <span className="block text-[10px] text-black/50">{fontShort(f)}</span>
+                      <span className="block text-[10px] text-black/65">{fontShort(f)}</span>
                     </button>
                   );
                 })}
@@ -239,7 +239,7 @@ function AiDraw({ tpl, layer, data, setData, productId, left, setLeft, limit }: 
     <div className="mt-2 grid gap-2 rounded-2xl bg-white p-3 ring-1 ring-sky-100">
       {tpl.styles.length > 1 && (
         <div>
-          <span className="mb-1 block text-xs font-semibold text-black/60">Kiểu vẽ</span>
+          <span className="mb-1 block text-xs font-semibold text-black/75">Kiểu vẽ</span>
           <div className="flex flex-wrap gap-1.5">
             {tpl.styles.map((s, i) => (
               <button type="button" key={s.name + i} aria-pressed={st === i} onClick={() => setData((d) => ({ ...d, st: i }))}
@@ -252,11 +252,11 @@ function AiDraw({ tpl, layer, data, setData, productId, left, setLeft, limit }: 
         {busy ? <Loader2 className="size-4 animate-spin" /> : done ? <Wand2 className="size-4" /> : <Sparkles className="size-4" />}
         {busy ? "Đang vẽ…" : done ? "Vẽ lại bằng AI" : "Vẽ bằng AI"}
       </button>
-      {busy && <p className="text-center text-xs text-black/55" aria-live="polite">Đang vẽ ảnh của bạn, khoảng 30–60 giây… ({secs}s)</p>}
-      {!busy && !src && <p className="text-xs text-black/50">Chọn ảnh ở trên rồi bấm "Vẽ bằng AI" — AI sẽ vẽ lại ảnh của bạn và đặt vào sản phẩm.</p>}
+      {busy && <p className="text-center text-xs text-black/70" aria-live="polite">Đang vẽ ảnh của bạn, khoảng 30–60 giây… ({secs}s)</p>}
+      {!busy && !src && <p className="text-xs text-black/65">Chọn ảnh ở trên rồi bấm "Vẽ bằng AI" — AI sẽ vẽ lại ảnh của bạn và đặt vào sản phẩm.</p>}
       {!busy && done && <p className="text-xs text-mint-600">Đã vẽ xong — xem bên ảnh sản phẩm. Ảnh xem trước có in mờ tên shop, bản in thật không có.</p>}
-      {limit > 0 && left >= 0 && <p className="text-xs text-black/45">{left > 0 ? `Bạn còn ${left} lượt vẽ thử hôm nay.` : "Bạn đã dùng hết lượt vẽ thử hôm nay. Nhắn shop để được hỗ trợ thêm nhé!"}</p>}
-      {msg && <p className="rounded-xl bg-red-50 px-3 py-2 text-sm font-medium text-red-700" role="alert">{msg}</p>}
+      {limit > 0 && left >= 0 && <p className="text-xs text-black/65">{left > 0 ? `Bạn còn ${left} lượt vẽ thử hôm nay.` : "Bạn đã dùng hết lượt vẽ thử hôm nay. Nhắn shop để được hỗ trợ thêm nhé!"}</p>}
+      {msg && <p className="rounded-xl bg-red-50 px-3 py-2 text-sm font-semibold text-red-700" role="alert">{msg}</p>}
     </div>
   );
 }
@@ -292,7 +292,7 @@ function PhotoPicker({ value, onChange, onEdit, maxMb, canEdit = true, sub }: { 
         </button>
         <div className="min-w-0 flex-1">
           <b className="block text-sm">{busy ? "Đang tải ảnh…" : value ? "Đã chọn ảnh" : "Chưa chọn ảnh"}</b>
-          <small className="block text-xs text-black/50">{sub || `Ảnh rõ nét, đủ sáng · tối đa ${maxMb}MB`}</small>
+          <small className="block text-xs text-black/65">{sub || `Ảnh rõ nét, đủ sáng · tối đa ${maxMb}MB`}</small>
         </div>
         <button type="button" onClick={() => ref.current?.click()} className="btn-outline shrink-0 !px-3 !py-1.5 text-xs" disabled={busy}>{value ? "Đổi ảnh" : "Chọn ảnh"}</button>
         <input ref={ref} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) pick(f); }} />
@@ -463,7 +463,7 @@ export function PhotoEditor({ tpl, data, start, onSave, onClose }: {
             ))}
             <button type="button" {...hold("reset")} className="h-10 rounded-xl bg-black/[.04] px-3 text-sm font-semibold hover:bg-brand-50">Đặt lại</button>
           </div>
-          <p className="text-center text-xs text-black/50">Kéo ảnh để di chuyển · chụm 2 ngón hoặc lăn chuột để phóng to, thu nhỏ. Phần ảnh ngoài khung nét đứt sẽ không được in.</p>
+          <p className="text-center text-xs text-black/65">Kéo ảnh để di chuyển · chụm 2 ngón hoặc lăn chuột để phóng to, thu nhỏ. Phần ảnh ngoài khung nét đứt sẽ không được in.</p>
         </div>
         <div className="flex gap-2 border-t border-line p-3">
           <button type="button" onClick={onClose} className="btn-outline flex-1">Huỷ</button>
@@ -504,7 +504,7 @@ export function PreviewModal({ src, onClose, onAdd, busy }: { src: string; onClo
           </div>
         </div>
         <div className="grid gap-2 border-t border-line p-3">
-          <p className="text-center text-xs text-black/50">Ảnh xem trước mang tính minh hoạ — màu in thực tế có thể chênh lệch nhẹ so với màn hình.</p>
+          <p className="text-center text-xs text-black/65">Ảnh xem trước mang tính minh hoạ — màu in thực tế có thể chênh lệch nhẹ so với màn hình.</p>
           <button type="button" onClick={onAdd} disabled={busy} className="btn-primary w-full !py-3">{busy && <Loader2 className="size-4 animate-spin" />} Thêm vào giỏ hàng</button>
         </div>
       </div>

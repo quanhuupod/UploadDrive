@@ -106,27 +106,27 @@ export default function AdminAi({ loaderData: d, actionData }: Route.ComponentPr
 
       <div className="grid gap-4 lg:grid-cols-3">
         <div className="card p-4">
-          <div className="text-sm text-black/50">Trạng thái</div>
+          <div className="text-sm text-black/65">Trạng thái</div>
           <div className={cn("mt-1 flex items-center gap-2 text-lg font-bold", d.enabled ? "text-mint-600" : "text-red-600")}>
             <span className={cn("size-2.5 rounded-full", d.enabled ? "bg-mint-600" : "bg-red-500")} />
             {d.enabled ? (d.provider === "mock" ? "Đang bật · chế độ thử" : `Đang bật · ${d.provider}`) : "Đang tắt"}
           </div>
-          <p className="mt-2 text-xs text-black/60">
+          <p className="mt-2 text-xs text-black/75">
             {d.enabled ? `Model ${d.provider === "mock" ? "—" : d.model} · ${d.limit ? `${d.limit} lượt / khách / ngày` : "không giới hạn lượt"}` : "Khách vẫn đặt được hàng, ô “AI vẽ lại” chạy như ô ảnh thường."}
           </p>
         </div>
         <div className="card p-4">
-          <div className="text-sm text-black/50">Ảnh đã vẽ</div>
-          <div className="mt-1 text-lg font-bold">{d.stats?.total ?? 0} <span className="text-sm font-normal text-black/50">· hôm nay: {d.stats?.today ?? 0}</span></div>
-          <p className="mt-2 text-xs text-black/60">Vẽ lại cùng ảnh và kiểu vẽ thì dùng lại ảnh cũ, không tính lượt, không tốn tiền.</p>
+          <div className="text-sm text-black/65">Ảnh đã vẽ</div>
+          <div className="mt-1 text-lg font-bold">{d.stats?.total ?? 0} <span className="text-sm font-normal text-black/65">· hôm nay: {d.stats?.today ?? 0}</span></div>
+          <p className="mt-2 text-xs text-black/75">Vẽ lại cùng ảnh và kiểu vẽ thì dùng lại ảnh cũ, không tính lượt, không tốn tiền.</p>
         </div>
         <div className="card p-4">
-          <div className="text-sm text-black/50">API key</div>
+          <div className="text-sm text-black/65">API key</div>
           <div className="mt-1 flex items-center gap-2 text-lg font-bold">
             <KeyRound className="size-4 text-brand-500" />
-            {d.keyHint ? <code className="text-base">{d.keyHint}</code> : <span className="text-black/40">Chưa có</span>}
+            {d.keyHint ? <code className="text-base">{d.keyHint}</code> : <span className="text-black/60">Chưa có</span>}
           </div>
-          <p className="mt-2 text-xs text-black/60">
+          <p className="mt-2 text-xs text-black/75">
             {d.keySource === "admin" ? "Nhập trong trang này." : d.keySource === "env" ? "Lấy từ file .env của server." : "Nhập key bên dưới."} Trang này chỉ hiện 4 ký tự cuối.
           </p>
         </div>
@@ -145,19 +145,19 @@ export default function AdminAi({ loaderData: d, actionData }: Route.ComponentPr
               <Choice key={p.v} name="provider" value={p.v} checked={provider === p.v} onChange={setProvider} label={p.label} />
             ))}
           </div>
-          {hint && <p className="text-xs text-black/50">{hint}</p>}
+          {hint && <p className="text-xs text-black/65">{hint}</p>}
         </div>
 
         {eff !== "off" && eff !== "mock" && eff !== "" && (
           <div className="grid gap-4 md:grid-cols-2">
             <label className="grid gap-1">
-              <span className="label">API key {!needKey && <span className="font-normal text-black/50">(không bắt buộc)</span>}</span>
+              <span className="label">API key {!needKey && <span className="font-normal text-black/65">(không bắt buộc)</span>}</span>
               <input
                 ref={keyRef} name="apiKey" type="password" className="input font-mono" autoComplete="new-password" spellCheck={false}
                 placeholder={d.keyHint ? `Đã lưu ${d.keyHint} — để trống để giữ nguyên` : needKey ? "Dán API key vào đây" : "Bearer token cho backend"}
               />
               {d.keySource === "admin" && (
-                <label className="flex items-center gap-2 text-xs text-black/60"><input type="checkbox" name="clearKey" /> Xoá key đã lưu</label>
+                <label className="flex items-center gap-2 text-xs text-black/75"><input type="checkbox" name="clearKey" /> Xoá key đã lưu</label>
               )}
             </label>
             {eff === "custom" ? (
@@ -169,7 +169,7 @@ export default function AdminAi({ loaderData: d, actionData }: Route.ComponentPr
               <label className="grid gap-1">
                 <span className="label">Model</span>
                 <input name="model" defaultValue={d.s.model} className="input font-mono" placeholder={defaultModelHint(eff)} />
-                <span className="text-xs text-black/50">Để trống dùng {defaultModelHint(eff)}.</span>
+                <span className="text-xs text-black/65">Để trống dùng {defaultModelHint(eff)}.</span>
               </label>
             )}
           </div>
@@ -183,12 +183,12 @@ export default function AdminAi({ loaderData: d, actionData }: Route.ComponentPr
           <label className="grid gap-1">
             <span className="label">Lượt vẽ thử mỗi khách / ngày</span>
             <input name="limit" type="number" min={0} max={1000} defaultValue={d.s.limit ?? ""} placeholder={String(d.limit)} className="input" />
-            <span className="text-xs text-black/50">Tính theo IP và tài khoản. 0 = không giới hạn (cẩn thận tốn tiền).</span>
+            <span className="text-xs text-black/65">Tính theo IP và tài khoản. 0 = không giới hạn (cẩn thận tốn tiền).</span>
           </label>
           <div className="grid content-start gap-1">
             <span className="label">Chữ in mờ trên ảnh xem thử</span>
             <input name="watermark" defaultValue={d.s.watermark} disabled={wmOff} placeholder={d.watermark || getBrandHint()} className="input disabled:opacity-50" />
-            <label className="flex items-center gap-2 text-xs text-black/60">
+            <label className="flex items-center gap-2 text-xs text-black/75">
               <input type="checkbox" name="watermarkOff" checked={wmOff} onChange={(e) => setWmOff(e.target.checked)} /> Không in mờ (khách có thể lấy ảnh AI mà không mua)
             </label>
           </div>
@@ -197,7 +197,7 @@ export default function AdminAi({ loaderData: d, actionData }: Route.ComponentPr
         <label className="grid gap-1">
           <span className="label">Prompt mặc định</span>
           <textarea name="prompt" rows={4} defaultValue={d.s.prompt} placeholder={d.defaultPrompt} className="input font-mono text-xs" />
-          <span className="text-xs text-black/50">Dùng khi sản phẩm chưa đặt kiểu vẽ riêng (đặt trong trang sửa sản phẩm → Cá nhân hoá & AI). Để trống dùng prompt có sẵn.</span>
+          <span className="text-xs text-black/65">Dùng khi sản phẩm chưa đặt kiểu vẽ riêng (đặt trong trang sửa sản phẩm → Cá nhân hoá & AI). Để trống dùng prompt có sẵn.</span>
         </label>
 
         <p className="flex gap-2 rounded-xl bg-amber-50 p-2.5 text-xs text-amber-800">
@@ -211,13 +211,13 @@ export default function AdminAi({ loaderData: d, actionData }: Route.ComponentPr
           <button className="btn-ghost ring-1 ring-black/10" name="intent" value="test" formNoValidate disabled={!!busy || !d.enabled} title={d.enabled ? "" : "Lưu cấu hình trước"}>
             {busy === "test" ? <Loader2 className="size-4 animate-spin" /> : <PlugZap className="size-4" />} Kiểm tra kết nối
           </button>
-          <span className="self-center text-xs text-black/50">Kiểm tra key, không vẽ ảnh nên không tốn tiền. Lưu trước rồi mới kiểm tra.</span>
+          <span className="self-center text-xs text-black/65">Kiểm tra key, không vẽ ảnh nên không tốn tiền. Lưu trước rồi mới kiểm tra.</span>
         </div>
       </Form>
 
       <Form method="post" encType="multipart/form-data" className="card mt-4 grid grid-cols-[minmax(0,1fr)] gap-3 p-4 md:p-6">
         <div className="flex items-center gap-2 font-semibold"><Wand2 className="size-5 text-brand-500" /> Vẽ thử</div>
-        <p className="text-sm text-black/60">
+        <p className="text-sm text-black/75">
           Gọi AI thật với ảnh của bạn (hoặc ảnh mẫu có sẵn) và prompt mặc định, hiện đúng lỗi nhà cung cấp trả về nếu có. Tốn 1 lượt gọi AI, không tính vào lượt của khách.
         </p>
         {d.lastError && (
@@ -247,12 +247,12 @@ export default function AdminAi({ loaderData: d, actionData }: Route.ComponentPr
                   <img src={`/uploads/ai-preview/${j.token}.jpg`} alt="" loading="lazy" className="aspect-square w-full rounded-xl object-cover ring-1 ring-line" />
                 </a>
                 <Link to={`/admin/products/${j.product_id}`} className="mt-1 block truncate font-semibold">{j.name || `Sản phẩm #${j.product_id}`}</Link>
-                <div className="truncate text-black/50">{j.style} · {formatDate(j.created_at)}{j.customer_id ? " · có tài khoản" : ""}</div>
+                <div className="truncate text-black/65">{j.style} · {formatDate(j.created_at)}{j.customer_id ? " · có tài khoản" : ""}</div>
               </div>
             ))}
           </div>
         ) : (
-          <p className="text-sm text-black/50">Chưa có ảnh nào.</p>
+          <p className="text-sm text-black/65">Chưa có ảnh nào.</p>
         )}
       </div>
     </div>

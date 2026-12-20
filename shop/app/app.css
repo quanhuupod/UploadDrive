@@ -20,7 +20,7 @@
   --color-line: #e6ddd3;
   --color-ink: #2e579f;
   --color-ink-dark: #1f3f78;
-  --color-body: #5e4f48;
+  --color-body: #1a1a1a;
   --font-sans: "Comfortaa", "Be Vietnam Pro", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Nunito", "Be Vietnam Pro", ui-sans-serif, sans-serif;
   --radius-card: 1.25rem;
@@ -30,7 +30,7 @@
 
 @layer base {
   html { background: #ffffff; color: var(--color-body); }
-  body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+  body { font-family: var(--font-sans); font-weight: 600; -webkit-font-smoothing: antialiased; }
   h1, h2, h3, .font-display { font-family: var(--font-display); }
   h1, h2, h3 { color: var(--color-ink); }
   ::selection { background: var(--color-brand-200); }

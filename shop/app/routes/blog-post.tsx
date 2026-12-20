@@ -30,7 +30,7 @@ export default function BlogPost({ loaderData: { post, more, products } }: Route
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd({ "@context": "https://schema.org", "@type": "BlogPosting", headline: post.title, datePublished: post.created_at, image: post.cover }) }} />
       <Breadcrumb items={[{ label: "Blog", to: "/blog" }, { label: post.title }]} />
       <article className="mx-auto max-w-3xl">
-        <div className="text-sm text-black/40">{formatDate(post.created_at)}</div>
+        <div className="text-sm text-black/60">{formatDate(post.created_at)}</div>
         <h1 className="mt-2 font-display text-3xl font-extrabold leading-tight sm:text-4xl">{post.title}</h1>
         {post.cover && <img src={post.cover} alt="" className="mt-6 w-full rounded-3xl" />}
         <div className="prose-shop mt-6" dangerouslySetInnerHTML={{ __html: post.html }} />
@@ -42,7 +42,7 @@ export default function BlogPost({ loaderData: { post, more, products } }: Route
           <div className="grid gap-4 sm:grid-cols-3">
             {more.map((p) => (
               <Link key={p.id} to={`/blog/${p.slug}`} className="rounded-3xl bg-white p-4 ring-1 ring-black/5 hover:ring-brand-300">
-                <h3 className="font-bold">{p.title}</h3><p className="mt-1 line-clamp-2 text-sm text-black/60">{p.excerpt}</p>
+                <h3 className="font-bold">{p.title}</h3><p className="mt-1 line-clamp-2 text-sm text-black/75">{p.excerpt}</p>
               </Link>
             ))}
           </div>

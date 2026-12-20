@@ -18,7 +18,7 @@ export default function Search({ loaderData: { q, result } }: Route.ComponentPro
       <div className="container-x pt-4">
         <Form className="relative">
           <input name="q" defaultValue={q} autoFocus placeholder="Bạn muốn tìm quà gì?" className="input !rounded-full !py-3 !pl-11 text-base" />
-          <SearchIcon className="absolute left-4 top-1/2 size-5 -translate-y-1/2 text-black/40" />
+          <SearchIcon className="absolute left-4 top-1/2 size-5 -translate-y-1/2 text-black/60" />
         </Form>
       </div>
       {result && <Listing title={`Kết quả cho "${q}"`} crumbs={[{ label: "Tìm kiếm" }]} result={result} />}

@@ -63,15 +63,15 @@ export function Combobox({
         aria-expanded={open}
         aria-controls={listId}
         onClick={() => setOpen((o) => !o)}
-        className={cn("input flex items-center justify-between gap-2 text-left disabled:bg-black/[.03] disabled:text-black/40", invalid && "!border-red-400")}
+        className={cn("input flex items-center justify-between gap-2 text-left disabled:bg-black/[.03] disabled:text-black/60", invalid && "!border-red-400")}
       >
-        <span className={cn("truncate", !value && "text-black/40")}>{value || placeholder}</span>
-        <ChevronDown className={cn("size-4 shrink-0 text-black/40 transition", open && "rotate-180")} />
+        <span className={cn("truncate", !value && "text-black/60")}>{value || placeholder}</span>
+        <ChevronDown className={cn("size-4 shrink-0 text-black/60 transition", open && "rotate-180")} />
       </button>
       {open && (
         <div className="absolute inset-x-0 top-full z-30 mt-1 overflow-hidden rounded-xl bg-white shadow-xl ring-1 ring-black/10">
           <div className="relative border-b border-black/5 p-2">
-            <Search className="absolute left-4 top-1/2 size-4 -translate-y-1/2 text-black/40" />
+            <Search className="absolute left-4 top-1/2 size-4 -translate-y-1/2 text-black/60" />
             <input
               autoFocus
               value={q}
@@ -90,12 +90,12 @@ export function Combobox({
           <ul ref={list} id={listId} role="listbox" className="max-h-[min(16rem,40dvh)] overflow-y-auto py-1 text-sm">
             {value && (
               <li>
-                <button type="button" onClick={() => pick("")} className="flex w-full items-center gap-2 px-3 py-2 text-black/50 hover:bg-black/5">
+                <button type="button" onClick={() => pick("")} className="flex w-full items-center gap-2 px-3 py-2 text-black/65 hover:bg-black/5">
                   <X className="size-3.5" /> Bỏ chọn
                 </button>
               </li>
             )}
-            {!filtered.length && <li className="px-3 py-3 text-black/50">{emptyText}</li>}
+            {!filtered.length && <li className="px-3 py-3 text-black/65">{emptyText}</li>}
             {filtered.map((o, i) => (
               <li key={o} role="option" aria-selected={o === value}>
                 <button
@@ -213,7 +213,7 @@ export function BirthDateField({ defaultValue = "" }: { defaultValue?: string })
           {Array.from({ length: 80 }, (_, i) => <option key={i} value={String(year - 10 - i)}>{year - 10 - i}</option>)}
         </select>
       </div>
-      <p className="mt-1 text-xs text-black/50">Để shop gửi lời chúc & ưu đãi mừng sinh nhật cho bạn 🎂</p>
+      <p className="mt-1 text-xs text-black/65">Để shop gửi lời chúc & ưu đãi mừng sinh nhật cho bạn 🎂</p>
     </div>
   );
 }

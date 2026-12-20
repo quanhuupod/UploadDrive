@@ -21,7 +21,7 @@ export function ChatWidget({ brand }: { brand: Brand }) {
       {open &&
         links.map((l) => (
           <a key={l.href} href={l.href} target="_blank" rel="noreferrer" className="flex items-center gap-2">
-            <span className="rounded-full bg-white px-3 py-1 text-sm font-medium shadow">{l.label}</span>
+            <span className="rounded-full bg-white px-3 py-1 text-sm font-semibold shadow">{l.label}</span>
             <span className={`grid size-11 place-items-center rounded-full text-white shadow-lg ${l.color}`}>{l.icon}</span>
           </a>
         ))}

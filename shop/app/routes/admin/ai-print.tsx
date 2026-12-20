@@ -78,7 +78,7 @@ export default function AiPrint({ loaderData: d }: Route.ComponentProps) {
         {d.order && <Link to={`/admin/orders/${d.order}`} className="btn-ghost ring-1 ring-black/10">← Đơn {d.order}</Link>}
       </PageHead>
       <div className="card grid gap-4 p-4">
-        <p className="text-sm text-black/60">
+        <p className="text-sm text-black/75">
           Khách chỉ được xem ảnh AI có watermark, nên file in tạo lúc đặt hàng dùng bản xem thử. Trang này dựng lại file in
           ở 300 dpi bằng ảnh AI gốc (không watermark), đúng vị trí, cỡ, góc xoay khách đã chỉnh.
         </p>
@@ -88,7 +88,7 @@ export default function AiPrint({ loaderData: d }: Route.ComponentProps) {
         <div className="grid gap-4 md:grid-cols-2">
           <div><span className="label">Ảnh xem trước của khách</span><img src={d.mockup} alt="" className="w-full rounded-xl ring-1 ring-line" /></div>
           <div>
-            <span className="label">File in mới {png && <span className="font-normal text-black/50">({png.size.replace("x", "×")}px)</span>}</span>
+            <span className="label">File in mới {png && <span className="font-normal text-black/65">({png.size.replace("x", "×")}px)</span>}</span>
             <div className="grid min-h-40 place-items-center rounded-xl bg-[repeating-conic-gradient(#eef0f5_0_25%,#fff_0_50%)] bg-[length:16px_16px] ring-1 ring-line">
               {png ? <img src={png.url} alt="File in" className="w-full" /> : d.tpl && <Loader2 className="size-6 animate-spin text-brand-500" />}
             </div>

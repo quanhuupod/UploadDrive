@@ -24,7 +24,7 @@ export default function Combos({ loaderData }: Route.ComponentProps) {
     <div className="container-x">
       <Breadcrumb items={[{ label: "Combo" }]} />
       <h1 className="section-title"><TwoTone text="Combo tiết kiệm" /></h1>
-      <p className="mt-1 text-black/60">Giảm giá tự động áp dụng trong giỏ hàng khi đủ điều kiện — không cần nhập mã.</p>
+      <p className="mt-1 text-black/75">Giảm giá tự động áp dụng trong giỏ hàng khi đủ điều kiện — không cần nhập mã.</p>
       <div className="mt-6 grid gap-6">
         {loaderData.combos.map((c) => (
           <section key={c.id} className="card overflow-hidden">
@@ -32,7 +32,7 @@ export default function Combos({ loaderData }: Route.ComponentProps) {
               {c.image && <img src={c.image} alt="" className="size-20 rounded-2xl object-cover" />}
               <div className="flex-1">
                 <h2 className="font-display text-2xl font-bold">{c.name}</h2>
-                <p className="text-sm text-black/60">{c.description}</p>
+                <p className="text-sm text-black/75">{c.description}</p>
               </div>
               <span className="chip !bg-white !text-base">
                 {c.rule.type === "qty" ? `Mua từ ${c.rule.minQty} giảm ${c.rule.percent}%` : `Trọn bộ chỉ ${vnd(c.rule.price)}`}
@@ -42,7 +42,7 @@ export default function Combos({ loaderData }: Route.ComponentProps) {
               {c.products.length > 0 && <ProductRow items={c.products} />}
               {c.categories.length > 0 && (
                 <div className="flex flex-wrap gap-2">
-                  <span className="text-sm text-black/60">Áp dụng cho:</span>
+                  <span className="text-sm text-black/75">Áp dụng cho:</span>
                   {c.categories.map((cat: any) => <Link key={cat.id} to={`/c/${cat.slug}`} className="chip">{cat.name}</Link>)}
                 </div>
               )}
@@ -50,7 +50,7 @@ export default function Combos({ loaderData }: Route.ComponentProps) {
             </div>
           </section>
         ))}
-        {!loaderData.combos.length && <p className="text-black/50">Chưa có combo nào.</p>}
+        {!loaderData.combos.length && <p className="text-black/65">Chưa có combo nào.</p>}
       </div>
     </div>
   );

@@ -120,7 +120,7 @@ export default function Photobooth({ loaderData: { product, brandName } }: Route
   return (
     <div className="container-x py-6">
       <h1 className="section-title"><TwoTone text="Photobooth online" /></h1>
-      <p className="text-black/60">Chụp liền 4 tấm, chọn khung và in thành dải ảnh kỷ niệm.</p>
+      <p className="text-black/75">Chụp liền 4 tấm, chọn khung và in thành dải ảnh kỷ niệm.</p>
       <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_340px]">
         <div className="relative aspect-[4/3] overflow-hidden rounded-3xl bg-ink">
           {stream ? (
@@ -165,11 +165,11 @@ export default function Photobooth({ loaderData: { product, brandName } }: Route
                   {working ? <Loader2 className="size-4 animate-spin" /> : <ShoppingBag className="size-4" />} In dải ảnh · {vnd(product.finalPrice)}
                 </button>
               ) : (
-                <p className="text-xs text-black/50">Thêm sản phẩm có tag “photobooth” trong admin để khách đặt in.</p>
+                <p className="text-xs text-black/65">Thêm sản phẩm có tag “photobooth” trong admin để khách đặt in.</p>
               )}
             </div>
           ) : (
-            <div className="card p-4 text-sm text-black/50">Ảnh của bạn chỉ xử lý trên máy, chỉ được tải lên khi bạn bấm đặt in. <Link to="/policy/bao-mat" className="underline">Chính sách bảo mật</Link></div>
+            <div className="card p-4 text-sm text-black/65">Ảnh của bạn chỉ xử lý trên máy, chỉ được tải lên khi bạn bấm đặt in. <Link to="/policy/bao-mat" className="underline">Chính sách bảo mật</Link></div>
           )}
         </aside>
       </div>

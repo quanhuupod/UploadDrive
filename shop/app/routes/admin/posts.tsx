@@ -28,7 +28,7 @@ export default function Posts({ loaderData: { posts } }: Route.ComponentProps) {
           <tbody>
             {posts.map((p) => (
               <tr key={p.id}>
-                <td><Link to={`/admin/posts/${p.id}`} className="font-medium hover:text-brand-600">{p.title}</Link></td>
+                <td><Link to={`/admin/posts/${p.id}`} className="font-semibold hover:text-brand-600">{p.title}</Link></td>
                 <td>{formatDate(p.created_at)}</td>
                 <td>{p.published ? "Đã đăng" : "Nháp"}</td>
                 <td><DeleteButton id={p.id} /></td>

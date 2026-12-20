@@ -114,7 +114,7 @@ function Section({ s, d }: { s: HomeSection; d: any }) {
           ].map(({ icon: Icon, t, d }) => (
             <div key={t} className="flex items-center gap-3 rounded-2xl bg-white p-4 ring-1 ring-black/5">
               <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-500"><Icon className="size-5" /></span>
-              <div><div className="text-sm font-semibold">{t}</div><div className="text-xs text-black/50">{d}</div></div>
+              <div><div className="text-sm font-semibold">{t}</div><div className="text-xs text-black/65">{d}</div></div>
             </div>
           ))}
         </section>
@@ -129,8 +129,8 @@ function Section({ s, d }: { s: HomeSection; d: any }) {
                 <div className="aspect-square overflow-hidden rounded-3xl bg-brand-50 ring-1 ring-black/5">
                   <img src={c.image || "/placeholder/product.svg"} alt={c.name} loading="lazy" className="size-full object-cover transition group-hover:scale-105" />
                 </div>
-                <div className="mt-2 text-sm font-semibold">{c.name}</div>
-                <div className="text-xs text-black/40">{d.counts[c.id] || 0} mẫu</div>
+                <div className="mt-2 text-sm font-bold">{c.name}</div>
+                <div className="text-xs text-black/60">{d.counts[c.id] || 0} mẫu</div>
               </Link>
             ))}
           </div>
@@ -143,7 +143,7 @@ function Section({ s, d }: { s: HomeSection; d: any }) {
           <div className="rounded-3xl bg-brand-50 p-4 ring-1 ring-brand-100 sm:p-6">
             <div className="mb-4 flex flex-wrap items-center gap-3">
               <h2 className="section-title flex items-center gap-2"><Zap className="fill-brand-500 text-brand-500" /><TwoTone text={s.title || "Flash sale"} /></h2>
-              <span className="text-sm text-black/50">Kết thúc sau</span>
+              <span className="text-sm text-black/65">Kết thúc sau</span>
               {d.endsAt && <Countdown to={d.endsAt} />}
               <Link to="/flash-sale" className="btn-outline ml-auto !px-4 !py-2 text-sm">Xem tất cả <ArrowRight className="size-4" /></Link>
             </div>
@@ -185,7 +185,7 @@ function Section({ s, d }: { s: HomeSection; d: any }) {
                 <img src={c.image || "/placeholder/product.svg"} alt="" className="size-20 rounded-2xl object-cover" />
                 <div>
                   <div className="font-display text-lg font-bold">{c.name}</div>
-                  <p className="text-sm text-black/60">{c.description}</p>
+                  <p className="text-sm text-black/75">{c.description}</p>
                 </div>
               </Link>
             ))}
@@ -205,7 +205,7 @@ function Section({ s, d }: { s: HomeSection; d: any }) {
             <div>
               <span className="chip">Mới</span>
               <h2 className="section-title mt-2"><TwoTone text={s.title || "Tự thiết kế quà"} /></h2>
-              <p className="mt-2 text-black/60">Chọn quà rồi tự thêm chữ, ảnh, sticker và xem trước ngay trên trang sản phẩm. Thích mẫu nào của cộng đồng thì thả tim nhé!</p>
+              <p className="mt-2 text-black/75">Chọn quà rồi tự thêm chữ, ảnh, sticker và xem trước ngay trên trang sản phẩm. Thích mẫu nào của cộng đồng thì thả tim nhé!</p>
               <div className="mt-4 flex gap-2">
                 <Link to="/studio" className="btn-primary">Thiết kế ngay</Link>
                 <Link to="/community" className="btn-outline">Xem cộng đồng</Link>
@@ -235,7 +235,7 @@ function Section({ s, d }: { s: HomeSection; d: any }) {
                   <span className="font-semibold">{r.name}</span>
                   <Stars value={r.rating} />
                 </div>
-                <p className="mt-2 text-sm text-black/70">{r.content}</p>
+                <p className="mt-2 text-sm text-black/80">{r.content}</p>
                 {r.images[0] && <img src={r.images[0]} alt="" className="mt-2 h-32 rounded-xl object-cover" loading="lazy" />}
                 {r.product_slug && <Link to={`/p/${r.product_slug}`} className="mt-2 block text-xs text-brand-600">{r.product_name}</Link>}
               </div>
@@ -253,9 +253,9 @@ function Section({ s, d }: { s: HomeSection; d: any }) {
               <Link key={p.id} to={`/blog/${p.slug}`} className="group overflow-hidden rounded-3xl bg-white ring-1 ring-black/5">
                 <img src={p.cover || "/placeholder/product.svg"} alt="" loading="lazy" className="aspect-[16/10] w-full object-cover transition group-hover:scale-105" />
                 <div className="p-4">
-                  <div className="text-xs text-black/40">{formatDate(p.created_at)}</div>
+                  <div className="text-xs text-black/60">{formatDate(p.created_at)}</div>
                   <h3 className="mt-1 line-clamp-2 font-bold group-hover:text-brand-600">{p.title}</h3>
-                  <p className="mt-1 line-clamp-2 text-sm text-black/60">{p.excerpt}</p>
+                  <p className="mt-1 line-clamp-2 text-sm text-black/75">{p.excerpt}</p>
                 </div>
               </Link>
             ))}
@@ -282,7 +282,7 @@ function Hero({ slides }: { slides: { image: string; title: string; subtitle: st
             <div key={k} className="relative grid w-full shrink-0 items-center md:grid-cols-2">
               <div className="z-10 p-6 sm:p-10">
                 <h1 className="font-display text-3xl font-black leading-tight sm:text-5xl">{s.title}</h1>
-                <p className="mt-3 text-black/60 sm:text-lg">{s.subtitle}</p>
+                <p className="mt-3 text-black/75 sm:text-lg">{s.subtitle}</p>
                 <Link to={s.link} className="btn-primary mt-6 !px-7 !py-3 text-base">
                   {s.cta || "Xem ngay"} <ArrowRight className="size-4" />
                 </Link>

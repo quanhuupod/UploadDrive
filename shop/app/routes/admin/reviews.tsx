@@ -30,7 +30,7 @@ export default function Reviews({ loaderData: { reviews } }: Route.ComponentProp
         {reviews.map((r) => (
           <div key={r.id} className="card flex items-start gap-3 p-4">
             <div className="flex-1">
-              <div className="flex flex-wrap items-center gap-2"><b>{r.name}</b><Stars value={r.rating} /><span className="text-xs text-black/40">{formatDate(r.created_at)} · {r.product_name}</span></div>
+              <div className="flex flex-wrap items-center gap-2"><b>{r.name}</b><Stars value={r.rating} /><span className="text-xs text-black/60">{formatDate(r.created_at)} · {r.product_name}</span></div>
               <p className="mt-1 text-sm">{r.content}</p>
             </div>
             <Form method="post"><input type="hidden" name="id" value={r.id} />
@@ -39,7 +39,7 @@ export default function Reviews({ loaderData: { reviews } }: Route.ComponentProp
             <DeleteButton id={r.id} />
           </div>
         ))}
-        {!reviews.length && <p className="text-black/50">Chưa có đánh giá.</p>}
+        {!reviews.length && <p className="text-black/65">Chưa có đánh giá.</p>}
       </div>
     </>
   );

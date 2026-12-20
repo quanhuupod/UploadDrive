@@ -69,7 +69,7 @@ export default function FlashSales({ loaderData: { sales, products }, actionData
               return (
                 <tr key={s.id}>
                   <td>{s.name}</td>
-                  <td><b>{vnd(s.sale_price)}</b> <span className="text-xs text-black/40 line-through">{vnd(s.price)}</span></td>
+                  <td><b>{vnd(s.sale_price)}</b> <span className="text-xs text-black/60 line-through">{vnd(s.price)}</span></td>
                   <td className="text-xs">{formatDate(s.starts_at)} {new Date(s.starts_at).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })} → {formatDate(s.ends_at)} {new Date(s.ends_at).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })}</td>
                   <td>{s.sold}{s.limit_qty ? `/${s.limit_qty}` : ""}</td>
                   <td>{st}</td>

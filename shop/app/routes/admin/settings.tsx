@@ -107,7 +107,7 @@ export default function Settings({ loaderData: { brand, sections }, actionData }
         {field("xuEarnPercent", "% giá trị đơn hoàn xu", brand.xuEarnPercent, { type: "number" })}
 
         <h2 className="mt-4 font-semibold sm:col-span-2">Trang thanh toán</h2>
-        <p className="-mt-1 text-sm text-black/60 sm:col-span-2">
+        <p className="-mt-1 text-sm text-black/75 sm:col-span-2">
           Khách chưa đăng nhập chỉ chọn được <b>chuyển khoản toàn bộ</b>. Khách đã đăng nhập chọn được <b>trả trước X%</b> (phần còn lại thu khi giao) hoặc chuyển khoản toàn bộ.
         </p>
         {field("depositPercent", "% trả trước (khách đã đăng nhập)", brand.checkout.depositPercent, { type: "number", min: 10, max: 90 })}
@@ -136,7 +136,7 @@ export default function Settings({ loaderData: { brand, sections }, actionData }
 
       <Form method="post" className="card grid gap-3 p-4">
         <h2 className="font-semibold">Bố cục trang chủ</h2>
-        <p className="text-sm text-black/60">
+        <p className="text-sm text-black/75">
           Danh sách khối theo thứ tự hiển thị (JSON). Khối <code>products</code> có <code>source</code>: <code>bestseller</code>, <code>newest</code>, <code>featured</code>,{" "}
           <code>collection:slug</code> hoặc <code>tag:ten-tag</code>. Khối <code>hero</code> có danh sách <code>slides</code> (image, title, subtitle, link, cta). Khối <code>banner</code>: image, link.
         </p>

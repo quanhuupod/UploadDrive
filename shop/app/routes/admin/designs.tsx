@@ -29,14 +29,14 @@ export default function Designs({ loaderData: { designs, files } }: Route.Compon
   return (
     <>
       <PageHead title="Thiết kế của khách" />
-      <p className="mb-4 text-sm text-black/60">Ảnh khách tạo trong Studio/Photobooth. Mẫu khách chọn “chia sẻ” cần duyệt trước khi hiện ở trang Cộng đồng.</p>
+      <p className="mb-4 text-sm text-black/75">Ảnh khách tạo trong Studio/Photobooth. Mẫu khách chọn “chia sẻ” cần duyệt trước khi hiện ở trang Cộng đồng.</p>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
         {designs.map((d) => (
           <div key={d.id} className="card overflow-hidden">
             <a href={d.image} target="_blank" rel="noreferrer"><img src={d.image} alt="" className="aspect-square w-full object-cover" /></a>
             <div className="grid gap-1 p-2 text-xs">
               <div className="line-clamp-1">{d.product_name || "—"}</div>
-              <div className="text-black/40">{formatDate(d.created_at)} · {LABEL[d.public]} · ♥ {d.likes}</div>
+              <div className="text-black/60">{formatDate(d.created_at)} · {LABEL[d.public]} · ♥ {d.likes}</div>
               {d.print_image ? <DesignFilesLinks files={files[d.image]} mockup={d.image} /> : null}
               <div className="flex items-center gap-1">
                 <Form method="post" className="flex-1"><input type="hidden" name="id" value={d.id} />

@@ -51,7 +51,7 @@ export default function Quiz({ loaderData: { occasions, results } }: Route.Compo
         <div className="mb-6 rounded-3xl bg-brand-50 p-6 text-center">
           <Sparkles className="mx-auto size-8 text-brand-500" />
           <h1 className="mt-2 font-display text-3xl font-extrabold">Gợi ý dành riêng cho bạn</h1>
-          <p className="text-black/60">
+          <p className="text-black/75">
             Quà cho <b>{RECIPIENTS.find((r) => r.v === sp.get("who"))?.l}</b>
             {sp.get("occ") && <> dịp <b>{occasions.find((o) => o.slug === sp.get("occ"))?.name}</b></>}
             , ngân sách <b>{BUDGETS.find((b) => b.v === sp.get("budget"))?.l}</b>
@@ -75,7 +75,7 @@ export default function Quiz({ loaderData: { occasions, results } }: Route.Compo
         <div className="h-2 flex-1 overflow-hidden rounded-full bg-black/10">
           <div className="h-full bg-brand-500 transition-all" style={{ width: `${((step + 1) / steps.length) * 100}%` }} />
         </div>
-        <span className="text-sm text-black/50">{step + 1}/{steps.length}</span>
+        <span className="text-sm text-black/65">{step + 1}/{steps.length}</span>
       </div>
       <h1 className="text-center font-display text-3xl font-extrabold">{cur.q}</h1>
       <Form className="mt-8 grid gap-3 sm:grid-cols-2">

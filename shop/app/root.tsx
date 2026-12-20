@@ -73,7 +73,7 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
     <main className="container-x flex min-h-[60vh] flex-col items-center justify-center py-20 text-center">
       <div className="text-6xl">🎁</div>
       <h1 className="mt-4 text-3xl font-bold">{title}</h1>
-      <p className="mt-2 text-black/60">{details}</p>
+      <p className="mt-2 text-black/75">{details}</p>
       <Link to="/" className="btn-primary mt-6">
         Về trang chủ
       </Link>

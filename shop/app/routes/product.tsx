@@ -332,7 +332,7 @@ export default function ProductPage({ loaderData, actionData }: Route.ComponentP
                 >
                   {opts[textField.key]}
                 </span>
-                <div className="mt-1 text-[11px] text-black/50">Xem trước minh hoạ</div>
+                <div className="mt-1 text-[11px] text-black/65">Xem trước minh hoạ</div>
               </div>
             )}
             {off > 0 && <span className="chip absolute left-3 top-3 !bg-brand-500 !text-ink">-{off}%</span>}
@@ -358,7 +358,7 @@ export default function ProductPage({ loaderData, actionData }: Route.ComponentP
         {/* Info */}
         <div className="min-w-0">
           <h1 className="font-display text-2xl font-extrabold leading-tight sm:text-3xl">{p.name}</h1>
-          <div className="mt-2 flex flex-wrap items-center gap-3 text-sm text-black/50">
+          <div className="mt-2 flex flex-wrap items-center gap-3 text-sm text-black/65">
             {p.ratingCount > 0 && <a href="#reviews" className="flex items-center gap-1"><Stars value={p.rating} /> {p.rating} ({p.ratingCount} đánh giá)</a>}
             {p.sold > 0 && <span>Đã bán {p.sold}</span>}
           </div>
@@ -370,10 +370,10 @@ export default function ProductPage({ loaderData, actionData }: Route.ComponentP
           )}
           <div className="mt-4 flex items-baseline gap-3 rounded-2xl bg-brand-50 px-4 py-3">
             <span className="font-display text-3xl font-black text-brand-600">{vnd(unit)}</span>
-            {compare > p.finalPrice && <span className="text-black/40 line-through">{vnd(compare + extra)}</span>}
-            {extra > 0 && <span className="text-xs text-black/50">(gồm {vnd(extra)} tuỳ chọn)</span>}
+            {compare > p.finalPrice && <span className="text-black/60 line-through">{vnd(compare + extra)}</span>}
+            {extra > 0 && <span className="text-xs text-black/65">(gồm {vnd(extra)} tuỳ chọn)</span>}
           </div>
-          {p.short && <p className="mt-4 text-black/70">{p.short}</p>}
+          {p.short && <p className="mt-4 text-black/80">{p.short}</p>}
 
           <Form ref={formRef} method="post" onSubmit={onSubmit} className={cn("mt-6 grid grid-cols-[minmax(0,1fr)] gap-4", dock && "max-sm:[&_input]:scroll-mt-[calc(var(--header-h)+min(34vh,280px)+1rem)] max-sm:[&_textarea]:scroll-mt-[calc(var(--header-h)+min(34vh,280px)+1rem)]")}>
             {(infoFields.length > 0 || (tpl && (inputLayers(tpl).length > 0 || tpl.options.length > 0))) && (
@@ -383,16 +383,16 @@ export default function ProductPage({ loaderData, actionData }: Route.ComponentP
                   <div>
                     <h2 className="font-display text-base font-extrabold">Cá nhân hoá món quà</h2>
                     {tpl ? (
-                      <p className="flex items-center gap-1.5 text-xs text-black/55"><Eye className="size-3.5 shrink-0" /> Tải ảnh, nhập chữ — xem trước ngay bên ảnh sản phẩm.</p>
+                      <p className="flex items-center gap-1.5 text-xs text-black/70"><Eye className="size-3.5 shrink-0" /> Tải ảnh, nhập chữ — xem trước ngay bên ảnh sản phẩm.</p>
                     ) : (
-                      <p className="text-xs text-black/55">Điền thông tin để shop làm riêng cho bạn.</p>
+                      <p className="text-xs text-black/70">Điền thông tin để shop làm riêng cho bạn.</p>
                     )}
                   </div>
                 </div>
                 {draft && (
                   <div className="rounded-2xl bg-white p-3 text-sm ring-1 ring-brand-200" role="dialog" aria-labelledby="draft-h">
                     <b id="draft-h" className="block">Bạn có thiết kế đang làm dở</b>
-                    <p className="mt-0.5 text-xs text-black/55">Dùng lại ảnh và chữ lần trước bạn đã điền cho sản phẩm này?</p>
+                    <p className="mt-0.5 text-xs text-black/70">Dùng lại ảnh và chữ lần trước bạn đã điền cho sản phẩm này?</p>
                     <div className="mt-2 flex gap-2">
                       <button type="button" className="btn-primary !px-3 !py-1.5 text-xs" onClick={() => { setData(() => draft); setDraft(null); setTouched(true); }}>Dùng lại thiết kế này</button>
                       <button type="button" className="btn-outline !px-3 !py-1.5 text-xs" onClick={() => { try { localStorage.removeItem(draftKey); } catch { /* bỏ qua */ } setDraft(null); }}>Làm mới từ đầu</button>
@@ -428,7 +428,7 @@ export default function ProductPage({ loaderData, actionData }: Route.ComponentP
                   </div>
                 </div>
                 <button type="button" onClick={() => { setDockHidden(true); setZoom(1); }} aria-label="Ẩn ảnh xem trước"
-                  className="absolute right-2 top-2 grid size-8 place-items-center rounded-full bg-white/90 text-black/60 shadow ring-1 ring-black/5"><X className="size-4" /></button>
+                  className="absolute right-2 top-2 grid size-8 place-items-center rounded-full bg-white/90 text-black/75 shadow ring-1 ring-black/5"><X className="size-4" /></button>
                 <div className="absolute bottom-2 right-2 grid overflow-hidden rounded-xl bg-white shadow ring-1 ring-black/5">
                   <button type="button" onClick={() => setZoom((z) => Math.min(3, z + 0.5))} disabled={zoom >= 3} aria-label="Phóng to" className="grid size-8 place-items-center border-b border-black/5 disabled:opacity-30"><Plus className="size-4" /></button>
                   <button type="button" onClick={() => setZoom((z) => Math.max(1, z - 0.5))} disabled={zoom <= 1} aria-label="Thu nhỏ" className="grid size-8 place-items-center disabled:opacity-30"><Minus className="size-4" /></button>
@@ -445,7 +445,7 @@ export default function ProductPage({ loaderData, actionData }: Route.ComponentP
               </button>
             </div>
             {designErr && <p className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">{designErr}</p>}
-            {uploading && <p className="text-sm text-black/50">Đang lưu ảnh xem trước và tạo file in…</p>}
+            {uploading && <p className="text-sm text-black/65">Đang lưu ảnh xem trước và tạo file in…</p>}
             {added && (
               <div className="flex items-center justify-between rounded-2xl bg-mint-100 px-4 py-3 text-sm text-mint-600">
                 <span className="flex items-center gap-2"><Check className="size-4" /> Đã thêm vào giỏ hàng</span>
@@ -461,7 +461,7 @@ export default function ProductPage({ loaderData, actionData }: Route.ComponentP
             <PreviewModal src={bigPreview} busy={working} onClose={() => setBigPreview(null)} onAdd={() => send("cart")} />
           )}
 
-          <div className="mt-4 grid grid-cols-3 gap-2 text-center text-[11px] leading-snug text-black/65 sm:text-xs">
+          <div className="mt-4 grid grid-cols-3 gap-2 text-center text-[11px] leading-snug text-black/75 sm:text-xs">
             {[
               { icon: Truck, t: "Freeship", d: `Đơn từ ${vnd(freeShipFrom)}` },
               { icon: ShieldCheck, t: "Duyệt mẫu", d: "Gửi qua Zalo trước khi làm" },
@@ -502,7 +502,7 @@ function FieldInput({ f, value, error, onChange }: { f: PersonalizationField; va
   const label = (
     <label className="label" htmlFor={name}>
       {f.label} {f.required && <span className="text-brand-500">*</span>}
-      {f.extraPrice ? <span className="ml-1 text-xs font-normal text-black/50">(+{vnd(f.extraPrice)})</span> : null}
+      {f.extraPrice ? <span className="ml-1 text-xs font-normal text-black/65">(+{vnd(f.extraPrice)})</span> : null}
     </label>
   );
   const err = error && <p className="mt-1 text-xs text-red-600">{error}</p>;
@@ -526,7 +526,7 @@ function FieldInput({ f, value, error, onChange }: { f: PersonalizationField; va
           {fonts.map((o) => (
             <label key={o} className={cn("cursor-pointer rounded-xl px-2 py-2 text-center text-lg ring-1", value === o ? "bg-brand-50 ring-2 ring-brand-500" : "bg-white ring-black/10")} style={{ fontFamily: `"${o}"` }}>
               <input type="radio" name={name} value={o} checked={value === o} onChange={() => onChange(o)} className="sr-only" />Abc
-              <div className="font-sans text-[10px] text-black/50">{o}</div>
+              <div className="font-sans text-[10px] text-black/65">{o}</div>
             </label>
           ))}
         </div>{err}
@@ -557,7 +557,7 @@ function FieldInput({ f, value, error, onChange }: { f: PersonalizationField; va
             <button type="button" key={s} onClick={() => onChange(value === s ? "" : s)} aria-pressed={value === s} className={cn("grid size-11 place-items-center rounded-xl text-2xl ring-1", value === s ? "bg-brand-50 ring-2 ring-brand-500" : "bg-white ring-black/10")}>{s}</button>
           ))}
         </div>
-        {value && <button type="button" onClick={() => onChange("")} className="mt-1 text-xs text-black/50 underline">Bỏ sticker</button>}
+        {value && <button type="button" onClick={() => onChange("")} className="mt-1 text-xs text-black/65 underline">Bỏ sticker</button>}
         {err}
       </div>
     );
@@ -572,7 +572,7 @@ function FieldInput({ f, value, error, onChange }: { f: PersonalizationField; va
   return (
     <div>{label}
       <input id={name} name={name} value={value} maxLength={f.maxLength || 60} placeholder={f.placeholder} onChange={(e) => onChange(e.target.value)} className="input" />
-      {f.maxLength && <div className="mt-1 text-right text-xs text-black/40">{value.length}/{f.maxLength}</div>}
+      {f.maxLength && <div className="mt-1 text-right text-xs text-black/60">{value.length}/{f.maxLength}</div>}
       {err}
     </div>
   );
@@ -605,7 +605,7 @@ export function ImageUpload({ name, value, onChange }: { name: string; value: st
       <button type="button" onClick={() => ref.current?.click()} className="grid size-20 place-items-center overflow-hidden rounded-2xl border-2 border-dashed border-brand-300 bg-brand-50 text-brand-500">
         {fetcher.state !== "idle" ? <Loader2 className="animate-spin" /> : value ? <img src={value} alt="" className="size-full object-cover" /> : <ImagePlus />}
       </button>
-      <div className="text-xs text-black/50">
+      <div className="text-xs text-black/65">
         {value ? "Đã tải ảnh lên — bấm để đổi ảnh khác" : "Tải ảnh của bạn (JPG, PNG, tối đa 8MB)"}
         {fetcher.data?.error && <p className="text-red-600">{fetcher.data.error}</p>}
       </div>
@@ -618,16 +618,16 @@ function Reviews({ reviews, actionData, reviewer, slug }: { reviews: Route.Compo
   return (
     <section id="reviews" className="mt-4 grid scroll-mt-[calc(var(--header-h)+1rem)] gap-4 rounded-3xl bg-brand-50 p-4 sm:mt-6 sm:gap-6 ring-1 ring-brand-100 sm:p-8 lg:grid-cols-[1fr_360px]">
       <div>
-        <h2 className="section-title mb-3"><TwoTone text="Đánh giá" /> <span className="text-black/35">({reviews.length})</span></h2>
-        {!reviews.length && <p className="text-black/50">Chưa có đánh giá nào. Hãy là người đầu tiên!</p>}
+        <h2 className="section-title mb-3"><TwoTone text="Đánh giá" /> <span className="text-black/55">({reviews.length})</span></h2>
+        {!reviews.length && <p className="text-black/65">Chưa có đánh giá nào. Hãy là người đầu tiên!</p>}
         <div className="grid gap-3">
           {reviews.map((r) => (
             <div key={r.id} className="rounded-2xl bg-white p-4 shadow-sm shadow-brand-100">
               <div className="flex items-center gap-2">
                 <span className="font-semibold">{r.name}</span><Stars value={r.rating} />
-                <span className="ml-auto text-xs text-black/40">{formatDate(r.created_at)}</span>
+                <span className="ml-auto text-xs text-black/60">{formatDate(r.created_at)}</span>
               </div>
-              <p className="mt-2 text-sm text-black/70">{r.content}</p>
+              <p className="mt-2 text-sm text-black/80">{r.content}</p>
               {r.images.length > 0 && <div className="mt-2 flex gap-2">{r.images.map((src) => <img key={src} src={src} alt="" className="size-20 rounded-xl object-cover" />)}</div>}
             </div>
           ))}
@@ -636,13 +636,13 @@ function Reviews({ reviews, actionData, reviewer, slug }: { reviews: Route.Compo
       {!reviewer ? (
         <div className="card h-fit p-5 text-center">
           <h3 className="font-bold">Viết đánh giá</h3>
-          <p className="mt-2 text-sm text-black/60">Bạn cần đăng nhập để đánh giá sản phẩm.</p>
+          <p className="mt-2 text-sm text-black/75">Bạn cần đăng nhập để đánh giá sản phẩm.</p>
           <Link to={`/login?next=${encodeURIComponent(`/p/${slug}#reviews`)}`} className="btn-primary mt-4 w-full">Đăng nhập để đánh giá</Link>
         </div>
       ) : reviewer.reviewed || actionData?.reviewOk ? (
         <div className="card h-fit p-5 text-center">
           <h3 className="font-bold">Cảm ơn bạn đã đánh giá!</h3>
-          <p className="mt-2 text-sm text-black/60">{actionData?.reviewOk ? "Đánh giá sẽ hiển thị sau khi được duyệt." : "Bạn đã đánh giá sản phẩm này rồi."}</p>
+          <p className="mt-2 text-sm text-black/75">{actionData?.reviewOk ? "Đánh giá sẽ hiển thị sau khi được duyệt." : "Bạn đã đánh giá sản phẩm này rồi."}</p>
         </div>
       ) : (
       <Form method="post" className="card h-fit p-5">

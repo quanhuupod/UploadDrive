@@ -31,7 +31,7 @@ export default function Track({ actionData }: Route.ComponentProps) {
       <div className="card p-6">
         <PackageSearch className="size-10 text-brand-500" />
         <h1 className="mt-2 text-2xl font-bold">Tra cứu đơn hàng</h1>
-        <p className="text-sm text-black/60">Nhập mã đơn và số điện thoại đã dùng khi đặt hàng. Đã có tài khoản? Xem mọi đơn trong trang Tài khoản.</p>
+        <p className="text-sm text-black/75">Nhập mã đơn và số điện thoại đã dùng khi đặt hàng. Đã có tài khoản? Xem mọi đơn trong trang Tài khoản.</p>
         <Form method="post" className="mt-4 grid gap-3">
           <input name="phone" placeholder="Số điện thoại *" className="input" inputMode="tel" required />
           <input name="code" placeholder="Mã đơn (VD: MQABC1234) *" className="input uppercase" required />

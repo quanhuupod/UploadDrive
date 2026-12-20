@@ -267,7 +267,7 @@ export default function Checkout({ loaderData, actionData }: Route.ComponentProp
             <div id="f-email" className="sm:col-span-2">
               <label className="label" htmlFor="email">Email *</label>
               <input id="email" name="email" type="email" required defaultValue={customer?.email} placeholder="ban@email.com" className="input" autoComplete="email" />
-              <p className="mt-1 text-xs text-black/50">Shop gửi xác nhận đơn và bản xem trước thiết kế qua email này.</p>
+              <p className="mt-1 text-xs text-black/65">Shop gửi xác nhận đơn và bản xem trước thiết kế qua email này.</p>
               {err("email")}
             </div>
             <div id="f-province" className="contents">
@@ -333,7 +333,7 @@ export default function Checkout({ loaderData, actionData }: Route.ComponentProp
                 <summary className="flex cursor-pointer list-none items-center justify-between font-semibold">
                   Vì sao đơn này cần chuyển khoản trước? <ChevronRight className="size-4 transition group-open:rotate-90" />
                 </summary>
-                <p className="mt-2 text-black/70">
+                <p className="mt-2 text-black/80">
                   Mỗi món quà được in, khắc theo thiết kế riêng của bạn nên không bán lại được nếu đơn bị huỷ. Với khách chưa đăng nhập, shop nhận chuyển khoản toàn bộ trước khi làm.
                   Đăng nhập (chỉ cần số điện thoại) để được chọn <b>trả trước {cfg.depositPercent}%</b>, phần còn lại trả khi nhận hàng.
                 </p>
@@ -359,9 +359,9 @@ export default function Checkout({ loaderData, actionData }: Route.ComponentProp
                       <span className="absolute -top-1.5 -right-1.5 grid size-5 place-items-center rounded-full bg-ink text-[10px] font-bold text-white">{l.qty}</span>
                     </button>
                     <div className="min-w-0 flex-1 text-sm">
-                      <div className="line-clamp-2 font-medium">{l.product.name}</div>
+                      <div className="line-clamp-2 font-semibold">{l.product.name}</div>
                       {l.design && <div className="text-xs text-brand-600">Thiết kế riêng từ Studio</div>}
-                      {opts.length > 0 && <div className="text-xs break-words text-black/50">{opts.join(" · ")}</div>}
+                      {opts.length > 0 && <div className="text-xs break-words text-black/65">{opts.join(" · ")}</div>}
                     </div>
                     <div className="text-sm font-semibold whitespace-nowrap">{vnd(l.lineTotal)}</div>
                   </li>
@@ -393,9 +393,9 @@ export default function Checkout({ loaderData, actionData }: Route.ComponentProp
               <button type="button" onClick={() => setCouponOpen(true)} className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm ring-1 ring-black/10 hover:ring-brand-300">
                 <Tag className="size-4 text-brand-500" />
                 <span className="flex-1">
-                  {d.voucher ? <>Mã <b>{d.voucher}</b>{p.voucher ? <span className="text-mint-600"> · giảm {vnd(p.voucher.amount)}</span> : p.voucherSuspended ? <span className="text-black/50"> · đang dùng ưu đãi CK</span> : null}</> : "Chọn hoặc nhập mã giảm giá"}
+                  {d.voucher ? <>Mã <b>{d.voucher}</b>{p.voucher ? <span className="text-mint-600"> · giảm {vnd(p.voucher.amount)}</span> : p.voucherSuspended ? <span className="text-black/65"> · đang dùng ưu đãi CK</span> : null}</> : "Chọn hoặc nhập mã giảm giá"}
                 </span>
-                <ChevronRight className="size-4 text-black/40" />
+                <ChevronRight className="size-4 text-black/60" />
               </button>
               {p.voucherError && <p className="mt-1 text-xs text-red-600">{p.voucherError}</p>}
             </div>
@@ -403,7 +403,7 @@ export default function Checkout({ loaderData, actionData }: Route.ComponentProp
             {/* Ưu đãi CK trước vs mã giảm giá */}
             {p.payment === "bank" && p.prepaid.amount > 0 && (p.voucher || p.voucherSuspended) && (
               <div className="mt-3 rounded-xl bg-brand-50 p-3 text-sm ring-1 ring-brand-200">
-                <p className="text-xs text-black/60">Ưu đãi chuyển khoản trước không dùng chung với mã giảm giá, chọn 1:</p>
+                <p className="text-xs text-black/75">Ưu đãi chuyển khoản trước không dùng chung với mã giảm giá, chọn 1:</p>
                 {(() => {
                   const coupon = (p.voucher || p.voucherSuspended)!;
                   const rows = [
@@ -430,11 +430,11 @@ export default function Checkout({ loaderData, actionData }: Route.ComponentProp
             {/* Xu */}
             <div className="mt-3">
               {!customer ? (
-                <Link to={nextLogin} className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm text-black/60 ring-1 ring-black/10">
+                <Link to={nextLogin} className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm text-black/75 ring-1 ring-black/10">
                   <Coins className="size-4 shrink-0 text-amber-500" /> <span className="flex-1 whitespace-nowrap">{brand.name} Xu</span><span className="text-right font-semibold text-brand-600 underline">Đăng nhập để dùng Xu</span>
                 </Link>
               ) : p.xuMax === 0 ? (
-                <div className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm text-black/50 ring-1 ring-black/10">
+                <div className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm text-black/65 ring-1 ring-black/10">
                   <Coins className="size-4 shrink-0 text-amber-500" /> <span className="flex-1 whitespace-nowrap">{brand.name} Xu</span>
                   <span className="text-xs">{customer.xu < p.xuMin ? `Có ${customer.xu.toLocaleString("vi-VN")} xu · cần từ ${p.xuMin.toLocaleString("vi-VN")}` : "Đơn này chưa dùng được xu"}</span>
                 </div>
@@ -448,7 +448,7 @@ export default function Checkout({ loaderData, actionData }: Route.ComponentProp
                         {xuSteps(p.xuMin, p.xuMax).map((n) => <option key={n} value={n}>{n.toLocaleString("vi-VN")}</option>)}
                       </select>
                     ) : <b>{p.xuMax.toLocaleString("vi-VN")}</b>}{" "}
-                    xu <span className="text-black/50">(-{vnd((xu ? p.xuUsed || xu : p.xuMax) * brand.xuValue)})</span>
+                    xu <span className="text-black/65">(-{vnd((xu ? p.xuUsed || xu : p.xuMax) * brand.xuValue)})</span>
                   </span>
                   <button type="button" role="switch" aria-checked={!!xu} aria-label={`Bật/tắt dùng ${brand.name} Xu`} onClick={() => setXu(xu ? 0 : p.xuMax)}
                     className={cn("h-6 w-10 shrink-0 rounded-full p-0.5 transition", xu ? "bg-amber-400" : "bg-black/15")}>
@@ -467,11 +467,11 @@ export default function Checkout({ loaderData, actionData }: Route.ComponentProp
               {p.xuDiscount > 0 && <Row label={`Dùng ${p.xuUsed.toLocaleString("vi-VN")} xu`} value={`-${vnd(p.xuDiscount)}`} green />}
               {p.addons.map((a) => <Row key={a.id} label={<>{a.name} <span className="rounded bg-brand-50 px-1 text-[11px] font-semibold text-brand-600">Mua kèm</span></>} value={vnd(a.price)} />)}
               <Row
-                label={<span className="flex items-center gap-1.5">Phí ship {recalculating && <Loader2 className="size-3 animate-spin text-black/40" />}</span>}
-                value={p.shippingPending ? <span className="font-normal text-black/40">Chọn địa chỉ để tính</span> : p.shipping ? vnd(p.shipping) : <span className="text-mint-600">Miễn phí 🎉</span>}
+                label={<span className="flex items-center gap-1.5">Phí ship {recalculating && <Loader2 className="size-3 animate-spin text-black/60" />}</span>}
+                value={p.shippingPending ? <span className="font-normal text-black/60">Chọn địa chỉ để tính</span> : p.shipping ? vnd(p.shipping) : <span className="text-mint-600">Miễn phí 🎉</span>}
               />
               <div className="mt-1 flex items-baseline justify-between border-t border-black/5 pt-3">
-                <dt className="font-semibold">Tổng cộng<span className="block text-xs font-normal text-black/50">Đã bao gồm thuế{p.shippingPending ? ", chưa gồm ship" : ""}</span></dt>
+                <dt className="font-semibold">Tổng cộng<span className="block text-xs font-normal text-black/65">Đã bao gồm thuế{p.shippingPending ? ", chưa gồm ship" : ""}</span></dt>
                 <dd className="font-display text-2xl font-extrabold text-brand-600">{vnd(p.total)}</dd>
               </div>
               {payment !== "cod" && (
@@ -494,11 +494,11 @@ export default function Checkout({ loaderData, actionData }: Route.ComponentProp
                 <span>Tôi đã xem kỹ <b>bản xem trước</b> và đồng ý với <Link to="/policy/doi-tra" target="_blank" className="text-brand-600 underline">điều khoản</Link> & <Link to="/policy/bao-mat" target="_blank" className="text-brand-600 underline">các chính sách</Link> của {brand.name}. *</span>
               </label>
               {err("agree")}
-              <label className="flex items-start gap-2 text-black/70">
+              <label className="flex items-start gap-2 text-black/80">
                 <input type="checkbox" name="consent_media" value="1" className="mt-0.5 size-4 accent-brand-500" />
                 <span>Cho phép {brand.name} dùng hình ảnh đơn hàng để truyền thông, quảng cáo (không bắt buộc)</span>
               </label>
-              <label className="flex items-start gap-2 text-black/70">
+              <label className="flex items-start gap-2 text-black/80">
                 <input type="checkbox" name="consent_marketing" value="1" className="mt-0.5 size-4 accent-brand-500" />
                 <span>Nhận email ưu đãi và gợi ý quà theo dịp từ {brand.name} (huỷ bất cứ lúc nào)</span>
               </label>
@@ -515,7 +515,7 @@ export default function Checkout({ loaderData, actionData }: Route.ComponentProp
         <div className="fixed inset-x-0 bottom-0 z-40 border-t border-black/10 bg-white/95 px-4 pt-3 pb-[max(.75rem,env(safe-area-inset-bottom))] shadow-[0_-4px_20px_rgba(0,0,0,.06)] backdrop-blur lg:hidden">
           <div className="flex items-center gap-3">
             <div className="min-w-0 flex-1 leading-tight">
-              <div className="text-xs text-black/50">{payment === "deposit" ? `Chuyển trước ${cfg.depositPercent}%` : "Tổng cộng"}</div>
+              <div className="text-xs text-black/65">{payment === "deposit" ? `Chuyển trước ${cfg.depositPercent}%` : "Tổng cộng"}</div>
               <div className="font-display text-xl font-extrabold text-brand-600">{vnd(payment === "deposit" ? p.payNow : p.total)}</div>
             </div>
             <button type="button" onClick={openReview} disabled={busy} className="btn-primary !px-6 !py-3 text-base whitespace-nowrap">
@@ -552,7 +552,7 @@ export default function Checkout({ loaderData, actionData }: Route.ComponentProp
             <p>Chuyển khoản toàn bộ ngay hôm nay để được giảm <b>{p.prepaid.percent}%</b>{cfg.prepaidOffer.maxAmount ? <> (tối đa {vnd(cfg.prepaidOffer.maxAmount)})</> : null}.</p>
             <p className="mt-2 font-semibold text-mint-600">Đơn của bạn được giảm {vnd(d.pricing.prepaid.amount || p.prepaid.amount)}</p>
             <button type="button" onClick={() => { setPayment("bank"); setOfferPopup(false); }} className="btn-primary mt-4 w-full">Áp dụng ngay</button>
-            <button type="button" onClick={() => setOfferPopup(false)} className="mt-2 w-full text-xs text-black/50 underline">Để sau</button>
+            <button type="button" onClick={() => setOfferPopup(false)} className="mt-2 w-full text-xs text-black/65 underline">Để sau</button>
           </div>
         </Modal>
       )}
@@ -595,13 +595,13 @@ function PayOption({
   return (
     <label className={cn("flex items-start gap-3 rounded-2xl p-4 ring-1 transition", disabled ? "cursor-not-allowed bg-black/[.02] ring-black/5" : "cursor-pointer", on ? "bg-brand-50 ring-2 ring-brand-500" : !disabled && "ring-black/10 hover:ring-brand-300")}>
       <input type="radio" name="_payment" checked={on} disabled={disabled} onChange={() => onChange(value)} className="mt-1 accent-brand-500" />
-      <span className={cn("grid size-9 shrink-0 place-items-center rounded-xl", disabled ? "bg-black/5 text-black/30" : "bg-white text-brand-500 ring-1 ring-black/5")}>{icon}</span>
+      <span className={cn("grid size-9 shrink-0 place-items-center rounded-xl", disabled ? "bg-black/5 text-black/50" : "bg-white text-brand-500 ring-1 ring-black/5")}>{icon}</span>
       <span className="min-w-0 flex-1">
         <span className="flex flex-wrap items-center gap-2">
-          <span className={cn("text-sm font-semibold", disabled && "text-black/40")}>{title}</span>
+          <span className={cn("text-sm font-semibold", disabled && "text-black/60")}>{title}</span>
           {badge && <span className={cn("rounded-full px-2 py-0.5 text-[11px] font-bold", badgeClass || "bg-brand-500 text-ink")}>{badge}</span>}
         </span>
-        <span className="mt-0.5 block text-xs text-black/55">{desc}</span>
+        <span className="mt-0.5 block text-xs text-black/70">{desc}</span>
       </span>
       {on && <Check className="size-5 shrink-0 text-brand-500" />}
     </label>
@@ -611,8 +611,8 @@ function PayOption({
 function Row({ label, value, green }: { label: React.ReactNode; value: React.ReactNode; green?: boolean }) {
   return (
     <div className="flex justify-between gap-3">
-      <dt className="text-black/60">{label}</dt>
-      <dd className={cn("text-right font-medium", green && "text-mint-600")}>{value}</dd>
+      <dt className="text-black/75">{label}</dt>
+      <dd className={cn("text-right font-semibold", green && "text-mint-600")}>{value}</dd>
     </div>
   );
 }
@@ -620,7 +620,7 @@ function Row({ label, value, green }: { label: React.ReactNode; value: React.Rea
 function ReviewRow({ label, value, strong }: { label: string; value: string; strong?: boolean }) {
   return (
     <div className="grid grid-cols-[110px_1fr] gap-2">
-      <dt className="text-black/50">{label}</dt>
+      <dt className="text-black/65">{label}</dt>
       <dd className={cn("break-words", strong && "font-bold text-brand-600")}>{value}</dd>
     </div>
   );
@@ -676,7 +676,7 @@ function CouponPicker({
           <button type="button" onClick={() => submit(null)} className="mt-3 text-xs text-red-600 underline">Bỏ mã {current}</button>
         )}
         <ul className="mt-4 grid gap-2">
-          {!vouchers.length && <li className="text-sm text-black/50">Hiện chưa có mã nào đang chạy.</li>}
+          {!vouchers.length && <li className="text-sm text-black/65">Hiện chưa có mã nào đang chạy.</li>}
           {vouchers.map((v) => {
             const ok = v.shortfall === 0;
             return (
@@ -684,7 +684,7 @@ function CouponPicker({
                 <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-brand-500 text-white"><Tag className="size-4" /></span>
                 <div className="min-w-0 flex-1 text-sm">
                   <div className="font-mono font-bold">{v.code}</div>
-                  <div className="text-xs text-black/60">{v.label} · {v.minOrder ? `Đơn từ ${vnd(v.minOrder)}` : "Không yêu cầu đơn tối thiểu"}</div>
+                  <div className="text-xs text-black/75">{v.label} · {v.minOrder ? `Đơn từ ${vnd(v.minOrder)}` : "Không yêu cầu đơn tối thiểu"}</div>
                   <div className={cn("text-xs font-semibold", ok ? "text-mint-600" : "text-amber-600")}>{ok ? `giảm ${vnd(v.discount)}` : `mua thêm ${vnd(v.shortfall)} để dùng`}</div>
                 </div>
                 {current === v.code ? (
@@ -725,7 +725,7 @@ function MobileTabs() {
   return (
     <nav aria-label="Các mục thanh toán" className="sticky top-[var(--header-h)] z-20 -mx-4 mb-4 flex gap-1 border-b border-black/5 bg-white/95 px-4 py-2 backdrop-blur sm:-mx-6 sm:px-6 lg:hidden">
       {TABS.map((t, i) => (
-        <a key={t.id} href={`#${t.id}`} className={cn("flex flex-1 items-center justify-center gap-1.5 rounded-full py-1.5 text-sm font-semibold transition", active === t.id ? "bg-ink text-white" : "text-black/50")}>
+        <a key={t.id} href={`#${t.id}`} className={cn("flex flex-1 items-center justify-center gap-1.5 rounded-full py-1.5 text-sm font-semibold transition", active === t.id ? "bg-ink text-white" : "text-black/65")}>
           <span className={cn("grid size-5 place-items-center rounded-full text-[11px]", active === t.id ? "bg-white text-ink" : "bg-black/10")}>{i + 1}</span>
           {t.label}
         </a>

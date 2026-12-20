@@ -61,7 +61,7 @@ export default function AdminLayout({ loaderData: d }: Route.ComponentProps) {
         <a href="/" className="mb-4 block px-3 py-2 font-display text-xl font-extrabold text-brand-600">← Về cửa hàng</a>
         {groups.map((g, i) => (
           <div key={i} className="mb-3">
-            {g.title && <div className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-wide text-black/40">{g.title}</div>}
+            {g.title && <div className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-wide text-black/60">{g.title}</div>}
             {g.items.map(({ to, label, icon: Icon, end, badge }: any) => (
               <NavLink key={to} to={to} end={end} className={({ isActive }) => cn("flex items-center gap-2 rounded-xl px-3 py-2 text-sm", isActive ? "bg-brand-50 font-semibold text-brand-600" : "hover:bg-black/5")}>
                 <Icon className="size-4" /> {label}

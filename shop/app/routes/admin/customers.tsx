@@ -45,7 +45,7 @@ export default function Customers({ loaderData: { customers } }: Route.Component
           <tbody>
             {customers.map((c: any) => (
               <tr key={c.id}>
-                <td>{c.name || "—"}<div className="text-xs text-black/50">{c.phone}</div></td>
+                <td>{c.name || "—"}<div className="text-xs text-black/65">{c.phone}</div></td>
                 <td>{c.orders}</td>
                 <td>{vnd(c.spent)}</td>
                 <td className="font-bold">{c.xu}</td>

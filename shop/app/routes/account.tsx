@@ -53,12 +53,12 @@ export default function Account({ loaderData, actionData }: Route.ComponentProps
       <div className="grid gap-6 lg:grid-cols-[320px_1fr]">
         <aside className="grid h-fit gap-4">
           <div className="card p-5">
-            <div className="text-sm text-black/50">Xin chào</div>
+            <div className="text-sm text-black/65">Xin chào</div>
             <Form method="post" className="mt-1 flex gap-2">
               <input name="name" defaultValue={customer.name} placeholder="Tên của bạn" className="input" />
               <button className="btn-dark !px-3">Lưu</button>
             </Form>
-            <div className="mt-2 text-sm text-black/60">{customer.phone}</div>
+            <div className="mt-2 text-sm text-black/75">{customer.phone}</div>
             <Form method="post" action="/logout" className="mt-4">
               <button className="btn-ghost !px-0 text-red-600"><LogOut className="size-4" /> Đăng xuất</button>
             </Form>
@@ -70,11 +70,11 @@ export default function Account({ loaderData, actionData }: Route.ComponentProps
           </div>
           <div className="card p-5">
             <h3 className="mb-2 font-semibold">Lịch sử xu</h3>
-            {!xuLog.length && <p className="text-sm text-black/50">Chưa có giao dịch xu.</p>}
+            {!xuLog.length && <p className="text-sm text-black/65">Chưa có giao dịch xu.</p>}
             <ul className="grid gap-1.5 text-sm">
               {xuLog.map((x, i) => (
                 <li key={i} className="flex justify-between gap-2">
-                  <span className="text-black/60">{x.reason}<br /><span className="text-xs">{formatDate(x.created_at)}</span></span>
+                  <span className="text-black/75">{x.reason}<br /><span className="text-xs">{formatDate(x.created_at)}</span></span>
                   <b className={x.delta > 0 ? "text-mint-600" : "text-red-600"}>{x.delta > 0 ? "+" : ""}{x.delta}</b>
                 </li>
               ))}
@@ -84,14 +84,14 @@ export default function Account({ loaderData, actionData }: Route.ComponentProps
         <section>
           <AddressBook addresses={addresses} actionData={actionData as any} />
           <h1 className="section-title mb-4"><TwoTone text="Đơn hàng của bạn" /></h1>
-          {!orders.length && <p className="text-black/50">Bạn chưa có đơn hàng nào. <Link to="/products" className="text-brand-600 underline">Mua sắm ngay</Link></p>}
+          {!orders.length && <p className="text-black/65">Bạn chưa có đơn hàng nào. <Link to="/products" className="text-brand-600 underline">Mua sắm ngay</Link></p>}
           <div className="grid gap-3">
             {orders.map((o) => (
               <Link key={o.id} to={`/order/${o.code}`} className="flex items-center gap-4 rounded-2xl bg-white p-4 ring-1 ring-black/5 hover:ring-brand-300">
                 <Package className="size-8 text-brand-500" />
                 <div className="flex-1">
                   <div className="font-semibold">{o.code}</div>
-                  <div className="text-xs text-black/50">{formatDate(o.created_at)} · {JSON.parse(o.items).length} sản phẩm</div>
+                  <div className="text-xs text-black/65">{formatDate(o.created_at)} · {JSON.parse(o.items).length} sản phẩm</div>
                 </div>
                 <div className="text-right">
                   <div className="font-bold text-brand-600">{vnd(o.total)}</div>
@@ -125,14 +125,14 @@ function AddressBook({ addresses, actionData }: { addresses: Address[]; actionDa
         <h2 className="flex items-center gap-2 text-lg font-bold"><MapPin className="size-5 text-brand-500" /> Sổ địa chỉ</h2>
         {!editing && <button type="button" onClick={() => open("new")} className="btn-outline !py-1.5 text-sm"><Plus className="size-4" /> Thêm địa chỉ mới</button>}
       </div>
-      {!addresses.length && !editing && <p className="text-sm text-black/50">Chưa có địa chỉ nào. Địa chỉ bạn lưu khi thanh toán sẽ hiện ở đây.</p>}
+      {!addresses.length && !editing && <p className="text-sm text-black/65">Chưa có địa chỉ nào. Địa chỉ bạn lưu khi thanh toán sẽ hiện ở đây.</p>}
       {!editing && (
         <ul className="grid gap-2">
           {addresses.map((a) => (
             <li key={a.id} className="flex flex-wrap items-start gap-3 rounded-2xl p-3 ring-1 ring-black/5">
               <div className="min-w-0 flex-1 text-sm">
                 <div className="font-semibold">{a.name} · {a.phone} {a.is_default ? <span className="ml-1 rounded-full bg-brand-50 px-2 py-0.5 text-[11px] font-bold text-brand-600">Mặc định</span> : null}</div>
-                <div className="text-black/60">{a.address}, {a.ward}, {a.province}</div>
+                <div className="text-black/75">{a.address}, {a.ward}, {a.province}</div>
               </div>
               <div className="flex gap-1">
                 {!a.is_default && (

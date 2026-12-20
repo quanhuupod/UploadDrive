@@ -19,7 +19,7 @@ export default function Faq({ loaderData: { faqs } }: Route.ComponentProps) {
             <summary className="flex cursor-pointer list-none items-center justify-between font-semibold">
               {f.q}<span className="text-brand-500 transition group-open:rotate-45">＋</span>
             </summary>
-            <p className="mt-2 whitespace-pre-line text-sm text-black/70">{f.a}</p>
+            <p className="mt-2 whitespace-pre-line text-sm text-black/80">{f.a}</p>
           </details>
         ))}
       </div>

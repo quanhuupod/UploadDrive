@@ -30,7 +30,7 @@ export default function Wishlist() {
       <Breadcrumb items={[{ label: "Yêu thích" }]} />
       <h1 className="section-title mb-6"><TwoTone text="Sản phẩm yêu thích" /></h1>
       {!key ? (
-        <div className="py-16 text-center text-black/50">
+        <div className="py-16 text-center text-black/65">
           Bạn chưa thả tim sản phẩm nào. <Link to="/products" className="text-brand-600 underline">Khám phá quà ngay</Link>
         </div>
       ) : (

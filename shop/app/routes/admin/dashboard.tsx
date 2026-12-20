@@ -38,26 +38,26 @@ export default function Dashboard({ loaderData: d }: Route.ComponentProps) {
           { l: "Hôm nay", v: d.today }, { l: "7 ngày", v: d.week }, { l: "30 ngày", v: d.month },
         ].map(({ l, v }) => (
           <div key={l} className="card p-4">
-            <div className="text-sm text-black/50">Doanh thu {l}</div>
+            <div className="text-sm text-black/65">Doanh thu {l}</div>
             <div className="mt-1 text-2xl font-bold">{vnd(v.s)}</div>
-            <div className="text-xs text-black/50">{v.n} đơn</div>
+            <div className="text-xs text-black/65">{v.n} đơn</div>
           </div>
         ))}
         <div className="card p-4">
-          <div className="text-sm text-black/50">Kho dữ liệu</div>
+          <div className="text-sm text-black/65">Kho dữ liệu</div>
           <div className="mt-1 text-2xl font-bold">{d.counts.p} SP</div>
-          <div className="text-xs text-black/50">{d.counts.c} khách có tài khoản · {d.unpaidBank} đơn CK chưa nhận tiền</div>
+          <div className="text-xs text-black/65">{d.counts.c} khách có tài khoản · {d.unpaidBank} đơn CK chưa nhận tiền</div>
         </div>
       </div>
       <div className="mt-4 grid gap-4 lg:grid-cols-[2fr_1fr]">
         <div className="card p-4">
           <h2 className="mb-3 font-semibold">Doanh thu 14 ngày</h2>
-          {!d.daily.length && <p className="text-sm text-black/50">Chưa có đơn.</p>}
+          {!d.daily.length && <p className="text-sm text-black/65">Chưa có đơn.</p>}
           <div className="flex h-40 items-end gap-1.5">
             {d.daily.map((x) => (
               <div key={x.d} className="group flex flex-1 flex-col items-center gap-1" title={`${x.d}: ${vnd(x.s)} (${x.n} đơn)`}>
                 <div className="w-full rounded-t-md bg-brand-400 group-hover:bg-brand-600" style={{ height: `${(x.s / max) * 100}%`, minHeight: 2 }} />
-                <span className="text-[10px] text-black/40">{x.d.slice(8)}</span>
+                <span className="text-[10px] text-black/60">{x.d.slice(8)}</span>
               </div>
             ))}
           </div>
@@ -68,7 +68,7 @@ export default function Dashboard({ loaderData: d }: Route.ComponentProps) {
             {d.byStatus.map((s) => (
               <li key={s.status} className="flex justify-between"><Link to={`/admin/orders?status=${s.status}`} className="hover:text-brand-600">{orderStatusLabel[s.status]}</Link><b>{s.n}</b></li>
             ))}
-            {!d.byStatus.length && <li className="text-black/40">Chưa có đơn.</li>}
+            {!d.byStatus.length && <li className="text-black/60">Chưa có đơn.</li>}
           </ul>
         </div>
       </div>
@@ -81,7 +81,7 @@ export default function Dashboard({ loaderData: d }: Route.ComponentProps) {
               {d.recent.map((o) => (
                 <tr key={o.id}>
                   <td><Link to={`/admin/orders/${o.code}`} className="font-semibold text-brand-600">{o.code}</Link></td>
-                  <td>{o.name}<div className="text-xs text-black/50">{o.phone}</div></td>
+                  <td>{o.name}<div className="text-xs text-black/65">{o.phone}</div></td>
                   <td>{vnd(o.total)}</td>
                   <td>{orderStatusLabel[o.status]}{o.payment !== "cod" && <div className="text-xs">{o.payment_status === "paid" ? "✅ Đã CK" : o.payment_status === "partial" ? "🟡 Đã cọc" : "⏳ Chờ CK"}</div>}</td>
                   <td>{formatDate(o.created_at)}</td>
@@ -93,7 +93,7 @@ export default function Dashboard({ loaderData: d }: Route.ComponentProps) {
         <div className="card p-4">
           <h2 className="mb-3 font-semibold">Bán chạy</h2>
           <ol className="grid gap-1.5 text-sm">
-            {d.top.map((p, i) => <li key={p.slug} className="flex gap-2"><span className="text-black/40">{i + 1}.</span><a href={`/p/${p.slug}`} className="line-clamp-1 flex-1">{p.name}</a><b>{p.sold}</b></li>)}
+            {d.top.map((p, i) => <li key={p.slug} className="flex gap-2"><span className="text-black/60">{i + 1}.</span><a href={`/p/${p.slug}`} className="line-clamp-1 flex-1">{p.name}</a><b>{p.sold}</b></li>)}
           </ol>
         </div>
       </div>

@@ -18,13 +18,13 @@ export default function Studio({ loaderData: { products } }: Route.ComponentProp
   return (
     <div className="container-x py-6">
       <h1 className="section-title flex items-center gap-2"><Palette className="size-7 text-brand-500" /> <span><span className="text-brand-500">Quà</span> tự thiết kế</span></h1>
-      <p className="mt-1 max-w-2xl text-black/60">
+      <p className="mt-1 max-w-2xl text-black/75">
         Chọn món quà, rồi tự thêm chữ, ảnh, sticker và xem trước ngay trên sản phẩm. Shop in đúng phần nằm trong vùng in bạn thấy.
       </p>
       <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
         {products.map((p) => <ProductCard key={p.id} p={p} />)}
       </div>
-      {!products.length && <p className="mt-6 text-black/50">Chưa có sản phẩm cho tự thiết kế.</p>}
+      {!products.length && <p className="mt-6 text-black/65">Chưa có sản phẩm cho tự thiết kế.</p>}
     </div>
   );
 }

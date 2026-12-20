@@ -56,7 +56,7 @@ export function ImageField({ name, defaultValue = "", folder = "misc", label }: 
       <input type="hidden" name={name} value={url} />
       <div className="flex items-center gap-3">
         <button type="button" onClick={() => ref.current?.click()} className="grid size-20 place-items-center overflow-hidden rounded-xl border-2 border-dashed border-black/15 bg-black/[.02]">
-          {busy ? <Loader2 className="animate-spin" /> : url ? <img src={url} alt="" className="size-full object-cover" /> : <ImagePlus className="text-black/30" />}
+          {busy ? <Loader2 className="animate-spin" /> : url ? <img src={url} alt="" className="size-full object-cover" /> : <ImagePlus className="text-black/50" />}
         </button>
         <div className="grid gap-1 text-xs">
           <input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="hoặc dán URL ảnh" className="input !py-1.5 text-xs" />
@@ -102,7 +102,7 @@ export function ImagesField({ name, defaultValue = [], folder = "products" }: { 
             </div>
           </div>
         ))}
-        <button type="button" onClick={() => ref.current?.click()} className="grid size-24 place-items-center rounded-xl border-2 border-dashed border-black/15 text-black/40">
+        <button type="button" onClick={() => ref.current?.click()} className="grid size-24 place-items-center rounded-xl border-2 border-dashed border-black/15 text-black/60">
           {busy ? <Loader2 className="animate-spin" /> : <ImagePlus />}
         </button>
       </div>

@@ -12,7 +12,7 @@ export default function Stores({ loaderData: { stores } }: Route.ComponentProps)
     <div className="container-x">
       <Breadcrumb items={[{ label: "Cửa hàng" }]} />
       <h1 className="section-title mb-6"><TwoTone text="Hệ thống cửa hàng" /></h1>
-      {!stores.length && <p className="text-black/50">Shop hiện chỉ bán online.</p>}
+      {!stores.length && <p className="text-black/65">Shop hiện chỉ bán online.</p>}
       <div className="grid gap-4 md:grid-cols-2">
         {stores.map((s) => (
           <div key={s.id} className="card overflow-hidden">

@@ -34,7 +34,7 @@ export default function Combos({ loaderData: d, actionData }: Route.ComponentPro
   return (
     <>
       <PageHead title="Combo" />
-      <p className="mb-4 text-sm text-black/60">Combo tự áp dụng trong giỏ hàng. Nếu đơn khớp nhiều combo, hệ thống chọn combo giảm nhiều nhất.</p>
+      <p className="mb-4 text-sm text-black/75">Combo tự áp dụng trong giỏ hàng. Nếu đơn khớp nhiều combo, hệ thống chọn combo giảm nhiều nhất.</p>
       <ErrorMsg msg={(actionData as any)?.error} />
       <div className="grid gap-4">
         {[...d.combos, null].map((c) => <ComboForm key={c?.id ?? "new"} c={c} d={d} />)}
@@ -71,7 +71,7 @@ function ComboForm({ c, d }: { c: Route.ComponentProps["loaderData"]["combos"][n
             <select name="categoryIds" multiple defaultValue={(r?.categoryIds || []).map(String)} className="input h-24" title="Để trống = mọi sản phẩm">
               {d.categories.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
             </select>
-            <span className="text-xs text-black/40">Chọn danh mục áp dụng (không chọn = tất cả)</span>
+            <span className="text-xs text-black/60">Chọn danh mục áp dụng (không chọn = tất cả)</span>
           </>
         ) : (
           <>
@@ -79,7 +79,7 @@ function ComboForm({ c, d }: { c: Route.ComponentProps["loaderData"]["combos"][n
               {d.products.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
             </select>
             <input name="price" type="number" defaultValue={r?.price ?? ""} placeholder="Giá trọn bộ" className="input" />
-            {r?.price ? <span className="text-xs text-black/40">Hiện tại: {vnd(r.price)}</span> : null}
+            {r?.price ? <span className="text-xs text-black/60">Hiện tại: {vnd(r.price)}</span> : null}
           </>
         )}
         <SaveBar label={c ? "Lưu" : "Thêm combo"} />

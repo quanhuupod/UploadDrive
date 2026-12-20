@@ -111,23 +111,23 @@ export default function ProductEdit({ loaderData: d, actionData }: Route.Compone
           {/* Tên & mô tả */}
           <div className="card grid gap-3 p-4">
             <input name="name" defaultValue={p?.name} placeholder="Tên sản phẩm *" aria-label="Tên sản phẩm" className="input !py-3 font-display !text-lg font-bold" required />
-            <label><span className="label">Đường dẫn <span className="font-normal text-black/45">(để trống sẽ tự tạo)</span></span>
-              <div className="flex items-center rounded-xl border border-line bg-black/[.02] pl-3 text-sm text-black/45">/p/<input name="slug" defaultValue={p?.slug} className="w-full bg-transparent px-1 py-2.5 text-ink outline-none" /></div>
+            <label><span className="label">Đường dẫn <span className="font-normal text-black/65">(để trống sẽ tự tạo)</span></span>
+              <div className="flex items-center rounded-xl border border-line bg-black/[.02] pl-3 text-sm text-black/65">/p/<input name="slug" defaultValue={p?.slug} className="w-full bg-transparent px-1 py-2.5 text-ink outline-none" /></div>
             </label>
-            <label><span className="label">Mô tả chi tiết <span className="font-normal text-black/45">(HTML: &lt;p&gt;, &lt;ul&gt;, &lt;img&gt;…)</span></span><textarea name="description" defaultValue={p?.description} rows={8} className="input font-mono text-xs" /></label>
+            <label><span className="label">Mô tả chi tiết <span className="font-normal text-black/65">(HTML: &lt;p&gt;, &lt;ul&gt;, &lt;img&gt;…)</span></span><textarea name="description" defaultValue={p?.description} rows={8} className="input font-mono text-xs" /></label>
           </div>
 
           {/* Dữ liệu sản phẩm */}
           <div className="card overflow-hidden">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-line px-4 py-3">
               <span className="font-semibold">Dữ liệu sản phẩm</span>
-              <span className="text-xs text-black/45">— Sản phẩm đơn giản</span>
+              <span className="text-xs text-black/65">— Sản phẩm đơn giản</span>
             </div>
             <div className="grid sm:grid-cols-[170px_minmax(0,1fr)]">
               <nav className="flex gap-1 overflow-x-auto border-b border-line bg-black/[.02] p-2 sm:flex-col sm:border-b-0 sm:border-r" aria-label="Dữ liệu sản phẩm">
                 {tabs.map(([k, l]) => (
                   <button type="button" key={k} onClick={() => setTab(k)} aria-pressed={tab === k}
-                    className={cn("shrink-0 rounded-lg px-3 py-2 text-left text-sm", tab === k ? "bg-white font-semibold text-brand-600 shadow-sm ring-1 ring-line" : "text-black/60 hover:bg-white/70")}>{l}</button>
+                    className={cn("shrink-0 rounded-lg px-3 py-2 text-left text-sm", tab === k ? "bg-white font-semibold text-brand-600 shadow-sm ring-1 ring-line" : "text-black/75 hover:bg-white/70")}>{l}</button>
                 ))}
               </nav>
               <div className="min-w-0 p-4">
@@ -181,7 +181,7 @@ export default function ProductEdit({ loaderData: d, actionData }: Route.Compone
             <div className="grid gap-2 p-4 text-sm">
               <label className="flex items-center gap-2"><input type="checkbox" name="active" defaultChecked={p ? p.active : true} className="accent-brand-500" /> Đang bán (hiện trên shop)</label>
               <label className="flex items-center gap-2"><input type="checkbox" name="featured" defaultChecked={p?.featured} className="accent-brand-500" /> Sản phẩm nổi bật</label>
-              {p && <p className="text-xs text-black/45">Đã bán {p.sold} · {p.ratingCount} đánh giá</p>}
+              {p && <p className="text-xs text-black/65">Đã bán {p.sold} · {p.ratingCount} đánh giá</p>}
             </div>
             <div className="flex items-center justify-between gap-2 border-t border-line bg-black/[.02] px-4 py-3">
               {p ? <a href={`/p/${p.slug}`} target="_blank" rel="noreferrer" className="text-xs text-brand-600 underline">Xem trước</a> : <span />}
@@ -193,20 +193,20 @@ export default function ProductEdit({ loaderData: d, actionData }: Route.Compone
               <option value="">— Không —</option>
               {d.categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
             </select>
-            <span className="mt-2 block text-xs font-semibold text-black/60">Bộ sưu tập</span>
+            <span className="mt-2 block text-xs font-semibold text-black/75">Bộ sưu tập</span>
             <div className="mt-1 grid max-h-40 gap-1 overflow-y-auto text-sm">
               {d.collections.map((c) => <label key={c.id} className="flex items-center gap-1.5"><input type="checkbox" name="collections" value={c.id} defaultChecked={d.inCollections.includes(c.id)} className="accent-brand-500" />{c.name}</label>)}
             </div>
           </SideBox>
           <SideBox title="Thẻ & dịp tặng">
             <input name="tags" defaultValue={p?.tags.join(", ")} placeholder="nguoi-yeu, ban-be" className="input" aria-label="Tag" />
-            <p className="mt-1 text-xs text-black/50">Cách nhau dấu phẩy. Tag người nhận cho trang Gợi ý quà: nguoi-yeu, ban-be, bo-me, dong-nghiep, thay-co, be-yeu.</p>
+            <p className="mt-1 text-xs text-black/65">Cách nhau dấu phẩy. Tag người nhận cho trang Gợi ý quà: nguoi-yeu, ban-be, bo-me, dong-nghiep, thay-co, be-yeu.</p>
             <div className="mt-2 grid grid-cols-2 gap-1 text-sm">
               {d.occasions.map((o) => <label key={o.id} className="flex items-center gap-1.5"><input type="checkbox" name="occasions" value={o.slug} defaultChecked={p?.occasions.includes(o.slug)} className="accent-brand-500" />{o.name}</label>)}
             </div>
           </SideBox>
           <SideBox title="Ảnh sản phẩm">
-            <p className="mb-2 text-xs text-black/50">Ảnh đầu tiên là ảnh chính, cũng là mockup để ghép bản xem trước.</p>
+            <p className="mb-2 text-xs text-black/65">Ảnh đầu tiên là ảnh chính, cũng là mockup để ghép bản xem trước.</p>
             <ImagesField name="images" defaultValue={p?.images} />
           </SideBox>
           <SaveBar label={p ? "Cập nhật sản phẩm" : "Đăng sản phẩm"} />
@@ -248,8 +248,8 @@ function StylesField({ tpl, setTpl, defaultPrompt }: { tpl: Template; setTpl: Re
             .map((x) => ({ name: x[0].trim(), prompt: x.slice(1).join("|").trim() }));
           setTpl((t) => ({ ...t, styles }));
         }} />
-      <p className="mt-1 text-xs text-black/50">Mỗi dòng một kiểu: <code>Tên kiểu | prompt</code>. Có từ 2 kiểu trở lên thì khách được chọn. Để trống sẽ dùng prompt mặc định:</p>
-      <p className="mt-1 rounded-lg bg-black/[.03] p-2 text-[11px] text-black/55">{defaultPrompt}</p>
+      <p className="mt-1 text-xs text-black/65">Mỗi dòng một kiểu: <code>Tên kiểu | prompt</code>. Có từ 2 kiểu trở lên thì khách được chọn. Để trống sẽ dùng prompt mặc định:</p>
+      <p className="mt-1 rounded-lg bg-black/[.03] p-2 text-[11px] text-black/70">{defaultPrompt}</p>
     </div>
   );
 }
@@ -268,7 +268,7 @@ function PersonalizationEditor({ initial, infoOnly }: { initial: Personalization
       <div className="mb-3 flex items-center justify-between">
         <div>
           <span className="font-semibold">{infoOnly ? "Thông tin thêm (không in lên sản phẩm)" : "Trường cá nhân hoá"}</span>
-          <p className="text-xs text-black/50">{infoOnly ? "VD: lời nhắn cho shop, ngày giao mong muốn… Chữ, ảnh, sticker in lên sản phẩm đặt trong Mẫu in ở trên." : "Khách điền khi đặt: tên in, lời nhắn, font, màu, ảnh..."}</p>
+          <p className="text-xs text-black/65">{infoOnly ? "VD: lời nhắn cho shop, ngày giao mong muốn… Chữ, ảnh, sticker in lên sản phẩm đặt trong Mẫu in ở trên." : "Khách điền khi đặt: tên in, lời nhắn, font, màu, ảnh..."}</p>
         </div>
         <button type="button" onClick={() => setFields([...fields, { key: "", label: "", type: "text", required: false }])} className="btn-outline !py-1.5"><Plus className="size-4" /> Thêm trường</button>
       </div>
@@ -306,7 +306,7 @@ function PersonalizationEditor({ initial, infoOnly }: { initial: Personalization
             )}
           </div>
         ))}
-        {!fields.length && <p className="text-sm text-black/40">Chưa có trường nào — sản phẩm bán như hàng thường.</p>}
+        {!fields.length && <p className="text-sm text-black/60">Chưa có trường nào — sản phẩm bán như hàng thường.</p>}
       </div>
     </div>
   );
@@ -325,7 +325,7 @@ function PrintAreaEditor({ image, a, setA }: { image: string; a: PrintArea; setA
   return (
     <div className="grid max-w-md gap-3">
       <div>
-        <p className="text-xs text-black/50">Kéo chuột trên ảnh chính để vẽ chỗ đặt mẫu in (VD: thân cốc, không gồm quai). Bản xem trước cho khách = ảnh này + mẫu in ghép vào khung. Nên vẽ đúng tỉ lệ khung in.</p>
+        <p className="text-xs text-black/65">Kéo chuột trên ảnh chính để vẽ chỗ đặt mẫu in (VD: thân cốc, không gồm quai). Bản xem trước cho khách = ảnh này + mẫu in ghép vào khung. Nên vẽ đúng tỉ lệ khung in.</p>
       </div>
       <div
         ref={box}
@@ -346,7 +346,7 @@ function PrintAreaEditor({ image, a, setA }: { image: string; a: PrintArea; setA
       </div>
       <div className="grid grid-cols-4 gap-2 text-xs">
         {([["x", "Trái %"], ["y", "Trên %"], ["w", "Rộng %"], ["h", "Cao %"]] as const).map(([k, l]) => (
-          <label key={k}><span className="mb-0.5 block text-black/60">{l}</span>
+          <label key={k}><span className="mb-0.5 block text-black/75">{l}</span>
             <input name={`print_${k}`} type="number" step="0.1" min={0} max={100} value={pct(a[k])} onChange={(e) => set(k, e.target.value)} className="input !px-2 !py-1.5" />
           </label>
         ))}

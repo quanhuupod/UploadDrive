@@ -48,7 +48,7 @@ export default function Orders({ loaderData: d }: Route.ComponentProps) {
               return (
                 <tr key={o.id}>
                   <td><Link to={`/admin/orders/${o.code}`} className="font-semibold text-brand-600">{o.code}</Link></td>
-                  <td>{o.name}<div className="text-xs text-black/50">{o.phone} · {o.province}</div></td>
+                  <td>{o.name}<div className="text-xs text-black/65">{o.phone} · {o.province}</div></td>
                   <td className="max-w-xs text-xs">{items.map((i) => `${i.qty}× ${i.name}`).join(", ")}</td>
                   <td className="font-semibold">{vnd(o.total)}</td>
                   <td className="text-xs">{o.payment === "cod" ? "COD" : `${o.payment_status === "paid" ? "✅" : o.payment_status === "partial" ? "🟡" : "⏳"} ${o.payment === "deposit" ? "Cọc" : "CK"}`}</td>
@@ -59,7 +59,7 @@ export default function Orders({ loaderData: d }: Route.ComponentProps) {
             })}
           </tbody>
         </table>
-        {!d.orders.length && <p className="p-6 text-center text-black/50">Không có đơn nào.</p>}
+        {!d.orders.length && <p className="p-6 text-center text-black/65">Không có đơn nào.</p>}
       </div>
       <Pagination page={d.page} pages={d.pages} />
     </>

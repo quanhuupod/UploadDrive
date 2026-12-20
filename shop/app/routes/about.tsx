@@ -156,13 +156,13 @@ function Hero({ brand }: { brand: string }) {
             </svg>
           </span>
         </h1>
-        <p data-rv="2" className="mx-auto mt-5 max-w-xl -rotate-2 font-display text-2xl font-bold text-black/50 sm:text-3xl">
+        <p data-rv="2" className="mx-auto mt-5 max-w-xl -rotate-2 font-display text-2xl font-bold text-black/65 sm:text-3xl">
           Đi tìm quà thì… <em className="bg-[linear-gradient(transparent_60%,#ffe08a_60%)] not-italic text-brand-600">hơi mệt.</em>
         </p>
-        <p data-rv="3" className="mx-auto mt-6 max-w-xl text-lg text-black/70">
+        <p data-rv="3" className="mx-auto mt-6 max-w-xl text-lg text-black/80">
           Tụi mình muốn việc tự làm một món quà có “dấu vân tay” của bạn cũng nhẹ nhàng như bấm đặt một món đồ online. Đây là chuyện của tụi mình.
         </p>
-        <a data-rv="4" href="#chuong-1" className="mt-10 inline-flex items-center gap-3 text-sm font-bold text-black/50 hover:text-brand-600">
+        <a data-rv="4" href="#chuong-1" className="mt-10 inline-flex items-center gap-3 text-sm font-bold text-black/65 hover:text-brand-600">
           <span className="relative block h-10 w-6 rounded-full border-2 border-current">
             <span className="absolute top-1.5 left-1/2 h-2 w-1 [transform:translate(-50%,0)] rounded-full bg-brand-500 motion-safe:animate-wheel" />
           </span>
@@ -207,7 +207,7 @@ function ChapterOne({ brand }: { brand: string }) {
   return (
     <Chapter id="chuong-1" no="01" label="Chuyện bắt đầu" title="Nghe có quen không?">
       <div className="grid gap-12 lg:grid-cols-2 lg:items-start">
-        <div className="space-y-5 text-lg text-black/75">
+        <div className="space-y-5 text-lg text-black/85">
           <p data-rv="2">Sắp tới sinh nhật cô bạn thân. Bạn muốn tặng một thứ <b className="text-ink">chỉ hai đứa mới hiểu</b>. Và thế là hành trình bắt đầu:</p>
           <div className="flex flex-wrap gap-2">
             {steps.map((s, i) => (
@@ -228,16 +228,16 @@ function ChapterOne({ brand }: { brand: string }) {
               <span className="grid size-9 place-items-center rounded-full border-2 border-ink bg-mint-100 font-bold">Q</span>
               <div className="leading-tight">
                 <p className="text-sm font-semibold">Tiệm Quà Ở Đâu Đó</p>
-                <p className="text-xs text-black/50">thường trả lời sau vài tiếng</p>
+                <p className="text-xs text-black/65">thường trả lời sau vài tiếng</p>
               </div>
             </div>
             <div className="flex flex-col gap-2 px-4 py-4 text-sm">
               {chat.map((m, i) =>
                 m.day ? (
-                  <p key={i} data-rv="" style={{ transitionDelay: `${0.3 + i * 0.15}s` }} className="self-center py-1 text-[11px] font-semibold tracking-wide text-black/40 uppercase">{m.day}</p>
+                  <p key={i} data-rv="" style={{ transitionDelay: `${0.3 + i * 0.15}s` }} className="self-center py-1 text-[11px] font-semibold tracking-wide text-black/60 uppercase">{m.day}</p>
                 ) : (
                   <div key={i} data-rv="" style={{ transitionDelay: `${0.3 + i * 0.15}s` }}
-                    className={cn("max-w-[80%] rounded-2xl px-3 py-2 font-medium", m.me ? "self-end rounded-br-md bg-brand-500 text-ink" : "self-start rounded-bl-md bg-black/5")}>
+                    className={cn("max-w-[80%] rounded-2xl px-3 py-2 font-semibold", m.me ? "self-end rounded-br-md bg-brand-500 text-ink" : "self-start rounded-bl-md bg-black/5")}>
                     {m.text}
                   </div>
                 ),
@@ -252,15 +252,15 @@ function ChapterOne({ brand }: { brand: string }) {
 
       <div data-rv="" className="mt-16 grid items-center gap-4 rounded-[1.75rem] border-[3px] border-ink bg-white p-6 shadow-[8px_8px_0_var(--color-ink)] sm:grid-cols-[1fr_auto_1fr] sm:p-8">
         <div className="text-center sm:text-left">
-          <p className="text-xs font-bold tracking-widest text-black/50 uppercase">Làm một món quà riêng</p>
+          <p className="text-xs font-bold tracking-widest text-black/65 uppercase">Làm một món quà riêng</p>
           <p className="mt-1 font-display text-4xl font-extrabold text-brand-600 sm:text-5xl">vài ngày</p>
-          <p className="mt-1 text-black/60">chỉ để biết nó trông thế nào</p>
+          <p className="mt-1 text-black/75">chỉ để biết nó trông thế nào</p>
         </div>
         <span className="mx-auto grid size-16 -rotate-12 place-items-center rounded-full border-2 border-ink bg-[#ffe08a] font-display text-2xl font-extrabold">vs</span>
         <div className="text-center sm:text-right">
-          <p className="text-xs font-bold tracking-widest text-black/50 uppercase">Mua một món có sẵn</p>
+          <p className="text-xs font-bold tracking-widest text-black/65 uppercase">Mua một món có sẵn</p>
           <p className="mt-1 font-display text-4xl font-extrabold text-ink sm:text-5xl">vài phút</p>
-          <p className="mt-1 text-black/60">lướt điện thoại là xong</p>
+          <p className="mt-1 text-black/75">lướt điện thoại là xong</p>
         </div>
       </div>
       <div className="mt-14 text-center">
@@ -284,7 +284,7 @@ function ChapterTwo({ brand }: { brand: string }) {
   ];
   return (
     <Chapter no="02" label="Một hướng đi khác" title="Tự làm quà, mà dễ như đặt hàng online" tone="white">
-      <p data-rv="2" className="max-w-2xl text-lg text-black/75">
+      <p data-rv="2" className="max-w-2xl text-lg text-black/85">
         Mua sắm online giờ tiện thật, nhưng cũng dễ “đụng hàng”. Nên {brand} ra đời để bạn có quà <b className="text-ink">nhanh như mua online</b>, mà món nào cũng mang dấu ấn riêng của bạn.
       </p>
       <ol className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -293,7 +293,7 @@ function ChapterTwo({ brand }: { brand: string }) {
             <div className={cn("h-full rounded-3xl border-[3px] border-ink p-5 transition duration-300 hover:-translate-y-1.5 hover:-rotate-1 hover:shadow-[6px_8px_0_var(--color-ink)]", s.bg)}>
               <span className="font-display text-5xl font-extrabold text-brand-500">0{i + 1}</span>
               <h3 className="mt-2 text-lg font-bold">{s.t}</h3>
-              <p className="mt-1 text-sm text-black/60">{s.d}</p>
+              <p className="mt-1 text-sm text-black/75">{s.d}</p>
             </div>
           </li>
         ))}
@@ -327,7 +327,7 @@ function ChapterThree() {
               <span key={o} className="cursor-default rounded-full border-2 border-ink bg-cream px-3 py-1.5 text-sm font-bold transition duration-200 hover:-rotate-3 hover:scale-105">{o}</span>
             ))}
           </div>
-          <p className="mt-4 text-black/60">…mà công dụng chính là khiến người nhận bật cười.</p>
+          <p className="mt-4 text-black/75">…mà công dụng chính là khiến người nhận bật cười.</p>
         </div>
         <div className="relative border-t-[3px] border-dashed border-ink bg-brand-200/70 p-6 md:border-t-0 md:border-l-[3px]">
           <Scissors className="absolute -top-3.5 left-6 size-6 rounded bg-brand-200 text-ink md:top-6 md:-left-3.5 md:rotate-90" />
@@ -336,7 +336,7 @@ function ChapterThree() {
           <ul className="mt-4 space-y-3">
             {yours.map((y, i) => (
               <li key={y.k} className="flex items-end gap-2">
-                <span className="shrink-0 text-black/60">{y.k}</span>
+                <span className="shrink-0 text-black/75">{y.k}</span>
                 <span className="min-h-7 min-w-0 flex-1 border-b-2 border-dashed border-ink pb-0.5 pl-2">
                   <span data-rv="" style={{ transitionDelay: `${0.5 + i * 0.3}s` }} className="block font-display text-lg leading-snug font-bold text-brand-700">{y.v}</span>
                 </span>
@@ -345,7 +345,7 @@ function ChapterThree() {
           </ul>
         </div>
       </div>
-      <p data-rv="" className="mt-8 text-center text-lg text-black/75">Tụi mình chuẩn bị món đồ, bạn đặt câu chuyện của mình vào đó.</p>
+      <p data-rv="" className="mt-8 text-center text-lg text-black/85">Tụi mình chuẩn bị món đồ, bạn đặt câu chuyện của mình vào đó.</p>
     </Chapter>
   );
 }
@@ -360,7 +360,7 @@ function ChapterFour() {
 
   return (
     <Chapter no="04" label="Thử là ghiền" title="Không rành thiết kế? Không sao. Thật đó!" tone="white">
-      <p data-rv="2" className="max-w-2xl text-lg text-black/75">
+      <p data-rv="2" className="max-w-2xl text-lg text-black/85">
         Nhiều khi bạn đã thấy món quà trong đầu rồi, chỉ là hơi khó tả cho người khác hiểu. Nên tụi mình làm sẵn mẫu, việc của bạn là thay ảnh, đổi màu, viết lời nhắn. Thử ngay bên dưới nè 👇
       </p>
       <div data-rv="" className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
@@ -370,7 +370,7 @@ function ChapterFour() {
             <button type="button" onClick={() => fileRef.current?.click()} className="mt-2 flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-ink bg-white px-4 py-3 text-sm font-bold transition hover:bg-brand-50">
               <ImagePlus className="size-4" /> {photo ? "Đổi ảnh khác" : "Chọn ảnh của bạn"}
             </button>
-            <p className="mt-1.5 text-xs text-black/50">Ảnh chỉ hiển thị trên máy bạn, không tải lên đâu cả.</p>
+            <p className="mt-1.5 text-xs text-black/65">Ảnh chỉ hiển thị trên máy bạn, không tải lên đâu cả.</p>
             <input ref={fileRef} type="file" accept="image/*" hidden onChange={(e) => {
               const file = e.target.files?.[0];
               if (file) setPhoto(URL.createObjectURL(file));
@@ -387,7 +387,7 @@ function ChapterFour() {
             </div>
           </div>
           <div>
-            <h4 className="font-bold">3 · Màu khung · <span className="font-normal text-black/60">{f.name}</span></h4>
+            <h4 className="font-bold">3 · Màu khung · <span className="font-normal text-black/75">{f.name}</span></h4>
             <div className="mt-3 flex gap-3">
               {FRAMES.map((fr, i) => (
                 <button key={fr.name} type="button" onClick={() => setFrame(i)} aria-label={fr.name} aria-pressed={i === frame}
@@ -401,7 +401,7 @@ function ChapterFour() {
         </div>
 
         <div className="flex flex-col items-center justify-center rounded-[var(--radius-card)] bg-gradient-to-br from-brand-50 to-mint-100 p-6">
-          <p className="mb-5 flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-black/50">
+          <p className="mb-5 flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-black/65">
             <i className="size-2.5 rounded-full bg-[#2dcb73] shadow-[0_0_0_4px_rgb(45_203_115/.2)] motion-safe:animate-live" /> Xem trước trực tiếp
           </p>
           <div key={`${frame}-${photo}`} className="w-full max-w-[280px] -rotate-2 rounded-md p-3 pb-4 shadow-xl transition-colors motion-safe:animate-pop" style={{ background: f.color }}>
@@ -414,15 +414,15 @@ function ChapterFour() {
               <p className="mt-3 min-h-[1.75rem] text-center font-display text-lg leading-tight font-bold break-words">{caption || " "}</p>
             </div>
           </div>
-          <p className="mt-5 text-xs text-black/50">Khung ảnh gỗ · 15×15 cm</p>
+          <p className="mt-5 text-xs text-black/65">Khung ảnh gỗ · 15×15 cm</p>
         </div>
       </div>
-      <div className="mt-8 grid gap-3 text-black/75 sm:grid-cols-3">
+      <div className="mt-8 grid gap-3 text-black/85 sm:grid-cols-3">
         <p data-rv="1"><b className="text-ink">Muốn đổi ảnh?</b> Đổi luôn.</p>
         <p data-rv="2"><b className="text-ink">Muốn viết câu khác?</b> Gõ lại.</p>
         <p data-rv="3"><b className="text-ink">Chưa biết chọn gì?</b> Cứ nghịch, biết đâu lại ra ý hay hơn.</p>
       </div>
-      <p data-rv="" className="mt-6 text-lg text-black/75">Còn biến thiết kế trên màn hình thành <b className="text-ink">món quà cầm được trên tay</b>? Để tụi mình lo.</p>
+      <p data-rv="" className="mt-6 text-lg text-black/85">Còn biến thiết kế trên màn hình thành <b className="text-ink">món quà cầm được trên tay</b>? Để tụi mình lo.</p>
       <div data-rv="" className="mt-6"><Link to="/studio" className="btn-primary transition hover:-translate-y-0.5">Xem quà tự thiết kế <ArrowRight className="size-4" /></Link></div>
     </Chapter>
   );
@@ -436,7 +436,7 @@ function ChapterFive() {
   return (
     <Chapter no="05" label="Lúc mở hộp" title="Rồi khoảnh khắc người ấy mở quà…" tone="mint">
       <div className="grid items-center gap-10 md:grid-cols-2">
-        <div className="space-y-5 text-lg text-black/75">
+        <div className="space-y-5 text-lg text-black/85">
           <p data-rv="2">Tụi mình hay hình dung cảnh bạn ấy mở hộp, thấy tấm ảnh cả nhóm hồi năm nhất rồi phá lên cười. Một lúc sau, điện thoại bạn rung lên…</p>
           <p data-rv="3" className="font-display text-2xl leading-snug font-bold text-ink">Món quà đâu cần đắt. Chỉ cần người nhận nghĩ: “à, hoá ra người này nhớ mình thật.”</p>
         </div>
@@ -450,7 +450,7 @@ function ChapterFive() {
                   <div className={cn("flex gap-3 rounded-2xl border-2 border-ink bg-white/95 p-3 shadow-[4px_4px_0_var(--color-ink)]", n.c)}>
                     <span className={cn("grid size-9 shrink-0 place-items-center rounded-xl text-white", n.icon)}><MessageCircleHeart className="size-5" /></span>
                     <div className="min-w-0 flex-1">
-                      <div className="flex justify-between text-[11px] font-bold tracking-wide text-black/50 uppercase"><span className="text-ink">Bông 🐰</span><span>{n.t}</span></div>
+                      <div className="flex justify-between text-[11px] font-bold tracking-wide text-black/65 uppercase"><span className="text-ink">Bông 🐰</span><span>{n.t}</span></div>
                       <p className="mt-0.5 text-sm font-semibold">{n.m}</p>
                     </div>
                   </div>
@@ -474,7 +474,7 @@ function ChapterSix({ brand }: { brand: string }) {
   ];
   return (
     <Chapter no="06" label="Sau màn hình" title={`Những người đứng sau ${brand}`}>
-      <p data-rv="2" className="max-w-2xl text-lg text-black/75">Phía sau màn hình là một nhóm nhỏ thích code, thích vẽ, thích làm đồ xinh, và thỉnh thoảng thích cả những ý tưởng hơi “trời ơi đất hỡi”.</p>
+      <p data-rv="2" className="max-w-2xl text-lg text-black/85">Phía sau màn hình là một nhóm nhỏ thích code, thích vẽ, thích làm đồ xinh, và thỉnh thoảng thích cả những ý tưởng hơi “trời ơi đất hỡi”.</p>
       <div className="mt-10 grid grid-cols-2 gap-4 lg:grid-cols-5">
         {team.map(({ icon: Icon, t, d }, i) => (
           <div key={t} data-rv={String(i + 1)} className="last:col-span-2 lg:last:col-span-1">
@@ -482,12 +482,12 @@ function ChapterSix({ brand }: { brand: string }) {
               i % 2 ? "rotate-2 lg:translate-y-4" : "-rotate-[2.5deg]")}>
               <span className="grid size-11 place-items-center rounded-2xl bg-brand-50 text-brand-600"><Icon className="size-5" /></span>
               <h4 className="mt-3 font-display text-lg font-bold">{t}</h4>
-              <p className="mt-1 text-sm text-black/60">{d}</p>
+              <p className="mt-1 text-sm text-black/75">{d}</p>
             </div>
           </div>
         ))}
       </div>
-      <div className="mt-14 grid gap-5 text-lg text-black/75 md:grid-cols-2">
+      <div className="mt-14 grid gap-5 text-lg text-black/85 md:grid-cols-2">
         <p data-rv="">Mỗi ngày tụi mình làm ra rất nhiều món quà. Có món bạn đã ấp ủ từ lâu, dành cho một người rất quan trọng. Tụi mình luôn ghi nhớ điều đó.</p>
         <p data-rv="2">{brand} vẫn còn non trẻ, như cái tên của nó. Còn nhiều ý tưởng chưa kịp làm, nhiều thứ muốn làm tốt hơn. Mong mỗi lần bạn ghé lại, sẽ có thêm vài điều hay ho mới. <span className="whitespace-nowrap">🌱 đang lớn lên từng ngày</span></p>
       </div>
@@ -513,7 +513,7 @@ function ChapterSeven({ brand }: { brand: string }) {
     <Chapter no="07" label="Lý do để tặng" title={<>Hôm nay là dịp gì mà tặng quà? <span className="text-brand-500">Chẳng cần dịp gì cả.</span></>} tone="white">
       <div className="grid gap-4 md:grid-cols-3">
         {REASONS.slice(0, 3).map((r, i) => (
-          <blockquote key={r} data-rv={String(i + 1)} className="card p-5 text-black/75"><span className="font-display text-4xl leading-none text-brand-300">“</span><p className="-mt-2">{r}</p></blockquote>
+          <blockquote key={r} data-rv={String(i + 1)} className="card p-5 text-black/85"><span className="font-display text-4xl leading-none text-brand-300">“</span><p className="-mt-2">{r}</p></blockquote>
         ))}
       </div>
       <div data-rv="" className="mt-10 rounded-[1.75rem] border-[3px] border-ink bg-brand-500 p-6 text-center text-ink shadow-[8px_8px_0_var(--color-ink)] sm:p-10">
@@ -525,7 +525,7 @@ function ChapterSeven({ brand }: { brand: string }) {
           <Dices className={cn("size-4 transition-transform duration-300", fade && "rotate-180")} /> Bốc lý do khác
         </button>
       </div>
-      <div className="mx-auto mt-10 max-w-2xl space-y-4 text-center text-lg text-black/75">
+      <div className="mx-auto mt-10 max-w-2xl space-y-4 text-center text-lg text-black/85">
         <p data-rv="">Có khi đang lựa đồ cho mình, vừa thấy một món đã nghĩ ngay: “cái này hợp với nó ghê!”. Vậy là đủ lý do rồi. Và nhớ thỉnh thoảng tặng cho chính mình nữa nha! 💝</p>
         <p data-rv="1">Lần tới, nếu đang loay hoay chọn quà mà bạn chợt nhớ tới {brand}, tụi mình vui lắm.</p>
       </div>

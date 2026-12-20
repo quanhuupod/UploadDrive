@@ -48,13 +48,13 @@ export default function AdminProducts({ loaderData: { result, categories } }: Ro
             {result.items.map((p) => (
               <tr key={p.id}>
                 <td><img src={productImage(p.images)} alt="" className="size-12 rounded-lg object-cover" /></td>
-                <td><Link to={`/admin/products/${p.id}`} className="font-medium hover:text-brand-600">{p.name}</Link><div className="text-xs text-black/40">/p/{p.slug}</div></td>
+                <td><Link to={`/admin/products/${p.id}`} className="font-semibold hover:text-brand-600">{p.name}</Link><div className="text-xs text-black/60">/p/{p.slug}</div></td>
                 <td>{p.categoryName}</td>
                 <td>{vnd(p.price)}{p.flash && <div className="text-xs text-brand-600">⚡ {vnd(p.flash.salePrice)}</div>}</td>
                 <td>{p.sold}</td>
                 <td>
                   <Form method="post"><input type="hidden" name="id" value={p.id} />
-                    <button name="intent" value="toggle" className={`rounded-full px-2.5 py-0.5 text-xs ${p.active ? "bg-mint-100 text-mint-600" : "bg-black/5 text-black/50"}`}>{p.active ? "Đang bán" : "Ẩn"}</button>
+                    <button name="intent" value="toggle" className={`rounded-full px-2.5 py-0.5 text-xs ${p.active ? "bg-mint-100 text-mint-600" : "bg-black/5 text-black/65"}`}>{p.active ? "Đang bán" : "Ẩn"}</button>
                   </Form>
                 </td>
                 <td><DeleteButton id={p.id} confirmText={`Xoá "${p.name}"?`} /></td>

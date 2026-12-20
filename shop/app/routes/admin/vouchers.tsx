@@ -53,7 +53,7 @@ export default function Vouchers({ loaderData: { vouchers }, actionData }: Route
             {vouchers.map((v) => (
               <tr key={v.code}>
                 <td className="font-mono font-bold">{v.code}</td>
-                <td>{v.type === "percent" ? `${v.value}%` : vnd(v.value)}{v.max_discount ? <div className="text-xs text-black/50">tối đa {vnd(v.max_discount)}</div> : null}</td>
+                <td>{v.type === "percent" ? `${v.value}%` : vnd(v.value)}{v.max_discount ? <div className="text-xs text-black/65">tối đa {vnd(v.max_discount)}</div> : null}</td>
                 <td>{v.min_order ? `Đơn từ ${vnd(v.min_order)}` : "—"}</td>
                 <td>{v.uses_left < 0 ? "∞" : v.uses_left}</td>
                 <td>{v.expires_at ? formatDate(v.expires_at) : "—"}</td>

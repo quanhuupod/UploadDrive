@@ -18,7 +18,7 @@ export function Summary({
       {voucherForm && (
         <Form method="post" action="/cart" className="mt-4 flex gap-2" preventScrollReset>
           <div className="relative flex-1">
-            <Tag className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-black/40" />
+            <Tag className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-black/60" />
             <input name="code" defaultValue={voucher || ""} placeholder="Nhập mã giảm giá" className="input !pl-9 uppercase placeholder:normal-case" />
           </div>
           <button name="intent" value="voucher" className="btn-dark">Áp dụng</button>
@@ -44,8 +44,8 @@ export function Summary({
 function Row({ label, value, green }: { label: string; value: string; green?: boolean }) {
   return (
     <div className="flex justify-between gap-3">
-      <dt className="text-black/60">{label}</dt>
-      <dd className={green ? "font-medium text-mint-600" : "font-medium"}>{value}</dd>
+      <dt className="text-black/75">{label}</dt>
+      <dd className={green ? "font-semibold text-mint-600" : "font-semibold"}>{value}</dd>
     </div>
   );
 }

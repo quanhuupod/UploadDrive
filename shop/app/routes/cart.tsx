@@ -48,7 +48,7 @@ export default function Cart({ loaderData, actionData }: Route.ComponentProps) {
       <div className="container-x py-20 text-center">
         <div className="text-6xl">🛍️</div>
         <h1 className="mt-4 text-2xl font-bold">Giỏ hàng đang trống</h1>
-        <p className="mt-2 text-black/50">Chọn vài món quà xinh cho người thương nhé!</p>
+        <p className="mt-2 text-black/65">Chọn vài món quà xinh cho người thương nhé!</p>
         <Link to="/products" className="btn-primary mt-6">Mua sắm ngay</Link>
       </div>
     );
@@ -88,12 +88,12 @@ function Line({ l }: { l: Route.ComponentProps["loaderData"]["pricing"]["lines"]
         <img src={l.design || productImage(l.product.images)} alt="" className="size-full object-cover" />
       </Link>
       <div className="flex min-w-0 flex-1 flex-col">
-        <Link to={`/p/${l.product.slug}`} className="line-clamp-2 font-medium">{l.product.name}</Link>
-        <dl className="mt-1 grid gap-0.5 text-xs text-black/60">
+        <Link to={`/p/${l.product.slug}`} className="line-clamp-2 font-semibold">{l.product.name}</Link>
+        <dl className="mt-1 grid gap-0.5 text-xs text-black/75">
           {Object.entries(l.options).map(([k, v]) => (
             <div key={k} className="flex gap-1">
               <dt>{names[k] || k}:</dt>
-              <dd className="min-w-0 font-medium break-words text-ink">
+              <dd className="min-w-0 font-semibold break-words text-ink">
                 {labels[k]?.type === "image" || v.startsWith("/uploads/") ? <a href={v} target="_blank" rel="noreferrer" className="underline">xem ảnh</a> : labels[k]?.type === "color" ? <span className="inline-block size-3 rounded-full align-middle ring-1 ring-black/10" style={{ background: v }} /> : v}
               </dd>
             </div>
@@ -112,7 +112,7 @@ function Line({ l }: { l: Route.ComponentProps["loaderData"]["pricing"]["lines"]
             <div className="font-bold text-brand-600">{vnd(l.unitPrice * pending)}</div>
             <f.Form method="post">
               <input type="hidden" name="key" value={l.key} />
-              <button name="intent" value="remove" className="flex items-center gap-1 text-xs text-black/40 hover:text-red-600"><Trash2 className="size-3" /> Xoá</button>
+              <button name="intent" value="remove" className="flex items-center gap-1 text-xs text-black/60 hover:text-red-600"><Trash2 className="size-3" /> Xoá</button>
             </f.Form>
           </div>
         </div>

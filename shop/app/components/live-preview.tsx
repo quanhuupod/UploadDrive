@@ -20,7 +20,7 @@ export type PreviewHandle = {
   snapshot: (size?: number) => Promise<string>;
 };
 
-type Pos = { x: number; y: number; scale: number; rotate: number; base?: string };
+type Pos = { x: number; y: number; scale: number; rotate: number; base?: string; fontBase?: string };
 type Layer = PreviewItem & Pos;
 
 /** Vị trí mặc định trong vùng in: ảnh phủ vùng in, chữ ở dưới (hoặc giữa nếu không có ảnh), sticker ở góc. */
@@ -41,7 +41,8 @@ function defaultPos(it: PreviewItem, items: PreviewItem[], a: PrintArea): Pos {
 
 /**
  * Ảnh xem trước trực tiếp: lấy những gì khách nhập (ảnh, chữ, font, màu, sticker) đặt lên vùng in của sản phẩm.
- * Khách kéo để chỉnh vị trí, chỉnh cỡ; lúc đặt hàng dựng ảnh xem trước + file in độ phân giải cao.
+ * Chữ được đặt cố định ở vị trí mặc định (khách chỉ điền nội dung, cỡ tự co cho vừa vùng in);
+ * ảnh và sticker khách kéo để chỉnh vị trí, chỉnh cỡ. Lúc đặt hàng dựng ảnh xem trước + file in độ phân giải cao.
  */
 export function LivePreview({
   image, printArea, printPx, items, visible = true, onState, ref,
@@ -63,15 +64,15 @@ export function LivePreview({
   const drag = useRef<{ key: string; dx: number; dy: number } | null>(null);
 
   // Ô mới có giá trị → đặt vị trí mặc định; chữ đổi nội dung → trả cỡ chữ về mặc định để tự co lại cho vừa
-  const sig = items.map((i) => `${i.key}:${i.type}:${i.type === "text" ? i.text : i.src || i.text}`).join("|");
+  const sig = items.map((i) => `${i.key}:${i.type}:${i.type === "text" ? `${i.text}~${i.font}` : i.src || i.text}`).join("|");
   useEffect(() => {
     setPos((old) => {
       const next: Record<string, Pos> = {};
       for (const it of items) {
         const d = defaultPos(it, items, area);
         const o = old[it.key];
-        if (!o) next[it.key] = d;
-        else if (it.type === "text" && o.base !== it.text) next[it.key] = { ...o, scale: d.scale, base: it.text };
+        if (!o) next[it.key] = it.type === "text" ? { ...d, fontBase: it.font } : d;
+        else if (it.type === "text") next[it.key] = o.base !== it.text || o.fontBase !== it.font ? { ...d, fontBase: it.font } : { ...o, x: d.x, y: d.y };
         else if (it.type === "image" && o.base !== it.src) next[it.key] = d;
         else next[it.key] = o;
       }
@@ -99,7 +100,9 @@ export function LivePreview({
       for (const l of layers) {
         const el = box.querySelector<HTMLElement>(`[data-layer="${l.key}"]`);
         if (!el || !el.offsetWidth) continue;
-        const k = Math.min(maxW / el.offsetWidth, maxH / el.offsetHeight);
+        // chữ đứng yên ở vị trí đặt sẵn → chỉ được cao tối đa phần vùng in quanh tâm của nó
+        const mh = l.type === "text" ? Math.min(maxH, 2 * Math.min(l.y - area.y, area.y + area.h - l.y) * W * 0.96) : maxH;
+        const k = Math.min(maxW / el.offsetWidth, mh / el.offsetHeight);
         if (k < 0.99) fix[l.key] = Math.max(0.02, l.scale * k);
       }
       if (Object.keys(fix).length) {
@@ -118,7 +121,10 @@ export function LivePreview({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [layout, visible, area.x, area.y, area.w, area.h]);
 
+  const movable = (l: Layer) => l.type !== "text";
+  const anyMovable = layers.some(movable);
   const onPointerDown = (e: React.PointerEvent, key: string) => {
+    if (!movable(layers.find((x) => x.key === key)!)) return;
     e.stopPropagation();
     e.preventDefault();
     window.getSelection()?.removeAllRanges();
@@ -225,7 +231,7 @@ export function LivePreview({
       fd.set("print", new File([print.blob], "print.png", { type: "image/png" }));
       fd.set("printSize", print.size);
       for (const l of layers) if (l.type === "image" && l.src) fd.append("assetUrl", l.src);
-      fd.set("layers", JSON.stringify(layers.map(({ base, ...l }) => l)));
+      fd.set("layers", JSON.stringify(layers.map(({ base, fontBase, ...l }) => l)));
       fd.set("productId", String(productId));
       const res = await fetch("/api/design", { method: "POST", body: fd });
       const json = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
@@ -259,7 +265,8 @@ export function LivePreview({
             data-layer={l.key}
             onPointerDown={(e) => onPointerDown(e, l.key)}
             className={cn(
-              "absolute cursor-move whitespace-pre leading-none",
+              "absolute whitespace-pre leading-none",
+              movable(l) ? "cursor-move" : "pointer-events-none",
               active === l.key && "outline outline-2 outline-offset-2 outline-brand-500",
               outside.includes(l.key) && "outline outline-2 outline-offset-2 outline-red-500",
             )}
@@ -280,6 +287,7 @@ export function LivePreview({
         <span className="pointer-events-none absolute left-3 top-3 rounded-full bg-white/85 px-2.5 py-1 text-[11px] font-semibold text-brand-600 shadow-sm">Xem trước của bạn</span>
       </div>
 
+      {anyMovable ? (
       <div className="flex min-h-9 flex-wrap items-center gap-x-3 gap-y-1 text-xs text-black/55">
         {cur ? (
           <label className="flex flex-1 items-center gap-2">
@@ -296,10 +304,13 @@ export function LivePreview({
             />
           </label>
         ) : (
-          <span className="flex flex-1 items-center gap-1"><Move className="size-3.5" /> Chạm vào chữ hoặc ảnh để kéo, chỉnh cỡ</span>
+          <span className="flex flex-1 items-center gap-1"><Move className="size-3.5" /> Chạm vào ảnh hoặc sticker để kéo, chỉnh cỡ</span>
         )}
         <button type="button" onClick={reset} className="flex items-center gap-1 underline hover:text-brand-600"><RotateCcw className="size-3.5" /> Đặt lại</button>
       </div>
+      ) : (
+        <p className="min-h-9 py-2 text-xs text-black/50">Chữ được đặt sẵn đúng vị trí in — bạn chỉ cần điền nội dung.</p>
+      )}
       {outside.length > 0 && (
         <p className="flex gap-2 rounded-xl bg-red-50 p-2.5 text-xs text-red-700">
           <AlertTriangle className="size-4 shrink-0" />

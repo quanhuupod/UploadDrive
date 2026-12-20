@@ -367,8 +367,6 @@ export default function ProductPage({ loaderData, actionData }: Route.ComponentP
                   <button type="button" onClick={() => setZoom((z) => Math.min(3, z + 0.5))} disabled={zoom >= 3} aria-label="Phóng to" className="grid size-8 place-items-center border-b border-black/5 disabled:opacity-30"><Plus className="size-4" /></button>
                   <button type="button" onClick={() => setZoom((z) => Math.max(1, z - 0.5))} disabled={zoom <= 1} aria-label="Thu nhỏ" className="grid size-8 place-items-center disabled:opacity-30"><Minus className="size-4" /></button>
                 </div>
-                <button type="button" onClick={() => { setView("preview"); galleryRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }); }}
-                  className="absolute bottom-2 left-2 flex items-center gap-1 rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-semibold text-ink shadow ring-1 ring-black/5"><Eye className="size-3.5" /> Chỉnh vị trí</button>
               </div>
             )}
             <div className="fixed inset-x-0 bottom-16 z-20 flex gap-2 border-t border-black/5 bg-white p-3 sm:static sm:border-0 sm:bg-transparent sm:p-0">

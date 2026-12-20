@@ -1,6 +1,7 @@
 import { all, get, run, json } from "./db.server";
 import { brandDefaults, type Addon, type Brand } from "~/config/brand";
 import { clampPrintPx, extraPriceOf, parsePrintArea, type PrintArea } from "./shared";
+import { sanitizeTemplate, templateFromLegacy, type Template } from "./template";
 
 /* ---------------- Settings ---------------- */
 
@@ -69,6 +70,8 @@ export type Product = {
   printArea: PrintArea;
   /** bề ngang file in (px) */
   printPx: number;
+  /** mẫu in nhiều lớp (đã lưu, hoặc dựng từ các trường cũ); null = sản phẩm không in theo mẫu */
+  template: Template | null;
   active: boolean;
   featured: boolean;
   sold: number;
@@ -118,6 +121,12 @@ function activeFlashMap(): Map<number, FlashSale> {
   return m;
 }
 
+function productTemplate(r: any): Template | null {
+  const saved = sanitizeTemplate(r.template);
+  if (saved && saved.layers.length) return saved;
+  return templateFromLegacy(json<PersonalizationField[]>(r.personalization, []), parsePrintArea(r.print_area), clampPrintPx(r.print_px));
+}
+
 function mapProduct(r: any, flash: Map<number, FlashSale>): Product {
   const f = flash.get(r.id) || null;
   return {
@@ -138,6 +147,7 @@ function mapProduct(r: any, flash: Map<number, FlashSale>): Product {
     studio: !!r.studio,
     printArea: parsePrintArea(r.print_area),
     printPx: clampPrintPx(r.print_px),
+    template: productTemplate(r),
     active: !!r.active,
     featured: !!r.featured,
     sold: r.sold,

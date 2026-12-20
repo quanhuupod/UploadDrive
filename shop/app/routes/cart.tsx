@@ -3,6 +3,7 @@ import { Minus, Plus, Trash2, Truck } from "lucide-react";
 import { Summary } from "~/components/order-summary";
 import type { Route } from "./+types/cart";
 import { getBrand, priceCart, findVoucher } from "~/lib/models.server";
+import { optionLabels } from "~/lib/template";
 import { commit, getCart, saveCart } from "~/lib/session.server";
 import { Breadcrumb } from "~/components/breadcrumb";
 import { productImage, vnd } from "~/lib/format";
@@ -79,6 +80,7 @@ function Line({ l }: { l: Route.ComponentProps["loaderData"]["pricing"]["lines"]
   const f = useFetcher();
   const pending = f.formData ? Number(f.formData.get("qty") ?? l.qty) : l.qty;
   const labels = Object.fromEntries(l.product.personalization.map((p) => [p.key, p]));
+  const names = optionLabels(l.product);
   if (f.formData?.get("intent") === "remove" || pending === 0) return null;
   return (
     <div className="flex gap-3 rounded-2xl bg-white p-3 ring-1 ring-black/5">
@@ -90,9 +92,9 @@ function Line({ l }: { l: Route.ComponentProps["loaderData"]["pricing"]["lines"]
         <dl className="mt-1 grid gap-0.5 text-xs text-black/60">
           {Object.entries(l.options).map(([k, v]) => (
             <div key={k} className="flex gap-1">
-              <dt>{labels[k]?.label || k}:</dt>
+              <dt>{names[k] || k}:</dt>
               <dd className="min-w-0 font-medium break-words text-ink">
-                {labels[k]?.type === "image" ? <a href={v} target="_blank" rel="noreferrer" className="underline">xem ảnh</a> : labels[k]?.type === "color" ? <span className="inline-block size-3 rounded-full align-middle ring-1 ring-black/10" style={{ background: v }} /> : v}
+                {labels[k]?.type === "image" || v.startsWith("/uploads/") ? <a href={v} target="_blank" rel="noreferrer" className="underline">xem ảnh</a> : labels[k]?.type === "color" ? <span className="inline-block size-3 rounded-full align-middle ring-1 ring-black/10" style={{ background: v }} /> : v}
               </dd>
             </div>
           ))}

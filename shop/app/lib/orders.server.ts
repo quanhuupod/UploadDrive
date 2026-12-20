@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
 import { get, run, tx } from "./db.server";
+import { optionLabels } from "./template";
 import { getBrand, type OrderItem, type PaymentMethod, type Pricing } from "./models.server";
 
 export function newOrderCode() {
@@ -78,7 +79,7 @@ export function createOrder(input: CheckoutInput, pricing: Pricing) {
     qty: l.qty,
     unitPrice: l.unitPrice,
     options: l.options,
-    optionLabels: Object.fromEntries(l.product.personalization.map((f) => [f.key, f.label])),
+    optionLabels: optionLabels(l.product),
     design: l.design,
   }));
   const prepaid = pricing.prepaid.applied ? pricing.prepaid.amount : 0;

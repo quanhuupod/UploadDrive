@@ -123,6 +123,7 @@ function migrate(db: DatabaseSync) {
     print_area: "TEXT DEFAULT ''",
     print_px: "INTEGER DEFAULT 2400",
     studio_tools: "TEXT DEFAULT ''",
+    template: "TEXT DEFAULT ''",
   });
   addColumns(db, "designs", {
     print_image: "TEXT DEFAULT ''",

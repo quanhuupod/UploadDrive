@@ -1,13 +1,15 @@
 import { data, Form, redirect } from "react-router";
 import { useRef, useState } from "react";
-import { ImagePlus, Move, Plus, Trash2 } from "lucide-react";
+import { Plus, Trash2 } from "lucide-react";
 import type { Route } from "./+types/product-edit";
 import { all, get, run, tx } from "~/lib/db.server";
 import { getProduct, listCategories, listCollections, listOccasions, type PersonalizationField } from "~/lib/models.server";
 import { requireAdmin } from "~/lib/session.server";
 import { ErrorMsg, Flash, ImagesField, PageHead, SaveBar } from "~/components/admin-ui";
 import { productImage, slugify } from "~/lib/format";
-import { clampPrintPx, clampTextBox, DEFAULT_PRINT_PX, DEFAULT_STICKERS, parsePrintArea, splitStickers, type PrintArea } from "~/lib/shared";
+import { clampPrintPx, DEFAULT_STICKERS, parsePrintArea, splitStickers, type PrintArea } from "~/lib/shared";
+import { isVisualField, sanitizeTemplate } from "~/lib/template";
+import { emptyTemplate, TemplateBuilder } from "~/components/template-builder";
 
 export async function loader({ request, params }: Route.LoaderArgs) {
   await requireAdmin(request);
@@ -43,11 +45,14 @@ export async function action({ request, params }: Route.ActionArgs) {
   } catch {
     return { error: "Trường cá nhân hoá không hợp lệ" };
   }
-  const area = parsePrintArea({ x: Number(s("print_x")) / 100, y: Number(s("print_y")) / 100, w: Number(s("print_w")) / 100, h: Number(s("print_h")) / 100 });
-  personalization = personalization.map(({ textBox, ...x }) => {
-    const b = x.type === "text" || x.type === "image" || x.type === "sticker" ? clampTextBox(textBox, area) : undefined;
-    return b ? { ...x, textBox: b } : x;
-  });
+  // Bật mẫu in: chữ / ảnh / sticker in lên sản phẩm nằm trong mẫu; trường cá nhân hoá chỉ còn thông tin thêm cho shop
+  const studio = !!f.get("studio");
+  const hasTpl = f.has("template");
+  const template = hasTpl ? sanitizeTemplate(s("template")) : null;
+  if (studio && hasTpl) {
+    if (!template?.layers.length) return { error: "Mẫu in chưa có lớp nào" };
+    personalization = personalization.filter((x) => !isVisualField(x));
+  }
   const id = params.id === "new" ? null : Number(params.id);
   const clash = get<{ id: number }>("SELECT id FROM products WHERE slug = ?", slug);
   if (clash && clash.id !== id) return { error: `Đường dẫn "${slug}" đã được dùng` };
@@ -55,7 +60,7 @@ export async function action({ request, params }: Route.ActionArgs) {
   const values = [
     name, slug, s("short"), s("description"), price, Math.round(Number(s("compare_price")) || 0), s("images") || "[]",
     Number(s("category_id")) || null, JSON.stringify(tags), JSON.stringify(f.getAll("occasions").map(String)),
-    JSON.stringify(personalization), f.get("studio") ? 1 : 0, f.get("active") ? 1 : 0, f.get("featured") ? 1 : 0,
+    JSON.stringify(personalization), studio ? 1 : 0, f.get("active") ? 1 : 0, f.get("featured") ? 1 : 0,
     JSON.stringify(parsePrintArea({
       x: Number(s("print_x")) / 100, y: Number(s("print_y")) / 100, w: Number(s("print_w")) / 100, h: Number(s("print_h")) / 100,
     })),
@@ -69,6 +74,7 @@ export async function action({ request, params }: Route.ActionArgs) {
     } else {
       pid = Number(run(`INSERT INTO products (name, slug, short, description, price, compare_price, images, category_id, tags, occasions, personalization, studio, active, featured, print_area, print_px) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`, ...values).lastInsertRowid);
     }
+    if (hasTpl) run("UPDATE products SET template = ? WHERE id = ?", template?.layers.length ? JSON.stringify(template) : "", pid);
     run("DELETE FROM collection_products WHERE product_id = ?", pid);
     for (const c of collections) run("INSERT INTO collection_products (collection_id, product_id) VALUES (?, ?)", c, pid);
     return pid;
@@ -79,6 +85,7 @@ export async function action({ request, params }: Route.ActionArgs) {
 export default function ProductEdit({ loaderData: d, actionData }: Route.ComponentProps) {
   const p = d.product;
   const [area, setArea] = useState<PrintArea>(parsePrintArea(p?.printArea));
+  const [studio, setStudio] = useState(p ? p.studio : false);
   const image = productImage(p?.images || []);
   return (
     <>
@@ -99,7 +106,8 @@ export default function ProductEdit({ loaderData: d, actionData }: Route.Compone
             <span className="label">Ảnh sản phẩm (ảnh đầu tiên là ảnh chính)</span>
             <ImagesField name="images" defaultValue={p?.images} />
           </div>
-          <PersonalizationEditor initial={p?.personalization || []} image={image} area={area} />
+          {studio && <TemplateBuilder initial={p?.template || emptyTemplate(area)} image={image} area={area} />}
+          <PersonalizationEditor key={studio ? "info" : "all"} infoOnly={studio} initial={(p?.personalization || []).filter((x) => !studio || !isVisualField(x))} />
         </div>
         <div className="grid h-fit gap-4">
           <div className="card grid gap-3 p-4">
@@ -107,9 +115,11 @@ export default function ProductEdit({ loaderData: d, actionData }: Route.Compone
             <label><span className="label">Giá gốc (gạch ngang)</span><input name="compare_price" type="number" min={0} defaultValue={p?.comparePrice || ""} className="input" /></label>
             <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="active" defaultChecked={p ? p.active : true} className="accent-brand-500" /> Đang bán</label>
             <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="featured" defaultChecked={p?.featured} className="accent-brand-500" /> Nổi bật</label>
-            <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="studio" defaultChecked={p?.studio} className="accent-brand-500" /> Xem trước trực tiếp + tạo file in</label>
+            <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="studio" checked={studio} onChange={(e) => setStudio(e.target.checked)} className="accent-brand-500" /> Khách tự thiết kế theo mẫu in (xem trước + file in)</label>
           </div>
-          <PrintAreaEditor image={image} a={area} setA={setArea} initialPx={p?.printPx} />
+          {studio && <PrintAreaEditor image={image} a={area} setA={setArea} />}
+          {!studio && (["x", "y", "w", "h"] as const).map((k) => <input key={k} type="hidden" name={`print_${k}`} value={Math.round(area[k] * 1000) / 10} />)}
+          <input type="hidden" name="print_px" value={clampPrintPx(p?.printPx)} />
           <div className="card grid gap-3 p-4">
             <label><span className="label">Danh mục</span>
               <select name="category_id" defaultValue={p?.categoryId ?? ""} className="input">
@@ -141,16 +151,18 @@ const TYPE_LABEL: Record<PersonalizationField["type"], string> = {
   text: "Chữ 1 dòng", textarea: "Đoạn văn", select: "Lựa chọn", font: "Chọn font", color: "Chọn màu", image: "Tải ảnh", sticker: "Chọn sticker",
 };
 
-function PersonalizationEditor({ initial, image, area }: { initial: PersonalizationField[]; image: string; area: PrintArea }) {
+function PersonalizationEditor({ initial, infoOnly }: { initial: PersonalizationField[]; infoOnly: boolean }) {
   const [fields, setFields] = useState<PersonalizationField[]>(initial);
-  const [boxOpen, setBoxOpen] = useState<number | null>(null);
-  const fontField = fields.find((f) => f.type === "font");
+  const types = infoOnly ? (["text", "textarea", "select", "image"] as const) : FIELD_TYPES;
   const set = (i: number, patch: Partial<PersonalizationField>) => setFields((fs) => fs.map((f, k) => (k === i ? { ...f, ...patch } : f)));
   return (
     <div className="card p-4">
-      <input type="hidden" name="personalization" value={JSON.stringify(fields)} />
+      <input type="hidden" name="personalization" value={JSON.stringify(infoOnly ? fields.map((f) => (["text", "image"].includes(f.type) ? { ...f, noPreview: true } : f)) : fields)} />
       <div className="mb-3 flex items-center justify-between">
-        <div><span className="font-semibold">Trường cá nhân hoá</span><p className="text-xs text-black/50">Khách điền khi đặt: tên in, lời nhắn, font, màu, ảnh...</p></div>
+        <div>
+          <span className="font-semibold">{infoOnly ? "Thông tin thêm (không in lên sản phẩm)" : "Trường cá nhân hoá"}</span>
+          <p className="text-xs text-black/50">{infoOnly ? "VD: lời nhắn cho shop, ngày giao mong muốn… Chữ, ảnh, sticker in lên sản phẩm đặt trong Mẫu in ở trên." : "Khách điền khi đặt: tên in, lời nhắn, font, màu, ảnh..."}</p>
+        </div>
         <button type="button" onClick={() => setFields([...fields, { key: "", label: "", type: "text", required: false }])} className="btn-outline !py-1.5"><Plus className="size-4" /> Thêm trường</button>
       </div>
       <div className="grid gap-2">
@@ -158,7 +170,7 @@ function PersonalizationEditor({ initial, image, area }: { initial: Personalizat
           <div key={i} className="grid gap-2 rounded-xl bg-black/[.03] p-3 sm:grid-cols-[1fr_140px_90px_90px_auto]">
             <input value={f.label} onChange={(e) => set(i, { label: e.target.value })} placeholder="Nhãn, VD: Tên in lên móc khoá" className="input !py-1.5" />
             <select value={f.type} onChange={(e) => set(i, { type: e.target.value as any })} className="input !py-1.5">
-              {FIELD_TYPES.map((t) => <option key={t} value={t}>{TYPE_LABEL[t]}</option>)}
+              {types.map((t) => <option key={t} value={t}>{infoOnly && t === "image" ? "Ảnh tham khảo" : TYPE_LABEL[t]}</option>)}
             </select>
             <input type="number" value={f.maxLength || ""} onChange={(e) => set(i, { maxLength: Number(e.target.value) || undefined })} placeholder="Tối đa" className="input !py-1.5" title="Số ký tự tối đa" />
             <input type="number" value={f.extraPrice || ""} onChange={(e) => set(i, { extraPrice: Number(e.target.value) || undefined })} placeholder="+Giá" className="input !py-1.5" title="Phụ thu" />
@@ -182,27 +194,6 @@ function PersonalizationEditor({ initial, image, area }: { initial: Personalizat
                 className="input !py-1.5 text-base sm:col-span-5"
               />
             )}
-            {(f.type === "text" || f.type === "image" || f.type === "sticker") && (
-              <label className="flex items-center gap-1.5 text-xs sm:col-span-5">
-                <input type="checkbox" checked={!f.noPreview} onChange={(e) => set(i, { noPreview: !e.target.checked })} className="accent-brand-500" />
-                Hiện lên ảnh xem trước của sản phẩm (in lên sản phẩm)
-              </label>
-            )}
-            {(f.type === "text" || f.type === "image" || f.type === "sticker") && !f.noPreview && (
-              <div className="grid gap-2 sm:col-span-5">
-                <div className="flex flex-wrap items-center gap-2 text-xs">
-                  <button type="button" onClick={() => setBoxOpen(boxOpen === i ? null : i)} className="btn-outline !px-3 !py-1 text-xs">
-                    <Move className="size-3.5" /> {boxOpen === i ? "Xong" : f.type === "image" ? "Vị trí ảnh trên sản phẩm" : f.type === "sticker" ? "Vị trí sticker trên sản phẩm" : "Vị trí chữ trên sản phẩm"}
-                  </button>
-                  <span className="text-black/50">{f.textBox ? `Đã đặt khung riêng (${Math.round(f.textBox.w * 100)}% × ${Math.round(f.textBox.h * 100)}%)` : "Đang dùng vị trí mặc định"}</span>
-                  {f.textBox && <button type="button" onClick={() => set(i, { textBox: undefined })} className="text-red-600 underline">Về mặc định</button>}
-                </div>
-                {boxOpen === i && (
-                  <TextBoxEditor kind={f.type === "image" ? "image" : f.type === "sticker" ? "sticker" : "text"} image={image} area={area} value={f.textBox} onChange={(b) => set(i, { textBox: b })}
-                    sample={f.placeholder?.replace(/^VD:\s*/i, "") || f.label || "Minh Anh"} font={fontField?.options?.[0] || "Pacifico"} />
-                )}
-              </div>
-            )}
             {(f.type === "text" || f.type === "textarea") && (
               <input value={f.placeholder || ""} onChange={(e) => set(i, { placeholder: e.target.value })} placeholder="Gợi ý hiển thị trong ô nhập" className="input !py-1.5 sm:col-span-5" />
             )}
@@ -215,7 +206,7 @@ function PersonalizationEditor({ initial, image, area }: { initial: Personalizat
 }
 
 /** Vùng in trong Studio: kéo chuột trên ảnh để vẽ khung, hoặc nhập số %. */
-function PrintAreaEditor({ image, a, setA, initialPx }: { image: string; a: PrintArea; setA: React.Dispatch<React.SetStateAction<PrintArea>>; initialPx?: number }) {
+function PrintAreaEditor({ image, a, setA }: { image: string; a: PrintArea; setA: React.Dispatch<React.SetStateAction<PrintArea>> }) {
   const box = useRef<HTMLDivElement>(null);
   const start = useRef<{ x: number; y: number } | null>(null);
   const pct = (v: number) => Math.round(v * 1000) / 10;
@@ -227,8 +218,8 @@ function PrintAreaEditor({ image, a, setA, initialPx }: { image: string; a: Prin
   return (
     <div className="card grid gap-3 p-4">
       <div>
-        <span className="label !mb-0">Vùng in trong Studio</span>
-        <p className="text-xs text-black/50">Kéo chuột trên ảnh để vẽ khung phần in được (VD: thân cốc, không gồm quai). Khách chỉ đặt được chữ/ảnh trong khung này; file in xuất đúng phần trong khung.</p>
+        <span className="label !mb-0">Vùng in trên ảnh sản phẩm</span>
+        <p className="text-xs text-black/50">Kéo chuột trên ảnh chính để vẽ chỗ đặt mẫu in (VD: thân cốc, không gồm quai). Bản xem trước cho khách = ảnh này + mẫu in ghép vào khung. Nên vẽ đúng tỉ lệ khung in.</p>
       </div>
       <div
         ref={box}
@@ -254,81 +245,6 @@ function PrintAreaEditor({ image, a, setA, initialPx }: { image: string; a: Prin
           </label>
         ))}
       </div>
-      <label><span className="label">Bề ngang file in (px)</span>
-        <input name="print_px" type="number" min={600} max={4000} step={100} defaultValue={clampPrintPx(initialPx ?? DEFAULT_PRINT_PX)} className="input" />
-        <span className="mt-1 block text-xs text-black/50">Chiều cao tự tính theo tỉ lệ khung. VD 2400px ≈ 20cm ở 300 dpi.</span>
-      </label>
     </div>
   );
-}
-
-
-/** Khung đặt chữ / ảnh: kéo chuột trên ảnh để vẽ khung (chỉ trong vùng in).
- *  Chữ khách nhập nằm giữa khung, tự co cho vừa; ảnh khách tải lên phủ kín khung. */
-function TextBoxEditor({ kind = "text", image, area, value, onChange, sample, font }: {
-  kind?: "text" | "image" | "sticker"; image: string; area: PrintArea; value?: PrintArea; onChange: (b: PrintArea) => void; sample: string; font: string;
-}) {
-  const box = useRef<HTMLDivElement>(null);
-  const start = useRef<{ x: number; y: number } | null>(null);
-  const [draft, setDraft] = useState<PrintArea | null>(null);
-  const b = draft || value || (kind === "image" ? area : kind === "sticker" ? defaultStickerBox(area) : defaultTextBox(area));
-  const clampPt = (e: React.PointerEvent) => {
-    const r = box.current!.getBoundingClientRect();
-    const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
-    return { x: Math.min(area.x + area.w, Math.max(area.x, x)), y: Math.min(area.y + area.h, Math.max(area.y, y)) };
-  };
-  return (
-    <div className="grid gap-2 rounded-xl bg-white p-3 ring-1 ring-line sm:grid-cols-[minmax(0,260px)_1fr]">
-      <div
-        ref={box}
-        className="@container relative aspect-square w-full cursor-crosshair touch-none select-none overflow-hidden rounded-lg bg-black/5"
-        onPointerDown={(e) => { (e.target as HTMLElement).setPointerCapture(e.pointerId); start.current = clampPt(e); }}
-        onPointerMove={(e) => {
-          if (!start.current) return;
-          const p = clampPt(e), s0 = start.current;
-          setDraft({ x: Math.min(s0.x, p.x), y: Math.min(s0.y, p.y), w: Math.abs(p.x - s0.x), h: Math.abs(p.y - s0.y) });
-        }}
-        onPointerUp={() => {
-          start.current = null;
-          if (draft && draft.w > 0.03 && draft.h > 0.02) onChange(draft);
-          setDraft(null);
-        }}
-      >
-        <img src={image} alt="" className="pointer-events-none size-full object-cover" draggable={false} />
-        <div className="pointer-events-none absolute border border-dashed border-black/30" style={{ left: `${area.x * 100}%`, top: `${area.y * 100}%`, width: `${area.w * 100}%`, height: `${area.h * 100}%` }} />
-        <div
-          className="pointer-events-none absolute grid place-items-center overflow-hidden rounded border-2 border-brand-500 bg-brand-500/10"
-          style={{ left: `${b.x * 100}%`, top: `${b.y * 100}%`, width: `${b.w * 100}%`, height: `${b.h * 100}%` }}
-        >
-          {kind === "sticker" ? (
-            <span className="leading-none" style={{ fontSize: `${Math.min(b.w, b.h) * 80}cqw` }}>🎂</span>
-          ) : kind === "image" ? (
-            <span className="flex flex-col items-center gap-0.5 text-[10px] font-semibold text-brand-600"><ImagePlus className="size-5" />Ảnh của khách</span>
-          ) : (
-            <span className="whitespace-nowrap leading-none text-ink" style={{ fontFamily: `"${font}"`, fontSize: `${Math.min(b.h * 70, (b.w * 160) / Math.max(4, sample.length))}cqw` }}>{sample}</span>
-          )}
-        </div>
-      </div>
-      <div className="text-xs text-black/60">
-        <p className="font-semibold text-ink">Kéo chuột trên ảnh để vẽ khung đặt {kind === "image" ? "ảnh" : kind === "sticker" ? "sticker" : "chữ"}.</p>
-        <p className="mt-1">{kind === "sticker"
-          ? "Sticker khách chọn luôn nằm giữa khung hồng, cỡ vừa khung; khách không kéo được."
-          : kind === "image"
-          ? "Ảnh khách tải lên luôn phủ kín khung hồng (tự cắt phần thừa, giữ phần giữa ảnh); khách không kéo được ảnh. Chưa vẽ khung = ảnh phủ kín cả vùng in."
-          : "Chữ khách nhập luôn nằm giữa khung hồng và tự co cho vừa khung; khách không kéo được chữ."} Khung chỉ vẽ được trong vùng in (nét đứt xám).</p>
-        <p className="mt-1 text-black/45">Bấm "Lưu sản phẩm" để lưu.</p>
-      </div>
-    </div>
-  );
-}
-
-/** Giống vị trí mặc định của sticker ở trang sản phẩm: góc trên bên phải vùng in. */
-function defaultStickerBox(a: PrintArea): PrintArea {
-  const s = Math.min(a.w, a.h) * 0.22;
-  return { x: a.x + a.w * 0.82 - s / 2, y: a.y + a.h * 0.18 - s / 2, w: s, h: s };
-}
-
-/** Giống vị trí mặc định ở trang sản phẩm khi chỉ có chữ: giữa vùng in. */
-function defaultTextBox(a: PrintArea): PrintArea {
-  return { x: a.x + a.w * 0.08, y: a.y + a.h * 0.38, w: a.w * 0.84, h: a.h * 0.24 };
 }

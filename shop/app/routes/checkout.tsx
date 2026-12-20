@@ -5,6 +5,7 @@ import {
 } from "lucide-react";
 import type { Route } from "./+types/checkout";
 import { getBrand, priceCart, voucherSuggestions, findVoucher, type PaymentMethod } from "~/lib/models.server";
+import { optionLabels } from "~/lib/template";
 import { commit, getCart, getCustomer, saveCart } from "~/lib/session.server";
 import { get } from "~/lib/db.server";
 import { createOrder, paymentOptions, turnstileSiteKey, verifyTurnstile } from "~/lib/orders.server";
@@ -349,7 +350,7 @@ export default function Checkout({ loaderData, actionData }: Route.ComponentProp
             <ul className="mt-4 grid max-h-80 gap-3 overflow-y-auto pr-1">
               {p.lines.map((l) => {
                 const img = l.design || productImage(l.product.images);
-                const opts = Object.entries(l.options).filter(([, v]) => v && !v.startsWith("/uploads/")).map(([k, v]) => `${l.product.personalization.find((f) => f.key === k)?.label || k}: ${v}`);
+                const opts = Object.entries(l.options).filter(([, v]) => v && !v.startsWith("/uploads/")).map(([k, v]) => `${optionLabels(l.product)[k] || k}: ${v}`);
                 return (
                   <li key={l.key} className="flex gap-3">
                     <button type="button" onClick={() => setLightbox(img)} className="relative shrink-0" aria-label={`Xem ảnh lớn: ${l.product.name}`}>

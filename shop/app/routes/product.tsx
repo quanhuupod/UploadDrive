@@ -8,7 +8,8 @@ import {
   type PersonalizationField, type CartItem,
 } from "~/lib/models.server";
 import { get, run } from "~/lib/db.server";
-import { DEFAULT_PRINT_AREA, DEFAULT_STICKERS, extraPriceOf } from "~/lib/shared";
+import { DEFAULT_STICKERS, extraPriceOf } from "~/lib/shared";
+import { designToOptions, emptyData, inputLayers, isVisualField, validateDesign, type DesignData } from "~/lib/template";
 import { commit, getCart, getCustomer, saveCart } from "~/lib/session.server";
 import { Breadcrumb } from "~/components/breadcrumb";
 import { Countdown } from "~/components/countdown";
@@ -17,7 +18,7 @@ import { Stars } from "~/components/stars";
 import { RecentlyViewed } from "~/components/recently-viewed";
 import { useLocalList, RECENT_KEY, WISHLIST_KEY } from "~/components/local-list";
 import { track } from "~/components/analytics";
-import { LivePreview, type PreviewHandle, type PreviewItem, type PreviewState } from "~/components/live-preview";
+import { PhotoEditor, PreviewModal, TemplateInputs, TemplatePreview, type DesignerHandle } from "~/components/template-designer";
 import { cn, discountPercent, formatDate, jsonLd, productImage, vnd } from "~/lib/format";
 import { sanitizeHtml } from "~/lib/sanitize.server";
 import { TwoTone } from "~/components/two-tone";
@@ -97,7 +98,19 @@ export async function action({ request, params }: Route.ActionArgs) {
 
   const design = String(form.get("design") || "");
   const hasDesign = /^\/uploads\/designs\/[a-f0-9]+\.(png|jpg|webp)$/.test(design);
-  const { options, errors } = validateOptions(product.personalization, form);
+  const tpl = product.studio ? product.template : null;
+  const info = validateOptions(tpl ? product.personalization.filter((f) => !isVisualField(f)) : product.personalization, form);
+  let options = info.options;
+  const errors = { ...info.errors };
+  if (tpl) {
+    // Mẫu in: kiểm tra những gì khách điền theo từng ô của mẫu (giống plugin AI Photo Preview)
+    let raw: unknown = {};
+    try { raw = JSON.parse(String(form.get("tpl") || "{}")); } catch { /* bỏ qua */ }
+    const v = validateDesign(tpl, raw);
+    Object.assign(errors, v.errors);
+    options = { ...designToOptions(tpl, v.data), ...options };
+    if (!Object.keys(errors).length && inputLayers(tpl).length && !hasDesign) return { designError: "Bạn tạo ảnh xem trước rồi mới thêm vào giỏ nhé." };
+  }
   if (Object.keys(errors).length) return { errors };
   const qty = Math.min(99, Math.max(1, Number(form.get("qty")) || 1));
   const cart = await getCart(request);
@@ -120,41 +133,49 @@ export default function ProductPage({ loaderData, actionData }: Route.ComponentP
   const [opts, setOpts] = useState<Record<string, string>>({});
   const recent = useLocalList(RECENT_KEY, 20);
   const wish = useLocalList(WISHLIST_KEY);
-  const errors = (actionData as any)?.errors as Record<string, string> | undefined;
   const added = (actionData as any)?.added;
-  // Xem trước trực tiếp: khách nhập chữ / tải ảnh / chọn sticker ở ô bên dưới → hiện ngay lên ảnh sản phẩm
-  const previewItems = useMemo<PreviewItem[]>(() => {
-    if (!p.studio) return [];
-    const font = p.personalization.find((f) => f.type === "font");
-    const color = p.personalization.find((f) => f.type === "color");
-    const out: PreviewItem[] = [];
-    for (const f of p.personalization) {
-      const v = (opts[f.key] || "").trim();
-      if (!v || f.noPreview) continue;
-      if (f.type === "image") out.push({ key: f.key, type: "image", src: v, box: f.textBox || p.printArea || DEFAULT_PRINT_AREA });
-      else if (f.type === "sticker") out.push({ key: f.key, type: "emoji", text: v, box: f.textBox });
-      else if (f.type === "text") {
-        out.push({
-          key: f.key, type: "text", text: v, box: f.textBox,
-          font: (font && opts[font.key]) || font?.options?.[0] || "Pacifico",
-          color: (color && opts[color.key]) || "#3a2c28",
-        });
-      }
-    }
-    return out;
-  }, [p.studio, p.personalization, opts]);
-  const hasPreview = previewItems.length > 0;
+  // Mẫu in nhiều lớp (logic AI Photo Preview): khách điền vào các ô admin đặt sẵn, xem trước ngay trên ảnh sản phẩm
+  const tpl = p.studio ? p.template : null;
+  const infoFields = tpl ? p.personalization.filter((f) => !isVisualField(f)) : p.personalization;
+  const [D, setD] = useState<DesignData>(emptyData);
+  const [clientErr, setClientErr] = useState<Record<string, string>>({});
+  const errors = { ...((actionData as any)?.errors as Record<string, string> | undefined), ...clientErr };
+  const started = !!tpl && (Object.values(D.t).some((v) => v.trim()) || Object.values(D.u).some(Boolean) || Object.values(D.s).some(Boolean) || Object.keys(D.o).length > 0 || Object.keys(D.f).length > 0);
+  const hasPreview = started;
   // "preview" = đang xem ảnh xem trước; số = đang xem ảnh sản phẩm thứ mấy
   const [view, setView] = useState<"preview" | number>(0);
-  const previewSig = previewItems.map((i) => i.key + (i.text || i.src)).join("|");
-  useEffect(() => { if (hasPreview) setView("preview"); }, [previewSig, hasPreview]);
+  const dSig = JSON.stringify(D);
+  useEffect(() => { if (hasPreview) setView("preview"); }, [dSig, hasPreview]);
   const showingPreview = hasPreview && view === "preview";
-  const [pState, setPState] = useState<PreviewState>({ count: 0, outside: 0 });
   const [uploading, setUploading] = useState(false);
   const [designErr, setDesignErr] = useState("");
-  const preview = useRef<PreviewHandle>(null);
+  const [editing, setEditing] = useState<string | null>(null);
+  const [bigPreview, setBigPreview] = useState<string | null>(null);
+  const preview = useRef<DesignerHandle>(null);
+  const formRef = useRef<HTMLFormElement>(null);
   const galleryRef = useRef<HTMLDivElement>(null);
   const submit = useSubmit();
+  useEffect(() => { setDesignErr((actionData as any)?.designError || ""); }, [actionData]);
+
+  // Bản nháp: lưu những gì khách đang làm dở, lần sau vào hỏi có dùng lại không
+  const draftKey = `mq-design-${p.id}`;
+  const [draft, setDraft] = useState<DesignData | null>(null);
+  useEffect(() => {
+    if (!tpl) return;
+    try {
+      const d = JSON.parse(localStorage.getItem(draftKey) || "null") as { data?: DesignData } | null;
+      if (d?.data && (Object.values(d.data.t || {}).some(Boolean) || Object.values(d.data.u || {}).some(Boolean) || Object.values(d.data.s || {}).some(Boolean))) setDraft({ ...emptyData(), ...d.data });
+    } catch { /* bỏ qua */ }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [p.id]);
+  useEffect(() => {
+    if (!started || draft) return;
+    const t = setTimeout(() => { try { localStorage.setItem(draftKey, JSON.stringify({ data: D, at: Date.now() })); } catch { /* đầy bộ nhớ */ } }, 400);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dSig, started, draft]);
+  useEffect(() => { if (added) { try { localStorage.removeItem(draftKey); } catch { /* bỏ qua */ } } }, [(actionData as any)?.at]);
+
   // Mobile: ô nhập nằm dưới ảnh → khi ảnh xem trước khuất màn hình thì hiện nút để kéo lên xem
   const [galleryOff, setGalleryOff] = useState(false);
   useEffect(() => {
@@ -169,8 +190,7 @@ export default function ProductPage({ loaderData, actionData }: Route.ComponentP
   const [mini, setMini] = useState("");
   const [dockHidden, setDockHidden] = useState(false);
   const [zoom, setZoom] = useState(1);
-  const optsSig = JSON.stringify(opts);
-  useEffect(() => { setDockHidden(false); }, [optsSig]);
+  useEffect(() => { setDockHidden(false); }, [dSig]);
   useEffect(() => {
     if (!hasPreview || !galleryOff) return;
     let alive = true;
@@ -178,7 +198,7 @@ export default function ProductPage({ loaderData, actionData }: Route.ComponentP
       preview.current?.snapshot(640).then((u) => alive && setMini(u)).catch(() => {});
     }, 200);
     return () => { alive = false; clearTimeout(t); };
-  }, [hasPreview, galleryOff, optsSig]);
+  }, [hasPreview, galleryOff, dSig]);
   // Chỉ ghim khi khách đang thao tác ở khối cá nhân hoá (đã chạm/nhập vào và khối đó còn trên màn hình)
   const panelRef = useRef<HTMLDivElement>(null);
   const [touched, setTouched] = useState(false);
@@ -190,31 +210,40 @@ export default function ProductPage({ loaderData, actionData }: Route.ComponentP
     io.observe(el);
     return () => io.disconnect();
   }, []);
-  const dock = hasPreview && touched && panelOn && galleryOff && !dockHidden;
+  const dock = hasPreview && touched && panelOn && galleryOff && !dockHidden && !editing && !bigPreview;
   const dockScroll = useRef<HTMLDivElement>(null);
   useEffect(() => {
     // phóng to/thu nhỏ quanh tâm ảnh
     const el = dockScroll.current;
     if (el) el.scrollTo({ left: (el.scrollWidth - el.clientWidth) / 2, top: (el.scrollHeight - el.clientHeight) / 2 });
   }, [zoom]);
-  const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    if (!hasPreview) return; // không có gì để xem trước → gửi form như bình thường
-    // còn thiếu ô bắt buộc → để server báo lỗi, chưa cần dựng file in
-    if (p.personalization.some((f) => f.required && !(opts[f.key] || "").trim())) return;
-    e.preventDefault();
+
+  /** Kiểm tra ô bắt buộc của mẫu; thiếu thì báo và cuộn tới ô đó. */
+  const checkDesign = () => {
+    if (!tpl) return true;
+    const { errors: e } = validateDesign(tpl, D);
+    setClientErr(e);
+    const first = Object.keys(e)[0];
+    if (!first) return true;
+    setDesignErr(e[first]);
+    document.querySelector(`[data-tpl-field="${first}"]`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+    return false;
+  };
+  const send = async (intent: string) => {
+    if (!tpl || !formRef.current) return;
     setDesignErr("");
-    if (pState.outside > 0) {
-      setView("preview");
-      setDesignErr("Ảnh xem trước có phần nằm ngoài vùng in. Kéo vào trong khung nét đứt rồi đặt lại nhé.");
-      galleryRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    if (!checkDesign()) return;
+    if (infoFields.some((f) => f.required && !(opts[f.key] || "").trim())) {
+      setDesignErr("Bạn điền đủ các ô có dấu * giúp shop nhé.");
       return;
     }
-    const submitter = (e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null;
-    const fd = new FormData(e.currentTarget);
-    fd.set("intent", submitter?.value || "cart");
+    const fd = new FormData(formRef.current);
+    fd.set("intent", intent);
+    fd.set("tpl", JSON.stringify(D));
     setUploading(true);
     try {
       fd.set("design", await preview.current!.upload(p.id));
+      setBigPreview(null);
       submit(fd, { method: "post", preventScrollReset: true });
     } catch (err) {
       setDesignErr((err as Error).message);
@@ -222,12 +251,25 @@ export default function ProductPage({ loaderData, actionData }: Route.ComponentP
       setUploading(false);
     }
   };
+  const onSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    if (!tpl) return; // sản phẩm thường → gửi form như bình thường
+    e.preventDefault();
+    const submitter = (e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null;
+    send(submitter?.value || "cart");
+  };
+  const openBig = () => {
+    if (!checkDesign()) return;
+    setBigPreview("");
+    preview.current?.snapshot(1200).then(setBigPreview).catch(() => setBigPreview(null));
+  };
   const working = busy || uploading;
 
   useEffect(() => {
     recent.pushFront(p.id);
     setView(0);
     setOpts({});
+    setD(emptyData());
+    setClientErr({});
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [p.id]);
   useEffect(() => {
@@ -235,7 +277,7 @@ export default function ProductPage({ loaderData, actionData }: Route.ComponentP
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [(actionData as any)?.at]);
 
-  const extra = useMemo(() => extraPriceOf(p, opts), [p, opts]);
+  const extra = useMemo(() => extraPriceOf(p, tpl ? { ...designToOptions(tpl, D), ...opts } : opts), [p, tpl, D, opts]);
   const unit = p.finalPrice + extra;
   const compare = p.flash ? p.price : p.comparePrice;
   const off = discountPercent(p.finalPrice, compare);
@@ -243,6 +285,7 @@ export default function ProductPage({ loaderData, actionData }: Route.ComponentP
   const fontField = p.personalization.find((f) => f.type === "font");
   const colorField = p.personalization.find((f) => f.type === "color");
   const images = p.images.length ? p.images : [productImage([])];
+  const setData = (fn: (d: DesignData) => DesignData) => { setD(fn); setClientErr({}); setDesignErr(""); };
 
   return (
     <div className="container-x">
@@ -262,17 +305,17 @@ export default function ProductPage({ loaderData, actionData }: Route.ComponentP
       />
       <Breadcrumb items={[...(p.categorySlug ? [{ label: p.categoryName!, to: `/c/${p.categorySlug}` }] : []), { label: p.name }]} />
       <div className="grid gap-8 lg:grid-cols-2">
-        {/* Gallery: ảnh sản phẩm; khách nhập gì ở ô bên phải thì hiện ngay ảnh xem trước */}
+        {/* Gallery: ảnh sản phẩm; khách điền gì ở khối cá nhân hoá thì bản xem trước thành ảnh đầu tiên */}
         <div ref={galleryRef} className="scroll-mt-[calc(var(--header-h)+0.75rem)] lg:sticky lg:top-[calc(var(--header-h)+1rem)] lg:self-start">
-          {hasPreview && (
+          {tpl && hasPreview && (
             <div className={cn(!showingPreview && "hidden")}>
-              <LivePreview ref={preview} image={productImage(p.images)} printArea={p.printArea} printPx={p.printPx} items={previewItems} visible={showingPreview} onState={setPState} />
+              <TemplatePreview ref={preview} tpl={tpl} data={D} image={productImage(p.images)} area={p.printArea} onTap={() => setEditing("")} />
             </div>
           )}
           {!showingPreview && (
           <div className="relative aspect-square overflow-hidden rounded-3xl bg-brand-50">
             <img src={images[typeof view === "number" ? view : 0]} alt={p.name} className="size-full object-cover" />
-            {!p.studio && textField && opts[textField.key] && (
+            {!tpl && textField && opts[textField.key] && (
               <div className="pointer-events-none absolute inset-x-0 bottom-[12%] text-center">
                 <span
                   className="inline-block rounded-xl bg-white/70 px-4 py-1 text-3xl backdrop-blur sm:text-5xl"
@@ -304,7 +347,7 @@ export default function ProductPage({ loaderData, actionData }: Route.ComponentP
         </div>
 
         {/* Info */}
-        <div>
+        <div className="min-w-0">
           <h1 className="font-display text-2xl font-extrabold leading-tight sm:text-3xl">{p.name}</h1>
           <div className="mt-2 flex flex-wrap items-center gap-3 text-sm text-black/50">
             {p.ratingCount > 0 && <a href="#reviews" className="flex items-center gap-1"><Stars value={p.rating} /> {p.rating} ({p.ratingCount} đánh giá)</a>}
@@ -323,23 +366,37 @@ export default function ProductPage({ loaderData, actionData }: Route.ComponentP
           </div>
           {p.short && <p className="mt-4 text-black/70">{p.short}</p>}
 
-          <Form method="post" onSubmit={onSubmit} className={cn("mt-6 grid gap-4", dock && "max-sm:[&_input]:scroll-mt-[calc(var(--header-h)+min(34vh,280px)+1rem)] max-sm:[&_textarea]:scroll-mt-[calc(var(--header-h)+min(34vh,280px)+1rem)]")}>
-            {p.personalization.length > 0 && (
-              <div ref={panelRef} onFocusCapture={() => setTouched(true)} onPointerDownCapture={() => setTouched(true)} className="grid gap-4 rounded-3xl bg-sky-50 p-4 ring-1 ring-sky-100 sm:p-5">
+          <Form ref={formRef} method="post" onSubmit={onSubmit} className={cn("mt-6 grid grid-cols-[minmax(0,1fr)] gap-4", dock && "max-sm:[&_input]:scroll-mt-[calc(var(--header-h)+min(34vh,280px)+1rem)] max-sm:[&_textarea]:scroll-mt-[calc(var(--header-h)+min(34vh,280px)+1rem)]")}>
+            {(infoFields.length > 0 || (tpl && (inputLayers(tpl).length > 0 || tpl.options.length > 0))) && (
+              <div ref={panelRef} onFocusCapture={() => setTouched(true)} onPointerDownCapture={() => setTouched(true)} className="grid grid-cols-[minmax(0,1fr)] gap-4 rounded-3xl bg-sky-50 p-4 ring-1 ring-sky-100 sm:p-5">
                 <div className="flex items-start gap-3">
                   <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-white text-brand-500 shadow-sm"><Sparkles className="size-4" /></span>
                   <div>
                     <h2 className="font-display text-base font-extrabold">Cá nhân hoá món quà</h2>
-                    {p.studio && p.personalization.some((f) => !f.noPreview && (f.type === "image" || f.type === "text" || f.type === "sticker")) ? (
-                      <p className="flex items-center gap-1.5 text-xs text-black/55"><Eye className="size-3.5 shrink-0" /> Nhập chữ hoặc tải ảnh — xem trước ngay trên sản phẩm.</p>
+                    {tpl ? (
+                      <p className="flex items-center gap-1.5 text-xs text-black/55"><Eye className="size-3.5 shrink-0" /> Tải ảnh, nhập chữ — xem trước ngay bên ảnh sản phẩm.</p>
                     ) : (
                       <p className="text-xs text-black/55">Điền thông tin để shop làm riêng cho bạn.</p>
                     )}
                   </div>
                 </div>
-                {p.personalization.map((f) => (
+                {draft && (
+                  <div className="rounded-2xl bg-white p-3 text-sm ring-1 ring-brand-200" role="dialog" aria-labelledby="draft-h">
+                    <b id="draft-h" className="block">Bạn có thiết kế đang làm dở</b>
+                    <p className="mt-0.5 text-xs text-black/55">Dùng lại ảnh và chữ lần trước bạn đã điền cho sản phẩm này?</p>
+                    <div className="mt-2 flex gap-2">
+                      <button type="button" className="btn-primary !px-3 !py-1.5 text-xs" onClick={() => { setData(() => draft); setDraft(null); setTouched(true); }}>Dùng lại thiết kế này</button>
+                      <button type="button" className="btn-outline !px-3 !py-1.5 text-xs" onClick={() => { try { localStorage.removeItem(draftKey); } catch { /* bỏ qua */ } setDraft(null); }}>Làm mới từ đầu</button>
+                    </div>
+                  </div>
+                )}
+                {tpl && <TemplateInputs tpl={tpl} data={D} setData={setData} errors={errors} onEdit={(id) => setEditing(id)} />}
+                {infoFields.map((f) => (
                   <FieldInput key={f.key} f={f} value={opts[f.key] || ""} error={errors?.[f.key]} onChange={(v) => setOpts((o) => ({ ...o, [f.key]: v }))} />
                 ))}
+                {tpl && inputLayers(tpl).length > 0 && (
+                  <button type="button" onClick={openBig} className="btn-outline w-full"><Eye className="size-4" /> Xem trước sản phẩm</button>
+                )}
               </div>
             )}
             <div className="flex items-center gap-3">
@@ -378,7 +435,7 @@ export default function ProductPage({ loaderData, actionData }: Route.ComponentP
                 <span className={wish.has(p.id) ? "text-brand-500" : ""}>{wish.has(p.id) ? "♥" : "♡"}</span>
               </button>
             </div>
-            {designErr && <p className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700">{designErr}</p>}
+            {designErr && <p className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">{designErr}</p>}
             {uploading && <p className="text-sm text-black/50">Đang lưu ảnh xem trước và tạo file in…</p>}
             {added && (
               <div className="flex items-center justify-between rounded-2xl bg-mint-100 px-4 py-3 text-sm text-mint-600">
@@ -387,6 +444,13 @@ export default function ProductPage({ loaderData, actionData }: Route.ComponentP
               </div>
             )}
           </Form>
+          {tpl && editing !== null && (
+            <PhotoEditor tpl={tpl} data={D} start={editing} onClose={() => setEditing(null)}
+              onSave={(ut) => { setD((d) => ({ ...d, ut: { ...d.ut, ...ut } })); setEditing(null); setView("preview"); }} />
+          )}
+          {tpl && bigPreview !== null && (
+            <PreviewModal src={bigPreview} busy={working} onClose={() => setBigPreview(null)} onAdd={() => send("cart")} />
+          )}
 
           <div className="mt-4 grid grid-cols-3 gap-2 text-center text-[11px] leading-snug text-black/65 sm:text-xs">
             {[

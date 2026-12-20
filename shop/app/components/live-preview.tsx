@@ -11,7 +11,7 @@ export type PreviewItem = {
   src?: string; // ảnh khách đã tải lên (/uploads/customer/...), dùng luôn để dựng file in
   font?: string;
   color?: string;
-  /** chữ: khung đặt chữ do admin chọn (tỉ lệ theo ảnh). Chữ nằm giữa khung, tự co cho vừa. */
+  /** khung đặt do admin chọn (tỉ lệ theo ảnh). Chữ nằm giữa khung, tự co cho vừa; ảnh phủ kín khung. Có khung = khách không kéo được. */
   box?: PrintArea;
 };
 export type PreviewState = { count: number; outside: number };
@@ -29,6 +29,7 @@ type Layer = PreviewItem & Pos;
 function defaultPos(it: PreviewItem, items: PreviewItem[], a: PrintArea): Pos {
   const hasImage = items.some((i) => i.type === "image");
   const cx = a.x + a.w / 2;
+  if (it.type === "image" && it.box) return { x: it.box.x + it.box.w / 2, y: it.box.y + it.box.h / 2, scale: it.box.w, rotate: 0, base: it.src };
   if (it.type === "image") return { x: cx, y: a.y + a.h / 2, scale: a.w * 0.96, rotate: 0, base: it.src };
   if (it.type === "emoji") {
     const n = items.filter((i) => i.type === "emoji").findIndex((i) => i.key === it.key);
@@ -101,6 +102,7 @@ export function LivePreview({
       const maxW = area.w * W * 0.96, maxH = area.h * W * 0.96;
       const fix: Record<string, number> = {};
       for (const l of layers) {
+        if (l.type === "image" && l.box) continue; // ảnh trong khung: đã cắt gọn theo khung
         const el = box.querySelector<HTMLElement>(`[data-layer="${l.key}"]`);
         if (!el || !el.offsetWidth) continue;
         // chữ đứng yên ở vị trí đặt sẵn → chỉ được cao tối đa phần vùng in quanh tâm của nó
@@ -125,7 +127,7 @@ export function LivePreview({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [layout, visible, area.x, area.y, area.w, area.h]);
 
-  const movable = (l: Layer) => l.type !== "text";
+  const movable = (l: Layer) => l.type !== "text" && !(l.type === "image" && l.box);
   const anyMovable = layers.some(movable);
   const onPointerDown = (e: React.PointerEvent, key: string) => {
     if (!movable(layers.find((x) => x.key === key)!)) return;
@@ -167,7 +169,14 @@ export function LivePreview({
       ctx.save();
       ctx.translate((l.x - ox) * k, (l.y - oy) * k);
       ctx.rotate((l.rotate * Math.PI) / 180);
-      if (l.type === "image" && l.src) {
+      if (l.type === "image" && l.src && l.box) {
+        // phủ kín khung, cắt phần thừa ở giữa (giống object-cover)
+        const img = await load(l.src);
+        const bw = l.box.w * k, bh = l.box.h * k;
+        const s = Math.max(bw / img.width, bh / img.height);
+        const sw = bw / s, sh = bh / s;
+        ctx.drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, -bw / 2, -bh / 2, bw, bh);
+      } else if (l.type === "image" && l.src) {
         const img = await load(l.src);
         const w = l.scale * k;
         const h = (img.height / img.width) * w;
@@ -285,7 +294,11 @@ export function LivePreview({
               paintOrder: "stroke fill",
             }}
           >
-            {l.type === "image" ? <img src={l.src} alt="" draggable={false} className="block" style={{ width: `${l.scale * 100}cqw` }} /> : l.text}
+            {l.type === "image" && l.box ? (
+              <img src={l.src} alt="" draggable={false} className="block object-cover" style={{ width: `${l.box.w * 100}cqw`, height: `${l.box.h * 100}cqw` }} />
+            ) : l.type === "image" ? (
+              <img src={l.src} alt="" draggable={false} className="block" style={{ width: `${l.scale * 100}cqw` }} />
+            ) : l.text}
           </div>
         ))}
         <span className="pointer-events-none absolute left-3 top-3 rounded-full bg-white/85 px-2.5 py-1 text-[11px] font-semibold text-brand-600 shadow-sm">Xem trước của bạn</span>
@@ -313,7 +326,7 @@ export function LivePreview({
         <button type="button" onClick={reset} className="flex items-center gap-1 underline hover:text-brand-600"><RotateCcw className="size-3.5" /> Đặt lại</button>
       </div>
       ) : (
-        <p className="min-h-9 py-2 text-xs text-black/50">Chữ được đặt sẵn đúng vị trí in — bạn chỉ cần điền nội dung.</p>
+        <p className="min-h-9 py-2 text-xs text-black/50">Chữ và ảnh được đặt sẵn đúng vị trí in — bạn chỉ cần điền nội dung, tải ảnh.</p>
       )}
       {outside.length > 0 && (
         <p className="flex gap-2 rounded-xl bg-red-50 p-2.5 text-xs text-red-700">

@@ -131,7 +131,7 @@ export default function ProductPage({ loaderData, actionData }: Route.ComponentP
     for (const f of p.personalization) {
       const v = (opts[f.key] || "").trim();
       if (!v || f.noPreview) continue;
-      if (f.type === "image") out.push({ key: f.key, type: "image", src: v });
+      if (f.type === "image") out.push({ key: f.key, type: "image", src: v, box: f.textBox });
       else if (f.type === "sticker") out.push({ key: f.key, type: "emoji", text: v });
       else if (f.type === "text") {
         out.push({

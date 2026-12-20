@@ -104,6 +104,11 @@ function migrate(db: DatabaseSync) {
     name TEXT NOT NULL, phone TEXT NOT NULL, province TEXT NOT NULL, ward TEXT NOT NULL,
     address TEXT NOT NULL, is_default INTEGER DEFAULT 0, created_at TEXT DEFAULT (datetime('now')));
   CREATE INDEX IF NOT EXISTS idx_addresses_customer ON addresses(customer_id);
+  CREATE TABLE IF NOT EXISTS ai_jobs (
+    token TEXT PRIMARY KEY, product_id INTEGER, layer_id TEXT NOT NULL, src TEXT NOT NULL, style TEXT DEFAULT '',
+    prompt TEXT DEFAULT '', ext TEXT DEFAULT 'png', ip TEXT DEFAULT '', customer_id INTEGER, day TEXT NOT NULL,
+    cached INTEGER DEFAULT 0, created_at TEXT DEFAULT (datetime('now')));
+  CREATE INDEX IF NOT EXISTS idx_ai_jobs_day ON ai_jobs(day, ip);
   CREATE TABLE IF NOT EXISTS mcp_log (
     id INTEGER PRIMARY KEY, tool TEXT NOT NULL, args TEXT DEFAULT '', ok INTEGER DEFAULT 1,
     result TEXT DEFAULT '', ms INTEGER DEFAULT 0, created_at TEXT DEFAULT (datetime('now')));
@@ -130,6 +135,8 @@ function migrate(db: DatabaseSync) {
     print_size: "TEXT DEFAULT ''",
     assets: "TEXT DEFAULT '[]'",
     layers: "TEXT DEFAULT '[]'",
+    ai_tokens: "TEXT DEFAULT '[]'",
+    ai_final: "INTEGER DEFAULT 0",
   });
   addColumns(db, "customers", {
     email: "TEXT DEFAULT ''",

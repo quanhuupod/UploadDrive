@@ -1,6 +1,6 @@
 import { data } from "react-router";
 import type { Route } from "./+types/api.design";
-import { run } from "~/lib/db.server";
+import { get, run } from "~/lib/db.server";
 import { saveDataUrl, saveImage } from "~/lib/upload.server";
 
 const MB = 1024 * 1024;
@@ -38,12 +38,15 @@ export async function action({ request }: Route.ActionArgs) {
     }
     const assets: string[] = [...assetUrls];
     for (const f of assetFiles.slice(0, MAX_ASSETS)) assets.push(await saveImage(f, "originals", 20 * MB));
-    const layers = JSON.stringify(layerList).slice(0, 20000);
+    const layersJson = JSON.stringify(layerList);
+    const layers = layersJson.length <= 80000 ? layersJson : "[]";
+    // ảnh AI khách đã vẽ (chỉ nhận mã có thật trong ai_jobs) — file in tạm dùng ảnh xem thử, admin dựng lại bằng ảnh gốc
+    const aiTokens = [...new Set(form.getAll("aiToken").map(String))].filter((t) => /^[a-f0-9]{32}$/.test(t) && get("SELECT 1 FROM ai_jobs WHERE token = ?", t)).slice(0, 6);
 
     // public = 0 (riêng tư), 2 (chờ duyệt), 1 (đã duyệt)
     run(
-      "INSERT INTO designs (product_id, name, image, public, print_image, print_size, assets, layers) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-      productId, name, url, share ? 2 : 0, printUrl, printSize, JSON.stringify(assets), layers,
+      "INSERT INTO designs (product_id, name, image, public, print_image, print_size, assets, layers, ai_tokens) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+      productId, name, url, share ? 2 : 0, printUrl, printSize, JSON.stringify(assets), layers, JSON.stringify(aiTokens),
     );
     return { url };
   } catch (e) {

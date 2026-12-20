@@ -15,8 +15,8 @@ const SHAPE_NAME: Record<TplShape, string> = { rect: "Chữ nhật", rounded: "B
 export function emptyTemplate(area: Area): Template {
   const w = 80;
   return {
-    size: { w, h: r2((w * area.h) / area.w), bleed: 2 }, shape: "rect", bg: "#FFFFFF", options: [],
-    layers: [{ id: "photo", type: "photo", name: "Ảnh của khách", label: "Ảnh của bạn", req: true, shape: "rect", fit: "cover", x: 0, y: 0, w: 100, h: 100 }],
+    size: { w, h: r2((w * area.h) / area.w), bleed: 2 }, shape: "rect", bg: "#FFFFFF", options: [], styles: [],
+    layers: [{ id: "photo", type: "photo", name: "Ảnh của khách", label: "Ảnh của bạn", req: true, shape: "rect", fit: "cover", ai: false, x: 0, y: 0, w: 100, h: 100 }],
   };
 }
 
@@ -24,9 +24,10 @@ export function emptyTemplate(area: Area): Template {
  * Trình tạo mẫu in nhiều lớp (giống trình tạo mẫu của AI Photo Preview): khung in có kích thước thật,
  * các lớp xếp chồng (lớp trên cùng nằm trên), kéo để dời, kéo ô vuông góc phải dưới để đổi cỡ. Lưu JSON vào ô ẩn "template".
  */
-export function TemplateBuilder({ initial, image, area }: { initial: Template; image: string; area: Area }) {
-  const [tpl, setTpl] = useState<Template>(initial);
-  const [sel, setSel] = useState<string | null>(initial.layers.at(-1)?.id ?? null);
+export function TemplateBuilder({ tpl, setTpl, image, area, aiOn }: {
+  tpl: Template; setTpl: React.Dispatch<React.SetStateAction<Template>>; image: string; area: Area; aiOn: boolean;
+}) {
+  const [sel, setSel] = useState<string | null>(tpl.layers.at(-1)?.id ?? null);
   const [testPhoto, setTestPhoto] = useState("");
   const [testO, setTestO] = useState<Record<string, string>>({});
   const cv = useRef<HTMLCanvasElement>(null);
@@ -43,8 +44,10 @@ export function TemplateBuilder({ initial, image, area }: { initial: Template; i
   useEffect(() => {
     let alive = true;
     const t = setTimeout(async () => {
-      const clean = sanitizeTemplate(tpl);
-      if (!clean || !cv.current) return;
+      const raw = sanitizeTemplate(tpl);
+      if (!raw || !cv.current) return;
+      // ảnh thử hiện cả trong ô AI (bản thật là ảnh AI vẽ lại)
+      const clean = { ...raw, layers: raw.layers.map((l) => (l.type === "photo" ? { ...l, ai: false } : l)) };
       const d = withDefaults(clean, { ...emptyData(), o: testO, u: testPhoto ? Object.fromEntries(clean.layers.filter((l) => l.type === "photo").map((l) => [l.id, testPhoto])) : {} });
       const assets = await prepareAssets(clean, d);
       const { W, H, B } = flatSize(clean, 900);
@@ -91,7 +94,7 @@ export function TemplateBuilder({ initial, image, area }: { initial: Template; i
     const id = uid(type[0]);
     const base = { id, name: TYPE_NAME[type] };
     const l: TplLayer =
-      type === "photo" ? { ...base, type, label: "Ảnh của bạn", req: true, shape: "rect", fit: "cover", x: 10, y: 10, w: 80, h: 60 }
+      type === "photo" ? { ...base, type, label: "Ảnh của bạn", req: true, shape: "rect", fit: "cover", ai: false, x: 10, y: 10, w: 80, h: 60 }
       : type === "text" ? { ...base, type, label: "Tên / lời chúc", def: "", max: 30, req: false, font: "Pacifico", color: "#2E3A59", stroke: "#FFFFFF", sw: 8, size: 12, align: "center", curve: 0, pick: false, fonts: [], x: 8, y: 76, w: 84, h: 16 }
       : type === "sticker" ? { ...base, type, label: "Chọn sticker", req: false, stickers: DEFAULT_STICKER_SET, x: 72, y: 6, w: 22, h: 22 }
       : { ...base, type, url: "", x: 0, y: 0, w: 100, h: 100 };
@@ -108,13 +111,11 @@ export function TemplateBuilder({ initial, image, area }: { initial: Template; i
 
   const areaRatio = area.w / area.h, tplRatio = tpl.size.w / tpl.size.h;
   const mismatch = Math.abs(areaRatio / tplRatio - 1) > 0.03;
-  const saved = JSON.stringify(sanitizeTemplate(tpl));
 
   return (
     <div className="card grid gap-4 p-4">
-      <input type="hidden" name="template" value={saved} />
       <div>
-        <span className="font-semibold">Mẫu in của sản phẩm</span>
+        <span className="font-semibold">Mẫu cá nhân hoá</span>
         <p className="text-xs text-black/50">
           Khung in có kích thước thật (mm) gồm nhiều lớp xếp chồng: ô ảnh khách tải lên (ảnh luôn bị cắt gọn trong ô), ô chữ (chữ tự co cho vừa ô),
           sticker, và ảnh/khung cố định. Khách chỉ điền nội dung, không kéo được lớp. File in xuất đúng khung này ở 300 dpi.
@@ -213,7 +214,7 @@ export function TemplateBuilder({ initial, image, area }: { initial: Template; i
               {!tpl.layers.length && <li className="text-xs text-black/40">Chưa có lớp nào.</li>}
             </ul>
           </div>
-          {L ? <LayerProps L={L} tpl={tpl} setL={setL} /> : <p className="text-xs text-black/45">Chọn một lớp để chỉnh.</p>}
+          {L ? <LayerProps L={L} tpl={tpl} setL={setL} aiOn={aiOn} /> : <p className="text-xs text-black/45">Chọn một lớp để chỉnh.</p>}
         </div>
       </div>
 
@@ -227,7 +228,7 @@ function F({ label, children, className }: { label: string; children: React.Reac
 }
 const inp = "input !px-2 !py-1.5 text-xs";
 
-function LayerProps({ L, tpl, setL }: { L: TplLayer; tpl: Template; setL: (p: Partial<TplLayer>) => void }) {
+function LayerProps({ L, tpl, setL, aiOn }: { L: TplLayer; tpl: Template; setL: (p: Partial<TplLayer>) => void; aiOn: boolean }) {
   const n = (k: string, v: string) => setL({ [k]: Number(v) || 0 } as Partial<TplLayer>);
   const [up, setUp] = useState(false);
   const [err, setErr] = useState("");
@@ -272,6 +273,11 @@ function LayerProps({ L, tpl, setL }: { L: TplLayer; tpl: Template; setL: (p: Pa
             <F label="Ảnh trong ô"><select value={L.fit} onChange={(e) => setL({ fit: e.target.value as "cover" | "contain" })} className={inp}><option value="cover">Phủ kín ô</option><option value="contain">Vừa khít (không cắt)</option></select></F>
           </div>
           <label className="flex items-center gap-1.5 text-xs"><input type="checkbox" checked={L.req} onChange={(e) => setL({ req: e.target.checked })} className="accent-brand-500" /> Bắt buộc tải ảnh</label>
+          <label className="flex items-start gap-1.5 rounded-lg bg-sky-50 p-2 text-xs ring-1 ring-sky-100">
+            <input type="checkbox" checked={L.ai} onChange={(e) => setL({ ai: e.target.checked })} className="mt-0.5 accent-brand-500" />
+            <span><b>AI vẽ lại ảnh này</b> — khách bấm "Vẽ bằng AI", AI vẽ lại theo kiểu vẽ đã chọn, ảnh vẽ xong đặt vào ô. Khách phải tạo ảnh xem thử trước khi thêm vào giỏ.
+              {!aiOn && <span className="mt-1 block text-amber-700">Shop chưa cấu hình AI (AI_PROVIDER trong .env) — ô này tạm dùng như ô ảnh thường.</span>}</span>
+          </label>
         </>
       )}
       {L.type === "text" && (
@@ -349,15 +355,19 @@ const slug = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").r
 
 /** Tuỳ chọn cho khách (VD: Số người, Màu nền) — lớp có thể chỉ hiện với một số lựa chọn. */
 function OptionsEditor({ options, onChange }: { options: TplOption[]; onChange: (o: TplOption[]) => void }) {
-  const [text, setText] = useState<Record<string, string>>(() => Object.fromEntries(options.map((o) => [o.id, o.values.map((v) => v.label).join("\n")])));
+  const fmt = (o: TplOption) => o.values.map((v) => v.label + (v.prompt ? ` | ${v.prompt}` : "")).join("\n");
+  const [text, setText] = useState<Record<string, string>>(() => Object.fromEntries(options.map((o) => [o.id, fmt(o)])));
   const parse = (raw: string) => {
     const seen = new Set<string>();
-    return raw.split("\n").map((x) => x.trim()).filter(Boolean).map((label) => {
-      let v = slug(label), k = 2;
-      while (seen.has(v)) v = `${slug(label)}-${k++}`;
+    return raw.split("\n").map((x) => x.trim()).filter(Boolean).map((line) => {
+      const [label, ...rest] = line.split("|");
+      const name = label.trim() || "Lựa chọn";
+      let v = slug(name), k = 2;
+      while (seen.has(v)) v = `${slug(name)}-${k++}`;
       seen.add(v);
-      return { v, label };
-    });
+      const prompt = rest.join("|").trim();
+      return prompt ? { v, label: name, prompt } : { v, label: name };
+    }).slice(0, 30);
   };
   const upd = (i: number, patch: Partial<TplOption>) => onChange(options.map((o, k) => (k === i ? { ...o, ...patch } : o)));
   return (
@@ -365,7 +375,7 @@ function OptionsEditor({ options, onChange }: { options: TplOption[]; onChange: 
       <div className="flex items-center justify-between gap-2">
         <div>
           <span className="text-sm font-semibold">Tuỳ chọn cho khách</span>
-          <p className="text-xs text-black/50">VD "Màu nền": mỗi dòng một lựa chọn. Lớp (chữ, ảnh khung…) có thể chỉ hiện khi khách chọn một số lựa chọn.</p>
+          <p className="text-xs text-black/50">VD "Số người" — mỗi dòng một lựa chọn, dạng <code>Nhãn | phần thêm vào prompt AI</code> (phần prompt có thể bỏ trống). Lớp có thể chỉ hiện khi khách chọn một số lựa chọn.</p>
         </div>
         <button type="button" className="btn-outline shrink-0 !px-3 !py-1 text-xs" onClick={() => {
           const id = uid("o");
@@ -377,8 +387,8 @@ function OptionsEditor({ options, onChange }: { options: TplOption[]; onChange: 
         <div key={o.id} className="grid gap-2 rounded-xl bg-black/[.03] p-3 sm:grid-cols-[1fr_130px_1.4fr_auto]">
           <F label="Tên tuỳ chọn"><input value={o.label} onChange={(e) => upd(i, { label: e.target.value })} className={inp} /></F>
           <F label="Kiểu"><select value={o.ui} onChange={(e) => upd(i, { ui: e.target.value as "select" })} className={inp}><option value="buttons">Nút bấm</option><option value="select">Danh sách</option></select></F>
-          <F label="Các lựa chọn (mỗi dòng một)">
-            <textarea rows={3} value={text[o.id] ?? o.values.map((v) => v.label).join("\n")} className={inp}
+          <F label="Các lựa chọn (mỗi dòng: Nhãn | prompt thêm)">
+            <textarea rows={3} value={text[o.id] ?? fmt(o)} className={inp}
               onChange={(e) => { const raw = e.target.value; setText((t) => ({ ...t, [o.id]: raw })); const values = parse(raw); if (values.length) upd(i, { values }); }} />
           </F>
           <button type="button" onClick={() => onChange(options.filter((_, k) => k !== i))} aria-label="Xoá tuỳ chọn" className="self-start p-1 text-red-600"><Trash2 className="size-4" /></button>

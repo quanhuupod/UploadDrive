@@ -630,12 +630,15 @@ export const getHomeSections = () => getSetting<HomeSection[]>("home_sections", 
 export type Design = { id: number; product_id: number | null; name: string; image: string; likes: number; public: number; created_at: string; product_slug?: string; product_name?: string; print_image?: string; print_size?: string; assets?: string };
 
 /** File để in của thiết kế Studio: file in nền trong suốt + ảnh gốc khách tải lên. */
-export type DesignFiles = { print: string; printSize: string; assets: string[] };
+export type DesignFiles = { id: number; print: string; printSize: string; assets: string[]; ai: string[]; aiFinal: boolean };
 export function designFilesFor(images: string[]): Record<string, DesignFiles> {
   const urls = [...new Set(images.filter(Boolean))];
   if (!urls.length) return {};
-  const rows = all<Design>(`SELECT image, print_image, print_size, assets FROM designs WHERE image IN (${urls.map(() => "?").join(",")})`, ...urls);
-  return Object.fromEntries(rows.map((r) => [r.image, { print: r.print_image || "", printSize: r.print_size || "", assets: json<string[]>(r.assets, []) }]));
+  const rows = all<Design & { ai_tokens?: string; ai_final?: number }>(`SELECT id, image, print_image, print_size, assets, ai_tokens, ai_final FROM designs WHERE image IN (${urls.map(() => "?").join(",")})`, ...urls);
+  return Object.fromEntries(rows.map((r) => [r.image, {
+    id: r.id, print: r.print_image || "", printSize: r.print_size || "", assets: json<string[]>(r.assets, []),
+    ai: json<string[]>(r.ai_tokens || "[]", []), aiFinal: !!r.ai_final,
+  }]));
 }
 export const listPublicDesigns = (limit = 24) =>
   all<Design>(

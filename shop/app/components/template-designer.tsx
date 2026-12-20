@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useImperativeHandle, useRef, useState, type Ref } from "react";
-import { ImagePlus, Loader2, Minus, MoveDown, MoveLeft, MoveRight, MoveUp, Plus, RotateCcw, RotateCw, SlidersHorizontal, X, ZoomIn, ZoomOut } from "lucide-react";
+import { ImagePlus, Loader2, Sparkles, Wand2, Minus, MoveDown, MoveLeft, MoveRight, MoveUp, Plus, RotateCcw, RotateCw, SlidersHorizontal, X, ZoomIn, ZoomOut } from "lucide-react";
 import { cn } from "~/lib/format";
 import {
-  clampT, fontInfo, fontOf, fontShort, inputLayers, printSizePx, T0, visibleLayer, withDefaults,
+  clampT, fontInfo, fontOf, fontShort, inputLayers, isToken, photoSrc, printSizePx, T0, visibleLayer, withDefaults,
   type DesignData, type PhotoT, type Template, type TplPhoto,
 } from "~/lib/template";
 import { boxOf, canvasBlob, composeMockup, drawTemplate, flatSize, loadFonts, loadImage, prepareAssets, type Area } from "~/lib/template-render";
@@ -70,7 +70,9 @@ export function TemplatePreview({ tpl, data, image, area, onTap, ref }: {
       fd.set("print", new File([await canvasBlob(pc)], "print.png", { type: "image/png" }));
       fd.set("printSize", `${W}x${H}`);
       for (const u of Object.values(full.u)) fd.append("assetUrl", u);
-      fd.set("layers", JSON.stringify([{ kind: "template", size: tpl.size, data: full }]));
+      for (const t of Object.values(full.a || {})) if (isToken(t)) fd.append("aiToken", t);
+      // lưu kèm mẫu lúc đặt để admin dựng lại file in bằng ảnh AI gốc
+      fd.set("layers", JSON.stringify([{ kind: "template", tpl, data: full }]));
       fd.set("productId", String(productId));
       const res = await fetch("/api/design", { method: "POST", body: fd });
       const json = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
@@ -79,7 +81,7 @@ export function TemplatePreview({ tpl, data, image, area, onTap, ref }: {
     },
   }));
 
-  const canEdit = inputLayers(tpl).some((l) => l.type === "photo" && data.u[l.id]);
+  const canEdit = inputLayers(tpl).some((l) => l.type === "photo" && photoSrc(l, data));
   return (
     <div className="relative">
       <canvas
@@ -100,10 +102,13 @@ export function TemplatePreview({ tpl, data, image, area, onTap, ref }: {
 }
 
 /** Các ô khách điền, theo mẫu: tuỳ chọn → ảnh → chữ (kèm chọn kiểu chữ) → sticker. */
-export function TemplateInputs({ tpl, data, setData, errors, onEdit, maxMb = 8 }: {
+export type AiInfo = { left: number; limit: number; productId: number };
+
+export function TemplateInputs({ tpl, data, setData, errors, onEdit, maxMb = 8, ai }: {
   tpl: Template; data: DesignData; setData: (fn: (d: DesignData) => DesignData) => void;
-  errors?: Record<string, string>; onEdit: (id: string) => void; maxMb?: number;
+  errors?: Record<string, string>; onEdit: (id: string) => void; maxMb?: number; ai?: AiInfo | null;
 }) {
+  const [left, setLeft] = useState(ai?.left ?? -1);
   const full = withDefaults(tpl, data);
   const ls = inputLayers(tpl).filter((l) => visibleLayer(l, full.o));
   const pickFonts = [...new Set(ls.flatMap((l) => (l.type === "text" && l.pick ? l.fonts : [])))];
@@ -131,12 +136,17 @@ export function TemplateInputs({ tpl, data, setData, errors, onEdit, maxMb = 8 }
       ))}
       {ls.filter((l): l is TplPhoto => l.type === "photo").map((l) => (
         <div key={l.id} data-tpl-field={l.id}>
-          <span className="label">{l.label}{req(l.req)}</span>
+          <span className="label">{l.label}{req(l.req || l.ai)}</span>
           <PhotoPicker
-            value={data.u[l.id] || ""} maxMb={maxMb}
-            onChange={(url) => setData((d) => ({ ...d, u: { ...d.u, [l.id]: url }, ut: { ...d.ut, [l.id]: T0() } }))}
+            value={data.u[l.id] || ""} maxMb={maxMb} canEdit={!!photoSrc(l, data)}
+            sub={l.ai ? `Ảnh rõ mặt, đủ sáng · tối đa ${maxMb}MB` : undefined}
+            // ảnh mới → phải vẽ AI lại
+            onChange={(url) => setData((d) => ({ ...d, u: { ...d.u, [l.id]: url }, ut: { ...d.ut, [l.id]: T0() }, a: { ...d.a, [l.id]: "" } }))}
             onEdit={() => onEdit(l.id)}
           />
+          {l.ai && ai && (
+            <AiDraw tpl={tpl} layer={l} data={data} setData={setData} productId={ai.productId} left={left} setLeft={setLeft} limit={ai.limit} />
+          )}
           {err(l.id)}
         </div>
       ))}
@@ -189,8 +199,70 @@ export function TemplateInputs({ tpl, data, setData, errors, onEdit, maxMb = 8 }
   );
 }
 
+/** Kiểu vẽ + nút "Vẽ bằng AI" (giống plugin): AI vẽ lại ảnh khách, trả ảnh xem thử có in mờ tên shop. */
+function AiDraw({ tpl, layer, data, setData, productId, left, setLeft, limit }: {
+  tpl: Template; layer: TplPhoto; data: DesignData; setData: (fn: (d: DesignData) => DesignData) => void;
+  productId: number; left: number; setLeft: (n: number) => void; limit: number;
+}) {
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState("");
+  const [secs, setSecs] = useState(0);
+  useEffect(() => {
+    if (!busy) return;
+    setSecs(0);
+    const t = setInterval(() => setSecs((x) => x + 1), 1000);
+    return () => clearInterval(t);
+  }, [busy]);
+  const src = data.u[layer.id] || "";
+  const done = isToken(data.a?.[layer.id]);
+  const st = data.st || 0;
+  const draw = async () => {
+    if (!src) { setMsg("Bạn chọn ảnh trước nhé."); return; }
+    setBusy(true);
+    setMsg("");
+    try {
+      const res = await fetch("/api/ai-photo", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ productId, layer: layer.id, src, data: { o: data.o, st } }),
+      });
+      const j = (await res.json().catch(() => ({}))) as { token?: string; error?: string; left?: number };
+      if (typeof j.left === "number") setLeft(j.left);
+      if (!res.ok || !j.token) throw new Error(j.error || "Chưa vẽ được ảnh, bạn thử lại sau ít phút nhé.");
+      setData((d) => ({ ...d, a: { ...d.a, [layer.id]: j.token! }, ut: { ...d.ut, [layer.id]: T0() } }));
+    } catch (e) {
+      setMsg((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <div className="mt-2 grid gap-2 rounded-2xl bg-white p-3 ring-1 ring-sky-100">
+      {tpl.styles.length > 1 && (
+        <div>
+          <span className="mb-1 block text-xs font-semibold text-black/60">Kiểu vẽ</span>
+          <div className="flex flex-wrap gap-1.5">
+            {tpl.styles.map((s, i) => (
+              <button type="button" key={s.name + i} aria-pressed={st === i} onClick={() => setData((d) => ({ ...d, st: i }))}
+                className={cn("rounded-full px-3 py-1.5 text-xs ring-1", st === i ? "bg-brand-500 font-semibold text-ink ring-brand-500" : "bg-white ring-black/10")}>{s.name}</button>
+            ))}
+          </div>
+        </div>
+      )}
+      <button type="button" onClick={draw} disabled={busy || !src || left === 0} className="btn-primary w-full">
+        {busy ? <Loader2 className="size-4 animate-spin" /> : done ? <Wand2 className="size-4" /> : <Sparkles className="size-4" />}
+        {busy ? "Đang vẽ…" : done ? "Vẽ lại bằng AI" : "Vẽ bằng AI"}
+      </button>
+      {busy && <p className="text-center text-xs text-black/55" aria-live="polite">Đang vẽ ảnh của bạn, khoảng 30–60 giây… ({secs}s)</p>}
+      {!busy && !src && <p className="text-xs text-black/50">Chọn ảnh ở trên rồi bấm "Vẽ bằng AI" — AI sẽ vẽ lại ảnh của bạn và đặt vào sản phẩm.</p>}
+      {!busy && done && <p className="text-xs text-mint-600">Đã vẽ xong — xem bên ảnh sản phẩm. Ảnh xem trước có in mờ tên shop, bản in thật không có.</p>}
+      {limit > 0 && left >= 0 && <p className="text-xs text-black/45">{left > 0 ? `Bạn còn ${left} lượt vẽ thử hôm nay.` : "Bạn đã dùng hết lượt vẽ thử hôm nay. Nhắn shop để được hỗ trợ thêm nhé!"}</p>}
+      {msg && <p className="text-xs text-red-600" role="alert">{msg}</p>}
+    </div>
+  );
+}
+
 /** Ô chọn ảnh dạng thẻ: ảnh nhỏ + trạng thái + nút "Chọn ảnh / Đổi ảnh", kèm "Chỉnh ảnh" khi đã có ảnh. */
-function PhotoPicker({ value, onChange, onEdit, maxMb }: { value: string; onChange: (url: string) => void; onEdit: () => void; maxMb: number }) {
+function PhotoPicker({ value, onChange, onEdit, maxMb, canEdit = true, sub }: { value: string; onChange: (url: string) => void; onEdit: () => void; maxMb: number; canEdit?: boolean; sub?: string }) {
   const ref = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -219,12 +291,12 @@ function PhotoPicker({ value, onChange, onEdit, maxMb }: { value: string; onChan
         </button>
         <div className="min-w-0 flex-1">
           <b className="block text-sm">{busy ? "Đang tải ảnh…" : value ? "Đã chọn ảnh" : "Chưa chọn ảnh"}</b>
-          <small className="block text-xs text-black/50">Ảnh rõ nét, đủ sáng · tối đa {maxMb}MB</small>
+          <small className="block text-xs text-black/50">{sub || `Ảnh rõ nét, đủ sáng · tối đa ${maxMb}MB`}</small>
         </div>
         <button type="button" onClick={() => ref.current?.click()} className="btn-outline shrink-0 !px-3 !py-1.5 text-xs" disabled={busy}>{value ? "Đổi ảnh" : "Chọn ảnh"}</button>
         <input ref={ref} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) pick(f); }} />
       </div>
-      {value && !busy && (
+      {value && !busy && canEdit && (
         <button type="button" onClick={onEdit} className="mt-2 flex items-center gap-1.5 text-xs font-bold text-brand-600 underline">
           <SlidersHorizontal className="size-3.5" /> Chỉnh ảnh (phóng to, dời, xoay trong khung in)
         </button>
@@ -239,7 +311,7 @@ export function PhotoEditor({ tpl, data, start, onSave, onClose }: {
   tpl: Template; data: DesignData; start: string; onSave: (ut: Record<string, PhotoT>) => void; onClose: () => void;
 }) {
   const full = withDefaults(tpl, data);
-  const slots = inputLayers(tpl).filter((l): l is TplPhoto => l.type === "photo" && !!data.u[l.id] && visibleLayer(l, full.o));
+  const slots = inputLayers(tpl).filter((l): l is TplPhoto => l.type === "photo" && !!photoSrc(l, data) && visibleLayer(l, full.o));
   const [active, setActive] = useState(slots.some((s) => s.id === start) ? start : slots[0]?.id);
   const [ut, setUt] = useState<Record<string, PhotoT>>(() => Object.fromEntries(slots.map((s) => [s.id, data.ut[s.id] || T0()])));
   const cv = useRef<HTMLCanvasElement>(null);

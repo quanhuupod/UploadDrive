@@ -37,6 +37,7 @@ export default [
   // API
   route("api/upload", "routes/api.upload.ts"),
   route("api/design", "routes/api.design.ts"),
+  route("api/ai-photo", "routes/api.ai-photo.ts"),
   route("api/design-like", "routes/api.design-like.ts"),
   route("api/order-status/:code", "routes/api.order-status.ts"),
   route("api/sepay-webhook", "routes/api.sepay-webhook.ts"),
@@ -50,6 +51,7 @@ export default [
   // Quản trị
   route("admin/login", "routes/admin/login.tsx"),
   route("admin/logout", "routes/admin/logout.tsx"),
+  route("admin/ai-art/:token", "routes/admin/ai-art.ts"),
   ...prefix("admin", [
     layout("routes/admin/layout.tsx", [
       index("routes/admin/dashboard.tsx"),
@@ -68,6 +70,7 @@ export default [
       route("stores", "routes/admin/stores.tsx"),
       route("reviews", "routes/admin/reviews.tsx"),
       route("designs", "routes/admin/designs.tsx"),
+      route("ai-print/:id", "routes/admin/ai-print.tsx"),
       route("customers", "routes/admin/customers.tsx"),
       route("mcp", "routes/admin/mcp.tsx"),
       route("settings", "routes/admin/settings.tsx"),

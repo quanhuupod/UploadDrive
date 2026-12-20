@@ -14,7 +14,11 @@ type Base = {
 /** Ảnh cố định của mẫu: nền, khung viền, hoạ tiết… */
 export type TplImage = Base & { type: "image"; url: string };
 /** Ô ảnh khách tải lên: ảnh bị cắt theo hình ô, khách chỉ chỉnh phóng to/dời/xoay trong ô */
-export type TplPhoto = Base & { type: "photo"; label: string; req: boolean; shape: TplShape; fit: "cover" | "contain" };
+export type TplPhoto = Base & {
+  type: "photo"; label: string; req: boolean; shape: TplShape; fit: "cover" | "contain";
+  /** true = khách bấm "Vẽ bằng AI": AI vẽ lại ảnh theo kiểu vẽ đã chọn, ảnh vẽ xong được đặt vào ô */
+  ai: boolean;
+};
 /** Ô chữ: khách chỉ nhập nội dung (và chọn font nếu mẫu cho phép); chữ tự co cho vừa ô */
 export type TplText = Base & {
   type: "text"; label: string; def: string; max: number; req: boolean;
@@ -24,13 +28,16 @@ export type TplText = Base & {
 /** Ô sticker: khách chọn 1 sticker trong danh sách, sticker nằm giữa ô và vừa ô */
 export type TplSticker = Base & { type: "sticker"; label: string; req: boolean; stickers: string[] };
 export type TplLayer = TplImage | TplPhoto | TplText | TplSticker;
-export type TplOption = { id: string; label: string; ui: "select" | "buttons"; values: { v: string; label: string }[] };
+export type TplOption = { id: string; label: string; ui: "select" | "buttons"; values: { v: string; label: string; prompt?: string }[] };
+/** Kiểu vẽ AI cho khách chọn (VD Chibi, Sơn dầu); trống = prompt mặc định của shop */
+export type TplStyle = { name: string; prompt: string };
 export type Template = {
   size: { w: number; h: number; bleed: number };
   shape: TplShape;
   /** màu nền, "" = trong suốt */
   bg: string;
   options: TplOption[];
+  styles: TplStyle[];
   layers: TplLayer[];
 };
 /** Chỉnh ảnh trong ô: z = phóng (1 = phủ kín ô), x/y = dời theo bề rộng/cao ô, r = góc xoay (độ) */
@@ -43,8 +50,21 @@ export type DesignData = {
   u: Record<string, string>; // ảnh (URL đã tải lên)
   s: Record<string, string>; // sticker
   ut: Record<string, PhotoT>; // chỉnh ảnh
+  a?: Record<string, string>; // ô ảnh AI: mã ảnh AI đã vẽ
+  st?: number; // kiểu vẽ AI đang chọn
 };
-export const emptyData = (): DesignData => ({ t: {}, f: {}, o: {}, u: {}, s: {}, ut: {} });
+export const emptyData = (): DesignData => ({ t: {}, f: {}, o: {}, u: {}, s: {}, ut: {}, a: {}, st: 0 });
+export const isToken = (v: unknown): v is string => typeof v === "string" && /^[a-f0-9]{32}$/.test(v);
+/** Ảnh xem thử (có watermark) của ảnh AI — ai cũng xem được; ảnh gốc giữ riêng ở server. */
+export const aiPreviewUrl = (token: string) => `/uploads/ai-preview/${token}.jpg`;
+/** Ảnh đặt vào ô: ô AI dùng ảnh AI đã vẽ (art(token)), ô thường dùng ảnh khách tải lên. */
+export function photoSrc(l: TplPhoto, d: DesignData, art: (token: string) => string = aiPreviewUrl) {
+  if (!l.ai) return d.u[l.id] || "";
+  const t = d.a?.[l.id];
+  return d.u[l.id] && isToken(t) ? art(t) : "";
+}
+export const aiKey = (id: string) => `${id}_ai`;
+export const STYLE_KEY = "_style";
 export const T0 = (): PhotoT => ({ z: 1, x: 0, y: 0, r: 0 });
 
 /* ---------------- Font (đều có đủ dấu tiếng Việt, tải từ Google Fonts) ---------------- */
@@ -94,8 +114,13 @@ export function sanitizeTemplate(raw: unknown): Template | null {
     shape: SHAPES.includes(t.shape) ? t.shape : "rect",
     bg: hex(t.bg, ""),
     options: [],
+    styles: [],
     layers: [],
   };
+  for (const st of (Array.isArray(t.styles) ? t.styles : []).slice(0, 12)) {
+    const name = str(st?.name, 40), prompt = String(st?.prompt ?? "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, 1500);
+    if (name && prompt) out.styles.push({ name, prompt });
+  }
   for (const [i, o] of (Array.isArray(t.options) ? t.options : []).slice(0, 10).entries()) {
     const values: TplOption["values"] = [];
     const seen = new Set<string>();
@@ -104,7 +129,8 @@ export function sanitizeTemplate(raw: unknown): Template | null {
       const vv = sid(v?.v, `v${j}`);
       if (!label || seen.has(vv)) continue;
       seen.add(vv);
-      values.push({ v: vv, label });
+      const prompt = String(v?.prompt ?? "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, 500);
+      values.push(prompt ? { v: vv, label, prompt } : { v: vv, label });
     }
     const label = str(o?.label, 60);
     if (!label || !values.length) continue;
@@ -130,7 +156,7 @@ export function sanitizeTemplate(raw: unknown): Template | null {
     } else if (l.type === "photo") {
       out.layers.push({
         ...base, type: "photo", label: str(l.label, 60) || "Ảnh của bạn", req: l.req !== false,
-        shape: SHAPES.includes(l.shape) ? l.shape : "rect", fit: l.fit === "contain" ? "contain" : "cover",
+        shape: SHAPES.includes(l.shape) ? l.shape : "rect", fit: l.fit === "contain" ? "contain" : "cover", ai: !!l.ai,
       });
     } else if (l.type === "sticker") {
       const stickers = (Array.isArray(l.stickers) ? l.stickers : []).map((s: unknown) => str(s, 16)).filter(Boolean).slice(0, 40);
@@ -169,8 +195,10 @@ export function templateLabels(t: Template | null): Record<string, string> {
   if (!t) return {};
   const m: Record<string, string> = {};
   for (const op of t.options) m[op.id] = op.label;
+  if (t.styles.length > 1) m[STYLE_KEY] = "Kiểu vẽ AI";
   for (const l of inputLayers(t)) {
     m[l.id] = l.label;
+    if (l.type === "photo" && l.ai) m[aiKey(l.id)] = `Ảnh AI (${l.label})`;
     if (l.type === "text" && l.pick) m[fontKey(l.id)] = `Kiểu chữ (${l.label})`;
   }
   return m;
@@ -185,13 +213,18 @@ export function optionLabels(p: { personalization: { key: string; label: string 
 export function designToOptions(t: Template, raw: DesignData): Record<string, string> {
   const d = withDefaults(t, raw);
   const out: Record<string, string> = {};
+  const st = t.styles[d.st || 0];
+  if (t.styles.length > 1 && st && inputLayers(t).some((l) => l.type === "photo" && l.ai && visibleLayer(l, d.o))) out[STYLE_KEY] = st.name;
   for (const op of t.options) {
     const v = op.values.find((x) => x.v === d.o[op.id]);
     if (v) out[op.id] = v.label;
   }
   for (const l of inputLayers(t)) {
     if (!visibleLayer(l, d.o)) continue;
-    if (l.type === "photo" && d.u[l.id]) out[l.id] = d.u[l.id];
+    if (l.type === "photo" && d.u[l.id]) {
+      out[l.id] = d.u[l.id];
+      if (l.ai && isToken(d.a?.[l.id])) out[aiKey(l.id)] = aiPreviewUrl(d.a![l.id]);
+    }
     if (l.type === "sticker" && d.s[l.id]) out[l.id] = d.s[l.id];
     if (l.type === "text") {
       const v = (d.t[l.id] || "").trim() || l.def;
@@ -208,6 +241,8 @@ export function validateDesign(t: Template, raw: unknown): { data: DesignData; e
   const pick = (v: unknown) => (v && typeof v === "object" ? (v as Record<string, unknown>) : {});
   const d: DesignData = emptyData();
   const errors: Record<string, string> = {};
+  const st = Number(r.st);
+  d.st = Number.isInteger(st) && st >= 0 && st < t.styles.length ? st : 0;
   for (const op of t.options) {
     const v = String(pick(r.o)[op.id] ?? "");
     if (op.values.some((x) => x.v === v)) d.o[op.id] = v;
@@ -228,6 +263,9 @@ export function validateDesign(t: Template, raw: unknown): { data: DesignData; e
         d.u[l.id] = v;
         const tt = pick(pick(r.ut)[l.id]);
         d.ut[l.id] = clampT({ z: Number(tt.z), x: Number(tt.x), y: Number(tt.y), r: Number(tt.r) });
+        const tok = pick(r.a)[l.id];
+        if (l.ai && isToken(tok)) d.a![l.id] = tok;
+        else if (l.ai && on) errors[l.id] = `Bạn bấm "Vẽ bằng AI" để tạo ảnh xem thử cho "${l.label}" trước nhé`;
       } else if (on && l.req) errors[l.id] = `Bạn tải ảnh cho "${l.label}" giúp shop nhé`;
     } else {
       const v = String(pick(r.s)[l.id] ?? "");
@@ -283,7 +321,7 @@ export function templateFromLegacy(fields: LegacyField[], area: { x: number; y: 
   const texts = vis.filter((f) => f.type === "text");
   const layers: any[] = vis.map((f, i) => {
     const b = rel(f.textBox);
-    if (f.type === "image") return { id: f.key, type: "photo", name: f.label, label: f.label, req: !!f.required, shape: "rect", fit: "cover", ...(b || { x: 0, y: 0, w: 100, h: 100 }) };
+    if (f.type === "image") return { id: f.key, type: "photo", name: f.label, label: f.label, req: !!f.required, shape: "rect", fit: "cover", ai: false, ...(b || { x: 0, y: 0, w: 100, h: 100 }) };
     if (f.type === "sticker") return { id: f.key, type: "sticker", name: f.label, label: f.label, req: !!f.required, stickers: f.options || [], ...(b || { x: 70, y: 6, w: 22, h: 22 }) };
     const n = texts.indexOf(f);
     const cy = hasImg ? 84 - (texts.length - 1 - n) * 16 : 50 + (n - (texts.length - 1) / 2) * 22;
@@ -293,5 +331,13 @@ export function templateFromLegacy(fields: LegacyField[], area: { x: number; y: 
       curve: 0, pick: fonts.length > 1, fonts, ...(b || { x: 6, y: cy - 8, w: 88, h: 16 }), _i: i,
     };
   });
-  return sanitizeTemplate({ size: { w: wmm, h: Math.round(wmm * (area.h / area.w) * 10) / 10, bleed: 0 }, shape: "rect", bg: "", options: [], layers });
+  return sanitizeTemplate({ size: { w: wmm, h: Math.round(wmm * (area.h / area.w) * 10) / 10, bleed: 0 }, shape: "rect", bg: "", options: [], styles: [], layers });
+}
+
+/** Prompt gửi AI = prompt của kiểu vẽ (hoặc mặc định) + phần thêm của các tuỳ chọn khách đã chọn. */
+export function aiPrompt(t: Template, d: DesignData, fallback: string) {
+  const full = withDefaults(t, d);
+  const base = t.styles[d.st || 0]?.prompt || fallback;
+  const extra = t.options.map((op) => op.values.find((v) => v.v === full.o[op.id])?.prompt || "").filter(Boolean);
+  return [base, ...extra].join(" ").trim();
 }

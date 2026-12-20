@@ -1,6 +1,6 @@
 // Vẽ mẫu nhiều lớp lên canvas — dùng chung cho trang sản phẩm (xem trước, file in) và trình tạo mẫu trong admin.
 // Chỉ chạy trên trình duyệt.
-import { fontInfo, fontOf, fontsHref, T0, visibleLayer, type DesignData, type PhotoT, type Template, type TplLayer, type TplPhoto, type TplShape, type TplText } from "./template";
+import { aiPreviewUrl, fontInfo, fontOf, fontsHref, photoSrc, T0, visibleLayer, type DesignData, type PhotoT, type Template, type TplLayer, type TplPhoto, type TplShape, type TplText } from "./template";
 
 const imgCache = new Map<string, Promise<HTMLImageElement | null>>();
 export function loadImage(url: string): Promise<HTMLImageElement | null> {
@@ -142,7 +142,7 @@ export function drawTemplate(ctx: CanvasRenderingContext2D, tpl: Template, d: De
         ctx.font = `700 ${Math.max(10, Math.min(b.w, b.h) * 0.11)}px Nunito, system-ui, sans-serif`;
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        ctx.fillText(L.label || "Ảnh của bạn", b.x + b.w / 2, b.y + b.h / 2, b.w * 0.9);
+        ctx.fillText(L.ai && d.u[L.id] ? "Bấm “Vẽ bằng AI”" : L.label || "Ảnh của bạn", b.x + b.w / 2, b.y + b.h / 2, b.w * 0.9);
       }
       ctx.restore();
     } else if (L.type === "sticker") {
@@ -164,15 +164,15 @@ export function drawTemplate(ctx: CanvasRenderingContext2D, tpl: Template, d: De
 }
 
 /** Tải hết ảnh lớp, ảnh khách và font cần dùng. */
-export async function prepareAssets(tpl: Template, d: DesignData): Promise<Assets> {
+export async function prepareAssets(tpl: Template, d: DesignData, art: (token: string) => string = aiPreviewUrl): Promise<Assets> {
   const fams = new Set<string>();
   for (const L of tpl.layers) if (L.type === "text") { fams.add(L.font); if (L.pick) L.fonts.forEach((f) => fams.add(f)); }
   const imgs = tpl.layers.filter((L): L is Extract<TplLayer, { type: "image" }> => L.type === "image");
-  const photos = tpl.layers.filter((L) => L.type === "photo" && d.u[L.id]);
+  const photos = tpl.layers.filter((L): L is TplPhoto => L.type === "photo" && !!photoSrc(L, d, art));
   const [, a, b] = await Promise.all([
     loadFonts([...fams]),
     Promise.all(imgs.map((L) => loadImage(L.url))),
-    Promise.all(photos.map((L) => loadImage(d.u[L.id]))),
+    Promise.all(photos.map((L) => loadImage(photoSrc(L, d, art)))),
   ]);
   return {
     images: Object.fromEntries(imgs.map((L, i) => [L.url, a[i]])),

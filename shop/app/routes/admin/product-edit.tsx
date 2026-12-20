@@ -8,7 +8,9 @@ import { requireAdmin } from "~/lib/session.server";
 import { ErrorMsg, Flash, ImagesField, PageHead, SaveBar } from "~/components/admin-ui";
 import { productImage, slugify } from "~/lib/format";
 import { clampPrintPx, DEFAULT_STICKERS, parsePrintArea, splitStickers, type PrintArea } from "~/lib/shared";
-import { isVisualField, sanitizeTemplate } from "~/lib/template";
+import { isVisualField, sanitizeTemplate, type Template } from "~/lib/template";
+import { aiConfig } from "~/lib/ai.server";
+import { cn } from "~/lib/format";
 import { emptyTemplate, TemplateBuilder } from "~/components/template-builder";
 
 export async function loader({ request, params }: Route.LoaderArgs) {
@@ -23,6 +25,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     occasions: listOccasions(),
     inCollections: product ? all<{ collection_id: number }>("SELECT collection_id FROM collection_products WHERE product_id = ?", product.id).map((r) => r.collection_id) : [],
     saved: new URL(request.url).searchParams.get("saved") === "1",
+    ai: (({ enabled, provider, limit, prompt }) => ({ enabled, provider, limit, prompt }))(aiConfig()),
   };
 }
 
@@ -82,68 +85,172 @@ export async function action({ request, params }: Route.ActionArgs) {
   throw redirect(`/admin/products/${newId}?saved=1`);
 }
 
+type Tab = "general" | "custom" | "info";
+
+/** Trang thêm / sửa sản phẩm, bố cục theo plugin AI Photo Preview (WooCommerce):
+ *  cột chính = tên, mô tả, hộp "Dữ liệu sản phẩm" (tab Chung / Cá nhân hoá & AI / Thông tin thêm) và khối "Mẫu cá nhân hoá";
+ *  cột bên = Đăng, Danh mục, Thẻ & dịp, Ảnh sản phẩm. */
 export default function ProductEdit({ loaderData: d, actionData }: Route.ComponentProps) {
   const p = d.product;
   const [area, setArea] = useState<PrintArea>(parsePrintArea(p?.printArea));
   const [studio, setStudio] = useState(p ? p.studio : false);
+  const [tpl, setTpl] = useState<Template>(() => p?.template || emptyTemplate(parsePrintArea(p?.printArea)));
+  const [tab, setTab] = useState<Tab>(p?.studio ? "custom" : "general");
   const image = productImage(p?.images || []);
+  const tabs: [Tab, string][] = [["general", "Chung"], ["custom", "Cá nhân hoá & AI"], ["info", "Thông tin thêm"]];
   return (
     <>
-      <PageHead title={p ? `Sửa: ${p.name}` : "Thêm sản phẩm"}>
+      <PageHead title={p ? `Sửa sản phẩm: ${p.name}` : "Thêm sản phẩm mới"}>
         {p && <a href={`/p/${p.slug}`} target="_blank" rel="noreferrer" className="btn-ghost ring-1 ring-black/10">Xem trên shop</a>}
       </PageHead>
       <Flash msg={d.saved ? "Đã lưu sản phẩm" : null} />
       <ErrorMsg msg={actionData?.error} />
-      <Form method="post" key={p?.id ?? "new"} className="grid gap-4 lg:grid-cols-[1fr_320px]">
-        <div className="grid gap-4">
+      <Form method="post" key={p?.id ?? "new"} className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
+        {studio && <input type="hidden" name="template" value={JSON.stringify(sanitizeTemplate(tpl))} />}
+        <div className="grid min-w-0 content-start gap-4">
+          {/* Tên & mô tả */}
           <div className="card grid gap-3 p-4">
-            <label><span className="label">Tên sản phẩm *</span><input name="name" defaultValue={p?.name} className="input" required /></label>
-            <label><span className="label">Đường dẫn (để trống sẽ tự tạo)</span><input name="slug" defaultValue={p?.slug} className="input" /></label>
-            <label><span className="label">Mô tả ngắn</span><textarea name="short" defaultValue={p?.short} rows={2} className="input" /></label>
-            <label><span className="label">Mô tả chi tiết (HTML: &lt;p&gt;, &lt;ul&gt;, &lt;img&gt;...)</span><textarea name="description" defaultValue={p?.description} rows={8} className="input font-mono text-xs" /></label>
+            <input name="name" defaultValue={p?.name} placeholder="Tên sản phẩm *" aria-label="Tên sản phẩm" className="input !py-3 font-display !text-lg font-bold" required />
+            <label><span className="label">Đường dẫn <span className="font-normal text-black/45">(để trống sẽ tự tạo)</span></span>
+              <div className="flex items-center rounded-xl border border-line bg-black/[.02] pl-3 text-sm text-black/45">/p/<input name="slug" defaultValue={p?.slug} className="w-full bg-transparent px-1 py-2.5 text-ink outline-none" /></div>
+            </label>
+            <label><span className="label">Mô tả chi tiết <span className="font-normal text-black/45">(HTML: &lt;p&gt;, &lt;ul&gt;, &lt;img&gt;…)</span></span><textarea name="description" defaultValue={p?.description} rows={8} className="input font-mono text-xs" /></label>
           </div>
-          <div className="card p-4">
-            <span className="label">Ảnh sản phẩm (ảnh đầu tiên là ảnh chính)</span>
-            <ImagesField name="images" defaultValue={p?.images} />
+
+          {/* Dữ liệu sản phẩm */}
+          <div className="card overflow-hidden">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-line px-4 py-3">
+              <span className="font-semibold">Dữ liệu sản phẩm</span>
+              <span className="text-xs text-black/45">— Sản phẩm đơn giản</span>
+            </div>
+            <div className="grid sm:grid-cols-[170px_minmax(0,1fr)]">
+              <nav className="flex gap-1 overflow-x-auto border-b border-line bg-black/[.02] p-2 sm:flex-col sm:border-b-0 sm:border-r" aria-label="Dữ liệu sản phẩm">
+                {tabs.map(([k, l]) => (
+                  <button type="button" key={k} onClick={() => setTab(k)} aria-pressed={tab === k}
+                    className={cn("shrink-0 rounded-lg px-3 py-2 text-left text-sm", tab === k ? "bg-white font-semibold text-brand-600 shadow-sm ring-1 ring-line" : "text-black/60 hover:bg-white/70")}>{l}</button>
+                ))}
+              </nav>
+              <div className="min-w-0 p-4">
+                <div className={cn("grid gap-3", tab !== "general" && "hidden")}>
+                  <Row label="Giá bán thường (đ) *"><input name="price" type="number" min={0} defaultValue={p?.price} className="input" required /></Row>
+                  <Row label="Giá gốc gạch ngang (đ)"><input name="compare_price" type="number" min={0} defaultValue={p?.comparePrice || ""} className="input" /></Row>
+                  <Row label="Mô tả ngắn"><textarea name="short" defaultValue={p?.short} rows={2} className="input" /></Row>
+                </div>
+                <div className={cn("grid gap-4", tab !== "custom" && "hidden")}>
+                  <Row label="Bật cá nhân hoá">
+                    <label className="flex items-start gap-2 text-sm">
+                      <input type="checkbox" name="studio" checked={studio} onChange={(e) => setStudio(e.target.checked)} className="mt-1 accent-brand-500" />
+                      <span>Khách tải ảnh, nhập chữ theo mẫu in và xem trước ngay trên ảnh sản phẩm. Ô ảnh bật "AI vẽ lại" bắt khách tạo ảnh xem thử trước khi thêm vào giỏ.</span>
+                    </label>
+                  </Row>
+                  {studio && (
+                    <>
+                      <Row label="AI vẽ ảnh">
+                        {d.ai.enabled ? (
+                          <p className="rounded-xl bg-mint-100 px-3 py-2 text-xs text-mint-600">Đang bật · {d.ai.provider === "mock" ? "chế độ thử (không gọi AI)" : d.ai.provider} · {d.ai.limit ? `${d.ai.limit} lượt vẽ thử / khách / ngày` : "không giới hạn lượt"}</p>
+                        ) : (
+                          <p className="rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-800">Chưa bật. Đặt <code>AI_PROVIDER</code> và <code>AI_API_KEY</code> trong file .env của server (xem .env.example) rồi khởi động lại.</p>
+                        )}
+                      </Row>
+                      <Row label="Kiểu vẽ & prompt">
+                        <StylesField tpl={tpl} setTpl={setTpl} defaultPrompt={d.ai.prompt} />
+                      </Row>
+                      <Row label="Mockup xem trước">
+                        <PrintAreaEditor image={image} a={area} setA={setArea} />
+                      </Row>
+                    </>
+                  )}
+                </div>
+                <div className={cn(tab !== "info" && "hidden")}>
+                  <PersonalizationEditor key={studio ? "info" : "all"} infoOnly={studio} initial={(p?.personalization || []).filter((x) => !studio || !isVisualField(x))} />
+                </div>
+              </div>
+            </div>
           </div>
-          {studio && <TemplateBuilder initial={p?.template || emptyTemplate(area)} image={image} area={area} />}
-          <PersonalizationEditor key={studio ? "info" : "all"} infoOnly={studio} initial={(p?.personalization || []).filter((x) => !studio || !isVisualField(x))} />
-        </div>
-        <div className="grid h-fit gap-4">
-          <div className="card grid gap-3 p-4">
-            <label><span className="label">Giá bán *</span><input name="price" type="number" min={0} defaultValue={p?.price} className="input" required /></label>
-            <label><span className="label">Giá gốc (gạch ngang)</span><input name="compare_price" type="number" min={0} defaultValue={p?.comparePrice || ""} className="input" /></label>
-            <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="active" defaultChecked={p ? p.active : true} className="accent-brand-500" /> Đang bán</label>
-            <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="featured" defaultChecked={p?.featured} className="accent-brand-500" /> Nổi bật</label>
-            <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="studio" checked={studio} onChange={(e) => setStudio(e.target.checked)} className="accent-brand-500" /> Khách tự thiết kế theo mẫu in (xem trước + file in)</label>
-          </div>
-          {studio && <PrintAreaEditor image={image} a={area} setA={setArea} />}
           {!studio && (["x", "y", "w", "h"] as const).map((k) => <input key={k} type="hidden" name={`print_${k}`} value={Math.round(area[k] * 1000) / 10} />)}
           <input type="hidden" name="print_px" value={clampPrintPx(p?.printPx)} />
-          <div className="card grid gap-3 p-4">
-            <label><span className="label">Danh mục</span>
-              <select name="category_id" defaultValue={p?.categoryId ?? ""} className="input">
-                <option value="">— Không —</option>
-                {d.categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-              </select>
-            </label>
-            <label><span className="label">Tag (cách nhau dấu phẩy)</span><input name="tags" defaultValue={p?.tags.join(", ")} placeholder="nguoi-yeu, ban-be, photobooth" className="input" /></label>
-            <p className="text-xs text-black/50">Tag người nhận dùng cho trang Gợi ý quà: nguoi-yeu, ban-be, bo-me, dong-nghiep, thay-co, be-yeu.</p>
-            <fieldset><span className="label">Dịp tặng</span>
-              <div className="grid grid-cols-2 gap-1 text-sm">
-                {d.occasions.map((o) => <label key={o.id} className="flex items-center gap-1.5"><input type="checkbox" name="occasions" value={o.slug} defaultChecked={p?.occasions.includes(o.slug)} className="accent-brand-500" />{o.name}</label>)}
-              </div>
-            </fieldset>
-            <fieldset><span className="label">Bộ sưu tập</span>
-              <div className="grid gap-1 text-sm">
-                {d.collections.map((c) => <label key={c.id} className="flex items-center gap-1.5"><input type="checkbox" name="collections" value={c.id} defaultChecked={d.inCollections.includes(c.id)} className="accent-brand-500" />{c.name}</label>)}
-              </div>
-            </fieldset>
+
+          {/* Mẫu cá nhân hoá */}
+          {studio && <TemplateBuilder tpl={tpl} setTpl={setTpl} image={image} area={area} aiOn={d.ai.enabled} />}
+        </div>
+
+        {/* Cột bên */}
+        <div className="grid h-fit gap-4 lg:sticky lg:top-4">
+          <div className="card overflow-hidden">
+            <div className="border-b border-line px-4 py-3 font-semibold">Đăng</div>
+            <div className="grid gap-2 p-4 text-sm">
+              <label className="flex items-center gap-2"><input type="checkbox" name="active" defaultChecked={p ? p.active : true} className="accent-brand-500" /> Đang bán (hiện trên shop)</label>
+              <label className="flex items-center gap-2"><input type="checkbox" name="featured" defaultChecked={p?.featured} className="accent-brand-500" /> Sản phẩm nổi bật</label>
+              {p && <p className="text-xs text-black/45">Đã bán {p.sold} · {p.ratingCount} đánh giá</p>}
+            </div>
+            <div className="flex items-center justify-between gap-2 border-t border-line bg-black/[.02] px-4 py-3">
+              {p ? <a href={`/p/${p.slug}`} target="_blank" rel="noreferrer" className="text-xs text-brand-600 underline">Xem trước</a> : <span />}
+              <button className="btn-primary !py-2">{p ? "Cập nhật" : "Đăng sản phẩm"}</button>
+            </div>
           </div>
-          <SaveBar label="Lưu sản phẩm" />
+          <SideBox title="Danh mục sản phẩm">
+            <select name="category_id" defaultValue={p?.categoryId ?? ""} className="input">
+              <option value="">— Không —</option>
+              {d.categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+            </select>
+            <span className="mt-2 block text-xs font-semibold text-black/60">Bộ sưu tập</span>
+            <div className="mt-1 grid max-h-40 gap-1 overflow-y-auto text-sm">
+              {d.collections.map((c) => <label key={c.id} className="flex items-center gap-1.5"><input type="checkbox" name="collections" value={c.id} defaultChecked={d.inCollections.includes(c.id)} className="accent-brand-500" />{c.name}</label>)}
+            </div>
+          </SideBox>
+          <SideBox title="Thẻ & dịp tặng">
+            <input name="tags" defaultValue={p?.tags.join(", ")} placeholder="nguoi-yeu, ban-be" className="input" aria-label="Tag" />
+            <p className="mt-1 text-xs text-black/50">Cách nhau dấu phẩy. Tag người nhận cho trang Gợi ý quà: nguoi-yeu, ban-be, bo-me, dong-nghiep, thay-co, be-yeu.</p>
+            <div className="mt-2 grid grid-cols-2 gap-1 text-sm">
+              {d.occasions.map((o) => <label key={o.id} className="flex items-center gap-1.5"><input type="checkbox" name="occasions" value={o.slug} defaultChecked={p?.occasions.includes(o.slug)} className="accent-brand-500" />{o.name}</label>)}
+            </div>
+          </SideBox>
+          <SideBox title="Ảnh sản phẩm">
+            <p className="mb-2 text-xs text-black/50">Ảnh đầu tiên là ảnh chính, cũng là mockup để ghép bản xem trước.</p>
+            <ImagesField name="images" defaultValue={p?.images} />
+          </SideBox>
+          <SaveBar label={p ? "Cập nhật sản phẩm" : "Đăng sản phẩm"} />
         </div>
       </Form>
     </>
+  );
+}
+
+function Row({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="grid gap-1 sm:grid-cols-[150px_minmax(0,1fr)] sm:gap-3">
+      <span className="pt-2 text-sm font-semibold text-ink">{label}</span>
+      <div className="min-w-0">{children}</div>
+    </div>
+  );
+}
+
+function SideBox({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <div className="card overflow-hidden">
+      <div className="border-b border-line px-4 py-3 font-semibold">{title}</div>
+      <div className="p-4">{children}</div>
+    </div>
+  );
+}
+
+/** "Kiểu vẽ & prompt": mỗi dòng một kiểu "Tên kiểu | prompt"; để trống dùng prompt mặc định của shop. */
+function StylesField({ tpl, setTpl, defaultPrompt }: { tpl: Template; setTpl: React.Dispatch<React.SetStateAction<Template>>; defaultPrompt: string }) {
+  const [text, setText] = useState(() => tpl.styles.map((s) => `${s.name} | ${s.prompt}`).join("\n"));
+  return (
+    <div>
+      <textarea rows={5} value={text} className="input font-mono text-xs"
+        placeholder={"Chibi | Redraw this photo as a cute chibi cartoon...\nSơn dầu | Repaint this photo as a classic oil painting..."}
+        onChange={(e) => {
+          const raw = e.target.value;
+          setText(raw);
+          const styles = raw.split("\n").map((l) => l.split("|")).filter((x) => x.length >= 2 && x[0].trim() && x.slice(1).join("|").trim())
+            .map((x) => ({ name: x[0].trim(), prompt: x.slice(1).join("|").trim() }));
+          setTpl((t) => ({ ...t, styles }));
+        }} />
+      <p className="mt-1 text-xs text-black/50">Mỗi dòng một kiểu: <code>Tên kiểu | prompt</code>. Có từ 2 kiểu trở lên thì khách được chọn. Để trống sẽ dùng prompt mặc định:</p>
+      <p className="mt-1 rounded-lg bg-black/[.03] p-2 text-[11px] text-black/55">{defaultPrompt}</p>
+    </div>
   );
 }
 
@@ -216,9 +323,8 @@ function PrintAreaEditor({ image, a, setA }: { image: string; a: PrintArea; setA
   };
   const set = (k: keyof PrintArea, v: string) => setA((o) => parsePrintArea({ ...o, [k]: (Number(v) || 0) / 100 }));
   return (
-    <div className="card grid gap-3 p-4">
+    <div className="grid max-w-md gap-3">
       <div>
-        <span className="label !mb-0">Vùng in trên ảnh sản phẩm</span>
         <p className="text-xs text-black/50">Kéo chuột trên ảnh chính để vẽ chỗ đặt mẫu in (VD: thân cốc, không gồm quai). Bản xem trước cho khách = ảnh này + mẫu in ghép vào khung. Nên vẽ đúng tỉ lệ khung in.</p>
       </div>
       <div

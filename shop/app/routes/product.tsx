@@ -11,6 +11,7 @@ import { get, run } from "~/lib/db.server";
 import { DEFAULT_STICKERS, extraPriceOf } from "~/lib/shared";
 import { designToOptions, emptyData, inputLayers, isVisualField, validateDesign, type DesignData } from "~/lib/template";
 import { commit, getCart, getCustomer, saveCart } from "~/lib/session.server";
+import { aiConfig, aiLeft, clientIp, effectiveTemplate, validArt } from "~/lib/ai.server";
 import { Breadcrumb } from "~/components/breadcrumb";
 import { Countdown } from "~/components/countdown";
 import { ProductRow } from "~/components/product-card";
@@ -38,12 +39,15 @@ export const meta: Route.MetaFunction = ({ data }) => {
 };
 
 export async function loader({ params, request }: Route.LoaderArgs) {
-  const product = getProduct(params.slug);
-  if (!product) throw data(null, { status: 404 });
+  const found = getProduct(params.slug);
+  if (!found) throw data(null, { status: 404 });
+  const product = { ...found, template: effectiveTemplate(found.template) };
   const customer = await getCustomer(request);
+  const hasAi = !!product.studio && !!product.template?.layers.some((l) => l.type === "photo" && l.ai);
   const reviewed = customer ? !!get("SELECT 1 FROM reviews WHERE product_id = ? AND customer_id = ?", product.id, customer.id) : false;
   return {
     reviewer: customer ? { name: customer.name, reviewed } : null,
+    ai: hasAi ? { left: aiLeft(clientIp(request), customer?.id ?? null), limit: aiConfig().limit } : null,
     product: { ...product, description: sanitizeHtml(product.description) },
     related: relatedProducts(product),
     reviews: listReviews({ productId: product.id, limit: 30 }),
@@ -98,7 +102,7 @@ export async function action({ request, params }: Route.ActionArgs) {
 
   const design = String(form.get("design") || "");
   const hasDesign = /^\/uploads\/designs\/[a-f0-9]+\.(png|jpg|webp)$/.test(design);
-  const tpl = product.studio ? product.template : null;
+  const tpl = product.studio ? effectiveTemplate(product.template) : null;
   const info = validateOptions(tpl ? product.personalization.filter((f) => !isVisualField(f)) : product.personalization, form);
   let options = info.options;
   const errors = { ...info.errors };
@@ -108,6 +112,11 @@ export async function action({ request, params }: Route.ActionArgs) {
     try { raw = JSON.parse(String(form.get("tpl") || "{}")); } catch { /* bỏ qua */ }
     const v = validateDesign(tpl, raw);
     Object.assign(errors, v.errors);
+    // ảnh AI phải đúng là ảnh shop đã vẽ cho ảnh khách tải lên ở ô này
+    for (const l of tpl.layers) {
+      if (l.type === "photo" && l.ai && v.data.a?.[l.id] && !validArt(v.data.a[l.id], product.id, l.id, v.data.u[l.id] || ""))
+        errors[l.id] = `Ảnh AI của "${l.label}" không khớp, bạn bấm "Vẽ bằng AI" lại nhé`;
+    }
     options = { ...designToOptions(tpl, v.data), ...options };
     if (!Object.keys(errors).length && inputLayers(tpl).length && !hasDesign) return { designError: "Bạn tạo ảnh xem trước rồi mới thêm vào giỏ nhé." };
   }
@@ -390,7 +399,7 @@ export default function ProductPage({ loaderData, actionData }: Route.ComponentP
                     </div>
                   </div>
                 )}
-                {tpl && <TemplateInputs tpl={tpl} data={D} setData={setData} errors={errors} onEdit={(id) => setEditing(id)} />}
+                {tpl && <TemplateInputs tpl={tpl} data={D} setData={setData} errors={errors} onEdit={(id) => setEditing(id)} ai={loaderData.ai ? { ...loaderData.ai, productId: p.id } : null} />}
                 {infoFields.map((f) => (
                   <FieldInput key={f.key} f={f} value={opts[f.key] || ""} error={errors?.[f.key]} onChange={(v) => setOpts((o) => ({ ...o, [f.key]: v }))} />
                 ))}

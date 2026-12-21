@@ -74,6 +74,7 @@ export default [
       route("customers", "routes/admin/customers.tsx"),
       route("mcp", "routes/admin/mcp.tsx"),
       route("ai", "routes/admin/ai.tsx"),
+      route("sepay", "routes/admin/sepay.tsx"),
       route("settings", "routes/admin/settings.tsx"),
     ]),
   ]),

@@ -124,6 +124,11 @@ function migrate(db: DatabaseSync) {
     consent_media: "INTEGER DEFAULT 0",
     consent_marketing: "INTEGER DEFAULT 0",
   });
+  addColumns(db, "payment_events", {
+    order_code: "TEXT DEFAULT ''",
+    amount: "INTEGER DEFAULT 0",
+    result: "TEXT DEFAULT ''",
+  });
   addColumns(db, "products", {
     print_area: "TEXT DEFAULT ''",
     print_px: "INTEGER DEFAULT 2400",

@@ -98,3 +98,17 @@ export function splitStickers(raw: string): string[] {
   const parts = seg ? [...seg.segment(raw)].map((s) => s.segment) : Array.from(raw);
   return [...new Set(parts.filter((s) => s.trim() && !/^[,;\s]$/.test(s)))].slice(0, 40);
 }
+
+/* Kết quả xử lý giao dịch SePay */
+export type SepayResult = "paid" | "partial" | "short" | "no-order" | "no-code" | "out" | "zero" | "duplicate";
+export const resultLabel: Record<SepayResult, string> = {
+  paid: "Đủ tiền — đơn đã thanh toán",
+  partial: "Đủ tiền cọc",
+  short: "Chưa đủ số cần chuyển",
+  "no-order": "Có mã MQ… nhưng không tìm thấy đơn",
+  "no-code": "Nội dung không có mã đơn",
+  out: "Tiền ra (bỏ qua)",
+  zero: "Số tiền 0",
+  duplicate: "Trùng (đã xử lý)",
+};
+

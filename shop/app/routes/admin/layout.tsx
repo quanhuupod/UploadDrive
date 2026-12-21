@@ -1,7 +1,7 @@
 import { Form, NavLink, Outlet } from "react-router";
 import {
   BadgePercent, BookOpen, FileText, Gift, HelpCircle, Image, LayoutDashboard, LogOut, MapPin, MessageSquare,
-  Bot, Package, Settings, Sparkles, ShoppingCart, Tags, Ticket, Users, Zap,
+  Bot, Landmark, Package, Settings, Sparkles, ShoppingCart, Tags, Ticket, Users, Zap,
 } from "lucide-react";
 import type { Route } from "./+types/layout";
 import { requireAdmin } from "~/lib/session.server";
@@ -50,6 +50,7 @@ export default function AdminLayout({ loaderData: d }: Route.ComponentProps) {
         { to: "/admin/faqs", label: "FAQ", icon: HelpCircle },
         { to: "/admin/stores", label: "Cửa hàng", icon: MapPin },
         { to: "/admin/settings", label: "Cài đặt & trang chủ", icon: Settings },
+        { to: "/admin/sepay", label: "Thanh toán SePay", icon: Landmark },
         { to: "/admin/ai", label: "AI vẽ ảnh", icon: Sparkles },
         { to: "/admin/mcp", label: "MCP / Codex", icon: Bot },
       ],

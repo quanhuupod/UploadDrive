@@ -6,7 +6,7 @@ import { DesignFilesLinks } from "~/components/design-files";
 import { orderStatusLabel, paymentLabel, paymentStatusLabel } from "~/lib/shared";
 import { requireAdmin } from "~/lib/session.server";
 import { creditXuIfDone, refundXuIfCancelled } from "~/lib/orders.server";
-import { OrderDetails } from "~/components/order-view";
+import { OrderDetails, PaymentBadge } from "~/components/order-view";
 import { Flash, PageHead, SaveBar } from "~/components/admin-ui";
 
 export async function loader({ request, params }: Route.LoaderArgs) {
@@ -41,6 +41,7 @@ export default function OrderDetail({ loaderData: { order, items, designFiles },
   return (
     <>
       <PageHead title={`Đơn ${order.code}`}>
+        <span className="self-center"><PaymentBadge order={order} size="lg" /></span>
         <a href={`https://zalo.me/${order.phone}`} target="_blank" rel="noreferrer" className="btn-outline">Nhắn Zalo khách</a>
         <button onClick={() => window.print()} className="btn-ghost ring-1 ring-black/10">In phiếu</button>
       </PageHead>

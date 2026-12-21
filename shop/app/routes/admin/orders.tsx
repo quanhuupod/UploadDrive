@@ -1,3 +1,4 @@
+import { PaymentBadge } from "~/components/order-view";
 import { Form, Link, useSearchParams } from "react-router";
 import type { Route } from "./+types/orders";
 import { all, get } from "~/lib/db.server";
@@ -51,7 +52,7 @@ export default function Orders({ loaderData: d }: Route.ComponentProps) {
                   <td>{o.name}<div className="text-xs text-black/65">{o.phone} · {o.province}</div></td>
                   <td className="max-w-xs text-xs">{items.map((i) => `${i.qty}× ${i.name}`).join(", ")}</td>
                   <td className="font-semibold">{vnd(o.total)}</td>
-                  <td className="text-xs">{o.payment === "cod" ? "COD" : `${o.payment_status === "paid" ? "✅" : o.payment_status === "partial" ? "🟡" : "⏳"} ${o.payment === "deposit" ? "Cọc" : "CK"}`}</td>
+                  <td><PaymentBadge order={o} /><div className="mt-0.5 text-[11px] text-black/60">{o.payment === "cod" ? "Thu khi giao" : o.payment === "deposit" ? "Trả cọc" : "Chuyển khoản"}</div></td>
                   <td>{orderStatusLabel[o.status]}</td>
                   <td className="text-xs">{formatDate(o.created_at)}</td>
                 </tr>

@@ -3,10 +3,11 @@ import { useState } from "react";
 import type { Route } from "./+types/login";
 import { get, run } from "~/lib/db.server";
 import { commit, getCustomer, getSession, hashPassword, verifyPassword } from "~/lib/session.server";
+import { clientIp } from "~/lib/ai.server";
 
 export const meta: Route.MetaFunction = () => [{ title: "Đăng nhập" }, { name: "robots", content: "noindex" }];
 
-const safeNext = (n: string | null) => (n && n.startsWith("/") && !n.startsWith("//") ? n : "/account");
+const safeNext = (n: string | null) => (n && /^\/(?![/\\])/.test(n) && !/[\\\s]/.test(n) ? n : "/account");
 
 export async function loader({ request }: Route.LoaderArgs) {
   if (await getCustomer(request)) throw redirect(safeNext(new URL(request.url).searchParams.get("next")));
@@ -15,6 +16,7 @@ export async function loader({ request }: Route.LoaderArgs) {
 
 // Giới hạn đăng nhập sai đơn giản theo SĐT (trong bộ nhớ)
 const fails = new Map<string, { n: number; until: number }>();
+const ipHits = new Map<string, number[]>();
 
 export async function action({ request }: Route.ActionArgs) {
   const form = await request.formData();
@@ -27,13 +29,20 @@ export async function action({ request }: Route.ActionArgs) {
   if (password.length < 6) return { error: "Mật khẩu tối thiểu 6 ký tự" };
   const f = fails.get(phone);
   if (f && f.until > Date.now()) return { error: "Bạn nhập sai quá nhiều lần, thử lại sau 10 phút" };
+  // giới hạn theo IP: tối đa 20 lần thử / 10 phút (chống dò nhiều SĐT, tạo tài khoản hàng loạt)
+  const ip = clientIp(request);
+  const now = Date.now();
+  const hits = (ipHits.get(ip) || []).filter((t) => now - t < 10 * 60_000);
+  if (hits.length >= 20) return { error: "Bạn thử quá nhiều lần, đợi 10 phút nhé" };
+  ipHits.set(ip, [...hits, now]);
+  if (ipHits.size > 5000) ipHits.clear();
 
   let id: number;
   if (mode === "register") {
     if (get("SELECT 1 FROM customers WHERE phone = ?", phone)) return { error: "Số điện thoại đã có tài khoản, hãy đăng nhập" };
     id = Number(run("INSERT INTO customers (phone, name, password_hash) VALUES (?, ?, ?)", phone, name, hashPassword(password)).lastInsertRowid);
-    // gắn các đơn cũ cùng SĐT vào tài khoản mới
-    run("UPDATE orders SET customer_id = ? WHERE phone = ? AND customer_id IS NULL", id, phone);
+    // Không tự gắn các đơn cũ cùng SĐT: chưa xác minh SĐT (OTP) thì ai cũng đăng ký bằng SĐT người khác để xem đơn của họ được.
+    // Khách xem đơn cũ qua trang Tra cứu đơn (cần mã đơn + SĐT).
   } else {
     const c = get<{ id: number; password_hash: string }>("SELECT id, password_hash FROM customers WHERE phone = ?", phone);
     if (!c || !verifyPassword(password, c.password_hash)) {

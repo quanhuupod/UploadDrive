@@ -12,7 +12,7 @@ const KINDS = {
 } as const;
 type Kind = keyof typeof KINDS;
 const kindOf = (k: string): Kind => {
-  if (!(k in KINDS)) throw data(null, { status: 404 });
+  if (!Object.hasOwn(KINDS, k)) throw data(null, { status: 404 });
   return k as Kind;
 };
 

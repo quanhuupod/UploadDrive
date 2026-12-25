@@ -2,6 +2,9 @@ import { data } from "react-router";
 import type { Route } from "./+types/api.design";
 import { get, run } from "~/lib/db.server";
 import { saveDataUrl, saveImage } from "~/lib/upload.server";
+import { allow, tooLarge } from "~/lib/rate-limit.server";
+import { clientIp } from "~/lib/ai.server";
+import { isAdmin } from "~/lib/session.server";
 
 const MB = 1024 * 1024;
 const MAX_ASSETS = 6;
@@ -12,6 +15,10 @@ const MAX_ASSETS = 6;
  * Photobooth cũ gửi image (data URL).
  */
 export async function action({ request }: Route.ActionArgs) {
+  if (request.method !== "POST") throw data(null, { status: 405 });
+  if (tooLarge(request, 160 * MB)) return data({ error: "Thiết kế quá lớn" }, { status: 413 });
+  const admin = await isAdmin(request);
+  if (!admin && !allow(`design:${clientIp(request)}`, 30, 10 * 60_000)) return data({ error: "Bạn lưu thiết kế quá nhiều lần, đợi vài phút nhé" }, { status: 429 });
   const form = await request.formData();
   const productId = Number(form.get("productId")) || null;
   const name = String(form.get("name") || "").trim().slice(0, 60);

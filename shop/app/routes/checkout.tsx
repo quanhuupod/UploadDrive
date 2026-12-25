@@ -3,6 +3,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertCircle, Check, ChevronRight, Coins, CreditCard, Gift, Landmark, Loader2, MapPin, Package, Tag, Truck, Wallet, X, ZoomIn,
 } from "lucide-react";
+import { allow } from "~/lib/rate-limit.server";
+import { clientIp } from "~/lib/ai.server";
 import type { Route } from "./+types/checkout";
 import { getBrand, priceCart, voucherSuggestions, findVoucher, type PaymentMethod } from "~/lib/models.server";
 import { optionLabels } from "~/lib/template";
@@ -83,12 +85,15 @@ export async function action({ request }: Route.ActionArgs) {
     let error: string | null = null;
     let voucher = cart.voucher;
     if (intent === "clear-voucher" || !code) voucher = null;
+    else if (!allow(`voucher:${clientIp(request)}`, 15, 10 * 60_000)) error = "Bạn thử mã quá nhiều lần, đợi 10 phút nhé";
     else if (!findVoucher(code)) error = "Mã giảm giá không hợp lệ hoặc đã hết hạn";
     else voucher = code;
     saveCart(cart.session, cart.items, voucher);
     return data({ voucherError: error, voucherOk: !error && intent === "voucher" }, { headers: { "Set-Cookie": await commit(cart.session) } });
   }
 
+  // chống đặt đơn rác hàng loạt: tối đa 10 đơn / 10 phút mỗi IP
+  if (!allow(`order:${clientIp(request)}`, 10, 10 * 60_000)) return data({ errors: { form: "Bạn đặt quá nhiều đơn trong thời gian ngắn, đợi ít phút hoặc nhắn shop nhé" } }, { status: 429 });
   const s = (k: string, max = 200) => String(form.get(k) || "").trim().slice(0, max);
   const addr = readAddress(form);
   const email = s("email", 120);
@@ -204,7 +209,7 @@ export default function Checkout({ loaderData, actionData }: Route.ComponentProp
   useEffect(() => {
     if (!errors) return;
     setReview(false);
-    const firstKey = ["name", "phone", "email", "province", "ward", "address", "payment", "agree", "captcha"].find((k) => errors[k]);
+    const firstKey = ["name", "phone", "email", "province", "ward", "address", "payment", "agree", "captcha", "form"].find((k) => errors[k]);
     if (firstKey) document.getElementById(`f-${firstKey}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
   }, [errors]);
 
@@ -504,6 +509,7 @@ export default function Checkout({ loaderData, actionData }: Route.ComponentProp
               </label>
             </div>
             {d.turnstileKey && <div id="f-captcha" className="mt-3"><Turnstile siteKey={d.turnstileKey} />{err("captcha")}</div>}
+            {err("form")}
 
             <button type="button" onClick={openReview} disabled={busy} className="btn-primary mt-4 hidden w-full !py-3 text-base lg:flex">
               {busy && <Loader2 className="size-4 animate-spin" />} Đặt hàng · {vnd(p.total)}

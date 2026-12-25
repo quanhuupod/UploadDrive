@@ -230,7 +230,7 @@ export function listProducts(query: ProductQuery = {}) {
     );
     params.push(...ids);
   }
-  const order =
+  const orders: Record<string, string> =
     {
       newest: "p.created_at DESC, p.id DESC",
       bestseller: "p.sold DESC, p.id DESC",
@@ -242,7 +242,8 @@ export function listProducts(query: ProductQuery = {}) {
           Number(query.collectionId) +
           ") ASC"
         : "p.featured DESC, p.sold DESC",
-    }[query.sort || "manual"] || "p.featured DESC, p.sold DESC";
+    };
+  const order = (Object.hasOwn(orders, query.sort || "manual") && orders[query.sort || "manual"]) || "p.featured DESC, p.sold DESC";
   const whereSql = where.length ? `WHERE ${where.join(" AND ")}` : "";
   const total = get<{ n: number }>(
     `SELECT COUNT(*) AS n FROM products p ${whereSql}`,

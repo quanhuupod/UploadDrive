@@ -1,13 +1,32 @@
 import "./env.server.ts";
 import { createCookieSessionStorage, redirect } from "react-router";
 import crypto from "node:crypto";
+import fs from "node:fs";
+import path from "node:path";
 import { get, run, json } from "./db.server";
 import type { CartItem } from "./models.server";
 
-const secret = process.env.SESSION_SECRET || "dev-secret-change-me";
-if (process.env.NODE_ENV === "production" && !process.env.SESSION_SECRET) {
-  console.warn("[shop] SESSION_SECRET chưa được đặt — hãy đặt trong biến môi trường!");
+/**
+ * Khoá ký cookie phiên. Chưa đặt SESSION_SECRET (hoặc quá ngắn) thì tự tạo một khoá ngẫu nhiên và lưu
+ * cạnh cơ sở dữ liệu (data/.session-secret), không bao giờ dùng khoá mặc định ai cũng biết
+ * (biết khoá là giả được cookie đăng nhập admin).
+ */
+function loadSecret() {
+  const env = (process.env.SESSION_SECRET || "").trim();
+  // bỏ qua giá trị mẫu trong .env.example (ai cũng biết)
+  if (env.length >= 16 && !/^(thay-bang|change-?me|dev-secret)/i.test(env)) return env;
+  const file = path.join(path.dirname(process.env.DATABASE_PATH || path.resolve("data/shop.db")), ".session-secret");
+  try {
+    const saved = fs.readFileSync(file, "utf8").trim();
+    if (saved.length >= 32) return saved;
+  } catch { /* chưa có thì tạo */ }
+  const fresh = crypto.randomBytes(32).toString("hex");
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, fresh, { mode: 0o600 });
+  if (env) console.warn("[shop] SESSION_SECRET quá ngắn (cần ≥ 16 ký tự) — đang dùng khoá tự tạo trong", file);
+  return fresh;
 }
+const secret = loadSecret();
 
 export const sessionStorage = createCookieSessionStorage({
   cookie: {
@@ -85,7 +104,16 @@ export async function requireAdmin(request: Request) {
     throw redirect(`/admin/login?next=${encodeURIComponent(url.pathname)}`);
   }
 }
+/** Mật khẩu admin yếu / còn là giá trị mẫu thì trên server thật không cho đăng nhập. */
+export function adminPasswordProblem() {
+  const pw = process.env.ADMIN_PASSWORD || "";
+  if (!pw) return process.env.NODE_ENV === "production" ? "Chưa đặt ADMIN_PASSWORD trên server." : "";
+  if (/^doi-mat-khau|^change-?me|^admin$|^password$|^123/i.test(pw)) return "ADMIN_PASSWORD đang là mật khẩu mẫu, hãy đổi trong file .env.";
+  if (pw.length < 8) return "ADMIN_PASSWORD quá ngắn (cần ít nhất 8 ký tự).";
+  return "";
+}
 export function checkAdminPassword(pw: string) {
+  if (process.env.NODE_ENV === "production" && adminPasswordProblem()) return false;
   const expected = process.env.ADMIN_PASSWORD || (process.env.NODE_ENV === "production" ? "" : "admin");
   if (!expected) return false;
   const a = Buffer.from(pw);
